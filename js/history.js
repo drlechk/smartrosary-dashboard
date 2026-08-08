@@ -852,7 +852,7 @@ export async function resetHistoryData() {
 
 // ... existing code ...
 const MONTH_SHORT_DEFAULT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEK_DOW_DEFAULT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEK_DOW_DEFAULT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 let MONTH_SHORT = [...MONTH_SHORT_DEFAULT];
 let WEEK_DOW = [...WEEK_DOW_DEFAULT];
 
@@ -861,9 +861,9 @@ function startOfTodayUTC() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0));
 }
 
-function startOfISOWeekUTC(d) {
+function startOfFirmwareWeekUTC(d) {
   const dt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
-  const dow = (dt.getUTCDay() + 6) % 7;
+  const dow = dt.getUTCDay();
   dt.setUTCDate(dt.getUTCDate() - dow);
   return dt;
 }
@@ -882,7 +882,7 @@ function fixedLabels(mode) {
 function setAnchorToNow(mode) {
   const now = new Date();
   if (mode === 'day') periodAnchor = startOfTodayUTC();
-  else if (mode === 'week') periodAnchor = startOfISOWeekUTC(now);
+  else if (mode === 'week') periodAnchor = startOfFirmwareWeekUTC(now);
   else if (mode === 'month') periodAnchor = startOfMonthUTC(now);
   else if (mode === 'year') periodAnchor = startOfYearUTC(now);
   else periodAnchor = startOfTodayUTC();
@@ -911,7 +911,7 @@ function getPeriodBounds(mode) {
     return { start: s, end: e };
   }
   if (mode === 'week') {
-    const s = startOfISOWeekUTC(periodAnchor);
+    const s = startOfFirmwareWeekUTC(periodAnchor);
     const e = new Date(s.getTime() + 7 * 24 * 3600 * 1000);
     return { start: s, end: e };
   }
@@ -959,10 +959,9 @@ function binIndexForDate(d, mode, periodStart) {
     return sameDay ? d.getUTCHours() : -1;
   }
   if (mode === 'week') {
-    const start = new Date(periodStart);
-    const diffMs = d - start;
+    const diffMs = d - periodStart;
     if (diffMs < 0 || diffMs >= 7 * 24 * 3600 * 1000) return -1;
-    return (d.getUTCDay() + 6) % 7;
+    return Math.floor(diffMs / (24 * 3600 * 1000));
   }
   if (mode === 'month') {
     const sameMonth = d.getUTCFullYear() === periodStart.getUTCFullYear()
@@ -987,70 +986,76 @@ function colorFor(pk, part) {
   return '#666';
 }
 
+function buildFirmwareHistoryStackOrder() {
+  const items = [{ pk: 5, part: 1, isIntent: false }];
+  for (let segment = 24; segment >= 0; segment--) {
+    items.push({
+      pk: Math.floor(segment / 5),
+      part: (segment % 5) + 1,
+      isIntent: false,
+    });
+  }
+  items.push({ pk: 5, part: 1, isIntent: true });
+  for (let segment = 24; segment >= 0; segment--) {
+    items.push({
+      pk: Math.floor(segment / 5),
+      part: (segment % 5) + 1,
+      isIntent: true,
+    });
+  }
+  return items;
+}
+
+const FIRMWARE_HISTORY_STACK_ORDER = buildFirmwareHistoryStackOrder();
+
 function buildDatasetsFixed(mode) {
   const { start: startUTC, end: endUTC } = getPeriodBounds(mode);
   const labels = fixedLabels(mode);
   const L = labels.length;
   const datasets = [];
-  const PKS = [0, 1, 2, 3, 4, 5];
 
   log('buildDatasetsFixed: inputs', { mode, records: gRows.length, startUTC, endUTC });
 
-  for (const pk of PKS) {
-    const maxPart = (pk === 5 ? 1 : 5);
-    for (let part = 1; part <= maxPart; part++) {
-      const solid = new Array(L).fill(0);
-      const intent = new Array(L).fill(0);
+  for (const item of FIRMWARE_HISTORY_STACK_ORDER) {
+    const { pk, part, isIntent } = item;
+    const data = new Array(L).fill(0);
 
-      for (const r of gRows) {
-        const t = r.date instanceof Date ? r.date : new Date(r.date);
-        if (!(t >= startUTC && t < endUTC)) continue;
+    for (const r of gRows) {
+      const t = r.date instanceof Date ? r.date : new Date(r.date);
+      if (!(t >= startUTC && t < endUTC)) continue;
 
-        const bin = binIndexForDate(t, mode, startUTC);
-        if (bin < 0 || bin >= L) continue;
+      const bin = binIndexForDate(t, mode, startUTC);
+      if (bin < 0 || bin >= L) continue;
 
-        if (r.pk !== pk) continue;
-
-        // scaling factors
-        const weight = (pk === 5) ? 1 : 0.2;
-
-        if (pk === 5) {
-          if (r.intent) intent[bin] += weight;
-          else solid[bin] += weight;
-        } else {
-          if (r.dec !== part) continue;
-          if (r.intent) intent[bin] += weight;
-          else solid[bin] += weight;
-        }
+      const rowIsChaplet = r.dec === 0 || r.pk === 5;
+      if (pk === 5) {
+        if (!rowIsChaplet) continue;
+      } else {
+        if (rowIsChaplet || r.pk !== pk || r.dec !== part) continue;
       }
+      if (!!r.intent !== isIntent) continue;
 
-      const base = colorFor(pk, part);
-      const stripe = (window.pattern && window.pattern.draw)
-        ? window.pattern.draw('diagonal', base, '#2e2e2e', 6)
-        : base;
+      const weight = pk === 5 ? 1 : 0.2;
+      data[bin] += weight;
+    }
 
-      datasets.push({
-        label: `${lookupPkLabel(pk)}${pk === 5 ? '' : (' ' + part)}`,
-        data: solid,
-        backgroundColor: base,
-        borderWidth: 0,
-        stack: 'all',
-        order: 1,
-        meta: { pk, part, isIntent: false, baseColor: base }
-      });
-      datasets.push({
-        label: `${lookupPkLabel(pk)}${pk === 5 ? '' : (' ' + part)} (${legendIntentLabel})`,
-        data: intent,
-        backgroundColor: stripe,
-        borderWidth: 0,
-        stack: 'all',
-        order: 2,
-        meta: { pk, part, isIntent: true, baseColor: base }
-      });
+    const base = colorFor(pk, part);
+    const stripe = (window.pattern && window.pattern.draw)
+      ? window.pattern.draw('diagonal', base, '#2e2e2e', 6)
+      : base;
+    const label = `${lookupPkLabel(pk)}${pk === 5 ? '' : (' ' + part)}`;
 
-      if (solid.some(Boolean) || intent.some(Boolean)) {
-        log('buildDatasetsFixed: dataset populated', { pk, part, solid, intent });
-      }
+    datasets.push({
+      label: isIntent ? `${label} (${legendIntentLabel})` : label,
+      data,
+      backgroundColor: isIntent ? stripe : base,
+      borderWidth: 0,
+      stack: 'all',
+      meta: { pk, part, isIntent, baseColor: base }
+    });
+
+    if (data.some(Boolean)) {
+      log('buildDatasetsFixed: dataset populated', { pk, part, isIntent, data });
     }
   }
 
@@ -1445,7 +1450,7 @@ export function applyHistoryI18n(dict) {
     MONTH_SHORT = [...MONTH_SHORT_DEFAULT];
   }
   if (Array.isArray(cal?.weekDow) && cal.weekDow.length === 7) {
-    WEEK_DOW = cal.weekDow.slice();  // Monday-first expected
+    WEEK_DOW = cal.weekDow.slice();
   } else {
     WEEK_DOW = [...WEEK_DOW_DEFAULT];
   }

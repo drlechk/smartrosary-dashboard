@@ -192,7 +192,7 @@ export const i18n = {
     },
     calendar: {
       monthShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      weekDow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']  // Monday-first
+      weekDow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
     },
     wp: {
       title: "Wallpaper",
@@ -490,7 +490,7 @@ export const i18n = {
     },
     calendar: {
       monthShort: ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'],
-      weekDow: ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd']     // Monday-first (common PL abbreviations)
+      weekDow: ['Nd', 'Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob']
     },
     wp: {
       title: "Tapeta",
@@ -787,7 +787,7 @@ export const i18n = {
     },
     calendar: {
       monthShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
-      weekDow: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']        // Monday-first
+      weekDow: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
     },
     wp: {
       title: "Hintergrundbild",
@@ -1086,7 +1086,7 @@ i18n.fr = {
   },
   calendar: {
     monthShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-    weekDow: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+    weekDow: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
   },
   wp: {
     ...enBase.wp,
@@ -1367,7 +1367,7 @@ i18n.es = {
   },
   calendar: {
     monthShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
-    weekDow: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+    weekDow: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
   },
   wp: {
     ...enBase.wp,
@@ -1648,7 +1648,7 @@ i18n.pt = {
   },
   calendar: {
     monthShort: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
-    weekDow: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+    weekDow: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
   },
   wp: {
     ...enBase.wp,
