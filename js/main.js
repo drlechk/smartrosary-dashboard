@@ -1313,6 +1313,75 @@ function wireControls() {
     }
   });
 
+  $('swAudio')?.addEventListener('change', async (e) => {
+    if (updatingFromDevice) return;
+    try {
+      await writePrefKey("audio-en", 0x01, e.target.checked ? 1 : 0);
+      status(() => {
+        const Ln = i18n[getLang()] || i18n.en;
+        return Ln.settingsSaved || Ln.statusUpdated || 'Settings updated.';
+      });
+    } catch (err) {
+      console.error(err);
+      const errMsg = err?.message || String(err);
+      status(() => {
+        const Ln = i18n[getLang()] || i18n.en;
+        const formatter = Ln.statusWriteFailed || ((msg) => `Write failed: ${msg}`);
+        return formatter(errMsg);
+      });
+    }
+  });
+
+  let audioVolumeDebounce = null;
+  $('slAudioVolume')?.addEventListener('input', (e) => {
+    $('audioVolumeVal').textContent = e.target.value + '%';
+    if (updatingFromDevice) return;
+    const val = Math.max(0, Math.min(100, Number(e.target.value | 0)));
+    if (audioVolumeDebounce) clearTimeout(audioVolumeDebounce);
+    audioVolumeDebounce = setTimeout(async () => {
+      try {
+        await writePrefKey("audio-vol", 0x21, val);
+        status(() => {
+          const Ln = i18n[getLang()] || i18n.en;
+          return Ln.settingsSaved || Ln.statusUpdated || 'Settings updated.';
+        });
+      } catch (err) {
+        console.error(err);
+        const errMsg = err?.message || String(err);
+        status(() => {
+          const Ln = i18n[getLang()] || i18n.en;
+          const formatter = Ln.statusWriteFailed || ((msg) => `Write failed: ${msg}`);
+          return formatter(errMsg);
+        });
+      }
+    }, 250);
+  });
+
+  let audioFeedbackDebounce = null;
+  $('slAudioFeedbackVolume')?.addEventListener('input', (e) => {
+    $('audioFeedbackVolumeVal').textContent = e.target.value + '%';
+    if (updatingFromDevice) return;
+    const val = Math.max(0, Math.min(100, Number(e.target.value | 0)));
+    if (audioFeedbackDebounce) clearTimeout(audioFeedbackDebounce);
+    audioFeedbackDebounce = setTimeout(async () => {
+      try {
+        await writePrefKey("afeed-vol", 0x21, val);
+        status(() => {
+          const Ln = i18n[getLang()] || i18n.en;
+          return Ln.settingsSaved || Ln.statusUpdated || 'Settings updated.';
+        });
+      } catch (err) {
+        console.error(err);
+        const errMsg = err?.message || String(err);
+        status(() => {
+          const Ln = i18n[getLang()] || i18n.en;
+          const formatter = Ln.statusWriteFailed || ((msg) => `Write failed: ${msg}`);
+          return formatter(errMsg);
+        });
+      }
+    }, 250);
+  });
+
   let brDebounce = null;
   $('slDispBright').addEventListener('input', (e) => {
     $('slDispBrightVal').textContent = e.target.value + '%';

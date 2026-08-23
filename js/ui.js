@@ -1,6 +1,6 @@
 import { $, u8ToStr, safeNum } from './utils.js';
 import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme } from './charts.js';
-import { applyWallpaperI18n, setWallpaperLang, setWallpaperMaxImages } from './wallpaper.js';
+import { applyWallpaperI18n, setWallpaperLang, setWallpaperHardwareId } from './wallpaper.js';
 import { applyHistoryI18n, applyHistoryTheme } from './history.js';
 import { i18n } from './i18n.js';
 import { breakingChangesApply, isUpdateAvailable } from './firmware-update.js';
@@ -16,6 +16,19 @@ let lastStatusResolver = null;
 let fwUpdateState = null; // { currentVersion, latestVersion, installerUrl, releaseMessage, breakingChanges }
 
 const isPlainObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const setTxt = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+
+function applyFeedbackLabels(settings = lastSettings, labels = i18n[lang] || i18n.en) {
+  const isAudioFeedback = settings?.feedbackMode === 'audio';
+  setTxt('lblHaptic', isAudioFeedback
+    ? (labels.lblAudioFeedback || i18n.en.lblAudioFeedback || 'Bell feedback')
+    : labels.lblHaptic);
+  setTxt('descHaptic', isAudioFeedback
+    ? (labels.descAudioFeedback || i18n.en.descAudioFeedback || 'Bell tone on key/bead events.')
+    : labels.descHaptic);
+  setTxt('lblAudioFeedbackVolume',
+    labels.lblAudioFeedbackVolume || i18n.en.lblAudioFeedbackVolume || 'Bell volume');
+}
 
 function normalizeSettingsStruct(settings) {
   if (!isPlainObject(settings)) return settings;
@@ -46,11 +59,7 @@ function cacheSettings(patch) {
   if (!patch) return lastSettings;
   lastSettings = mergeSettings(lastSettings, patch);
   const hw = lastSettings?.hardwareId || lastSettings?.hwType || lastSettings?.hardware || '';
-  if (hw === 'esp32-s3-touch-amoled-1-75') {
-    setWallpaperMaxImages(10);
-  } else {
-    setWallpaperMaxImages(5);
-  }
+  if (hw) void setWallpaperHardwareId(hw);
   return lastSettings;
 }
 
@@ -141,7 +150,6 @@ export function clearFwUpdateBanner() {
 
 export function applyI18n() {
   const L = i18n[lang] || i18n.en;
-  const setTxt = (id, value) => { const el = $(id); if (el) el.textContent = value; };
 
   setTxt('titleTxt', L.title);
   setTxt('connectBtn', L.connect);
@@ -230,8 +238,10 @@ export function applyI18n() {
   setTxt('lblBackupRestore', L.backuprestore);
 
   setTxt('settingsTitle', L.settingsTitle);
-  setTxt('lblHaptic', L.lblHaptic);
-  setTxt('descHaptic', L.descHaptic);
+  setTxt('lblVoice', L.lblVoice);
+  setTxt('descVoice', L.descVoice);
+  setTxt('lblVoiceVolume', L.lblVoiceVolume);
+  applyFeedbackLabels(lastSettings, L);
   setTxt('lblPreset', L.lblPreset);
   setTxt('descPreset', L.descPreset);
   setTxt('lblAutosave', L.lblAutosave);
@@ -627,8 +637,42 @@ export function updateSettingsOnly(jsSettings) {
 function applySettingsUi(settings) {
   if (!settings) return;
 
+  const L = i18n[getLang()] || i18n.en;
+  applyFeedbackLabels(settings, L);
+
+  const audio = settings.audio || {};
+  const hasVoice = !!String(audio.voice || audio.v || '').trim();
+  const rowVoice = document.getElementById('rowVoice');
+  const rowVoiceVolume = document.getElementById('rowVoiceVolume');
+  if (rowVoice) rowVoice.style.display = hasVoice ? 'flex' : 'none';
+  if (rowVoiceVolume) rowVoiceVolume.style.display = hasVoice ? 'flex' : 'none';
+  const swAudio = document.getElementById('swAudio');
+  if (swAudio) {
+    swAudio.disabled = !hasVoice;
+    swAudio.checked = !!audio.enabled;
+  }
+  const voiceVolume = Math.max(0, Math.min(100, Number(audio.volume ?? 90)));
+  const slAudioVolume = document.getElementById('slAudioVolume');
+  const audioVolumeVal = document.getElementById('audioVolumeVal');
+  if (slAudioVolume && audioVolumeVal) {
+    slAudioVolume.disabled = !hasVoice;
+    slAudioVolume.value = voiceVolume;
+    audioVolumeVal.textContent = voiceVolume + '%';
+  }
+
   const swH = document.getElementById('swHaptic');
   if (swH) swH.checked = !!settings.haptic;
+  const isAudioFeedback = settings.feedbackMode === 'audio';
+  const rowFeedbackVolume = document.getElementById('rowAudioFeedbackVolume');
+  if (rowFeedbackVolume) rowFeedbackVolume.style.display = isAudioFeedback ? 'flex' : 'none';
+  const feedbackVolume = Math.max(0, Math.min(100, Number(settings.feedbackVolume ?? 100)));
+  const slFeedbackVolume = document.getElementById('slAudioFeedbackVolume');
+  const feedbackVolumeVal = document.getElementById('audioFeedbackVolumeVal');
+  if (slFeedbackVolume && feedbackVolumeVal) {
+    slFeedbackVolume.disabled = !isAudioFeedback;
+    slFeedbackVolume.value = feedbackVolume;
+    feedbackVolumeVal.textContent = feedbackVolume + '%';
+  }
 
   const swP = document.getElementById('swPreset');
   const swA = document.getElementById('swAutosave');

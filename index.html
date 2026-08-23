@@ -121,6 +121,25 @@
       <div class="card">
         <h3 id="settingsTitle">Settings</h3>
         <div class="settings-list">
+          <div class="setting" id="rowVoice" style="display:none;">
+            <div class="meta">
+              <span class="title" id="lblVoice">Voice</span>
+              <span class="desc" id="descVoice">Spoken prayer audio.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="swAudio" disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting" id="rowVoiceVolume" style="display:none; justify-content:space-between; align-items:center;">
+            <div class="meta">
+              <span class="title" id="lblVoiceVolume">Voice volume</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input id="slAudioVolume" type="range" min="0" max="100" step="1" value="90" disabled style="width:140px;">
+              <span id="audioVolumeVal" class="pill" style="min-width:48px; text-align:center;">90%</span>
+            </div>
+          </div>
           <div class="setting">
             <div class="meta">
               <span class="title" id="lblPreset">Start with preset mystery</span>
@@ -144,12 +163,21 @@
           <div class="setting">
             <div class="meta">
               <span class="title" id="lblHaptic">Haptic feedback</span>
-              <span class="desc" id="descHaptic">Vibration on key/bead events.</span>
+              <span class="desc" id="descHaptic">Vibration feedback on key/bead events.</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="swHaptic" disabled>
               <span class="slider"></span>
             </label>
+          </div>
+          <div class="setting" id="rowAudioFeedbackVolume" style="display:none; justify-content:space-between; align-items:center;">
+            <div class="meta">
+              <span class="title" id="lblAudioFeedbackVolume">Bell volume</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input id="slAudioFeedbackVolume" type="range" min="0" max="100" step="1" value="100" disabled style="width:140px;">
+              <span id="audioFeedbackVolumeVal" class="pill" style="min-width:48px; text-align:center;">100%</span>
+            </div>
           </div>
           <div class="setting" style="display:flex; justify-content:space-between; align-items:center;">
             <div class="meta">

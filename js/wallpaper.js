@@ -110,6 +110,44 @@ export function setWallpaperMaxImages(max) {
   }
 }
 
+const WALLPAPER_HARDWARE_PROFILES = {
+  'esp32-s3-touch-amoled-1-75': {
+    width: 466,
+    height: 466,
+    manifestKey: '466',
+    maxImages: 10,
+    round: true,
+  },
+  'esp32-s3-touch-amoled-1-8-portrait': {
+    width: 368,
+    height: 448,
+    manifestKey: '368x448',
+    maxImages: 10,
+    round: false,
+  },
+  'esp32-s3-touch-amoled-1-8-landscape': {
+    width: 448,
+    height: 368,
+    manifestKey: '448x368',
+    maxImages: 10,
+    round: false,
+  },
+};
+
+function wallpaperProfileForHardware(hwId) {
+  return WALLPAPER_HARDWARE_PROFILES[hwId] || {
+    width: 240,
+    height: 240,
+    manifestKey: '240',
+    maxImages: 5,
+    round: true,
+  };
+}
+
+export function wallpaperMaxImagesForHardware(hwId) {
+  return wallpaperProfileForHardware(hwId).maxImages;
+}
+
 let TARGET_W = 240, TARGET_H = 240;
 
 // Adaptive upload/read controls
@@ -576,7 +614,27 @@ async function _initCanvas() {
   if (viewCtx) return;
 
   log('_initCanvas');
-  // visible
+  _resizeViewCanvas();
+
+  // work
+  workCanvas = document.createElement('canvas');
+  workCanvas.width = TARGET_W; workCanvas.height = TARGET_H;
+  workCtx = workCanvas.getContext('2d', { alpha:false, willReadFrequently:true });
+  try {
+    workCtx.save();
+    workCtx.fillStyle = CANVAS_BG;
+    workCtx.fillRect(0,0,workCanvas.width, workCanvas.height);
+    workCtx.restore();
+  } catch {}
+
+  window.addEventListener('resize', () => {
+    _resizeViewCanvas();
+    _blit();
+  });
+}
+
+function _resizeViewCanvas() {
+  if (!ui.canvas) return;
   const dpr = window.devicePixelRatio || 1;
   const cssW = ui.canvas.clientWidth || ui.canvas.width;
   const cssH = ui.canvas.clientHeight || ui.canvas.height;
@@ -591,35 +649,24 @@ async function _initCanvas() {
     viewCtx.fillRect(0,0,ui.canvas.clientWidth, ui.canvas.clientHeight);
     viewCtx.restore();
   } catch {}
+}
 
-  // work
-  workCanvas = document.createElement('canvas');
-  workCanvas.width = TARGET_W; workCanvas.height = TARGET_H;
-  workCtx = workCanvas.getContext('2d', { alpha:false, willReadFrequently:true });
-  try {
-    workCtx.save();
-    workCtx.fillStyle = CANVAS_BG;
-    workCtx.fillRect(0,0,workCanvas.width, workCanvas.height);
-    workCtx.restore();
-  } catch {}
-
-  window.addEventListener('resize', () => {
-    const dpr2 = window.devicePixelRatio || 1;
-    const cssW2 = ui.canvas.clientWidth || ui.canvas.width;
-    const cssH2 = ui.canvas.clientHeight || ui.canvas.height;
-    ui.canvas.width  = Math.round(cssW2 * dpr2);
-    ui.canvas.height = Math.round(cssH2 * dpr2);
-    viewCtx = ui.canvas.getContext('2d', { alpha:false });
-    viewCtx.setTransform(dpr2, 0, 0, dpr2, 0, 0);
-    viewCtx.imageSmoothingEnabled = true;
-    try {
-      viewCtx.save();
-      viewCtx.fillStyle = CANVAS_BG;
-      viewCtx.fillRect(0,0,ui.canvas.clientWidth, ui.canvas.clientHeight);
-      viewCtx.restore();
-    } catch {}
-    _blit();
-  });
+function _applyCanvasProfile(profile) {
+  if (!ui.canvas) return;
+  ui.canvas.style.aspectRatio = `${profile.width} / ${profile.height}`;
+  ui.canvas.style.borderRadius = profile.round ? '50%' : '18px';
+  ui.canvas.style.clipPath = profile.round ? 'circle(50% at 50% 50%)' : 'none';
+  const shell = ui.canvas.closest('.wp-canvas-shell');
+  if (shell) {
+    shell.style.borderRadius = profile.round ? '50%' : '22px';
+  }
+  if (!viewCtx) return;
+  _resizeViewCanvas();
+  if (workCanvas && workCtx) {
+    workCanvas.width = TARGET_W;
+    workCanvas.height = TARGET_H;
+    _clearPreview();
+  }
 }
 
 function _blit() {
@@ -1613,26 +1660,19 @@ let currentHwId = null;
 export async function setWallpaperHardwareId(hwId) {
   if (currentHwId === hwId && loadedPresets.length > 0) return;
   currentHwId = hwId;
-  if (hwId === 'esp32-s3-touch-amoled-1-75') {
-    setWallpaperMaxImages(10);
-    TARGET_W = 466;
-    TARGET_H = 466;
-  } else {
-    setWallpaperMaxImages(5);
-    TARGET_W = 240;
-    TARGET_H = 240;
-  }
+  const profile = wallpaperProfileForHardware(hwId);
+  setWallpaperMaxImages(profile.maxImages);
+  TARGET_W = profile.width;
+  TARGET_H = profile.height;
+  loadedPresets = [];
+  _applyCanvasProfile(profile);
 
   const baseUrl = 'https://raw.githubusercontent.com/drlechk/smartrosary-wallpaper/main/';
   try {
     const res = await fetch(baseUrl + 'manifest.json?t=' + Date.now(), {cache: 'no-store'});
     if (res.ok) {
       const manifest = await res.json();
-      if (hwId === 'esp32-s3-touch-amoled-1-75') {
-        loadedPresets = manifest["466"] || [];
-      } else {
-        loadedPresets = manifest["240"] || [];
-      }
+      loadedPresets = manifest[profile.manifestKey] || [];
       // attach base url to avoid logic in change listener
       loadedPresets.forEach(p => p.fullUrl = baseUrl + p.url);
     }
