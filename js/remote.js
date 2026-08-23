@@ -3,10 +3,21 @@ import { $ } from './utils.js';
 export const LV = { LEFT:2, RIGHT:1, TOP:8, BOTTOM:4 };
 export const CMD_CENTER = 16;
 
+const REMOTE_HARDWARE_PROFILES = {
+  'esp32-s3-touch-amoled-1-75': { width: 466, height: 466, round: true },
+  'esp32-s3-touch-amoled-1-8-portrait': { width: 368, height: 448, round: false },
+  'esp32-s3-touch-amoled-1-8-landscape': { width: 448, height: 368, round: false },
+};
+
+function remoteProfileForHardware(hwId) {
+  return REMOTE_HARDWARE_PROFILES[hwId] || { width: 320, height: 320, round: true };
+}
+
 export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
   const canvasRC = $('lvgl_canvas');
   const btnUp = $('btnUp'), btnDown = $('btnDown'), btnLeft = $('btnLeft'), btnRight = $('btnRight'), btnCenter = $('btnCenter');
   const rcStatus = $('rcStatus');
+  let remoteProfile = remoteProfileForHardware('');
 
   const setDpadEnabled = (en) => [btnUp, btnDown, btnLeft, btnRight, btnCenter].forEach(b => b.disabled = !en);
   const setRemoteMuted = (muted) => canvasRC.closest('.card')?.classList.toggle('remote-muted', muted);
@@ -41,8 +52,14 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
     const y  = Math.round((e.clientY - r.top)  * sy);
     return { x, y };
   }
-  function clampToCircle(x, y) {
+  function clampTouch(x, y) {
     const W = canvasRC.width, H = canvasRC.height;
+    if (!remoteProfile.round) {
+      return {
+        x: Math.max(0, Math.min(W - 1, Math.round(x))),
+        y: Math.max(0, Math.min(H - 1, Math.round(y))),
+      };
+    }
     const cx = W/2, cy = H/2;
     const dx = x - cx, dy = y - cy;
     const r  = Math.min(W, H)/2;
@@ -56,7 +73,7 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
   let rcIsDown = false;
   canvasRC.addEventListener('pointermove', (e) => {
     const {x, y} = canvasXY(e);
-    const p = clampToCircle(x, y);
+    const p = clampTouch(x, y);
     const down = e.pointerType === 'mouse' ? !!e.buttons : rcIsDown;
     sendTouch(p.x, p.y, down);
     e.preventDefault();
@@ -65,7 +82,7 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
   canvasRC.addEventListener('pointerdown', (e) => {
     rcIsDown = true; canvasRC.setPointerCapture(e.pointerId);
     const {x, y} = canvasXY(e);
-    const p = clampToCircle(x, y);
+    const p = clampTouch(x, y);
     sendTouch(p.x, p.y, true);
     e.preventDefault();
   }, { passive:false });
@@ -73,7 +90,7 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
   function rcEndPointer(e){
     rcIsDown = false;
     const {x, y} = canvasXY(e);
-    const p = clampToCircle(x, y);
+    const p = clampTouch(x, y);
     sendTouch(p.x, p.y, false);
     e.preventDefault();
   }
@@ -106,5 +123,19 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
           : (i18nL.rcInactive || 'Touch + D-pad will activate after connecting.')));
   }
 
-  return { onRemoteAvailability };
+  function setHardwareId(hwId) {
+    remoteProfile = remoteProfileForHardware(hwId);
+    canvasRC.width = remoteProfile.width;
+    canvasRC.height = remoteProfile.height;
+    canvasRC.style.aspectRatio = `${remoteProfile.width} / ${remoteProfile.height}`;
+    canvasRC.style.borderRadius = remoteProfile.round ? '50%' : '18px';
+    canvasRC.style.clipPath = remoteProfile.round ? 'circle(50% at 50% 50%)' : 'none';
+    canvasRC.setAttribute('aria-label', remoteProfile.round ? 'Round touch surface' : 'Rectangular touch surface');
+    const shell = canvasRC.closest('.canvas-shell');
+    if (shell) shell.style.borderRadius = remoteProfile.round ? '50%' : '22px';
+  }
+
+  setHardwareId('');
+
+  return { onRemoteAvailability, setHardwareId };
 }

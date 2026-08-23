@@ -919,6 +919,7 @@
     user-select: none;
     border-radius: 50%;
     padding: 8px;
+    width: fit-content;
     background: #11161d;
   }
 
@@ -926,7 +927,6 @@
     display: block;
     width: min(92vw, 320px);
     height: auto;
-    /* logical 320×320 */
     background: radial-gradient(ellipse at center, #0f1319 0%, #0f1319 60%, #0c1016 100%);
     border: 3px solid var(--accent);
     border-radius: 50%;

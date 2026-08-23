@@ -6,7 +6,7 @@ import { doBackup } from './backup.js';
 import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
-import { attachWallpaperFS, resetWallpaperFS, setWallpaperConsent, setWallpaperHardwareId } from './wallpaper.js';
+import { attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
 import { initHistory, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
@@ -619,7 +619,7 @@ async function refreshOnce() {
     } catch (statsReadErr) {
       console.warn('[stats] Stats characteristic read failed; applying settings-only update', statsReadErr);
       if (jsSettings) {
-        try { updateSettingsOnly(jsSettings); } catch { }
+        try { applyRemoteSettingsOnly(jsSettings); } catch { }
       }
       return false;
     }
@@ -630,7 +630,7 @@ async function refreshOnce() {
       if (lastSuccessfulStats) {
         jsStats = lastSuccessfulStats;
       } else if (jsSettings) {
-        try { updateSettingsOnly(jsSettings); } catch { }
+        try { applyRemoteSettingsOnly(jsSettings); } catch { }
       }
       if (!jsStats && jsSettings) {
         return false;
@@ -644,7 +644,7 @@ async function refreshOnce() {
     }
     if (jsStats) lastSuccessfulStats = jsStats;
     if (!jsStats && jsSettings) {
-      try { updateSettingsOnly(jsSettings); } catch { }
+      try { applyRemoteSettingsOnly(jsSettings); } catch { }
       return false;
     }
 
@@ -679,10 +679,7 @@ async function refreshOnce() {
     updateStandaloneProgress(78);
 
     updateFromJson({ jsStats, jsSettings, jsParts });
-    const hw = jsSettings?.hardwareId || jsSettings?.hwType || jsSettings?.hardware || '';
-    if (hw) {
-      setWallpaperHardwareId(hw);
-    }
+    applyRemoteHardwareId(jsSettings);
     await refreshPairedAppsCard(jsSettings);
     updateStandaloneProgress(100);
     try { setStatusKey('statusUpdated', L?.statusUpdated); } catch {
@@ -1039,6 +1036,7 @@ async function handleDisconnect() {
   $('slDispBright').disabled = true;
   $('slWallBright').disabled = true;
   remoteAPI.onRemoteAvailability({ touch: false, keys: false });
+  remoteAPI.setHardwareId('');
   setHistoryConsent(false);
 }
 
@@ -1054,7 +1052,7 @@ function applySettingsPayload(textPayload, contextLabel) {
   try {
     const js = parseJsonWithFallback(trimmed, contextLabel, { dropEntries: true });
     updatingFromDevice = true;
-    updateSettingsOnly(js);
+    applyRemoteSettingsOnly(js);
     refreshPairedAppsCard(js).catch((err) => console.warn('Paired-app refresh failed:', err?.message || err));
     try { scheduleFwUpdateCheck(js?.fwVersion); } catch { }
   } catch (err) {
@@ -1062,6 +1060,17 @@ function applySettingsPayload(textPayload, contextLabel) {
   } finally {
     updatingFromDevice = false;
   }
+}
+
+function applyRemoteHardwareId(settings) {
+  const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
+  if (!hw) return;
+  remoteAPI.setHardwareId(hw);
+}
+
+function applyRemoteSettingsOnly(settings) {
+  applyRemoteHardwareId(settings);
+  updateSettingsOnly(settings);
 }
 
 function stopSettingsPolling() {
@@ -1464,7 +1473,7 @@ function wireControls() {
 
 // Remote control init (needs to read chars on connection)
 const remoteAPI = (function () {
-  let api = { onRemoteAvailability: () => { } };
+  let api = { onRemoteAvailability: () => { }, setHardwareId: () => { } };
   return api;
 })();
 
@@ -1482,6 +1491,7 @@ const remoteAPI = (function () {
     i18nL: i18n[getLang()],
   });
   remoteAPI.onRemoteAvailability = r.onRemoteAvailability;
+  remoteAPI.setHardwareId = r.setHardwareId;
 
   wireControls();
 })();
