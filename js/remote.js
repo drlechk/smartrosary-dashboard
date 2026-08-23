@@ -4,13 +4,13 @@ export const LV = { LEFT:2, RIGHT:1, TOP:8, BOTTOM:4 };
 export const CMD_CENTER = 16;
 
 const REMOTE_HARDWARE_PROFILES = {
-  'esp32-s3-touch-amoled-1-75': { width: 466, height: 466, round: true },
-  'esp32-s3-touch-amoled-1-8-portrait': { width: 368, height: 448, round: false },
-  'esp32-s3-touch-amoled-1-8-landscape': { width: 448, height: 368, round: false },
+  'esp32-s3-touch-amoled-1-75': { viewW: 466, viewH: 466, sourceW: 320, sourceH: 320, round: true },
+  'esp32-s3-touch-amoled-1-8-portrait': { viewW: 368, viewH: 448, sourceW: 320, sourceH: 320, round: false },
+  'esp32-s3-touch-amoled-1-8-landscape': { viewW: 448, viewH: 368, sourceW: 320, sourceH: 320, round: false },
 };
 
 function remoteProfileForHardware(hwId) {
-  return REMOTE_HARDWARE_PROFILES[hwId] || { width: 320, height: 320, round: true };
+  return REMOTE_HARDWARE_PROFILES[hwId] || { viewW: 320, viewH: 320, sourceW: 320, sourceH: 320, round: true };
 }
 
 export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
@@ -46,14 +46,14 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
 
   function canvasXY(e) {
     const r  = canvasRC.getBoundingClientRect();
-    const sx = canvasRC.width  / r.width;
-    const sy = canvasRC.height / r.height;
+    const sx = remoteProfile.sourceW / r.width;
+    const sy = remoteProfile.sourceH / r.height;
     const x  = Math.round((e.clientX - r.left) * sx);
     const y  = Math.round((e.clientY - r.top)  * sy);
     return { x, y };
   }
   function clampTouch(x, y) {
-    const W = canvasRC.width, H = canvasRC.height;
+    const W = remoteProfile.sourceW, H = remoteProfile.sourceH;
     if (!remoteProfile.round) {
       return {
         x: Math.max(0, Math.min(W - 1, Math.round(x))),
@@ -125,9 +125,9 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
 
   function setHardwareId(hwId) {
     remoteProfile = remoteProfileForHardware(hwId);
-    canvasRC.width = remoteProfile.width;
-    canvasRC.height = remoteProfile.height;
-    canvasRC.style.aspectRatio = `${remoteProfile.width} / ${remoteProfile.height}`;
+    canvasRC.width = remoteProfile.sourceW;
+    canvasRC.height = remoteProfile.sourceH;
+    canvasRC.style.aspectRatio = `${remoteProfile.viewW} / ${remoteProfile.viewH}`;
     canvasRC.style.borderRadius = remoteProfile.round ? '50%' : '18px';
     canvasRC.style.clipPath = remoteProfile.round ? 'circle(50% at 50% 50%)' : 'none';
     canvasRC.setAttribute('aria-label', remoteProfile.round ? 'Round touch surface' : 'Rectangular touch surface');
