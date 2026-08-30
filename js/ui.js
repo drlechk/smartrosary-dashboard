@@ -1,5 +1,5 @@
-import { $, u8ToStr, safeNum } from './utils.js';
-import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme } from './charts.js';
+import { $, u8ToStr, safeNum, supportsAudioSettings } from './utils.js';
+import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme, mysterySetBreakdown } from './charts.js';
 import { applyWallpaperI18n, setWallpaperLang, setWallpaperHardwareId } from './wallpaper.js';
 import { applyHistoryI18n, applyHistoryTheme } from './history.js';
 import { i18n } from './i18n.js';
@@ -19,7 +19,8 @@ const isPlainObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const setTxt = (id, value) => { const el = $(id); if (el) el.textContent = value; };
 
 function applyFeedbackLabels(settings = lastSettings, labels = i18n[lang] || i18n.en) {
-  const isAudioFeedback = settings?.feedbackMode === 'audio';
+  const isAudioFeedback = supportsAudioSettings(settings)
+    && settings?.feedbackMode === 'audio';
   setTxt('lblHaptic', isAudioFeedback
     ? (labels.lblAudioFeedback || i18n.en.lblAudioFeedback || 'Bell feedback')
     : labels.lblHaptic);
@@ -604,19 +605,11 @@ export function updateFromJson({ jsStats, jsSettings, jsParts }) {
 
   updateAverages({ avgBeadMs, avgDecadeMs, avgRosaryMs, avgChapletMs, avgPeaceRosaryMs });
 
-  const totalDec = (jsStats.totals?.decades ?? 0);
-  const joyful = (jsStats.sets?.joyful ?? 0);
-  const sorrow = (jsStats.sets?.sorrowful ?? 0);
-  const glor = (jsStats.sets?.glorious ?? 0);
-  const lumi = (jsStats.sets?.luminous ?? 0);
-  const chap = (jsStats.totals?.chaplets ?? 0);
-  const peace = (jsStats.totals?.peaceRosaries ?? 0);
-  let none = jsStats.sets?.none;
-  if (none == null) {
-    const sumKnown = joyful + sorrow + glor + lumi;
-    none = Math.max(0, totalDec - sumKnown);
-  }
-  updateDonut({ none, joyful, sorrowful: sorrow, glorious: glor, luminous: lumi, chaplet: chap, peace });
+  updateDonut(mysterySetBreakdown({
+    sets: jsStats.sets,
+    totals: jsStats.totals,
+    setsParts: jsParts?.setsParts,
+  }));
 
   if (jsParts) {
     updateParts(jsParts.setsParts || {});
@@ -650,7 +643,8 @@ function applySettingsUi(settings) {
   applyFeedbackLabels(settings, L);
 
   const audio = settings.audio || {};
-  const hasVoice = !!String(audio.voice || audio.v || '').trim();
+  const supportsAudio = supportsAudioSettings(settings);
+  const hasVoice = supportsAudio && !!String(audio.voice || audio.v || '').trim();
   const rowVoice = document.getElementById('rowVoice');
   const rowVoiceVolume = document.getElementById('rowVoiceVolume');
   if (rowVoice) rowVoice.style.display = hasVoice ? 'flex' : 'none';
@@ -658,7 +652,7 @@ function applySettingsUi(settings) {
   const swAudio = document.getElementById('swAudio');
   if (swAudio) {
     swAudio.disabled = !hasVoice;
-    swAudio.checked = !!audio.enabled;
+    swAudio.checked = hasVoice && !!audio.enabled;
   }
   const voiceVolume = Math.max(0, Math.min(100, Number(audio.volume ?? 90)));
   const slAudioVolume = document.getElementById('slAudioVolume');
@@ -671,7 +665,7 @@ function applySettingsUi(settings) {
 
   const swH = document.getElementById('swHaptic');
   if (swH) swH.checked = !!settings.haptic;
-  const isAudioFeedback = settings.feedbackMode === 'audio';
+  const isAudioFeedback = supportsAudio && settings.feedbackMode === 'audio';
   const rowFeedbackVolume = document.getElementById('rowAudioFeedbackVolume');
   if (rowFeedbackVolume) rowFeedbackVolume.style.display = isAudioFeedback ? 'flex' : 'none';
   const feedbackVolume = Math.max(0, Math.min(100, Number(settings.feedbackVolume ?? 100)));

@@ -162,10 +162,40 @@ export function updateAverages({ avgBeadMs=0, avgDecadeMs=0, avgRosaryMs=0, avgC
   barWindow.update();
 }
 
+function mysteryPartTotal(setsParts, name) {
+  const values = setsParts?.[name];
+  if (!Array.isArray(values)) return 0;
+  return values.reduce((sum, value) => sum + safeNum(value, 0), 0);
+}
+
+export function mysterySetBreakdown({ sets = {}, totals = {}, setsParts = {} } = {}) {
+  const fifths = {};
+  for (const name of ['joyful', 'luminous', 'sorrowful', 'glorious']) {
+    fifths[name] = Math.max(safeNum(sets[name], 0), mysteryPartTotal(setsParts, name));
+  }
+
+  const knownFifths = fifths.joyful + fifths.luminous + fifths.sorrowful + fifths.glorious;
+  const inferredNone = Math.max(0, safeNum(totals.decades, 0) - knownFifths);
+  fifths.none = Math.max(
+    safeNum(sets.none, 0),
+    mysteryPartTotal(setsParts, 'none'),
+    inferredNone,
+  );
+
+  return {
+    none: fifths.none / 5,
+    joyful: fifths.joyful / 5,
+    sorrowful: fifths.sorrowful / 5,
+    glorious: fifths.glorious / 5,
+    luminous: fifths.luminous / 5,
+    chaplet: safeNum(totals.chaplets, 0),
+    peace: safeNum(totals.peaceRosaries, 0),
+  };
+}
+
 export function updateDonut({ none=0, joyful=0, sorrowful=0, glorious=0, luminous=0, chaplet=0, peace=0 }) {
   if (!donutSets) return;
-  const w = (v) => Math.floor((v||0)/5);
-  donutSets.data.datasets[0].data = [w(none), w(joyful), w(sorrowful), w(glorious), w(luminous), chaplet, peace];
+  donutSets.data.datasets[0].data = [none, joyful, sorrowful, glorious, luminous, chaplet, peace];
   donutSets.update();
 }
 

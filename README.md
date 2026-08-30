@@ -9,6 +9,7 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 - `js/` - modular browser JavaScript for BLE, state, UI, firmware checks, backup/restore, intentions, wallpaper, charts, history, and diagnostics.
 - `presets/` - bundled wallpaper preset images used by the dashboard UI.
 - `test-progress.mjs` - a small Node.js smoke test for global progress helpers.
+- `test-statistics.mjs` - compatibility tests for statistics and hardware-dependent settings.
 
 ## Local development
 
@@ -28,6 +29,7 @@ For the existing progress helper smoke test:
 
 ```sh
 node test-progress.mjs
+node test-statistics.mjs
 ```
 
 For device workflows, validate manually with compatible SmartRosary firmware and a browser that supports Web Bluetooth.

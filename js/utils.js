@@ -249,6 +249,26 @@ export const safeNum = (x, d=0) => {
   return Number.isFinite(v) ? v : d;
 };
 
+export function supportsAudioSettings(settings = {}) {
+  const hardwareId = String(
+    settings?.hardwareId || settings?.hwType || settings?.hardware || '',
+  ).trim().toLowerCase();
+
+  // A reported hardware ID is authoritative. This prevents audio settings
+  // cached from a previously connected S3 from appearing for C3 devices.
+  if (hardwareId) {
+    return hardwareId.startsWith('esp32-s3-touch-amoled');
+  }
+
+  const advertisedCapability = settings?.capabilities?.audioPlayback;
+  if (typeof advertisedCapability === 'boolean') return advertisedCapability;
+
+  // Older S3 firmware may not report hardware identity or capabilities.
+  const audio = settings?.audio || {};
+  return settings?.feedbackMode === 'audio'
+    || !!String(audio.voice || audio.v || '').trim();
+}
+
 // LE packing
 export const le16 = (n) => {
   const a = new Uint8Array(2);
