@@ -5,7 +5,7 @@ const OP_SET_STAT = 0x53;
 const OP_REST_DONE = 0x55;
 const OP_REST_BEGIN = 0x54;
 
-export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, writeStatKey, onProgress }) {
+export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, writeStatKey, onProgress, supportsPeace = false }) {
   const prefs = js.settings || js.prefs || {};
   const stAll = js.stats || {};
 
@@ -19,7 +19,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   const setMap = { None:0, Joyful:1, Luminous:2, Sorrowful:3, Glorious:4, Chaplet:5 };
   const order = ['none','joyful','luminous','sorrowful','glorious'];
 
-  const totalSteps = 18 + 5 + 3 + 2 + 30 + 5 + (5*5) + 8;
+  const totalSteps = 18 + 5 + 3 + 2 + 30 + 5 + (5*5) + 8 + (supportsPeace ? 3 : 0);
   let step=0; const tick = ()=>onProgress?.(++step, totalSteps);
 
   // PREPASS: compute totalBytes for RESTORE_BEGIN
@@ -36,6 +36,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   sumKV("m-intro-en",    0x01, !!(prefs.mystery?.intro));
   const mysteryIntentSel = prefs.mystery?.intentionSelected ?? prefs.mystery?.iSel;
   sumKV("m-intention",   0x01, !!mysteryIntentSel);
+  if (supportsPeace) sumKV("peace-type", 0x01, prefs.mystery?.type === 'peace');
   sumKV("i-en",          0x01, !!(prefs.intentions?.enabled));
 
   // prefs ints
@@ -90,6 +91,10 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   sumKV("rCnt", 0x14, (durObj.rosaryCount  ?? 0));
   sumKV("cSum", 0x18, BigInt(durObj.totalChapletMs ?? 0));
   sumKV("cCnt", 0x14, (stAll.totals?.chaplets ?? durObj.chapletCount ?? 0));
+  if (supportsPeace) {
+    sumKV("pSum", 0x18, BigInt(durObj.totalPeaceRosaryMs ?? 0));
+    sumKV("pCnt", 0x14, (stAll.totals?.peaceRosaries ?? durObj.peaceRosaryCount ?? 0));
+  }
 
   // RESTORE_BEGIN
   const begin = new Uint8Array(1+2+4);
@@ -118,6 +123,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   await writePrefKey("m-pos",         0x21, prefs.mystery?.pos ?? 0);            tick();
   await writePrefKey("m-part",        0x21, prefs.mystery?.part ?? 0);           tick();
   await writePrefKey("m-select",      0x21, mysterySelection);                   tick();
+  if (supportsPeace) { await writePrefKey("peace-type", 0x01, prefs.mystery?.type === 'peace'); tick(); }
   await writePrefKey("i-pos",         0x21, prefs.intentions?.pos ?? 0);         tick();
   if (prefs.shutdownTimer !== undefined) {
     await writePrefKey("a-shut",      0x21, prefs.shutdownTimer);                tick();
@@ -160,6 +166,10 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   await writeStatKey("rCnt", 0x14, (durObj.rosaryCount  ?? 0));        tick();
   await writeStatKey("cSum", 0x18, BigInt(durObj.totalChapletMs ?? 0));                    tick();
   await writeStatKey("cCnt", 0x14, (stAll.totals?.chaplets ?? durObj.chapletCount ?? 0));  tick();
+  if (supportsPeace) {
+    await writeStatKey("pSum", 0x18, BigInt(durObj.totalPeaceRosaryMs ?? 0)); tick();
+    await writeStatKey("pCnt", 0x14, (stAll.totals?.peaceRosaries ?? durObj.peaceRosaryCount ?? 0)); tick();
+  }
 
   await chCtrl.writeValue(new Uint8Array([OP_REST_DONE]));
   await waitReady();

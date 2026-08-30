@@ -206,12 +206,14 @@ export function applyI18n() {
   setTxt('lblDecades', L.decades);
   setTxt('lblRosaries', L.rosaries);
   setTxt('lblChaplets', L.chaplets);
+  setTxt('lblPeaceRosaries', L.peaceRosaries);
 
   setTxt('avgTitle', L.averages);
   setTxt('lblAvgBead', L.avgBead);
   setTxt('lblAvgDecade', L.avgDecade);
   setTxt('lblAvgRosary', L.avgRosary);
   setTxt('lblAvgChaplet', L.avgChaplet);
+  setTxt('lblAvgPeaceRosary', L.avgPeaceRosary);
   setTxt('avgNote', L.avgNote);
 
   setTxt('donutTitle', L.donutTitle);
@@ -223,6 +225,7 @@ export function applyI18n() {
   setTxt('lblTdecades', L.totDecades);
   setTxt('lblTrosary', L.totRosary);
   setTxt('lblTchaplet', L.totChaplet);
+  setTxt('lblTpeaceRosary', L.totPeaceRosary);
 
   setTxt('lblDevice', L.pillDevice);
   setTxt('lblFW', L.pillFW);
@@ -352,7 +355,7 @@ function fmtMs(ms) {
 }
 
 function localizeSetName(enName, langCode = lang) {
-  const idxMap = { None: 0, Joyful: 1, Sorrowful: 2, Glorious: 3, Luminous: 4, Chaplet: 5 };
+  const idxMap = { None: 0, Joyful: 1, Sorrowful: 2, Glorious: 3, Luminous: 4, Chaplet: 5, Peace: 6 };
   const idx = idxMap[enName];
   if (idx == null) return enName;
   const L = i18n[langCode] || i18n.en;
@@ -564,6 +567,7 @@ export function updateFromJson({ jsStats, jsSettings, jsParts }) {
   $('kpiDecades').textContent = (jsStats.totals?.decades ?? '—');
   $('kpiRosaries').textContent = (jsStats.totals?.rosaries ?? '—');
   $('kpiChaplets').textContent = (jsStats.totals?.chaplets ?? '—');
+  $('kpiPeaceRosaries').textContent = (jsStats.totals?.peaceRosaries ?? 0);
 
   $('valDevice').textContent = mergedSettings.device || jsStats.device || '—';
   $('valFW').textContent = mergedSettings.fwVersion || '—';
@@ -579,22 +583,26 @@ export function updateFromJson({ jsStats, jsSettings, jsParts }) {
   const avgDecadeMs = safeNum(d.avgDecadeMs, 0);
   const avgRosaryMs = safeNum(d.avgRosaryMs, 0);
   const avgChapletMs = safeNum(d.avgChapletMs, 0);
+  const avgPeaceRosaryMs = safeNum(d.avgPeaceRosaryMs, 0);
   const totBeadMs = safeNum(d.totalBeadMs, 0);
   const totDecadeMs = safeNum(d.totalDecadeMs, 0);
   const totRosaryMs = safeNum(d.totalRosaryMs, 0);
   const totChapletMs = safeNum(d.totalChapletMs, 0);
+  const totPeaceRosaryMs = safeNum(d.totalPeaceRosaryMs, 0);
 
   $('kpiAvgBead').textContent = fmtMs(avgBeadMs);
   $('kpiAvgDecade').textContent = fmtMs(avgDecadeMs);
   $('kpiAvgRosary').textContent = fmtMs(avgRosaryMs);
   $('kpiAvgChaplet').textContent = fmtMs(avgChapletMs);
+  $('kpiAvgPeaceRosary').textContent = fmtMs(avgPeaceRosaryMs);
 
   $('totRosary').textContent = fmtMs(totRosaryMs);
   $('totDecade').textContent = fmtMs(totDecadeMs);
   $('totBead').textContent = fmtMs(totBeadMs);
   $('totChaplet').textContent = fmtMs(totChapletMs);
+  $('totPeaceRosary').textContent = fmtMs(totPeaceRosaryMs);
 
-  updateAverages({ avgBeadMs, avgDecadeMs, avgRosaryMs, avgChapletMs });
+  updateAverages({ avgBeadMs, avgDecadeMs, avgRosaryMs, avgChapletMs, avgPeaceRosaryMs });
 
   const totalDec = (jsStats.totals?.decades ?? 0);
   const joyful = (jsStats.sets?.joyful ?? 0);
@@ -602,12 +610,13 @@ export function updateFromJson({ jsStats, jsSettings, jsParts }) {
   const glor = (jsStats.sets?.glorious ?? 0);
   const lumi = (jsStats.sets?.luminous ?? 0);
   const chap = (jsStats.totals?.chaplets ?? 0);
+  const peace = (jsStats.totals?.peaceRosaries ?? 0);
   let none = jsStats.sets?.none;
   if (none == null) {
     const sumKnown = joyful + sorrow + glor + lumi;
     none = Math.max(0, totalDec - sumKnown);
   }
-  updateDonut({ none, joyful, sorrowful: sorrow, glorious: glor, luminous: lumi, chaplet: chap });
+  updateDonut({ none, joyful, sorrowful: sorrow, glorious: glor, luminous: lumi, chaplet: chap, peace });
 
   if (jsParts) {
     updateParts(jsParts.setsParts || {});

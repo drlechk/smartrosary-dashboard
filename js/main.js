@@ -205,6 +205,7 @@ const unifiedBackup = initUnifiedBackup({
       waitReady: client.waitReady.bind(client),
       writePrefKey,
       writeStatKey,
+      supportsPeace: lastSuccessfulStats?.totals?.peaceRosaries !== undefined,
       onProgress: (step, total) => {
         const pct = Math.round((step / total) * 100);
         try { globalProgressSet(pct, 'Restoring Stats...'); } catch { }

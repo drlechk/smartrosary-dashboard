@@ -41,8 +41,8 @@ export function initCharts() {
     barWindow = new Chart(ctxBar, {
       type: 'bar',
       data: {
-        labels: ['Bead','Decade','Rosary','Chaplet'],
-        datasets: [{ label:'Avg (s)', data:[0,0,0,0], backgroundColor:['#66b2ff','#66b2ff','#66b2ff','#8b5a2b'] }]
+        labels: ['Bead','Decade','Rosary','Chaplet','Rosary of Peace'],
+        datasets: [{ label:'Avg (s)', data:[0,0,0,0,0], backgroundColor:['#66b2ff','#66b2ff','#66b2ff','#8b5a2b','#ffffff'] }]
       },
       options: {
         responsive:true, maintainAspectRatio:false,
@@ -60,11 +60,12 @@ export function initCharts() {
   donutSets = new Chart(ctxDonut, {
     type: 'doughnut',
     data: {
-      labels: ['None','Joyful','Sorrowful','Glorious','Luminous','Chaplet'],
+      labels: ['None','Joyful','Sorrowful','Glorious','Luminous','Chaplet','Rosary of Peace'],
       datasets: [{
-        data: [0,0,0,0,0,0],
-        backgroundColor:['#808080','#3399ff','#cc0000','#00cc00','#ffcc00','#8B4513'],
-        borderWidth:0
+        data: [0,0,0,0,0,0,0],
+        backgroundColor:['#808080','#3399ff','#cc0000','#00cc00','#ffcc00','#8B4513','#ffffff'],
+        borderColor:'#334155',
+        borderWidth:1
       }]
     },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#eaf0f6' } } }, cutout:'60%' }
@@ -136,7 +137,7 @@ export function applyChartTheme(mode) {
 
 export function setChartLabels(L) {
   if (barWindow?.data) {
-    barWindow.data.labels = [L.chartBead, L.chartDecade, L.chartRosary, L.chartChaplet];
+    barWindow.data.labels = [L.chartBead, L.chartDecade, L.chartRosary, L.chartChaplet, L.chartPeace];
     barWindow.update();
   }
   if (donutSets?.data) {
@@ -149,21 +150,22 @@ export function setChartLabels(L) {
   }
 }
 
-export function updateAverages({ avgBeadMs=0, avgDecadeMs=0, avgRosaryMs=0, avgChapletMs=0 }) {
+export function updateAverages({ avgBeadMs=0, avgDecadeMs=0, avgRosaryMs=0, avgChapletMs=0, avgPeaceRosaryMs=0 }) {
   if (!barWindow) return;
   barWindow.data.datasets[0].data = [
     safeNum(avgBeadMs,0)/1000,
     safeNum(avgDecadeMs,0)/1000,
     safeNum(avgRosaryMs,0)/1000,
-    safeNum(avgChapletMs,0)/1000
+    safeNum(avgChapletMs,0)/1000,
+    safeNum(avgPeaceRosaryMs,0)/1000
   ];
   barWindow.update();
 }
 
-export function updateDonut({ none=0, joyful=0, sorrowful=0, glorious=0, luminous=0, chaplet=0 }) {
+export function updateDonut({ none=0, joyful=0, sorrowful=0, glorious=0, luminous=0, chaplet=0, peace=0 }) {
   if (!donutSets) return;
   const w = (v) => Math.floor((v||0)/5);
-  donutSets.data.datasets[0].data = [w(none), w(joyful), w(sorrowful), w(glorious), w(luminous), chaplet];
+  donutSets.data.datasets[0].data = [w(none), w(joyful), w(sorrowful), w(glorious), w(luminous), chaplet, peace];
   donutSets.update();
 }
 

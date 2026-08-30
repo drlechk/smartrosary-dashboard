@@ -29,7 +29,7 @@ const dom = {
   bucketLabel: $('histBucketLabel'),
 };
 
-const FALLBACK_LEGEND_SETS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet'];
+const FALLBACK_LEGEND_SETS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet', 'Rosary of Peace'];
 const FALLBACK_LEGEND_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 let legendSets = [...FALLBACK_LEGEND_SETS];
@@ -215,16 +215,17 @@ const shades = {
   sorrowful: ['#ff6666', '#ff3333', '#cc0000', '#990000', '#730000'],
   glorious: ['#66ff66', '#33e633', '#00cc00', '#00a300', '#007a00'],
   luminous: ['#ffe680', '#ffdb4d', '#ffcc00', '#e6b800', '#cc9a00'],
-  chaplet: '#8B4513'
+  chaplet: '#8B4513',
+  peace: '#ffffff'
 };
-const PK_NAME = ['NONE', 'JOYFUL', 'LUMINOUS', 'SORROWFUL', 'GLORIOUS', 'DIVINE_MERCY'];
+const PK_NAME = ['NONE', 'JOYFUL', 'LUMINOUS', 'SORROWFUL', 'GLORIOUS', 'DIVINE_MERCY', 'PEACE'];
 const PK_NAME_INTL = {
-  en: ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet'],
-  pl: ['Brak', 'Radosne', 'Tajemnice Światła', 'Bolesne', 'Chwalebne', 'Koronka'],
-  de: ['Keins', 'Freudenreicher', 'Lichtreicher', 'Schmerzhafter', 'Glorreicher', 'Korone'],
-  fr: ['Aucun', 'Joyeux', 'Lumineux', 'Douloureux', 'Glorieux', 'Chapelet'],
-  es: ['Ninguno', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Coronilla'],
-  pt: ['Nenhum', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Terço']
+  en: ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet', 'Rosary of Peace'],
+  pl: ['Brak', 'Radosne', 'Tajemnice Światła', 'Bolesne', 'Chwalebne', 'Koronka', 'Różaniec Pokoju'],
+  de: ['Keins', 'Freudenreicher', 'Lichtreicher', 'Schmerzhafter', 'Glorreicher', 'Korone', 'Rosenkranz des Friedens'],
+  fr: ['Aucun', 'Joyeux', 'Lumineux', 'Douloureux', 'Glorieux', 'Chapelet', 'Rosaire de la Paix'],
+  es: ['Ninguno', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Coronilla', 'Rosario de la Paz'],
+  pt: ['Nenhum', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Terço', 'Rosário da Paz']
 };
 
 let gRows = [];
@@ -253,8 +254,8 @@ function log(...args) {
   console.log('[history]', ...args);
 }
 
-function fallbackParseSummary({ nrec, decades, chaplets, intentions }) {
-  return `${nrec} record(s) — decades:${decades} chaplets:${chaplets} intentions:${intentions}`;
+function fallbackParseSummary({ nrec, decades, chaplets, peaceRosaries, intentions }) {
+  return `${nrec} record(s) — decades:${decades} chaplets:${chaplets} peace:${peaceRosaries} intentions:${intentions}`;
 }
 
 function updateParseSummaryDisplay() {
@@ -286,7 +287,7 @@ const PK_LABEL_CACHE = new Map();
 // Device/history records use pk values in the "device" order:
 //   0 None, 1 Joyful, 2 Luminous, 3 Sorrowful, 4 Glorious, 5 Chaplet
 // Map pk -> index within legendSets display order.
-const LEGEND_SET_INDEX_FOR_PK = [0, 1, 4, 2, 3, 5];
+const LEGEND_SET_INDEX_FOR_PK = [0, 1, 4, 2, 3, 5, 6];
 
 function legendSetLabelForPk(sets, pk) {
   if (!Array.isArray(sets)) return null;
@@ -830,7 +831,7 @@ async function resetHistoryCard(skipConfirm = false) {
         await writeCtrl(new Uint8Array([OPC.DELETE_LOG]), 'DELETE_LOG');
         // Clear local cache and refresh UI
         gRows = [];
-        lastSummary = { nrec: 0, decades: 0, chaplets: 0, intentions: 0 };
+        lastSummary = { nrec: 0, decades: 0, chaplets: 0, peaceRosaries: 0, intentions: 0 };
         updateParseSummaryDisplay();
         renderChart();
         await doList();
@@ -976,6 +977,7 @@ function binIndexForDate(d, mode, periodStart) {
 }
 
 function colorFor(pk, part) {
+  if (pk === 6) return shades.peace;
   if (pk === 5) return shades.chaplet;
   const idx = Math.min(5, Math.max(1, part)) - 1;
   if (pk === 0) return shades.none[idx];
@@ -987,7 +989,7 @@ function colorFor(pk, part) {
 }
 
 function buildFirmwareHistoryStackOrder() {
-  const items = [{ pk: 5, part: 1, isIntent: false }];
+  const items = [{ pk: 6, part: 1, isIntent: false }, { pk: 5, part: 1, isIntent: false }];
   for (let segment = 24; segment >= 0; segment--) {
     items.push({
       pk: Math.floor(segment / 5),
@@ -995,7 +997,7 @@ function buildFirmwareHistoryStackOrder() {
       isIntent: false,
     });
   }
-  items.push({ pk: 5, part: 1, isIntent: true });
+  items.push({ pk: 6, part: 1, isIntent: true }, { pk: 5, part: 1, isIntent: true });
   for (let segment = 24; segment >= 0; segment--) {
     items.push({
       pk: Math.floor(segment / 5),
@@ -1027,15 +1029,18 @@ function buildDatasetsFixed(mode) {
       const bin = binIndexForDate(t, mode, startUTC);
       if (bin < 0 || bin >= L) continue;
 
-      const rowIsChaplet = r.dec === 0 || r.pk === 5;
-      if (pk === 5) {
+      const rowIsPeace = r.pk === 6 && r.dec === 0;
+      const rowIsChaplet = !rowIsPeace && (r.dec === 0 || r.pk === 5);
+      if (pk === 6) {
+        if (!rowIsPeace) continue;
+      } else if (pk === 5) {
         if (!rowIsChaplet) continue;
       } else {
-        if (rowIsChaplet || r.pk !== pk || r.dec !== part) continue;
+        if (rowIsPeace || rowIsChaplet || r.pk !== pk || r.dec !== part) continue;
       }
       if (!!r.intent !== isIntent) continue;
 
-      const weight = pk === 5 ? 1 : 0.2;
+      const weight = pk >= 5 ? 1 : 0.2;
       data[bin] += weight;
     }
 
@@ -1043,7 +1048,7 @@ function buildDatasetsFixed(mode) {
     const stripe = (window.pattern && window.pattern.draw)
       ? window.pattern.draw('diagonal', base, '#2e2e2e', 6)
       : base;
-    const label = `${lookupPkLabel(pk)}${pk === 5 ? '' : (' ' + part)}`;
+    const label = `${lookupPkLabel(pk)}${pk >= 5 ? '' : (' ' + part)}`;
 
     datasets.push({
       label: isIntent ? `${label} (${legendIntentLabel})` : label,
@@ -1149,6 +1154,7 @@ function renderLegend() {
     makeLegendItem('#00cc00', sets[3] ?? FALLBACK_LEGEND_SETS[3]),
     makeLegendItem('#ffcc00', sets[4] ?? FALLBACK_LEGEND_SETS[4]),
     makeLegendItem('#8B4513', sets[5] ?? FALLBACK_LEGEND_SETS[5]),
+    makeLegendItem('#ffffff', sets[6] ?? FALLBACK_LEGEND_SETS[6]),
     makeLegendItem('#eeeeee', legendIntentLabel, true),
   ];
   const bottom = [
@@ -1189,6 +1195,7 @@ function parseHistory(bytes) {
   gRows = [];
   let decades = 0;
   let chaplets = 0;
+  let peaceRosaries = 0;
   let intentions = 0;
 
   for (let i = 0; i < nrec; i++) {
@@ -1205,16 +1212,18 @@ function parseHistory(bytes) {
     const intent = (b0 & 0x01) !== 0;
 
     const d = new Date(ts * 1000);
-    if (dec === 0) chaplets++; else decades++;
+    if (dec === 0 && pk === 6) peaceRosaries++;
+    else if (dec === 0) chaplets++;
+    else decades++;
     if (intent) intentions++;
 
     gRows.push({ date: d, pk, dec, intent });
   }
 
-  lastSummary = { nrec, decades, chaplets, intentions };
+  lastSummary = { nrec, decades, chaplets, peaceRosaries, intentions };
   updateParseSummaryDisplay();
 
-  log('parseHistory:', { nrec, decades, chaplets, intentions, bucket: dom.bucketSel?.value });
+  log('parseHistory:', { nrec, decades, chaplets, peaceRosaries, intentions, bucket: dom.bucketSel?.value });
 
   const bucket = dom.bucketSel?.value || 'day';
   setAnchorToNow(bucket);

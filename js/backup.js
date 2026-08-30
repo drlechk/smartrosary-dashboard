@@ -78,16 +78,19 @@ export async function getBackupData({ chSettings, chParts, chStats, robustRead }
   const decSum = Number(d.totalDecadeMs ?? 0);
   const rosSum = Number(d.totalRosaryMs ?? 0);
   const chapSum = Number(d.totalChapletMs ?? 0);
+  const peaceSum = Number(d.totalPeaceRosaryMs ?? 0);
 
   let beadCnt = Number(d.beadIntervals || 0);
   let decCnt = Number(d.decadeCount || 0);
   let rosCnt = Number(d.rosaryCount || 0);
   let chapCnt = Number(jsStats.totals?.chaplets ?? d.chapletCount ?? 0);
+  let peaceCnt = Number(jsStats.totals?.peaceRosaries ?? d.peaceRosaryCount ?? 0);
 
   if (!beadCnt) { const avg = Number(d.avgBeadMs || 0); beadCnt = avg > 0 ? Math.floor(beadSum / avg) : 0; }
   if (!decCnt) { const avg = Number(d.avgDecadeMs || 0); decCnt = avg > 0 ? Math.floor(decSum / avg) : 0; }
   if (!rosCnt) { const avg = Number(d.avgRosaryMs || 0); rosCnt = avg > 0 ? Math.floor(rosSum / avg) : 0; }
   if (!chapCnt) { const avg = Number(d.avgChapletMs || 0); chapCnt = avg > 0 ? Math.floor(chapSum / avg) : 0; }
+  if (!peaceCnt) { const avg = Number(d.avgPeaceRosaryMs || 0); peaceCnt = avg > 0 ? Math.floor(peaceSum / avg) : 0; }
 
   jsStats.durations = {
     ...d,
@@ -95,10 +98,12 @@ export async function getBackupData({ chSettings, chParts, chStats, robustRead }
     decadeCount: decCnt,
     rosaryCount: rosCnt,
     chapletCount: chapCnt,
+    peaceRosaryCount: peaceCnt,
     totalBeadMs: String(beadSum),
     totalDecadeMs: String(decSum),
     totalRosaryMs: String(rosSum),
-    totalChapletMs: String(chapSum)
+    totalChapletMs: String(chapSum),
+    totalPeaceRosaryMs: String(peaceSum)
   };
 
   const out = {
