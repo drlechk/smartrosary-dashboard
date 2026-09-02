@@ -168,7 +168,13 @@ export const i18n = {
       summaryMissing: "Intentions summary characteristic missing",
       entryMissing: "Intentions entry characteristic missing",
       editEntry: "Edit",
-      collapseEdit: "Collapse"
+      collapseEdit: "Collapse",
+      deleteEntry: "Delete",
+      deleteEntryLabel: (title) => `Delete ${title}`,
+      confirmDeleteEntry: (title) => `Delete “${title}” from the rosary? The rosary will restart.`,
+      statusDeletingEntry: "Deleting intention…",
+      statusDeleteEntryDone: "Intention deleted. The rosary is restarting.",
+      statusDeleteEntryFailed: "Intention delete failed"
     },
     history: {
       title: "History",
@@ -471,7 +477,13 @@ export const i18n = {
       summaryMissing: "Brak charakterystyki podsumowania intencji",
       entryMissing: "Brak charakterystyki wpisu intencji",
       editEntry: "Edytuj",
-      collapseEdit: "Zwiń"
+      collapseEdit: "Zwiń",
+      deleteEntry: "Usuń",
+      deleteEntryLabel: (title) => `Usuń ${title}`,
+      confirmDeleteEntry: (title) => `Usunąć „${title}” z różańca? Różaniec uruchomi się ponownie.`,
+      statusDeletingEntry: "Usuwanie intencji…",
+      statusDeleteEntryDone: "Intencja została usunięta. Różaniec uruchamia się ponownie.",
+      statusDeleteEntryFailed: "Nie udało się usunąć intencji"
     },
     history: {
       title: "Historia",
@@ -775,7 +787,13 @@ export const i18n = {
       summaryMissing: "Zusammenfassungs-Charakteristik für Intentionen fehlt",
       entryMissing: "Eintrags-Charakteristik für Intentionen fehlt",
       editEntry: "Bearbeiten",
-      collapseEdit: "Einklappen"
+      collapseEdit: "Einklappen",
+      deleteEntry: "Löschen",
+      deleteEntryLabel: (title) => `${title} löschen`,
+      confirmDeleteEntry: (title) => `„${title}“ vom Rosenkranz löschen? Der Rosenkranz wird neu gestartet.`,
+      statusDeletingEntry: "Intention wird gelöscht…",
+      statusDeleteEntryDone: "Intention gelöscht. Der Rosenkranz wird neu gestartet.",
+      statusDeleteEntryFailed: "Intention konnte nicht gelöscht werden"
     },
     history: {
       title: "Historie",
@@ -1083,7 +1101,13 @@ i18n.fr = {
     summaryMissing: "Caractéristique de résumé des intentions manquante",
     entryMissing: "Caractéristique d'entrée des intentions manquante",
     editEntry: "Modifier",
-    collapseEdit: "Réduire"
+    collapseEdit: "Réduire",
+    deleteEntry: "Supprimer",
+    deleteEntryLabel: (title) => `Supprimer ${title}`,
+    confirmDeleteEntry: (title) => `Supprimer « ${title} » du rosaire ? Le rosaire redémarrera.`,
+    statusDeletingEntry: "Suppression de l’intention…",
+    statusDeleteEntryDone: "Intention supprimée. Le rosaire redémarre.",
+    statusDeleteEntryFailed: "Échec de la suppression de l’intention"
   },
   history: {
     ...enBase.history,
@@ -1370,7 +1394,13 @@ i18n.es = {
     summaryMissing: "Falta la característica de resumen de intenciones",
     entryMissing: "Falta la característica de entrada de intenciones",
     editEntry: "Editar",
-    collapseEdit: "Colapsar"
+    collapseEdit: "Colapsar",
+    deleteEntry: "Eliminar",
+    deleteEntryLabel: (title) => `Eliminar ${title}`,
+    confirmDeleteEntry: (title) => `¿Eliminar «${title}» del rosario? El rosario se reiniciará.`,
+    statusDeletingEntry: "Eliminando intención…",
+    statusDeleteEntryDone: "Intención eliminada. El rosario se está reiniciando.",
+    statusDeleteEntryFailed: "Error al eliminar la intención"
   },
   history: {
     ...enBase.history,
@@ -1657,7 +1687,13 @@ i18n.pt = {
     summaryMissing: "Característica de resumo de intenções ausente",
     entryMissing: "Característica de entrada de intenções ausente",
     editEntry: "Editar",
-    collapseEdit: "Recolher"
+    collapseEdit: "Recolher",
+    deleteEntry: "Excluir",
+    deleteEntryLabel: (title) => `Excluir ${title}`,
+    confirmDeleteEntry: (title) => `Excluir “${title}” do rosário? O rosário será reiniciado.`,
+    statusDeletingEntry: "Excluindo intenção…",
+    statusDeleteEntryDone: "Intenção excluída. O rosário está reiniciando.",
+    statusDeleteEntryFailed: "Falha ao excluir a intenção"
   },
   history: {
     ...enBase.history,

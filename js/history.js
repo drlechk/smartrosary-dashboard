@@ -216,7 +216,8 @@ const shades = {
   glorious: ['#66ff66', '#33e633', '#00cc00', '#00a300', '#007a00'],
   luminous: ['#ffe680', '#ffdb4d', '#ffcc00', '#e6b800', '#cc9a00'],
   chaplet: '#8B4513',
-  peace: '#ffffff'
+  peace: '#ffffff',
+  peaceBorder: '#808080'
 };
 const PK_NAME = ['NONE', 'JOYFUL', 'LUMINOUS', 'SORROWFUL', 'GLORIOUS', 'DIVINE_MERCY', 'PEACE'];
 const PK_NAME_INTL = {
@@ -1045,6 +1046,7 @@ function buildDatasetsFixed(mode) {
     }
 
     const base = colorFor(pk, part);
+    const isPeace = pk === 6;
     const stripe = (window.pattern && window.pattern.draw)
       ? window.pattern.draw('diagonal', base, '#2e2e2e', 6)
       : base;
@@ -1054,7 +1056,9 @@ function buildDatasetsFixed(mode) {
       label: isIntent ? `${label} (${legendIntentLabel})` : label,
       data,
       backgroundColor: isIntent ? stripe : base,
-      borderWidth: 0,
+      borderColor: isPeace ? shades.peaceBorder : 'transparent',
+      borderWidth: isPeace ? 1 : 0,
+      borderSkipped: isPeace ? false : 'start',
       stack: 'all',
       meta: { pk, part, isIntent, baseColor: base }
     });

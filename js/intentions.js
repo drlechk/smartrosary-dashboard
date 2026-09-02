@@ -14,6 +14,14 @@ const OP_SET_PREF = 0x50;
 const TYPE_BOOL = 0x01;
 const TYPE_U8 = 0x11;
 const TYPE_U32 = 0x14;
+const TYPE_I32 = 0x21;
+
+const INTENTIONS_WRITE_BEGIN = 0x80;
+const INTENTIONS_FIELD_BEGIN = 0x81;
+const INTENTIONS_FIELD_CHUNK = 0x82;
+const INTENTIONS_COMMIT = 0x83;
+const INTENTIONS_FIELD_TITLE = 0;
+const INTENTIONS_FIELD_DESC = 1;
 
 const DEFAULT_SET_LABELS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet'];
 
@@ -107,6 +115,11 @@ function u8(val) {
   return new Uint8Array([v]);
 }
 
+function le16(val) {
+  const v = Number(val) & 0xffff;
+  return new Uint8Array([v & 0xff, (v >> 8) & 0xff]);
+}
+
 function safeJsonParse(text) {
   if (!text) return { present: false };
   const cleaned = text.replace(/\u0000/g, '').trim();
@@ -163,6 +176,11 @@ export function initIntentions({ client, setStatus }) {
     if (deleteBtn) deleteBtn.disabled = state.busy || !state.available;
     if (eraseBtn) eraseBtn.disabled = state.busy || !state.available;
     if (autoToggle) autoToggle.disabled = state.busy || !hasEntries || !state.available;
+    if (tbody) {
+      tbody.querySelectorAll('button, input, select').forEach((control) => {
+        control.disabled = state.busy || !state.available;
+      });
+    }
   }
 
   function setBusy(flag) {
@@ -262,6 +280,7 @@ export function initIntentions({ client, setStatus }) {
         updateToggleLabel();
       });
       indexWrap.appendChild(toggleBtn);
+
       tdIndex.appendChild(indexWrap);
       tr.appendChild(tdIndex);
 
@@ -278,6 +297,18 @@ export function initIntentions({ client, setStatus }) {
       titleSpan.textContent = titleText;
       titleSpan.title = titleText;
       titleWrap.appendChild(titleSpan);
+
+      const entryDeleteBtn = document.createElement('button');
+      entryDeleteBtn.type = 'button';
+      entryDeleteBtn.className = 'intentions-entry-delete';
+      entryDeleteBtn.textContent = strings.deleteEntry || 'Delete';
+      entryDeleteBtn.setAttribute('aria-label', strings.deleteEntryLabel
+        ? strings.deleteEntryLabel(titleText)
+        : `Delete ${titleText}`);
+      entryDeleteBtn.addEventListener('click', async () => {
+        await deleteEntry(entry);
+      });
+      indexWrap.appendChild(entryDeleteBtn);
 
       const rawDesc = (entry.desc || '').trim();
       let descRow = null;
@@ -611,6 +642,164 @@ export function initIntentions({ client, setStatus }) {
     const payload = packKV(OP_SET_PREF, type, key, valueBytes);
     await writeValuePaced(client.chCtrl, payload);
     await client.waitReady();
+  }
+
+  async function writeIntentionRecord(payload) {
+    if (!client.chIntentEntry) throw new Error(IL().entryMissing);
+    await writeValuePaced(client.chIntentEntry, payload);
+    await client.waitReady(8000);
+  }
+
+  async function writeIntentionField(index, field, value) {
+    const bytes = enc.encode(String(value ?? ''));
+    const begin = new Uint8Array(8);
+    begin[0] = INTENTIONS_FIELD_BEGIN;
+    begin.set(le16(index), 1);
+    begin[3] = field & 0xff;
+    begin.set(le32(bytes.length), 4);
+    await writeIntentionRecord(begin);
+
+    const chunkSize = isAndroidChrome ? 150 : 240;
+    let offset = 0;
+    while (offset < bytes.length) {
+      const len = Math.min(chunkSize, bytes.length - offset);
+      const packet = new Uint8Array(6 + len);
+      packet[0] = INTENTIONS_FIELD_CHUNK;
+      packet.set(le16(index), 1);
+      packet[3] = field & 0xff;
+      packet.set(le16(offset), 4);
+      packet.set(bytes.slice(offset, offset + len), 6);
+      await writeIntentionRecord(packet);
+      offset += len;
+    }
+  }
+
+  async function replaceIntentionRecords(entries, onProgress = () => { }) {
+    const count = Math.min(entries.length, ROW_LIMIT);
+    const begin = new Uint8Array(3);
+    begin[0] = INTENTIONS_WRITE_BEGIN;
+    begin.set(le16(count), 1);
+    await writeIntentionRecord(begin);
+
+    const fieldCount = Math.max(1, count * 2);
+    let completedFields = 0;
+    for (let index = 0; index < count; index++) {
+      await writeIntentionField(index, INTENTIONS_FIELD_TITLE, entries[index].title);
+      completedFields += 1;
+      onProgress(completedFields / fieldCount);
+      await writeIntentionField(index, INTENTIONS_FIELD_DESC, entries[index].desc);
+      completedFields += 1;
+      onProgress(completedFields / fieldCount);
+    }
+
+    await writeIntentionRecord(Uint8Array.of(INTENTIONS_COMMIT));
+    onProgress(1);
+  }
+
+  function snapshotEntries() {
+    return state.entries.map((entry, index) => ({
+      index,
+      title: entry.title || '',
+      desc: entry.desc || '',
+      start: entry.controls?.dateInput
+        ? dateInputToEpoch(entry.controls.dateInput.value)
+        : (entry.start || 0),
+      set: entry.controls?.setSelect
+        ? (Number(entry.controls.setSelect.value) || 0)
+        : (entry.set || 0),
+      part: entry.controls?.partSelect
+        ? (Number(entry.controls.partSelect.value) || 0)
+        : (entry.part || 0),
+      controls: null,
+      editing: false,
+    }));
+  }
+
+  async function deleteEntry(targetEntry) {
+    if (!state.available || state.busy) return;
+    const targetIndex = state.entries.indexOf(targetEntry);
+    if (targetIndex < 0) return;
+
+    const strings = IL();
+    const title = targetEntry.title || strings.fallbackTitle(targetIndex + 1);
+    const confirmMessage = strings.confirmDeleteEntry
+      ? strings.confirmDeleteEntry(title)
+      : `Delete “${title}” from the rosary? The rosary will restart.`;
+    if (!confirm(confirmMessage)) return;
+
+    const entries = snapshotEntries();
+    const remaining = entries
+      .filter((_, index) => index !== targetIndex)
+      .map((entry, index) => ({ ...entry, index }));
+    const selected = Math.max(0, Number(state.summary?.selected) || 0);
+    const nextSelected = remaining.length
+      ? Math.min(targetIndex < selected ? selected - 1 : selected, remaining.length - 1)
+      : 0;
+    const nextAuto = remaining.length > 0 && !!autoToggle?.checked;
+    const progressLabel = strings.statusDeletingEntry || 'Deleting intention…';
+    const useStandaloneProgress = !progAggregateActive();
+    let standaloneProgressActive = false;
+    const updateProgress = (pct) => {
+      if (!standaloneProgressActive) return;
+      try { globalProgressSet(Math.max(0, Math.min(100, pct)), progressLabel); } catch { }
+    };
+
+    setBusy(true);
+    setStatus(() => IL().statusDeletingEntry || 'Deleting intention…');
+    try {
+      if (useStandaloneProgress) {
+        globalProgressStart(progressLabel, 100);
+        standaloneProgressActive = true;
+        updateProgress(5);
+      }
+
+      for (let index = 0; index < remaining.length; index++) {
+        const entry = remaining[index];
+        await writePref(`i${pad2(index)}s`, TYPE_U32, le32(entry.start >>> 0));
+        await writePref(`i${pad2(index)}m`, TYPE_U8, u8(entry.set));
+        await writePref(`i${pad2(index)}p`, TYPE_U8, u8(entry.part));
+        updateProgress(5 + Math.round(((index + 1) / Math.max(1, remaining.length)) * 30));
+      }
+      await writePref('i-pos', TYPE_I32, le32(nextSelected));
+      await writePref('i-cnt', TYPE_U8, u8(remaining.length));
+      await writePref('i-auto', TYPE_BOOL, u8(nextAuto ? 1 : 0));
+      updateProgress(40);
+
+      await replaceIntentionRecords(remaining, (fraction) => {
+        updateProgress(40 + Math.round(fraction * 60));
+      });
+
+      state.entries = remaining;
+      state.summary = {
+        ...(state.summary || {}),
+        present: remaining.length > 0,
+        count: remaining.length,
+        selected: nextSelected,
+        auto: nextAuto,
+        names: remaining.map((entry) => entry.title).join('\n'),
+        entries: remaining.map((entry) => `${entry.start}|${entry.set}|${entry.part}`).join(','),
+      };
+      if (autoToggle) autoToggle.checked = nextAuto;
+      renderTable();
+      clearDirty();
+      setStatus(() => IL().statusDeleteEntryDone || 'Intention deleted. The rosary is restarting.');
+      updateProgress(100);
+      log('deleteEntry: completed', { removedIndex: targetIndex, remaining: remaining.length });
+    } catch (err) {
+      console.error(err);
+      log('deleteEntry: error', err?.message || err);
+      const errMsg = err?.message || String(err);
+      setStatus(() => {
+        const s = IL();
+        const base = s.statusDeleteEntryFailed || s.statusDeleteFailed || 'Intention delete failed';
+        return `${base}: ${errMsg}`;
+      });
+    } finally {
+      setBusy(false);
+      if (standaloneProgressActive) {
+        try { globalProgressDone(450); } catch { }
+      }
+    }
   }
 
   async function save({ ignoreBusy = false } = {}) {
