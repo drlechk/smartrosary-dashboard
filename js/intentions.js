@@ -4,6 +4,7 @@ import { getLang } from './ui.js';
 import { buildIntentionsBin, crc32Bytes } from './intentions-nvs.js';
 import { UUID } from './ble.js';
 import { makeLogger } from './debug-log.js';
+import { readFullIntentionEntry } from './intentions-entry-reader.js';
 
 const log = (...args) => {
   try { console.log('[intentions]', ...args); } catch { }
@@ -484,12 +485,13 @@ export function initIntentions({ client, setStatus }) {
   async function readEntry(index) {
     if (!client.chIntentEntry) throw new Error(IL().entryMissing);
     log('readEntry: request', index);
-    const buf = new Uint8Array([index & 0xff, (index >> 8) & 0xff]);
-    await writeValuePaced(client.chIntentEntry, buf);
-    await client.waitReady();
-    const value = await client.chIntentEntry.readValue();
-    const text = dec.decode(toUint8(value));
-    const parsed = safeJsonParse(text);
+    const parsed = await readFullIntentionEntry({
+      index,
+      writeRequest: (payload) => writeValuePaced(client.chIntentEntry, payload),
+      waitReady: () => client.waitReady(),
+      readValue: () => client.chIntentEntry.readValue(),
+      pause: sleep,
+    });
     log('readEntry: response', { index, parsed });
     return parsed;
   }

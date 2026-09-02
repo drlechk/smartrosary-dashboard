@@ -10,6 +10,7 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 - `presets/` - bundled wallpaper preset images used by the dashboard UI.
 - `test-progress.mjs` - a small Node.js smoke test for global progress helpers.
 - `test-statistics.mjs` - compatibility tests for statistics and hardware-dependent settings.
+- `test-intentions-entry-reader.mjs` - regression tests for complete paginated intention text reads.
 
 ## Local development
 
@@ -30,6 +31,7 @@ For the existing progress helper smoke test:
 ```sh
 node test-progress.mjs
 node test-statistics.mjs
+node test-intentions-entry-reader.mjs
 ```
 
 For device workflows, validate manually with compatible SmartRosary firmware and a browser that supports Web Bluetooth.
