@@ -41,7 +41,7 @@ export function initCharts() {
     barWindow = new Chart(ctxBar, {
       type: 'bar',
       data: {
-        labels: ['Bead','Decade','Rosary','Chaplet','Rosary of Peace'],
+        labels: ['Bead','Decade','Rosary','Chaplet','Chaplet of Peace'],
         datasets: [{ label:'Avg (s)', data:[0,0,0,0,0], backgroundColor:['#66b2ff','#66b2ff','#66b2ff','#8b5a2b','#ffffff'] }]
       },
       options: {
@@ -60,7 +60,7 @@ export function initCharts() {
   donutSets = new Chart(ctxDonut, {
     type: 'doughnut',
     data: {
-      labels: ['None','Joyful','Sorrowful','Glorious','Luminous','Chaplet','Rosary of Peace'],
+      labels: ['None','Joyful','Sorrowful','Glorious','Luminous','Chaplet','Chaplet of Peace'],
       datasets: [{
         data: [0,0,0,0,0,0,0],
         backgroundColor:['#808080','#3399ff','#cc0000','#00cc00','#ffcc00','#8B4513','#ffffff'],

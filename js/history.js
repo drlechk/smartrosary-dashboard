@@ -29,7 +29,7 @@ const dom = {
   bucketLabel: $('histBucketLabel'),
 };
 
-const FALLBACK_LEGEND_SETS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet', 'Rosary of Peace'];
+const FALLBACK_LEGEND_SETS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet', 'Chaplet of Peace'];
 const FALLBACK_LEGEND_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 let legendSets = [...FALLBACK_LEGEND_SETS];
@@ -220,12 +220,12 @@ const shades = {
 };
 const PK_NAME = ['NONE', 'JOYFUL', 'LUMINOUS', 'SORROWFUL', 'GLORIOUS', 'DIVINE_MERCY', 'PEACE'];
 const PK_NAME_INTL = {
-  en: ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet', 'Rosary of Peace'],
-  pl: ['Brak', 'Radosne', 'Tajemnice Światła', 'Bolesne', 'Chwalebne', 'Koronka', 'Różaniec Pokoju'],
-  de: ['Keins', 'Freudenreicher', 'Lichtreicher', 'Schmerzhafter', 'Glorreicher', 'Korone', 'Rosenkranz des Friedens'],
-  fr: ['Aucun', 'Joyeux', 'Lumineux', 'Douloureux', 'Glorieux', 'Chapelet', 'Rosaire de la Paix'],
-  es: ['Ninguno', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Coronilla', 'Rosario de la Paz'],
-  pt: ['Nenhum', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Terço', 'Rosário da Paz']
+  en: ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet', 'Chaplet of Peace'],
+  pl: ['Brak', 'Radosne', 'Tajemnice Światła', 'Bolesne', 'Chwalebne', 'Koronka', 'Koronka Pokoju'],
+  de: ['Keins', 'Freudenreicher', 'Lichtreicher', 'Schmerzhafter', 'Glorreicher', 'Korone', 'Friedenskorone'],
+  fr: ['Aucun', 'Joyeux', 'Lumineux', 'Douloureux', 'Glorieux', 'Chapelet', 'Chapelet de la Paix'],
+  es: ['Ninguno', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Coronilla', 'Coronilla de la Paz'],
+  pt: ['Nenhum', 'Gozosos', 'Luminosos', 'Dolorosos', 'Gloriosos', 'Terço', 'Terço da Paz']
 };
 
 let gRows = [];
