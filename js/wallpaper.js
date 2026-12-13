@@ -190,7 +190,6 @@ const ui = {
   savePngBtn: $('wpSavePngBtn'),
 
   fullMsg:       $('wpFullMsg'),       // 🚫 5/5 banner
-  presetSelect:  $('wpPresetSelect'),  // optional dropdown
 };
 
 
@@ -627,17 +626,26 @@ async function _initCanvas() {
     workCtx.restore();
   } catch {}
 
-  window.addEventListener('resize', () => {
+  // A section change can reveal the canvas without resizing the window.
+  const redraw = () => {
+    if (!ui.canvas.clientWidth || !ui.canvas.clientHeight) return;
     _resizeViewCanvas();
     _blit();
-  });
+  };
+  new ResizeObserver(redraw).observe(ui.canvas);
+  window.addEventListener('resize', redraw);
 }
 
 function _resizeViewCanvas() {
   if (!ui.canvas) return;
   const dpr = window.devicePixelRatio || 1;
-  const cssW = ui.canvas.clientWidth || ui.canvas.width;
-  const cssH = ui.canvas.clientHeight || ui.canvas.height;
+  const cssW = ui.canvas.clientWidth;
+  const cssH = ui.canvas.clientHeight;
+  // The backing store is already scaled by DPR. Never scale it again while hidden.
+  if (!cssW || !cssH) {
+    viewCtx ??= ui.canvas.getContext('2d', { alpha:false });
+    return;
+  }
   ui.canvas.width  = Math.round(cssW * dpr);
   ui.canvas.height = Math.round(cssH * dpr);
   viewCtx = ui.canvas.getContext('2d', { alpha:false });

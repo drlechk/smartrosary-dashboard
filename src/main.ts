@@ -1,3 +1,4 @@
+import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
 
 const menu = {
@@ -11,27 +12,67 @@ const menu = {
   la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Moderamen','Optiones']
 } satisfies Record<Locale, [string,string,string,string,string,string,string]>;
 
+const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
+type Section = typeof sections[number];
+
 function navigation() {
-  const targets = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'];
+  const wrapper = document.querySelector('.wrap');
+  if (!wrapper) return;
+  const cards = wrapper.querySelectorAll<HTMLElement>('.grid > [data-section]');
   const nav = document.createElement('nav');
   nav.className = 'sr-tabs';
-  const links = targets.map(id => {
+  const links = sections.map(id => {
     const link = document.createElement('a');
     link.href = '#' + id;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      showSection(id);
+      window.scrollTo(0, 0);
+    });
     nav.append(link);
     return link;
   });
-  const mark = () => links.forEach(link => {
-    if (link.hash === (location.hash || '#overviewTitle')) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
+
+  function showSection(active: Section) {
+    // Keep device-managed visibility (e.g. paired apps) independent of navigation.
+    cards.forEach(card => card.classList.toggle('sr-inactive', card.dataset.section !== active));
+    links.forEach((link, index) => {
+      if (sections[index] === active) {
+        link.setAttribute('aria-current', 'page');
+        const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+        nav.scrollLeft = Math.max(0, left);
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function fromLocation() {
+    // Keep existing bookmarks to individual cards and controls working.
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest<HTMLElement>('[data-section]')?.dataset.section;
+    showSection(sections.find(id => id === section) ?? sections[0]);
+  }
+
+  const bar = document.querySelector<HTMLElement>(".sr-bar");
+  const tools = bar?.querySelector<HTMLElement>(".header-controls");
+  if (!bar || !tools) return;
+  mobileMenu(nav,tools);
+  bar.after(nav);
+  const narrow = matchMedia("(max-width:930px)");
+  function placeMenu() { if (narrow.matches) tools!.after(nav); else bar!.after(nav); }
+  narrow.addEventListener("change", placeMenu);
+  placeMenu();
+  translated(lang => {
+    links.forEach((link, i) => { link.textContent = menu[lang][i] ?? ''; });
+    fromLocation();
   });
-  translated(lang => links.forEach((link,i) => { link.textContent = menu[lang][i] ?? ''; }));
-  document.querySelector('.wrap')?.before(nav);
-  addEventListener('hashchange', mark);
-  mark();
-  const bar = document.querySelector('.toolbar-wrap');
+  addEventListener('popstate', fromLocation);
+  addEventListener('hashchange', fromLocation);
   if (bar) new ResizeObserver(() => {
-    document.documentElement.style.scrollPaddingTop = (bar.clientHeight + 20) + 'px';
+    document.documentElement.style.setProperty('--toolbar-height', bar.clientHeight + 'px');
   }).observe(bar);
 }
-addEventListener('DOMContentLoaded', () => { enableTheme(); navigation(); });
+addEventListener('DOMContentLoaded', () => { enableTheme(); labelActions(); navigation(); });

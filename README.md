@@ -2,6 +2,10 @@
 
 Browser-based dashboard for connecting to a SmartRosary device over Web Bluetooth, inspecting device state, managing settings, and linking into update flows.
 
+[Open website](https://drlechk.github.io/smartrosary-dashboard/)
+
+Open one section at a time using the navigation or mobile menu. The pinned header keeps Bluetooth, refresh and disconnect available. The thin lower edge shows transfer progress. Section URLs support bookmarks and browser history.
+
 ## What is in this repository
 
 - `index.html` - the static dashboard shell.

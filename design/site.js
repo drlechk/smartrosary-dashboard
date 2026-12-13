@@ -71,6 +71,50 @@
     });
   }
 
+  // src/mobile-menu.ts
+  function mobileMenu(nav, tools) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sr-burger";
+    button.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>';
+    nav.id = "sr-navigation";
+    nav.classList.add("sr-menu");
+    button.setAttribute("aria-controls", nav.id);
+    tools.append(button);
+    function toggle(open) {
+      button.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("sr-open", open);
+    }
+    toggle(false);
+    translated((lang) => {
+      button.setAttribute("aria-label", lang === "de" ? "Men\xFC" : lang === "es" ? "Men\xFA" : "Menu");
+    });
+    button.addEventListener("click", () => toggle(!nav.classList.contains("sr-open")));
+    document.addEventListener("click", (e) => {
+      if (!(e.target instanceof Element) || button.contains(e.target)) return;
+      if (nav.contains(e.target) && e.target.closest("a")) button.focus({ preventScroll: true });
+      toggle(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("sr-open")) {
+        toggle(false);
+        button.focus();
+      }
+    });
+    document.addEventListener("focusin", (e) => {
+      if (e.target instanceof Element && !nav.contains(e.target) && !button.contains(e.target)) toggle(false);
+    });
+  }
+  function labelActions() {
+    document.querySelectorAll(".toolbar-top button").forEach((button) => {
+      const label = () => {
+        button.title = button.textContent?.trim() ?? "";
+      };
+      new MutationObserver(label).observe(button, { childList: true, subtree: true, characterData: true });
+      label();
+    });
+  }
+
   // src/main.ts
   var menu = {
     pl: ["Przegl\u0105d", "Historia", "Statystyki", "Intencje", "Tapeta", "Sterowanie", "Ustawienia"],
@@ -82,33 +126,70 @@
     it: ["Panoramica", "Cronologia", "Statistiche", "Intenzioni", "Sfondo", "Telecomando", "Impostazioni"],
     la: ["Conspectus", "Historia", "Numeri", "Intentiones", "Imago", "Moderamen", "Optiones"]
   };
+  var sections = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "rcTitle", "settingsTitle"];
   function navigation() {
-    const targets = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "rcTitle", "settingsTitle"];
+    const wrapper = document.querySelector(".wrap");
+    if (!wrapper) return;
+    const cards = wrapper.querySelectorAll(".grid > [data-section]");
     const nav = document.createElement("nav");
     nav.className = "sr-tabs";
-    const links = targets.map((id) => {
+    const links = sections.map((id) => {
       const link = document.createElement("a");
       link.href = "#" + id;
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+        showSection(id);
+        window.scrollTo(0, 0);
+      });
       nav.append(link);
       return link;
     });
-    const mark = () => links.forEach((link) => {
-      if (link.hash === (location.hash || "#overviewTitle")) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+    function showSection(active) {
+      cards.forEach((card) => card.classList.toggle("sr-inactive", card.dataset.section !== active));
+      links.forEach((link, index) => {
+        if (sections[index] === active) {
+          link.setAttribute("aria-current", "page");
+          const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+          nav.scrollLeft = Math.max(0, left);
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+    function fromLocation() {
+      const target = document.getElementById(location.hash.slice(1));
+      const section = target?.closest("[data-section]")?.dataset.section;
+      showSection(sections.find((id) => id === section) ?? sections[0]);
+    }
+    const bar = document.querySelector(".sr-bar");
+    const tools = bar?.querySelector(".header-controls");
+    if (!bar || !tools) return;
+    mobileMenu(nav, tools);
+    bar.after(nav);
+    const narrow = matchMedia("(max-width:930px)");
+    function placeMenu() {
+      if (narrow.matches) tools.after(nav);
+      else bar.after(nav);
+    }
+    narrow.addEventListener("change", placeMenu);
+    placeMenu();
+    translated((lang) => {
+      links.forEach((link, i) => {
+        link.textContent = menu[lang][i] ?? "";
+      });
+      fromLocation();
     });
-    translated((lang) => links.forEach((link, i) => {
-      link.textContent = menu[lang][i] ?? "";
-    }));
-    document.querySelector(".wrap")?.before(nav);
-    addEventListener("hashchange", mark);
-    mark();
-    const bar = document.querySelector(".toolbar-wrap");
+    addEventListener("popstate", fromLocation);
+    addEventListener("hashchange", fromLocation);
     if (bar) new ResizeObserver(() => {
-      document.documentElement.style.scrollPaddingTop = bar.clientHeight + 20 + "px";
+      document.documentElement.style.setProperty("--toolbar-height", bar.clientHeight + "px");
     }).observe(bar);
   }
   addEventListener("DOMContentLoaded", () => {
     enableTheme();
+    labelActions();
     navigation();
   });
 })();
