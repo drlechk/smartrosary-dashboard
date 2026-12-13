@@ -405,16 +405,6 @@ function formatDeviceTime(epoch) {
   }
 }
 
-function batteryIcon(percent, charging) {
-  if (charging) return '<span class="status-icon charging" aria-label="Charging">bolt</span>';
-  if (percent == null) return '<span class="status-icon" aria-hidden="true">battery_unknown</span>';
-  if (percent <= 10) return '<span class="status-icon" aria-hidden="true">battery_alert</span>';
-  if (percent <= 25) return '<span class="status-icon" aria-hidden="true">battery_1_bar</span>';
-  if (percent <= 50) return '<span class="status-icon" aria-hidden="true">battery_3_bar</span>';
-  if (percent <= 75) return '<span class="status-icon" aria-hidden="true">battery_5_bar</span>';
-  return '<span class="status-icon" aria-hidden="true">battery_full</span>';
-}
-
 export function updateConnectionMetrics({ status = null, rssi = null } = {}) {
   if (status) lastDeviceStatus = { ...(lastDeviceStatus || {}), ...status };
   const statusRssi = status ? firstNumber(status.rssi, status.bleRssi) : null;
@@ -437,17 +427,11 @@ function renderDeviceStatus() {
   const charging = truthyStatus(status.charging) || truthyStatus(status.powered) || truthyStatus(status.externalPower) ||
     truthyStatus(stats.charging) || truthyStatus(stats.powered) || truthyStatus(stats.externalPower);
   const hasBattery = percent != null;
-  const hasTime = firstNumber(status.rtc, stats.rtc) != null && firstNumber(status.rtc, stats.rtc) > 0;
-  const hasRssi = lastRssi != null;
-  const statusEl = document.querySelector('.overview-status');
-  if (statusEl) statusEl.hidden = !(hasBattery || hasTime || hasRssi);
-
-  const batteryEl = $('valBattery');
-  if (batteryEl) {
-    batteryEl.innerHTML = !hasBattery
-      ? '—'
-      : `${batteryIcon(percent, charging)}${Math.max(0, Math.min(100, Math.round(percent)))}%`;
-  }
+  const value = hasBattery ? Math.max(0, Math.min(100, Math.round(percent))) : 0;
+  const battery = $('valBattery');
+  if (battery) battery.textContent = hasBattery ? `${value}%` : '—';
+  $('batteryLevel')?.setAttribute('width', String(value * 0.15));
+  document.querySelector('.overview-status')?.classList.toggle('is-charging',charging);
 
   const timeEl = $('valDeviceTime');
   if (timeEl) timeEl.textContent = formatDeviceTime(status.rtc ?? stats.rtc);

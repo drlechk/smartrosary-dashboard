@@ -79,9 +79,6 @@ html[data-site] .wrap{width:min(1180px,94%);padding:0;margin:0 auto 32px}
 html[data-site] .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 html[data-site] .grid>.card{padding:24px}
 
-html[data-site] .card .overview-card-head{background:var(--sr-sky) center/cover;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-radius:15px;padding:24px;min-height:92px;margin-bottom:18px}
-html[data-site] .card #overviewTitle{font:normal 36px/1.1 Baskerville,Georgia,serif;margin:0}
-html[data-site] .card .overview-status{color:var(--sr-ink);font-size:16px;background:var(--sr-card);padding:9px;border-radius:12px}
 html[data-site] .card:first-child>.kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px}
 html[data-site] .card .kpi{padding:16px 10px;border-radius:14px;min-width:0;display:flex;flex-direction:column-reverse;align-items:center;text-align:center}
 html[data-site] .card .kpi .value{font-size:clamp(21px,2vw,29px);color:var(--sr-blue);font-weight:800}
@@ -99,12 +96,10 @@ html[data-site] #lvgl_canvas{max-width:100%;height:auto;aspect-ratio:1}
  html[data-site] .card:first-child>.kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px}
  html[data-site] .card:first-child>.kpis .kpi{grid-column:span 2}
  html[data-site] .card:first-child>.kpis .kpi:nth-child(n+4){grid-column:span 3}
- html[data-site] .card .overview-card-head{padding:18px 14px}
  html[data-site] .toolbar-top{gap:6px}
  html[data-site] .toolbar-top button{font-size:13px;padding:8px}
  html[data-site] .card .kpi{padding:12px 4px}
  html[data-site] .card .kpi .label{font-size:12px}
- html[data-site] .card .overview-status{font-size:14px}
  html[data-site] .card .history-row{flex-wrap:wrap}
 }
 
@@ -123,8 +118,6 @@ html[data-site] #lvgl_canvas{max-width:100%;height:auto;aspect-ratio:1}
 }
 
 
-html[data-site] .card .overview-card-head{padding:10px 24px;justify-content:flex-start;column-gap:24px}
-html[data-site] .card .overview-status{margin-left:auto}
 html[data-site] .settings-list{grid-template-columns:minmax(0,1fr)}
 html[data-site] .settings-list .setting{flex-wrap:wrap;gap:12px;min-width:0;background:var(--sr-soft);border-color:var(--sr-line)}
 html[data-site] .settings-list .meta{flex:1 1 152px;min-width:0;overflow-wrap:anywhere}
@@ -132,9 +125,6 @@ html[data-site] .settings-list .setting .title{color:var(--sr-ink)}
 html[data-site] .setting>div{max-width:100%}
 html[data-site] .card .setting input[type=range]{min-width:0}
 @media(max-width:600px){
- html[data-site] .card .overview-card-head{flex-direction:column;gap:7px;padding:12px 6px}
- html[data-site] .card .overview-status{margin:0}
- html[data-site] .card #overviewTitle{font-size:30px}
 }
 
 /* Pinned controls and a two-pixel progress edge. */
@@ -388,23 +378,6 @@ html[data-site] body header .sr-burger, html[data-site] .sr-jump { display:none;
   html[data-site] body header nav.sr-menu a:is([aria-current],:hover,:focus) { color:var(--sr-blue); background:var(--sr-soft); }
 }
 
-html[data-site] .card .overview-status {
-  position:static; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
-  margin:0 0 16px; padding:9px 14px; background:var(--sr-soft);
-  border:1px solid var(--sr-line); border-radius:12px; font-variant-numeric:tabular-nums;
-}
-html[data-site] body .grid .card h3.sr-section-title {
-  width:100%; min-width:0; box-sizing:border-box; margin:0 0 18px;
-  padding:24px; min-height:112px; display:flex; align-items:center;
-  background:var(--sr-sky) center/cover; border-radius:15px;
-  font:normal 36px/1.1 Baskerville,Georgia,serif; color:var(--sr-ink); overflow-wrap:anywhere;
-}
-html[data-site] body .grid .card #partsTitle {margin-top:24px}
-@media(max-width:720px) {
-  html[data-site] body .grid .card h3.sr-section-title {font-size:30px; padding:16px; min-height:96px}
-  html[data-site] .card .overview-status {font-size:13px; gap:6px; padding-inline:5px}
-}
-
 html[data-site] body .deploy-info { opacity:1; color:var(--sr-muted); }
 html[data-site] body #wpCard.wp-muted { opacity:1; filter:none; }
 
@@ -501,3 +474,45 @@ html[data-site] body header.sr-mast #langSelect {margin:0; min-height:0; height:
 html[data-site] body header.sr-mast .toolbar-top {padding-block:0; margin:0}
 
 html[data-site] body header.sr-mast #connectBtn {min-height:42px}
+
+/* One shared banner keeps the live readings mounted across tab changes. */
+html[data-site] .wrap > .overview-card-head {
+  position:relative; background:var(--sr-sky) center/cover;
+  display:flex; flex-direction:row; align-items:center; justify-content:flex-start;
+  box-sizing:border-box; gap:24px; padding:10px 24px; margin:0 0 18px;
+  min-height:136px; border:1px solid var(--sr-line); border-radius:18px; box-shadow:var(--sr-shadow);
+}
+html[data-site] #sectionTitle {
+  font:normal 36px/1.1 Baskerville,Georgia,serif; color:var(--sr-ink);
+  margin:0; letter-spacing:-.025em; overflow-wrap:anywhere; max-width:60%;
+}
+html[data-site] .overview-card-head .overview-status {
+  position:absolute; top:12px; right:14px; display:flex; align-items:center;
+  gap:7px; padding:7px 12px; max-width:calc(100% - 28px); box-sizing:border-box;
+  background:var(--sr-card); color:var(--sr-ink); border:1px solid var(--sr-line);
+  border-radius:12px; font-size:13px; font-variant-numeric:tabular-nums;
+  flex-wrap:wrap; justify-content:flex-end; overflow-wrap:anywhere;
+}
+html[data-site] .overview-status-sep {color:var(--sr-muted)}
+html[data-site] .grid .card #partsTitle {margin-top:24px}
+@media(max-width:900px) {
+  html[data-site] .wrap > .overview-card-head {padding:44px 16px 14px; gap:16px; margin-bottom:14px}
+  html[data-site] #sectionTitle {font-size:30px}
+  html[data-site] .overview-card-head .overview-status {top:9px;right:10px;font-size:12px;gap:5px;padding:6px 9px}
+}
+@media(max-width:540px) {
+  html[data-site] .wrap > .overview-card-head {display:grid;grid-template-columns:1fr;justify-items:center;gap:10px;padding:12px 10px 18px}
+  html[data-site] .overview-card-head .overview-status {position:static; grid-row:1; justify-self:end; max-width:100%; font-size:11px}
+  html[data-site] #sectionTitle {text-align:center;max-width:100%;font-size:clamp(25px,7vw,30px)}
+}
+
+.sr-messages .sr-browser-hint {margin:8px 0 0; color:var(--sr-muted); font:500 14px/1.5 Manrope,system-ui,sans-serif}
+
+.overview-status .sr-reading {display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.overview-status svg {color:var(--sr-blue); flex:none}
+.overview-status:not(.is-charging) #batteryCharge, .overview-status.is-charging #batteryLevel {display:none}
+@media(max-width:390px) {
+  html[data-site] .overview-card-head .overview-status {font-size:10px; padding:6px; gap:4px}
+  .overview-status .sr-reading {gap:3px}
+  .overview-status svg {width:13px}
+}

@@ -125,3 +125,14 @@ test('device feedback follows the last content card outside the sticky header', 
   assert.ok(html.indexOf('id="status"') > feedback);
   assert.match(html.slice(feedback),/role="status"/);
 });
+
+test('one shared banner contains the device readings, subheadings stay plain', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  assert.equal(html.match(/class="overview-card-head"/g)?.length,1);
+  const banner = html.slice(html.indexOf('class="overview-card-head"'),html.indexOf('class="grid"'));
+  for (const id of ['sectionTitle','valBattery','valDeviceTime','valRssi']) {
+    assert.ok(banner.includes(`id="${id}"`));
+  }
+  assert.doesNotMatch(html,/sr-section-title/);
+  assert.match(html,/<h3 id="lblBackupRestore">/);
+});

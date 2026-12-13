@@ -1,3 +1,4 @@
+import './browser-hint';
 import './language-links';
 import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
@@ -13,12 +14,19 @@ const menu = {
   la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Moderamen','Optiones']
 } satisfies Record<Locale, [string,string,string,string,string,string,string]>;
 
+const readings: Partial<Record<Locale,string>> = {
+  de: 'Akku, Gerätezeit und Signalstärke', en: 'Battery, device time and signal strength',
+  pl: 'Bateria, czas urządzenia i siła sygnału', fr: 'Batterie, heure de l’appareil et puissance du signal',
+  es: 'Batería, hora del dispositivo e intensidad de la señal', pt: 'Bateria, hora do dispositivo e intensidade do sinal'
+};
+
 const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
 type Section = typeof sections[number];
 
 function navigation() {
   const wrapper = document.querySelector('.wrap');
   if (!wrapper) return;
+  const heading = document.getElementById('sectionTitle')!;
   const sectionItems = wrapper.querySelectorAll<HTMLElement>(
     '.grid > [data-section], .sr-messages > [data-section]'
   );
@@ -39,6 +47,7 @@ function navigation() {
   });
 
   function showSection(active: Section) {
+    heading.textContent = links[sections.indexOf(active)]!.textContent;
     // Keep device-managed visibility (e.g. paired apps) independent of navigation.
     sectionItems.forEach(item => item.classList.toggle('sr-inactive', item.dataset.section !== active));
     links.forEach((link, index) => {
@@ -69,6 +78,7 @@ function navigation() {
   narrow.addEventListener("change", placeMenu);
   placeMenu();
   translated(lang => {
+    document.querySelector('.overview-status')?.setAttribute('aria-label',readings[lang] ?? readings.en!);
     links.forEach((link, i) => { link.textContent = menu[lang][i] ?? ''; });
     fromLocation();
   });
