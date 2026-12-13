@@ -61,7 +61,31 @@ html[data-site] body :is(footer,.page-footer,.footer,.deploy-info){color:var(--s
 html[data-site] .sr-tabs{width:min(1180px,94%);margin:16px auto;display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--sr-line);padding:4px 0}
 html[data-site] .sr-tabs :is(a,button){min-height:44px;display:inline-flex;align-items:center;padding:0 15px;text-decoration:none;font-size:14px;font-weight:700;color:var(--sr-muted);cursor:pointer}
 html[data-site] .sr-tabs a:is(:hover,[aria-current]){background:var(--sr-soft);color:var(--sr-blue);border-radius:10px}
-html[data-site] .sr-sky{background:var(--sr-sky) center/100% 100% no-repeat;color:var(--sr-ink);border-radius:16px}
+/* Crop the 1600 × 520 landscape at the right edge, keeping the church in view. */
+html[data-site] .sr-sky {color:var(--sr-ink); border-radius:16px}
+html[data-site] :is(.sr-sky, .wrap > .overview-card-head) {
+  position:relative; isolation:isolate; overflow:clip; background:var(--sr-page);
+}
+html[data-site] :is(.sr-sky, .wrap > .overview-card-head)::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  aspect-ratio:1600 / 520; height:165%; right:0; top:-37%;
+  background:var(--sr-sky) center/cover no-repeat;
+  mask-image:linear-gradient(to right,transparent,#000 43%);
+}
+@media (max-width:900px) {
+  html[data-site] :is(.sr-sky, .wrap > .overview-card-head)::before {height:130%; top:-19%}
+}
+@media (max-width:740px) {
+  html[data-site] :is(.sr-sky, .wrap > .overview-card-head)::before {height:105%; top:-2%}
+}
+/* The stacked title sits below the emblem on narrow screens. */
+@media (max-width:540px) {
+  html[data-site] :is(.sr-sky, .wrap > .overview-card-head)::before {
+    height:171px; top:0;
+    mask-image:linear-gradient(#000 68%,transparent),linear-gradient(to right,transparent,#000 30%);
+    mask-composite:intersect;
+  }
+}
 html[data-site] :is(button,input,select,textarea){font-family:inherit}
 @media(max-width:760px){
   html[data-site] .sr-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
@@ -471,7 +495,6 @@ html[data-site] body header.sr-mast #connectBtn {min-height:42px}
 
 /* One shared banner keeps the live readings mounted across tab changes. */
 html[data-site] .wrap > .overview-card-head {
-  position:relative; background:var(--sr-sky) center/cover;
   display:flex; flex-direction:row; align-items:center; justify-content:flex-start;
   box-sizing:border-box; gap:24px; padding:10px 24px; margin:0 0 18px;
   min-height:136px; border:1px solid var(--sr-line); border-radius:18px; box-shadow:var(--sr-shadow);
