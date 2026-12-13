@@ -209,7 +209,7 @@ export function applyI18n() {
   setTxt('lblChaplets', L.chaplets);
   setTxt('lblPeaceRosaries', L.peaceRosaries);
 
-  setTxt('avgTitle', L.averages);
+  setTxt('averagesHeading', L.averages);
   setTxt('lblAvgBead', L.avgBead);
   setTxt('lblAvgDecade', L.avgDecade);
   setTxt('lblAvgRosary', L.avgRosary);
@@ -266,7 +266,7 @@ export function applyI18n() {
   setTxt('rcStatus', L.rcInactive);
 
   const IL = L.intentions || {};
-  setTxt('intentionsTitle', IL.title || 'Intentions Scheduler');
+  setTxt('schedulerHeading', IL.title || 'Intentions Scheduler');
   const intentionsIntro = $('intentionsIntro');
   if (intentionsIntro && IL.intro) intentionsIntro.textContent = IL.intro;
   const intentionsSaveBtn = $('intentionsSaveBtn');

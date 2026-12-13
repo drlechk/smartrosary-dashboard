@@ -176,3 +176,10 @@ test('intention usage follows the compact NVS layout, including UTF-8 and page b
   }
   assert.equal(measure(one('x'.repeat(20480))), null);
 });
+
+test('section links select a tab without scrolling past the dashboard banner', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  for (const section of ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle']) {
+    assert.ok(html.includes(`<span id="${section}" hidden></span>`), section);
+  }
+});

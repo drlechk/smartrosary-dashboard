@@ -219,6 +219,8 @@ html[data-site] { scroll-padding-top:calc(var(--toolbar-height,0px) + 14px); }
 html[data-site] .grid>.card.card-muted { opacity:1; filter:none; }
 html[data-site] .settings-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); }
 @media(max-width:930px){
+  /* On mobile the tabs move into the masthead and no longer separate the banner. */
+  html[data-site] .wrap {padding-top:24px}
   html[data-site] .sr-tabs { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:thin; }
   html[data-site] .sr-tabs a { flex:none; white-space:nowrap; padding:0 12px; }
 }
@@ -496,7 +498,7 @@ html[data-site] .overview-card-head .overview-status {
 html[data-site] .overview-status-sep {color:var(--sr-muted)}
 html[data-site] .grid .card #partsTitle {margin-top:24px}
 @media(max-width:900px) {
-  html[data-site] .wrap > .overview-card-head {padding:44px 16px 14px; gap:16px; margin-bottom:14px}
+  html[data-site] .wrap > .overview-card-head {padding:44px 16px 14px; gap:16px; margin-bottom:16px}
   html[data-site] #sectionTitle {font-size:30px}
   html[data-site] .overview-card-head .overview-status {top:9px;right:10px;font-size:12px;gap:5px;padding:6px 9px}
 }
