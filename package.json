@@ -1,0 +1,24 @@
+{
+  "name": "smartrosary-dashboard",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "compile": "tsc && node scripts/compile.mjs",
+    "build": "tsc && node scripts/compile.mjs --check && node scripts/build-web.mjs",
+    "test": "node --test scripts/web.test.mjs && node test-progress.mjs && node test-statistics.mjs && node test-intentions-entry-reader.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "chart.js": "4.4.9",
+    "jszip": "3.10.1",
+    "nosleep.js": "0.12.0",
+    "patternomaly": "1.3.2"
+  },
+  "type": "module"
+}

@@ -27,3 +27,8 @@ Temporary Items
 
 cert
 .vscode
+
+# Web build
+/node_modules/
+/dist/
+/.web-build-*/

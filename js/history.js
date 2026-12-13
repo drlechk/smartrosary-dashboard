@@ -1,3 +1,4 @@
+import { colorFor, shades } from '../design/history-colors.js';
 //import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone } from './utils.js';
 import { i18n } from './i18n.js';
 import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, platformFlags } from './utils.js';
@@ -209,16 +210,6 @@ export function setHistoryProgressReporter(fn) {
 const RETRY_MAX = 6;
 const RETRY_DELAY_MS = 90;
 
-const shades = {
-  none: ['#9e9e9e', '#8f8f8f', '#808080', '#717171', '#626262'],
-  joyful: ['#99ccff', '#66b2ff', '#3399ff', '#1a7fd6', '#0066cc'],
-  sorrowful: ['#ff6666', '#ff3333', '#cc0000', '#990000', '#730000'],
-  glorious: ['#66ff66', '#33e633', '#00cc00', '#00a300', '#007a00'],
-  luminous: ['#ffe680', '#ffdb4d', '#ffcc00', '#e6b800', '#cc9a00'],
-  chaplet: '#8B4513',
-  peace: '#ffffff',
-  peaceBorder: '#808080'
-};
 const PK_NAME = ['NONE', 'JOYFUL', 'LUMINOUS', 'SORROWFUL', 'GLORIOUS', 'DIVINE_MERCY', 'PEACE'];
 const PK_NAME_INTL = {
   en: ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet', 'Chaplet of Peace'],
@@ -975,18 +966,6 @@ function binIndexForDate(d, mode, periodStart) {
     return sameYear ? d.getUTCMonth() : -1;
   }
   return -1;
-}
-
-function colorFor(pk, part) {
-  if (pk === 6) return shades.peace;
-  if (pk === 5) return shades.chaplet;
-  const idx = Math.min(5, Math.max(1, part)) - 1;
-  if (pk === 0) return shades.none[idx];
-  if (pk === 1) return shades.joyful[idx];
-  if (pk === 2) return shades.luminous[idx];
-  if (pk === 3) return shades.sorrowful[idx];
-  if (pk === 4) return shades.glorious[idx];
-  return '#666';
 }
 
 function buildFirmwareHistoryStackOrder() {

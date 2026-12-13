@@ -67,6 +67,7 @@ function cacheSettings(patch) {
 export function getLang() { return lang; }
 export function setLang(v) {
   lang = v;
+  if (typeof document !== "undefined" && document.documentElement) document.documentElement.lang = lang;
   try { if (typeof window !== 'undefined') window.currentLang = v; } catch { }
   applyI18n();
 }
@@ -305,6 +306,10 @@ export function applyI18n() {
 }
 
 export function initThemeToggle() {
+  document.addEventListener('sr-theme', ({ detail }) => {
+    applyChartTheme(detail);
+    applyHistoryTheme(detail);
+  });
   const btn = $('themeToggle');
   if (!btn) return;
 

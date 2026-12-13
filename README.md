@@ -14,7 +14,7 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 ## Local development
 
-This is a static web app with no package install step documented.
+The source remains directly servable. Use the npm build below for a release.
 
 Web Bluetooth generally requires a secure context. For local testing, serve the repository over `localhost` rather than opening `index.html` directly:
 
@@ -42,6 +42,19 @@ For device workflows, validate manually with compatible SmartRosary firmware and
 - `smartrosary-web-installer` publishes firmware, language, intentions, wallpaper, and audio packages linked from update flows.
 - `smartrosary-language`, `smartrosary-intentions`, and `smartrosary-wallpaper` provide package and asset data used elsewhere in the ecosystem.
 
-## License
+## Web release
 
-This repository is licensed under the PolyForm Noncommercial License 1.0.0. See `LICENSE`.
+Use Node.js 22 or newer and npm.
+
+```sh
+npm ci
+npm run build
+npm test
+python3 -m http.server 8080 --directory dist
+```
+
+Edit the TypeScript in `src/` and run `npm run compile` to refresh the checked-in browser entry for direct source hosting. The build checks that it matches and stages only public assets in `dist/`. The workflow runs on main pushes, v-prefixed tags, published releases and manual dispatch. CI uploads the static web artifact. The existing hosting configuration remains independent of this workflow.
+
+## License and credits
+
+Credit **SmartRosary and its contributors**. Noncommercial forks and changes are permitted with attribution. See [LICENSE](LICENSE) and [third-party credits and dependencies](README-LICENSES.md).
