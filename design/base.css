@@ -402,3 +402,15 @@ html[data-site] .card .overview-status {
 
 html[data-site] body .deploy-info { opacity:1; color:var(--sr-muted); }
 html[data-site] body #wpCard.wp-muted { opacity:1; filter:none; }
+
+/* The selection dialog still carries legacy inline colours. */
+html[data-site] #selectionDialog {
+  background:var(--sr-card) !important; color:var(--sr-ink) !important;
+  border-color:var(--sr-line) !important; box-sizing:border-box;
+}
+#selectionDialog #dialogTitle { color:var(--sr-ink) !important; }
+#selectionDialog [id$="Desc"] { color:var(--sr-muted) !important; font-size:14px !important; }
+#selectionDialog #dialogCancelBtn { color:var(--sr-ink); border-color:var(--sr-line) !important; }
+#selectionDialog #dialogConfirmBtn { background:var(--sr-blue) !important; color:var(--sr-on) !important; }
+#selectionDialog form > div:last-child { flex-wrap:wrap; }
+#selectionDialog input { flex-shrink:0; }
