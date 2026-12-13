@@ -103,16 +103,8 @@ html[data-site] #lvgl_canvas{max-width:100%;height:auto;aspect-ratio:1}
  html[data-site] .card .history-row{flex-wrap:wrap}
 }
 
-.watch{width:100%;aspect-ratio:1;position:relative;isolation:isolate;border-radius:100%}
-.watch::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:conic-gradient(from 25deg,#479cda,#11528b 13%,#9ad6ff 20%,#368ace 28%,#064781 43%,#4fa5eb 59%,#247aca 70%,#acdfff 83%,#f2fcff 88%,#59afee 94%,#479cda);box-shadow:inset 1px 2px 3px #ffffffbe,inset -2px -3px 4px #002a62b0,0 3px 0 #024a88,0 5px 0 #23669b,0 8px 0 #095288,0 28px 40px -10px #092f6277,0 10px 12px -6px #00265080}
-.watch i{position:absolute;z-index:-2;bottom:98%;left:42.5%;width:15%;height:6.7%;border-radius:17% 17% 10% 10% / 28% 28% 12% 12%;background:linear-gradient(180deg,#fff 2%,transparent 22%,transparent 42%,#9fb0c44a 61%,#465670b3 85%),linear-gradient(90deg,#c7d1dc,#f9fbfe 12%,#fff 30%,#fff 69%,#edf0f4 86%,#b5c1d1);box-shadow:0 0 0 .75px #47638173,0 -1px 3px #29446319}
-.watch i::before{content:"";position:absolute;left:8%;width:84%;height:9%;top:3%;border-radius:100%;background:white}
-.watch>div{position:absolute;inset:3%;border-radius:50%;background:linear-gradient(138deg,#535e67,#080e15 22%,#000 60%,#182432 80%,#091014);box-shadow:0 1px 2px #cdefff,inset 1px 2px 2px #000;overflow:hidden}
-.watch img{position:absolute;inset:7%;width:86%;border-radius:100%}
-.watch>div:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff5,transparent 36%,transparent 65%,#fff1 77%,transparent);border-radius:100%;box-shadow:inset 2px 3px 4px #ffffff47,inset -2px -3px 1px #000a}
 .sr-mini{width:76px;position:relative;flex:none;margin:20px}
 .sr-mini .halo{width:152%;position:absolute;inset:-26%;color:var(--sr-gold);pointer-events:none}
-.sr-mini .watch::before{box-shadow:inset 0 1px 2px #ffffffbe,0 2px 0 #024a88,0 6px 12px #092f6277}
 @media(max-width:600px){
  .sr-mini{width:60px;margin:16px}
 }
@@ -528,4 +520,29 @@ html[data-site] .pill[data-storage] {
   html[data-site] .overview-card-head .overview-status {font-size:10px; padding:6px; gap:4px}
   .overview-status .sr-reading {gap:3px}
   .overview-status svg {width:13px}
+}
+
+.sr-marian {display:block; width:100%; aspect-ratio:1; filter:drop-shadow(0 6px 12px #08356222)}
+
+.sr-emblem {display:flex; align-items:center; gap:18px; flex:none}
+.sr-connected:not([hidden]) {
+  display:block; position:relative; border:6px solid #252831;
+  border-radius:17%; background:#111; box-shadow:0 4px 12px #06183245;
+}
+.sr-connected img {display:block; width:64px; height:auto; border-radius:12%}
+.sr-connected[data-view="landscape"] img {width:78px}
+.sr-connected::after {
+  content:""; position:absolute; right:-8px; top:19%; height:12%; width:3px;
+  background:#464953; border-radius:2px; box-shadow:0 38px #464953;
+}
+.sr-connected[data-view="landscape"]::after {
+  right:20%; top:-8px; height:3px; width:12%; box-shadow:-38px 0 #464953;
+}
+@media(max-width:740px) {
+  .sr-connected img {width:52px}
+  .sr-connected[data-view="landscape"] img {width:63px}
+}
+
+@media(min-width:901px) {
+  .overview-card-head:has(.sr-connected:not([hidden])) #sectionTitle {max-width:calc(100% - 500px)}
 }

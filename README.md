@@ -72,3 +72,7 @@ Edit the TypeScript in `src/` and run `npm run compile` to refresh the checked-i
 ## License and credits
 
 Credit **SmartRosary and its contributors**. Noncommercial forks and changes are permitted with attribution. See [LICENSE](LICENSE) and [third-party credits and dependencies](README-LICENSES.md).
+
+## Connected preview
+
+The Marian emblem identifies the project. During a Bluetooth session the firmware hardware ID selects an additional portrait or landscape Waveshare 1.8 preview. The image links to the matching device guide and is illustrative, not a live screen capture. Disconnecting clears the preview.

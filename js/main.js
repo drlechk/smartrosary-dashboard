@@ -1077,6 +1077,7 @@ function applySettingsPayload(textPayload, contextLabel) {
 function applyRemoteHardwareId(settings) {
   const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
   if (!hw) return;
+  if (deviceStorage) document.dispatchEvent(new CustomEvent('sr-hardware', { detail: hw }));
   deviceStorage?.setHardware(hw);
   remoteAPI.setHardwareId(hw);
 }

@@ -1,6 +1,28 @@
 // Generated from src/main.ts. Run npm run compile after editing.
 "use strict";
 (() => {
+  // src/device-preview.ts
+  var link = document.querySelector(".sr-connected");
+  var screen = link?.querySelector("img");
+  document.addEventListener("sr-hardware", (event) => {
+    if (!link || !screen) return;
+    const id = String(event.detail ?? "").trim().toLowerCase();
+    const view = /^esp32-s3-touch-amoled-1-8-(portrait|landscape)$/.exec(id)?.[1];
+    link.hidden = !view;
+    if (!view) {
+      delete link.dataset.view;
+      screen.removeAttribute("src");
+      link.href = "https://drlechk.github.io/smartrosary-howto/howto/guide.html";
+      return;
+    }
+    link.dataset.view = view;
+    screen.src = "design/rosary-" + view + ".webp";
+    const url = new URL(link.href);
+    url.searchParams.set("device", id);
+    url.searchParams.set("lang", document.documentElement.lang);
+    link.href = url.href;
+  });
+
   // src/theme.ts
   var modes = {
     en: ["Light mode", "Dark mode"],
@@ -195,28 +217,28 @@
     const nav = document.createElement("nav");
     nav.className = "sr-tabs";
     const links = sections.map((id) => {
-      const link = document.createElement("a");
-      link.href = "#" + id;
-      link.addEventListener("click", (event) => {
+      const link2 = document.createElement("a");
+      link2.href = "#" + id;
+      link2.addEventListener("click", (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
-        if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+        if (location.hash !== link2.hash) history.pushState(null, "", link2.hash);
         showSection(id);
         window.scrollTo(0, 0);
       });
-      nav.append(link);
-      return link;
+      nav.append(link2);
+      return link2;
     });
     function showSection(active) {
       heading.textContent = links[sections.indexOf(active)].textContent;
       sectionItems.forEach((item) => item.classList.toggle("sr-inactive", item.dataset.section !== active));
-      links.forEach((link, index) => {
+      links.forEach((link2, index) => {
         if (sections[index] === active) {
-          link.setAttribute("aria-current", "page");
-          const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+          link2.setAttribute("aria-current", "page");
+          const left = link2.offsetLeft - (nav.clientWidth - link2.offsetWidth) / 2;
           nav.scrollLeft = Math.max(0, left);
         } else {
-          link.removeAttribute("aria-current");
+          link2.removeAttribute("aria-current");
         }
       });
     }
@@ -239,8 +261,8 @@
     placeMenu();
     translated((lang) => {
       document.querySelector(".overview-status")?.setAttribute("aria-label", readings[lang] ?? readings.en);
-      links.forEach((link, i) => {
-        link.textContent = menu[lang][i] ?? "";
+      links.forEach((link2, i) => {
+        link2.textContent = menu[lang][i] ?? "";
       });
       fromLocation();
     });

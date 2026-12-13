@@ -91,6 +91,7 @@ function startStorage(language) {
 }
 function stopStorage() {
   deviceStorage = null;
+  document.dispatchEvent(new CustomEvent("sr-hardware", { detail: "" }));
   for (const el of document.querySelectorAll("[data-storage]")) {
     el.hidden = true;
     el.textContent = "";
