@@ -136,3 +136,43 @@ test('one shared banner contains the device readings, subheadings stay plain', (
   assert.doesNotMatch(html,/sr-section-title/);
   assert.match(html,/<h3 id="lblBackupRestore">/);
 });
+
+test('storage pills report device file bytes against the board layout', async () => {
+  const { storageReading } = await import('../dist/design/storage.js');
+  const read = (bytes, hw = 'esp32-01') =>
+    storageReading('history', bytes, hw, 'de').value.replaceAll(/\s/g, ' ');
+  for (const id of ['esp32-01', 'esp32-c3-01']) assert.equal(read(73728, id), '73.728 B · 50 %');
+  for (const suffix of ['1-75','1-8','1-8-portrait','1-8-landscape']) {
+    assert.equal(read(131072, 'esp32-s3-touch-amoled-' + suffix), '131.072 B · 50 %');
+  }
+  for (const invalid of [-1, null, NaN, 0.1, Infinity]) assert.equal(read(invalid), '—');
+  assert.equal(read(0), '0 B · 0 %');
+  assert.equal(read(5), '5 B · <0,1 %');
+  assert.equal(read(147455), '147.455 B · >99,9 %');
+  assert.equal(read(147456), '147.456 B · 100 %');
+  assert.equal(read(150000), '150.000 B');
+  assert.equal(read(2345, 'unknown'), '2.345 B');
+  for (const lang of ['en','pl','de','es','fr','pt']) {
+    const {value} = storageReading('intentions', 10240, 'esp32-c3-01', lang);
+    assert.match(value, /^≈ .* B · 50\s?%$/);
+  }
+});
+
+test('intention usage follows the compact NVS layout, including UTF-8 and page boundaries', async () => {
+  const { estimateIntentionsBytes: measure, buildIntentionsBin } = await import('../dist/js/intentions-nvs.js');
+  assert.equal(measure([]), 0);
+  assert.equal(measure([{title:'A'}]), null);
+  const one = desc => [{title:'A', desc}];
+  assert.equal(measure(one('B')), 4 * 64 + (2 + 3 + 3 + 3) * 32);
+  assert.equal(measure(one('ą'.repeat(17))) - measure(one('a'.repeat(17))), 32);
+  for (const size of [1,32,33,3800,4096,8100,12000]) {
+    const desc = 'x'.repeat(size);
+    const image = buildIntentionsBin({numIntentions:1, titles:['A'], iS:'A', descs:[desc]});
+    let occupied = 0;
+    for (let i=0; i<image.length; i+=32) {
+      if (i<4*4096 && (i%4096<64 || image.subarray(i,i+32).some(x => x!==255))) occupied += 32;
+    }
+    assert.equal(measure(one(desc)), occupied);
+  }
+  assert.equal(measure(one('x'.repeat(20480))), null);
+});

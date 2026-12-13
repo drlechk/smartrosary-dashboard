@@ -109,6 +109,8 @@
           <span class="pill" id="pillDevice"><span id="lblDevice">Device</span>: <span id="valDevice">—</span></span>
           <span class="pill" id="pillFW"><span id="lblFW">FW</span>: <span id="valFW">—</span></span>
           <span class="pill" id="pillHW"><span id="lblHW">HW</span>: <span id="valHW">—</span></span>
+          <span class="pill" data-storage="history" hidden></span>
+          <span class="pill" data-storage="intentions" hidden></span>
           <span class="pill" id="pillLastMystery"><span id="lblLastMystery">Last mystery</span>: <span
               id="valLastMystery">—</span></span>
         </div>
@@ -282,6 +284,7 @@
       <div class="card history-card" data-section="historyTitle" id="historyCard">
         <span id="historyTitle" hidden></span>
         <div class="row history-row">
+          <span class="pill" data-storage="history" hidden></span>
           <span id="histParseSummary" class="badge"></span>
           <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
         </div>
@@ -367,6 +370,7 @@
         <h3 id="intentionsTitle">Intentions Scheduler</h3>
         <div class="intentions-head">
           <div class="intentions-copy">
+            <span class="pill" data-storage="intentions" hidden></span>
             <p class="muted" id="intentionsIntro">Review monthly intentions stored on the rosary, adjust start dates and
               mysteries, then push the schedule back to the device.</p>
           </div>

@@ -1,7 +1,8 @@
 import { $, enc, dec, packKV, le32, sleep, platformFlags, isLikelyGattError, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, downloadBlob, openFilePicker } from './utils.js';
 import { i18n } from './i18n.js';
 import { getLang } from './ui.js';
-import { buildIntentionsBin, crc32Bytes } from './intentions-nvs.js';
+import { deviceStorage } from '../design/storage.js';
+import { buildIntentionsBin, crc32Bytes, estimateIntentionsBytes } from './intentions-nvs.js';
 import { UUID } from './ble.js';
 import { makeLogger } from './debug-log.js';
 import { readFullIntentionEntry } from './intentions-entry-reader.js';
@@ -519,10 +520,13 @@ export function initIntentions({ client, setStatus }) {
       }
     }
     if (!silent) setStatus(() => IL().statusLoading);
+    const storage = deviceStorage;
+    storage?.set('intentions', null);
     log('refresh: begin', { silent, ignoreBusy });
     try {
       const summary = await readSummary();
       updateStandaloneProgress(20);
+      if (storage !== deviceStorage) return false;
       state.summary = summary;
       state.entries = [];
 
@@ -543,6 +547,7 @@ export function initIntentions({ client, setStatus }) {
         return false;
       }
 
+      if (summary.count === 0 && typeof summary.present === 'boolean') storage?.set('intentions', 0);
       if (!summary.present) {
         resetTable();
         if (autoToggle) autoToggle.checked = false;
@@ -571,8 +576,11 @@ export function initIntentions({ client, setStatus }) {
         ? summary.entries.split(',')
         : [];
 
+      const records = [];
       for (let idx = 0; idx < count; idx++) {
         const detail = await readEntry(idx);
+        if (storage !== deviceStorage) return false;
+        records.push(detail);
         const fallbackTitle = names[idx] || strings.fallbackTitle(idx + 1);
         const scheduleParts = (schedule[idx] || '').split('|');
         const scheduledStart = Number(scheduleParts[0]) || 0;
@@ -601,6 +609,9 @@ export function initIntentions({ client, setStatus }) {
         }
       }
 
+      if (records.length === summary.count && records.every(record => record.present && !record.requireConsent)) {
+        storage?.set('intentions', estimateIntentionsBytes(records));
+      }
       if (autoToggle) autoToggle.checked = !!summary.auto;
       renderTable();
       clearDirty();
@@ -767,10 +778,13 @@ export function initIntentions({ client, setStatus }) {
       await writePref('i-auto', TYPE_BOOL, u8(nextAuto ? 1 : 0));
       updateProgress(40);
 
+      const storage = deviceStorage;
+      storage?.set('intentions', null);
       await replaceIntentionRecords(remaining, (fraction) => {
         updateProgress(40 + Math.round(fraction * 60));
       });
 
+      storage?.set('intentions', estimateIntentionsBytes(remaining));
       state.entries = remaining;
       state.summary = {
         ...(state.summary || {}),
@@ -1052,7 +1066,7 @@ export function initIntentions({ client, setStatus }) {
     try {
       setStatus(() => strings.statusDeleting || 'Deleting intentions…');
       const blank = buildIntentionsBin({ numIntentions: 0, iS: '', titles: [], descs: [] });
-      await uploadIntentionsBin(blank, { statusLabel: strings.statusDeleting });
+      await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusDeleting });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
       state.summary = null;
@@ -1078,10 +1092,12 @@ export function initIntentions({ client, setStatus }) {
 
 
 
-  async function uploadIntentionsBin(data, { statusLabel }) {
+  async function uploadIntentionsBin(data, { statusLabel, empty = false }) {
+    const storage = deviceStorage;
     const ch = await getIntentionsWriteChar(client);
     if (!ch) throw new Error('Intentions upload characteristic missing');
     const strings = IL();
+    storage?.set('intentions', null);
     const label = statusLabel || strings.statusDeleting || 'Deleting intentions…';
     const useStandaloneProgress = !progAggregateActive();
     let standaloneProgressActive = false;
@@ -1122,6 +1138,7 @@ export function initIntentions({ client, setStatus }) {
         updateStandaloneProgress(pct);
       }
       updateStandaloneProgress(100);
+      if (empty) storage?.set('intentions', 0);
       dbg.log('uploadBin:completed', { total: data.length, chunks: chunkIdx });
     } finally {
       if (standaloneProgressActive) {
@@ -1180,7 +1197,7 @@ export function initIntentions({ client, setStatus }) {
     try {
       setStatus(() => strings.statusDeleting || 'Deleting intentions…');
       const blank = buildIntentionsBin({ numIntentions: 0, iS: '', titles: [], descs: [] });
-      await uploadIntentionsBin(blank, { statusLabel: strings.statusDeleting });
+      await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusDeleting });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
       state.summary = null;
@@ -1212,7 +1229,7 @@ export function initIntentions({ client, setStatus }) {
     try {
       setStatus(() => strings.statusErasing || 'Erasing intentions partition…');
       const blank = buildIntentionsBin({ numIntentions: 0, iS: '', titles: [], descs: [] });
-      await uploadIntentionsBin(blank, { statusLabel: strings.statusErasing });
+      await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusErasing });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
       // Clear scheduler slots so firmware doesn't retain stale selections.

@@ -8,6 +8,14 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 Open one section at a time using the navigation or mobile menu. The pinned header offers refresh and one Bluetooth button for connection and disconnection. A supported `?lang=` value preselects the interface language. The thin lower edge shows transfer progress. Status messages and notices appear in a separate panel below the active section, before the footer. Section URLs support bookmarks and browser history.
 
+## Storage on a connected rosary
+
+Overview displays both readings. History and Intentions repeat their own reading. Refresh reloads the device values. A dash means no valid result yet. Disconnecting clears the readings.
+
+- History uses the file size of `history.bin` from BLE LIST or OPEN, excluding filesystem overhead. ESP32-01 and ESP32-C3-01 reserve 147,456 B. The supported S3 AMOLED models reserve 262,144 B.
+- Intentions shows an estimate (≈) relative to the 20,480 B partition. It rebuilds the compact NVS layout of the complete device records including the name index, UTF-8 data, page headers and entry metadata. An empty list means zero content. The schedule is stored separately. Flash fragmentation, deleted records and filesystem metadata are not reported by BLE.
+- Unknown board layouts show bytes only. Check the firmware partition CSVs before extending `src/storage.ts`.
+
 ## What is in this repository
 
 - `index.html` - the static dashboard shell.

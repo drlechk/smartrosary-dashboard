@@ -1,3 +1,4 @@
+import { deviceStorage } from '../design/storage.js';
 import { colorFor, shades } from '../design/history-colors.js';
 //import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone } from './utils.js';
 import { i18n } from './i18n.js';
@@ -518,6 +519,7 @@ async function setRtcNow() {
 
 async function doList() {
   if (!chCtrl) return;
+  deviceStorage?.set('history', null);
   log('doList: sending LIST');
   resetList();
   try {
@@ -701,6 +703,7 @@ async function doRestoreFromFile(file) {
   begin[3] = (sz >> 16) & 0xFF;
   begin[4] = (sz >> 24) & 0xFF;
 
+  deviceStorage?.set('history', null);
   await writeCtrl(begin, 'RESTORE_BEGIN');
 
   lastCreditTs = performance.now();
@@ -820,6 +823,7 @@ async function resetHistoryCard(skipConfirm = false) {
     enqueue(async () => {
       try {
         log('deleteBtn: sending DELETE_LOG');
+        deviceStorage?.set('history', null);
         await writeCtrl(new Uint8Array([OPC.DELETE_LOG]), 'DELETE_LOG');
         // Clear local cache and refresh UI
         gRows = [];
@@ -932,7 +936,7 @@ function periodText(mode) {
     const { start, end } = getPeriodBounds('week');
     const sTxt = fmtYMD(start);
     const eTxt = fmtYMD(new Date(end.getTime() - 1));
-    const label = (H && H.periodWeekLabel) || 'Week';
+    const label = H?.periodWeekLabel || H?.bucketOptions?.week || 'Week';
     return `${label}: ${sTxt} – ${eTxt}`;
   }
   if (mode === 'month') {
@@ -1213,7 +1217,7 @@ function parseHistory(bytes) {
   renderChart();
 }
 
-function onInfo(ev) {
+function onInfo(ev, storage) {
   const v = new TextDecoder().decode(ev.target.value);
   log('onInfo: payload', v);
   for (const line of v.split('\n')) {
@@ -1221,6 +1225,7 @@ function onInfo(ev) {
     try {
       const obj = JSON.parse(line);
       if (obj.name && typeof obj.size === 'number') {
+        if (obj.name === 'history.bin') storage?.set('history', obj.size);
         appendFile(obj.name, obj.size);
       }
       if (dom.fsInfo && obj.fs) {
@@ -1257,7 +1262,7 @@ function rd32LE(dv, off) {
   return dv.getUint32(off, true);
 }
 
-function onStat(ev) {
+function onStat(ev, storage) {
   const dv = new DataView(ev.target.value.buffer);
   const code = dv.getUint8(0);
   const aux = rd32LE(dv, 1);
@@ -1265,6 +1270,7 @@ function onStat(ev) {
   switch (code) {
     case 0xD0:
       downloadTotal = aux >>> 0;
+      storage?.set('history', downloadTotal);
       if (downloadTotal > 0) {
         try {
           downloadTarget = new Uint8Array(downloadTotal);
@@ -1475,9 +1481,10 @@ export async function attachHistoryFS(server, { autoFetch = true } = {}) {
     chData = await svc.getCharacteristic(FS_DATA_UUID); log('attachHistoryFS: DATA ready');
     chStat = await svc.getCharacteristic(FS_STAT_UUID); log('attachHistoryFS: STAT ready');
 
-    infoListener = (ev) => onInfo(ev);
+    const storage = deviceStorage;
+    infoListener = (ev) => onInfo(ev, storage);
     dataListener = (ev) => onData(ev);
-    statListener = (ev) => onStat(ev);
+    statListener = (ev) => onStat(ev, storage);
 
     const safeStart = async (char, name) => {
       const attempts = 2;

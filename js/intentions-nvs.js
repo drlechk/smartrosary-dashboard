@@ -253,7 +253,7 @@ class NvsBuilder {
 
 function utf8Encode(s) { return sharedEnc.encode(s || ''); }
 
-export function buildIntentionsBin({ numIntentions = 0, iS = '', iSched = '', titles = [], descs = [], totalBytes = 20480 } = {}) {
+function makeIntentionsBuilder({ numIntentions = 0, iS = '', iSched = '', titles = [], descs = [], totalBytes = 20480 } = {}) {
   const b = new NvsBuilder({ totalBytes, version: CONSTS.VERSION2 });
   const nsIdx = b.writeNamespace('intentions');
   b.writeI32(nsIdx, 'numIntentions', numIntentions | 0);
@@ -265,7 +265,27 @@ export function buildIntentionsBin({ numIntentions = 0, iS = '', iSched = '', ti
     b.writeBlob(nsIdx, 'iT' + i, utf8Encode(t));
     b.writeBlob(nsIdx, 'iD' + i, utf8Encode(d));
   }
-  return b.finalize();
+  return b;
+}
+
+export function buildIntentionsBin(options) {
+  return makeIntentionsBuilder(options).finalize();
+}
+
+// Match the editor's compact NVS image accounting. The schedule lives in
+// settings on the device. Exclude the reserved page and never count padding
+// from the fixed-size transfer as occupied space.
+export function estimateIntentionsBytes(entries) {
+  if (!entries.length) return 0;
+  if (entries.some(e => typeof e.title !== 'string' || typeof e.desc !== 'string')) return null;
+  const titles = entries.map(e => e.title);
+  const b = makeIntentionsBuilder({
+    numIntentions: entries.length, iS: titles.join('\n'), titles,
+    descs: entries.map(e => e.desc),
+  });
+  if (b.pages.length > b.activePages) return null;
+  const slots = b.pages.reduce((sum, page) => sum + page.entryNum, 0);
+  return b.activePages * CONSTS.ENTRY_OFFSET + slots * CONSTS.ENTRY_SIZE;
 }
 
 export function crc32Bytes(bytes) {

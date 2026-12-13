@@ -1,4 +1,5 @@
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
+import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
 import { BleClient } from './ble.js';
 import { initCharts } from './charts.js';
 import { applyI18n, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
@@ -844,7 +845,9 @@ async function handleConnect() {
 
     // 1) Request device and connect
     setStatusKey('statusRequestingDevice', 'Requesting device…');
+    lastSuccessfulSettings = null;
     await client.connect();
+    startStorage(getLang());
     updateConnectionAction();
     setStatusKey('statusDeviceConnected', 'Device connected'); bumpConnect();
 
@@ -985,6 +988,7 @@ async function handleConnect() {
       const formatter = Ln.statusGenericError || ((msg) => `Error: ${msg}`);
       return formatter(errMsg);
     });
+    stopStorage();
     // A failed consent/service handshake may still leave GATT open.
     if (client.device?.gatt?.connected) await client.disconnect();
     setCardsMuted(true);
@@ -1015,6 +1019,7 @@ async function handleConnect() {
 }
 
 async function handleDisconnect(closeGatt = true) {
+  stopStorage();
   try { resetWallpaperFS(); } catch { }
   try { await resetHistoryCard(); } catch { }
   stopSettingsPolling();
@@ -1072,6 +1077,7 @@ function applySettingsPayload(textPayload, contextLabel) {
 function applyRemoteHardwareId(settings) {
   const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
   if (!hw) return;
+  deviceStorage?.setHardware(hw);
   remoteAPI.setHardwareId(hw);
 }
 
@@ -1145,6 +1151,7 @@ function wireControls() {
   $('connectBtn').addEventListener('click', () =>
     changeConnection(client.device?.gatt?.connected ? handleDisconnect : handleConnect));
   client.addEventListener('disconnected', () => {
+    if (!client.device?.gatt?.connected) stopStorage();
     if (!changingConnection && !client.device?.gatt?.connected) {
       void changeConnection(() => handleDisconnect(false));
     }
@@ -1502,6 +1509,7 @@ function wireControls() {
   // Lang selector
   wireLangSelector(() => {
     // refresh labels + charts when language changes
+    deviceStorage?.setLanguage(getLang());
     try { intentions.onLangChange(); } catch { }
   });
 }

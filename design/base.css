@@ -508,6 +508,17 @@ html[data-site] .grid .card #partsTitle {margin-top:24px}
 
 .sr-messages .sr-browser-hint {margin:8px 0 0; color:var(--sr-muted); font:500 14px/1.5 Manrope,system-ui,sans-serif}
 
+/* Constrain the previous chart width while Chart.js resizes a newly opened tab. */
+#histChart {max-width:100%}
+html[data-site] .pill[data-storage][hidden] {display:none}
+html[data-site] .pill[data-storage] {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.intentions-copy .pill[data-storage] {margin-bottom:8px}
+
 .overview-status .sr-reading {display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
 .overview-status svg {color:var(--sr-blue); flex:none}
 .overview-status:not(.is-charging) #batteryCharge, .overview-status.is-charging #batteryLevel {display:none}

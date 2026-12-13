@@ -2,6 +2,7 @@ import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 
 for (const [entry, output, format] of [
+  ['src/storage.ts', 'design/storage.js', 'esm'],
   ['src/main.ts', 'design/site.js', 'iife'],
   ['src/history-colors.ts', 'design/history-colors.js', 'esm']
 ]) {
