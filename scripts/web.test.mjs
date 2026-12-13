@@ -12,6 +12,9 @@ test('release includes the theme, license, local dependencies and all entry poin
     const html = readFileSync(file,'utf8');
     assert.match(html,/design\/site\.js/);
     assert.match(html,/id="sr-mode"/);
+    assert.doesNotMatch(html,/id="(?:btnDisconnect|disconnectBtn|btnBleDisconnect)"/);
+    assert.equal(html.match(/id="(?:btnConnect|connectBtn|btnBleConnect)"/g)?.length,1);
+    assert.ok(html.includes('sr-home" href="https://drlechk.github.io/smartrosary/" aria-label="Smart Rosary"'),name);
     for(const [,url] of html.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)) {
       if (/^(?:https?:|data:|\/\/|#|\$)/.test(url)) continue;
       const path = normalize(join(dirname(file),url.split('?')[0]));

@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <title>SmartRosary — Dashboard</title>
+  <title>Dashboard</title>
   <script>
     (function () {
       const isHosted = location.protocol === 'https:' &&
@@ -27,17 +27,16 @@
 </head>
 
 	<body>
-	  <header class="sr-bar header-with-lang">
-    <div class="sr-brand"><a class="dashboard-link" href="https://drlechk.github.io/smartrosary-dashboard/" aria-label="Smart Rosary Dashboard"><img src="favicon.svg" alt=""></a><h1 id="titleTxt">SmartRosary — Dashboard</h1></div>
+	  <header class="sr-bar header-with-lang sr-mast">
+    <div class="sr-brand"><a class="dashboard-link sr-home" href="https://drlechk.github.io/smartrosary/" aria-label="Smart Rosary"><img src="favicon.svg" alt="">Smart Rosary</a><h1 id="titleTxt">Dashboard</h1></div>
     <div class="toolbar-top">
         <button id="connectBtn">Connect</button>
         <button id="refreshBtn" disabled>Refresh</button>
-        <button id="disconnectBtn" disabled>Disconnect</button>
       </div>
     <div class="header-controls">
         <button id="sr-mode" type="button" hidden aria-label="Theme"></button>
 	      <button id="themeToggle" type="button" aria-pressed="false" title="Switch to light mode">Light</button>
-	      <select id="langSelect" aria-label="Language">
+	      <select class="sr-language" id="langSelect" aria-label="Language">
 	        <option value="pl">PL</option>
 	        <option value="en">EN</option>
 	        <option value="de">DE</option>

@@ -153,11 +153,10 @@ export function clearFwUpdateBanner() {
 export function applyI18n() {
   const L = i18n[lang] || i18n.en;
 
-  setTxt('titleTxt', L.title);
-  setTxt('connectBtn', L.connect);
+  setTxt('titleTxt', L.title.replace(/^Smart\s*Rosary\s*[·—-]\s*/i, ''));
+  setTxt('connectBtn', $('connectBtn')?.dataset.connected === 'true' ? L.disconnect : L.connect);
   setTxt('refreshBtn', L.refresh);
   setTxt('resetBtn', L.reset);
-  setTxt('disconnectBtn', L.disconnect);
   setTxt('backupBtn', L.backup);
   setTxt('restoreBtn', L.restore);
 

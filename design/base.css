@@ -183,7 +183,7 @@ html[data-site] .sr-bar :is(#connectBtn,#btnBleConnect,#btnConnect) { background
 .sr-bar .toolbar-top button::before { content:""; width:20px; height:20px; flex:none; background:currentColor; mask:var(--icon) center / contain no-repeat; }
 .sr-bar .toolbar-top button:first-child { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M5 6l12 12-5 4V2l5 4L5 18'/%3E%3C/svg%3E"); }
 .sr-bar .toolbar-top button:nth-child(2) { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M20 5v6h-6M20 11a8 8 0 1 0-1.6 6'/%3E%3C/svg%3E"); }
-.sr-bar .toolbar-top button:nth-child(3) { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M3 3l18 18M12 8V2l5 4-3 3M5 18l5-5M12 16v6l5-4'/%3E%3C/svg%3E"); }
+.sr-bar .toolbar-top button[data-connected="true"] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M3 3l18 18M12 8V2l5 4-3 3M5 18l5-5M12 16v6l5-4'/%3E%3C/svg%3E"); }
 html[data-site] { scroll-padding-top:var(--toolbar-height,95px); }
 @media(max-width:1090px){
   html[data-site] body .sr-bar .toolbar-top button { width:42px; font-size:0; gap:0; padding:0; }
@@ -414,3 +414,85 @@ html[data-site] #selectionDialog {
 #selectionDialog #dialogConfirmBtn { background:var(--sr-blue) !important; color:var(--sr-on) !important; }
 #selectionDialog form > div:last-child { flex-wrap:wrap; }
 #selectionDialog input { flex-shrink:0; }
+
+/* Common Smart Rosary masthead. The home link and tools use the same inset. */
+html[data-site] body header.sr-mast {
+  position:sticky; top:0; z-index:1000; box-sizing:border-box;
+  width:100%; min-height:67px; padding:12px max(4%,calc((100% - 1180px)/2));
+  flex-flow:row nowrap; align-items:center; justify-content:space-between; column-gap:12px; row-gap:0;
+  background:var(--sr-card); color:var(--sr-ink); border-bottom:1px solid var(--sr-line);
+}
+html[data-site] body header.sr-mast a.sr-home {
+  position:static; display:inline-flex; flex:none; align-items:center; gap:10px;
+  padding:0; margin:0; width:auto; height:42px; min-height:42px;
+  text-decoration:none; white-space:nowrap; font:800 22px/1.1 Manrope,system-ui,sans-serif;
+  letter-spacing:-.05em; color:var(--sr-ink); border:0; border-radius:8px;
+  box-shadow:none; background:none; transform:none;
+}
+html[data-site] body header.sr-mast a.sr-home img {
+  display:block; width:39px; height:39px; max-width:none; padding:0; margin:0; background:none;
+}
+html[data-site] body header.sr-mast a.sr-home:hover { color:var(--sr-blue) }
+html[data-site] body header.sr-mast :is(.header-controls,.sr-tools,.selector-row,.lang) {
+  display:flex; flex:none; flex-wrap:nowrap; align-items:center; justify-content:flex-end;
+  gap:10px; flex-direction:row; padding:0; margin:0; position:static; width:auto; transform:none;
+}
+html[data-site] body header.sr-mast :is(.header-controls,.sr-tools,.selector-row,.lang) > label {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+html[data-site] body header.sr-mast select.sr-language#langSelect {
+  box-sizing:border-box; width:66px; min-width:0; max-width:none; height:42px;
+  border:1px solid var(--sr-line); border-radius:12px; padding:0 9px;
+  background:var(--sr-card); color:var(--sr-ink); font:700 14px Manrope,system-ui,sans-serif;
+  cursor:pointer; box-shadow:none;
+}
+html[data-site] body header.sr-mast #sr-mode {margin:0; position:static; flex:none}
+@media(max-width:740px) {
+  html[data-site] body header.sr-mast {padding:8px 2%; min-height:59px; column-gap:6px}
+  html[data-site] body header.sr-mast a.sr-home {font-size:18px; gap:7px}
+  html[data-site] body header.sr-mast a.sr-home img {width:32px; height:32px}
+  html[data-site] body header.sr-mast :is(.sr-tools,.selector-row,.lang,.header-controls) {gap:5px}
+  html[data-site] body header.sr-mast select.sr-language#langSelect {width:56px; padding:0 5px}
+}
+@media(max-width:500px) {
+  html[data-site] body header.sr-mast a.sr-home {font-size:16px; gap:5px}
+  html[data-site] body header.sr-mast :is(#sr-mode,.sr-burger) {width:36px;min-width:36px}
+  html[data-site] body header.sr-mast select.sr-language#langSelect {width:49px; padding:0 2px; font-size:13px}
+}
+@media(max-width:380px) {
+  html[data-site] body header.sr-mast a.sr-home {font-size:0; gap:0}
+}
+html[data-site] body header.sr-mast .sr-brand #titleTxt {
+  font:700 14px/1.25 Manrope,system-ui,sans-serif; color:var(--sr-muted); letter-spacing:0;
+}
+html[data-site] body header.sr-mast .sr-brand > div {min-width:0}
+html[data-site] body header.sr-mast .sr-brand #status {white-space:normal; overflow-wrap:anywhere}
+html[data-site] body header.sr-mast .toolbar-top button[data-connected="true"] {
+  color:var(--sr-ink)!important; background:var(--sr-soft)!important; box-shadow:inset 0 0 0 1px var(--sr-line);
+}
+@media(max-width:1120px) {
+  html[data-site] body header.sr-mast .toolbar-top button {font-size:0; width:42px; gap:0; padding:0}
+}
+@media(max-width:960px) {
+  html[data-site] body header.sr-mast {grid-template-columns:minmax(0,1fr) auto auto}
+}
+@media(max-width:740px) {
+  html[data-site] body header.sr-mast .sr-brand #titleTxt {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  html[data-site] body header.sr-mast .sr-brand {display:contents}
+  html[data-site] body header.sr-mast .sr-brand > div {display:contents}
+  html[data-site] body header.sr-mast {grid-template-areas:"logo actions tools" "status status status" "message message message"}
+  html[data-site] body header.sr-mast .sr-brand #status {grid-area:status; text-align:center}
+}
+@media(max-width:500px) {
+  html[data-site] body header.sr-mast .toolbar-top button {width:36px;min-width:36px}
+  html[data-site] body header.sr-mast .toolbar-top {gap:3px}
+}
+
+html[data-site] body header.sr-mast .sr-burger { order:-2 }
+html[data-site] body header.sr-mast :is(.header-controls,.sr-tools,.selector-row,.lang) #sr-mode {order:-1}
+html[data-site] body header.sr-mast .toolbar-top button {box-sizing:border-box;height:42px}
+html[data-site] body header.sr-mast a.sr-home {justify-self:start}
+html[data-site] body header.sr-mast #langSelect {margin:0; min-height:0; height:42px}
+html[data-site] body header.sr-mast .toolbar-top {padding-block:0; margin:0}
+
+html[data-site] body header.sr-mast #connectBtn {min-height:42px}

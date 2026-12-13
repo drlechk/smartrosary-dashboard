@@ -1,5 +1,7 @@
 # SmartRosary Dashboard
 
+The Smart Rosary logo opens the [product home page](https://drlechk.github.io/smartrosary/). The connection button switches between Connect and Disconnect according to the Bluetooth session. Refresh remains a separate action.
+
 Browser-based dashboard for connecting to a SmartRosary device over Web Bluetooth, inspecting device state, managing settings, and linking into update flows.
 
 [Open website](https://drlechk.github.io/smartrosary-dashboard/)

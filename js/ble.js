@@ -74,7 +74,8 @@ export class BleClient extends EventTarget {
         filters: [{ services: [UUID.OTA_SVC] }],
         optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
       });
-    } catch {
+    } catch (error) {
+      if (error?.name === 'NotFoundError') throw error;
       log('requestDevice fallback acceptAllDevices');
       dbg.log('requestDevice', { mode: 'acceptAllDevices' });
       dev = await navigator.bluetooth.requestDevice({
@@ -86,11 +87,14 @@ export class BleClient extends EventTarget {
       }
     }
 
+    this.device?.removeEventListener('gattserverdisconnected', this.onGattDisconnect);
     this.device = dev;
-    this.device.addEventListener('gattserverdisconnected', () => {
+    this.onGattDisconnect = () => {
+      if (this.reconnecting || dev !== this.device || dev.gatt.connected) return;
       dbg.log('gattserverdisconnected', { name: this.device?.name || '', id: this.device?.id || '' });
       this._onDisconnected();
-    });
+    };
+    dev.addEventListener('gattserverdisconnected', this.onGattDisconnect);
 
     log('Connecting GATT server', { name: dev.name || '', id: dev.id || '' });
     dbg.log('connect', { name: dev.name || '', id: dev.id || '' });
@@ -243,10 +247,16 @@ export class BleClient extends EventTarget {
       try { return await readWithRetry(ch); }
       catch (e2) {
         dbg.error('robustRead:read2', e2);
-        try { if (this.device?.gatt?.connected) this.device.gatt.disconnect(); } catch {}
-        await sleep(250);
-        dbg.log('robustRead:reconnect', {});
-        this.server = await this.device.gatt.connect();
+        this.reconnecting = true;
+        try {
+          if (this.device?.gatt?.connected) this.device.gatt.disconnect();
+          await sleep(250);
+          dbg.log('robustRead:reconnect', {});
+          this.server = await this.device.gatt.connect();
+        } finally {
+          this.reconnecting = false;
+          if (!this.device?.gatt?.connected) this._onDisconnected();
+        }
         await sleep(300);
         await this._getAllChars();
         return await readWithRetry(ch);

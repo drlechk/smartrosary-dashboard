@@ -845,6 +845,7 @@ async function handleConnect() {
     // 1) Request device and connect
     setStatusKey('statusRequestingDevice', 'Requesting device…');
     await client.connect();
+    updateConnectionAction();
     setStatusKey('statusDeviceConnected', 'Device connected'); bumpConnect();
 
     // 2) Prepare UI and consent-dependent flags
@@ -871,7 +872,6 @@ async function handleConnect() {
     // 4) Enable controls
     $('refreshBtn').disabled = false;
     unifiedBackup.updateButtons(false, true);
-    $('disconnectBtn').disabled = true;
     $('slDispBright').disabled = false;
     $('slWallBright').disabled = false;
     setStatusKey('statusEnablingControls', 'Enabling controls…'); bumpConnect();
@@ -973,7 +973,6 @@ async function handleConnect() {
     setStatusKey('statusReady', (L.statusReady || L.statusUpdated || 'Ready.'));
     progAggregateSet('connect', 100);
 
-    $('disconnectBtn').disabled = false;
     $('swHaptic').disabled = false;
     $('swPreset').disabled = false;
     $('swAutosave').disabled = false;
@@ -986,6 +985,8 @@ async function handleConnect() {
       const formatter = Ln.statusGenericError || ((msg) => `Error: ${msg}`);
       return formatter(errMsg);
     });
+    // A failed consent/service handshake may still leave GATT open.
+    if (client.device?.gatt?.connected) await client.disconnect();
     setCardsMuted(true);
     setHistoryConsent(false);
     intentions.onDisconnected();
@@ -1004,10 +1005,16 @@ async function handleConnect() {
     }
     segTimers.clear();
     if (aggStarted) progAggregateDone();
+    if (!client.device?.gatt?.connected) {
+      stopSettingsPolling();
+      $('refreshBtn').disabled = true;
+      unifiedBackup.updateButtons(false, false);
+      setCardsMuted(true);
+    }
   }
 }
 
-async function handleDisconnect() {
+async function handleDisconnect(closeGatt = true) {
   try { resetWallpaperFS(); } catch { }
   try { await resetHistoryCard(); } catch { }
   stopSettingsPolling();
@@ -1018,7 +1025,7 @@ async function handleDisconnect() {
   pairingRefreshSeq++;
   try { clearFwUpdateBanner(); } catch { }
   try { resetConnectionMetrics(); } catch { }
-  await client.disconnect();
+  if (closeGatt) await client.disconnect();
   intentions.onDisconnected();
   setCardsMuted(true);
   const L = i18n[getLang()];
@@ -1030,7 +1037,6 @@ async function handleDisconnect() {
   }
   $('refreshBtn').disabled = true;
   unifiedBackup.updateButtons(false, false);
-  $('disconnectBtn').disabled = true;
   $('swHaptic').disabled = true;
   $('swAutosave').disabled = true;
   $('swPreset').disabled = true;
@@ -1112,9 +1118,37 @@ function startSettingsPolling(reason = 'fallback') {
     }
   }, interval);
 }
+let changingConnection = false;
+function updateConnectionAction() {
+  const button = $('connectBtn');
+  const connected = !!client.device?.gatt?.connected;
+  const labels = i18n[getLang()] || i18n.en;
+  button.dataset.connected = String(connected);
+  button.textContent = connected ? labels.disconnect : labels.connect;
+  button.disabled = changingConnection;
+}
+
+async function changeConnection(action) {
+  if (changingConnection) return;
+  changingConnection = true;
+  updateConnectionAction();
+  try {
+    await action();
+  } finally {
+    changingConnection = false;
+    updateConnectionAction();
+  }
+}
+
 function wireControls() {
-  $('connectBtn').addEventListener('click', handleConnect);
-  $('disconnectBtn').addEventListener('click', handleDisconnect);
+  updateConnectionAction();
+  $('connectBtn').addEventListener('click', () =>
+    changeConnection(client.device?.gatt?.connected ? handleDisconnect : handleConnect));
+  client.addEventListener('disconnected', () => {
+    if (!changingConnection && !client.device?.gatt?.connected) {
+      void changeConnection(() => handleDisconnect(false));
+    }
+  });
   $('refreshBtn').addEventListener('click', async () => {
     if (progAggregateActive()) {
       try {
