@@ -399,3 +399,6 @@ html[data-site] .card .overview-status {
   html[data-site] .card .overview-card-head { padding-top:50px; }
   html[data-site] .card .overview-status { top:10px; right:10px; font-size:12px; }
 }
+
+html[data-site] body .deploy-info { opacity:1; color:var(--sr-muted); }
+html[data-site] body #wpCard.wp-muted { opacity:1; filter:none; }
