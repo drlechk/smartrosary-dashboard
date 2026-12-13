@@ -117,3 +117,11 @@ test('dashboard feedback follows the content grid and leaves the progress bar in
   }
   assert.match(html, /id="status" role="status"/);
 });
+
+test('device feedback follows the last content card outside the sticky header', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  const feedback = html.indexOf('class="sr-messages"');
+  assert.ok(feedback > html.lastIndexOf('class="card'));
+  assert.ok(html.indexOf('id="status"') > feedback);
+  assert.match(html.slice(feedback),/role="status"/);
+});

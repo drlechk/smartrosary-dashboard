@@ -1,3 +1,4 @@
+import './language-links';
 import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
 

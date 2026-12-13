@@ -1516,7 +1516,10 @@ const remoteAPI = (function () {
 (function init() {
   initThemeToggle();
   initCharts();
-  setLang('pl'); // default
+  const requested = new URLSearchParams(location.search).get('lang');
+  const picker = document.getElementById('langSelect');
+  if (requested && Array.from(picker.options).some(option => option.value === requested)) picker.value = requested;
+  setLang(picker.value || 'pl');
   applyI18n();
 
   // remote module setup

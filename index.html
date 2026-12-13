@@ -54,6 +54,7 @@
         <div class="overview-card-head">
           <div class="sr-mini" aria-hidden="true"><svg class="halo ring3" viewBox="-260 -260 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(0)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(90)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(180)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(270)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="translate(0 -234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -21 L2.1 -4.5 10 -10 4.5 -2.1 17 0 4.5 2.1 10 10 2.1 4.5 0 21 -2.1 4.5 -10 10 -4.5 2.1 -17 0 -4.5 -2.1 -10 -10 -2.1 -4.5Z" fill="currentColor"/></g></g><g transform="translate(234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle r="8" cy="-11"/><path d="M0 -15v8m-3 -5h6M-11 0H11C10 13 -10 13 -11 0ZM0 10V16L-7 19H7L0 16"/></g></g><g transform="translate(0 234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -18V20M-12 -7H12" stroke-width="3"/></g></g><g transform="translate(-234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -6L-11 11H11L15 -6 6 1 0 -9 -6 1ZM-10 15H10M0 -20v10m-4 -6h8"/></g></g></svg><div class="watch"><i></i><div><img src="design/rosary.webp" alt=""></div></div></div>
           <h3 id="overviewTitle">Overview</h3>
+        </div>
           <div class="overview-status" aria-label="Battery, device time and BLE signal">
             <span id="valBattery">—</span>
             <span class="overview-status-sep">|</span>
@@ -61,7 +62,6 @@
             <span class="overview-status-sep">|</span>
             <span id="valRssi">—</span>
           </div>
-        </div>
         <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
 
 
@@ -94,7 +94,7 @@
               id="valLastMystery">—</span></span>
         </div>
         <p class="smallnote" id="bkNote"></p>
-        <h3 id="lblBackupRestore">Backup & Restore</h3>
+        <h3 class="sr-section-title" id="lblBackupRestore">Backup & Restore</h3>
         <div class="row">
           <button id="backupAllBtn" disabled>Backup All</button>
           <input type="file" id="restoreAllInput" accept=".zip,application/json" style="display:none">
@@ -104,7 +104,7 @@
       </div>
 
       <div class="card" data-section="settingsTitle">
-        <h3 id="settingsTitle">Settings</h3>
+        <h3 class="sr-section-title" id="settingsTitle">Settings</h3>
         <div class="settings-list">
           <div class="setting" id="rowVoice" style="display:none;">
             <div class="meta">
@@ -203,7 +203,7 @@
       </div>
 
       <div class="card" data-section="avgTitle">
-        <h3 id="avgTitle">Durations & Averages</h3>
+        <h3 class="sr-section-title" id="avgTitle">Durations & Averages</h3>
         <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
           <div class="kpi">
             <div class="label" id="lblAvgBead">Avg bead</div>
@@ -227,7 +227,7 @@
           </div>
         </div>
         <p class="smallnote" id="avgNote">Averages are computed from lifetime device totals.</p>
-        <h3 id="totalsTitle">Totals (time)</h3>
+        <h3 class="sr-section-title" id="totalsTitle">Totals (time)</h3>
         <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
           <div class="kpi">
             <div class="label" id="lblTrosary">Rosary</div>
@@ -253,16 +253,16 @@
       </div>
 
       <div class="card card-stats" data-section="avgTitle">
-        <h3 id="donutTitle">Mystery Sets Breakdown</h3>
+        <h3 class="sr-section-title" id="donutTitle">Mystery Sets Breakdown</h3>
         <div class="chart"><canvas id="donutSets"></canvas></div>
         <div class="card-separator"></div>
-        <h3 id="partsTitle">Mystery Parts (I–V per set)</h3>
+        <h3 class="sr-section-title" id="partsTitle">Mystery Parts (I–V per set)</h3>
         <div class="chart"><canvas id="partsChart"></canvas></div>
       </div>
 
       <div class="card history-card" data-section="historyTitle" id="historyCard">
         <div class="history-head">
-          <h3 id="historyTitle">History</h3>
+          <h3 class="sr-section-title" id="historyTitle">History</h3>
         </div>
         <div class="row history-row">
           <span id="histParseSummary" class="badge"></span>
@@ -303,7 +303,7 @@
       <!-- Wallpaper / SPIFFS Explorer -->
       <div class="card wp-muted" data-section="wpTitle" id="wpCard">
         <div class="wp-header">
-          <h3 id="wpTitle">Wallpaper</h3>
+          <h3 class="sr-section-title" id="wpTitle">Wallpaper</h3>
         </div>
 
         <!-- Files table -->
@@ -349,9 +349,9 @@
 
 
       <div class="card intentions-card" data-section="intentionsTitle" id="intentionsCard">
+        <h3 class="sr-section-title" id="intentionsTitle">Intentions Scheduler</h3>
         <div class="intentions-head">
           <div class="intentions-copy">
-            <h3 id="intentionsTitle">Intentions Scheduler</h3>
             <p class="muted" id="intentionsIntro">Review monthly intentions stored on the rosary, adjust start dates and
               mysteries, then push the schedule back to the device.</p>
           </div>
@@ -385,7 +385,7 @@
       </div>
 
       <div class="card" data-section="rcTitle">
-        <h3 id="rcTitle">Remote control</h3>
+        <h3 class="sr-section-title" id="rcTitle">Remote control</h3>
         <div class="remote-wrap">
           <div class="canvas-shell">
             <canvas id="lvgl_canvas" width="320" height="320" aria-label="Touch surface"></canvas>
@@ -408,7 +408,7 @@
 
       <div class="card" data-section="settingsTitle" id="pairedAppsCard" hidden>
         <div class="paired-apps-head">
-          <h3 id="pairedAppsTitle">Paired apps</h3>
+          <h3 class="sr-section-title" id="pairedAppsTitle">Paired apps</h3>
         </div>
         <p class="smallnote" id="pairedAppsNote"></p>
         <div id="pairedAppsList" class="paired-apps-list"></div>
