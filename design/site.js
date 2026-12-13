@@ -130,7 +130,9 @@
   function navigation() {
     const wrapper = document.querySelector(".wrap");
     if (!wrapper) return;
-    const cards = wrapper.querySelectorAll(".grid > [data-section]");
+    const sectionItems = wrapper.querySelectorAll(
+      ".grid > [data-section], .sr-messages > [data-section]"
+    );
     const nav = document.createElement("nav");
     nav.className = "sr-tabs";
     const links = sections.map((id) => {
@@ -147,7 +149,7 @@
       return link;
     });
     function showSection(active) {
-      cards.forEach((card) => card.classList.toggle("sr-inactive", card.dataset.section !== active));
+      sectionItems.forEach((item) => item.classList.toggle("sr-inactive", item.dataset.section !== active));
       links.forEach((link, index) => {
         if (sections[index] === active) {
           link.setAttribute("aria-current", "page");

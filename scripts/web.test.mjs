@@ -98,3 +98,19 @@ test('history respects firmware order, all five shades and both chaplets', async
   assert.equal(colorFor(6,0), '#ffffff');
   assert.equal(colorFor(7,1), '#666');
 });
+
+test('dashboard feedback follows the content grid and leaves the progress bar in the header', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  const grid = html.indexOf('<div class="grid">');
+  const panel = html.indexOf('<div class="sr-messages">');
+  const footer = html.indexOf('<footer');
+  assert.match(header, /id="globalProg"/);
+  assert.ok(grid > 0 && panel > grid && footer > panel);
+  for (const id of ['status', 'fileOriginWarning', 'fwUpdateBanner', 'fwWarning', 'wpFullMsg', 'rcStatus']) {
+    const marker = `id="${id}"`;
+    assert.equal(html.split(marker).length, 2, id);
+    assert.ok(html.slice(panel, footer).includes(marker), id);
+  }
+  assert.match(html, /id="status" role="status"/);
+});

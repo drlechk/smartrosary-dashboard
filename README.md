@@ -4,7 +4,7 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 [Open website](https://drlechk.github.io/smartrosary-dashboard/)
 
-Open one section at a time using the navigation or mobile menu. The pinned header keeps Bluetooth, refresh and disconnect available. The thin lower edge shows transfer progress. Section URLs support bookmarks and browser history.
+Open one section at a time using the navigation or mobile menu. The pinned header keeps Bluetooth, refresh and disconnect available. The thin lower edge shows transfer progress. Status messages and notices appear in a separate panel below the active section, before the footer. Section URLs support bookmarks and browser history.
 
 ## What is in this repository
 

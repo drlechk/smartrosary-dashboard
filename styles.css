@@ -82,12 +82,6 @@
     flex-wrap: wrap;
   }
 
-  .toolbar-status {
-    color: #95a7ba;
-    font-size: 11px;
-    text-align: center;
-  }
-
   .toolbar-top {
     display: flex;
     gap: 10px;
@@ -212,13 +206,6 @@
   #langSelect {
     background: #0f1720;
     border: 1px solid #1f2b3a;
-  }
-
-  #status {
-    text-align: center;
-    color: #95a7ba;
-    font-size: 11px;
-    padding-bottom: 0;
   }
 
   .wrap {
@@ -984,11 +971,6 @@
   .card.card-muted {
     opacity: .6;
     filter: grayscale(.1);
-  }
-
-  #rcStatus {
-    font-size: 12px;
-    color: #95a7ba;
   }
 
   /* Mobile override: left-align title */
@@ -1843,10 +1825,6 @@
   body.theme-light .muted,
   body.theme-light .smallnote {
     color: #64748b;
-  }
-
-  body.theme-light #status {
-    color: #ffffff;
   }
 
   body.theme-light .settings-list .setting {

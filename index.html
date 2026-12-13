@@ -28,7 +28,7 @@
 
 	<body>
 	  <header class="sr-bar header-with-lang">
-    <div class="sr-brand"><a class="dashboard-link" href="https://drlechk.github.io/smartrosary-dashboard/" aria-label="Smart Rosary Dashboard"><img src="favicon.svg" alt=""></a><div><h1 id="titleTxt">SmartRosary — Dashboard</h1><div id="status" role="status" class="toolbar-status">Not connected.</div></div></div>
+    <div class="sr-brand"><a class="dashboard-link" href="https://drlechk.github.io/smartrosary-dashboard/" aria-label="Smart Rosary Dashboard"><img src="favicon.svg" alt=""></a><h1 id="titleTxt">SmartRosary — Dashboard</h1></div>
     <div class="toolbar-top">
         <button id="connectBtn">Connect</button>
         <button id="refreshBtn" disabled>Refresh</button>
@@ -46,13 +46,6 @@
 	        <option value="pt">PT</option>
 	      </select>
 	    </div>
-    <div class="sr-messages"><div id="fileOriginWarning" class="file-origin-warning" hidden>
-        This dashboard must be opened via http://localhost or HTTPS. Do not open index.html directly as file://.
-      </div><div id="fwUpdateBanner" class="fw-update-banner" hidden>
-          <span id="fwUpdateText"></span>
-          <a id="fwUpdateLink" href="https://drlechk.github.io/smartrosary-web-installer/" target="_blank" rel="noreferrer"></a>
-          <div id="fwUpdateMessage" style="display:none; margin-top:6px; text-align:center; background-color: #d32f2f; color: white; padding: 12px; border-radius: 12px; white-space: pre-wrap;"></div>
-        </div></div>
     <div id="globalProg" hidden class="toolbar-progress"><div class="bar"></div></div>
   </header>
 
@@ -100,10 +93,6 @@
           <span class="pill" id="pillHW"><span id="lblHW">HW</span>: <span id="valHW">—</span></span>
           <span class="pill" id="pillLastMystery"><span id="lblLastMystery">Last mystery</span>: <span
               id="valLastMystery">—</span></span>
-        </div>
-        <div id="fwWarning" style="display:none; color: var(--error); margin-top: 10px; font-size: 0.9em; font-weight: bold;">
-          <span id="lblFwWarning">Your firmware is outdated. Please flash the language binary on the installer page!</span>
-          <a href="https://drlechk.github.io/smartrosary-web-installer/" target="_blank" style="color: var(--accent); text-decoration: underline; margin-left: 5px;">Open Web Installer</a>
         </div>
         <p class="smallnote" id="bkNote"></p>
         <h3 id="lblBackupRestore">Backup & Restore</h3>
@@ -331,10 +320,6 @@
             <tbody id="wpFiles"></tbody>
           </table>
         </div>
-        <div id="wpFullMsg" class="muted" style="display:none; margin-top:6px; text-align:center;">
-          🚫 Storage full (6/6) — delete one on the device first.
-        </div>
-
         <!-- Round preview canvas -->
         <div class="wp-canvas-wrap">
           <div class="wp-canvas-shell muted">
@@ -419,7 +404,6 @@
             <button id="btnDown" aria-label="Bottom">▼</button>
             <div class="empty"></div>
           </div>
-          <div id="rcStatus">Touch + D-pad will activate after connecting.</div>
         </div>
       </div>
 
@@ -429,6 +413,35 @@
         </div>
         <p class="smallnote" id="pairedAppsNote"></p>
         <div id="pairedAppsList" class="paired-apps-list"></div>
+      </div>
+    </div>
+
+    <div class="sr-messages">
+      <div class="sr-status-line">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.25"/>
+        </svg>
+        <div id="status" role="status" aria-atomic="true">Not connected.</div>
+      </div>
+      <div data-section="overviewTitle">
+        <div id="fwWarning" style="display:none; color: var(--error); margin-top: 10px; font-size: 0.9em; font-weight: bold;">
+          <span id="lblFwWarning">Your firmware is outdated. Please flash the language binary on the installer page!</span>
+          <a href="https://drlechk.github.io/smartrosary-web-installer/" target="_blank" style="color: var(--accent); text-decoration: underline; margin-left: 5px;">Open Web Installer</a>
+        </div>
+      </div>
+      <div data-section="wpTitle">
+        <div id="wpFullMsg" class="muted" style="display:none; margin-top:6px; text-align:center;">
+          🚫 Storage full (6/6) — delete one on the device first.
+        </div>
+      </div>
+      <div data-section="rcTitle" id="rcStatus">Touch + D-pad will activate after connecting.</div>
+      <div id="fileOriginWarning" class="file-origin-warning" hidden>
+        This dashboard must be opened via http://localhost or HTTPS. Do not open index.html directly as file://.
+      </div>
+      <div id="fwUpdateBanner" class="fw-update-banner" hidden>
+        <span id="fwUpdateText"></span>
+        <a id="fwUpdateLink" href="https://drlechk.github.io/smartrosary-web-installer/" target="_blank" rel="noreferrer"></a>
+        <div id="fwUpdateMessage" style="display:none; margin-top:6px; text-align:center; background-color: #d32f2f; color: white; padding: 12px; border-radius: 12px; white-space: pre-wrap;"></div>
       </div>
     </div>
   </section>
