@@ -1,11 +1,14 @@
 // Generated from src/history-editor.ts. Run npm run compile after editing.
 
 // src/history-upload.ts
-function initHistoryUpload(dialog, actions) {
+function initHistoryConfirmation(dialog, actions) {
+  const title = dialog.querySelector("#heUploadTitle");
+  const warning = dialog.querySelector("#heUploadWarning");
   const save = dialog.querySelector("#heBackup");
   const cancel = dialog.querySelector("#heAbortUpload");
-  const transfer = dialog.querySelector("#heConfirmUpload");
+  const confirmButton = dialog.querySelector("#heConfirmUpload");
   const status = dialog.querySelector("#heBackupStatus");
+  let operation = "upload";
   let version = 0;
   let backup = null;
   let reading = false;
@@ -13,18 +16,27 @@ function initHistoryUpload(dialog, actions) {
   let message = "";
   let tr = (key) => key;
   function render() {
+    const clearing = operation === "clear";
+    title.textContent = tr(clearing ? "Delete device history?" : "Replace device history?");
+    warning.textContent = tr(clearing ? "All entries on your Smart Rosary will be permanently deleted, including hidden ones. We recommend saving a backup first." : "Uploading replaces all entries on your Smart Rosary. You can save the current device history first.");
     status.textContent = tr(message);
     save.disabled = reading || !backup?.size;
-    transfer.disabled = reading;
-    transfer.textContent = tr(requested || backup?.size === 0 ? "Upload now" : "Upload without backup");
+    confirmButton.disabled = reading || clearing && backup?.size === 0;
+    if (clearing) {
+      confirmButton.textContent = tr(requested || backup?.size === 0 ? "Delete all entries" : "Delete without backup");
+    } else {
+      confirmButton.textContent = tr(requested || backup?.size === 0 ? "Upload now" : "Upload without backup");
+    }
   }
   function close() {
     version++;
     backup = null;
     dialog.close();
   }
-  async function open() {
+  async function open(action) {
     if (dialog.open) return;
+    operation = action;
+    dialog.dataset.operation = action;
     const current = ++version;
     backup = null;
     requested = false;
@@ -54,13 +66,13 @@ function initHistoryUpload(dialog, actions) {
     } catch {
       requested = false;
     }
-    message = requested ? "Check that the backup was saved before uploading." : "Could not start the download.";
+    message = !requested ? "Could not start the download." : operation === "clear" ? "Check that the backup was saved before deleting." : "Check that the backup was saved before uploading.";
     render();
   };
-  transfer.onclick = () => {
-    if (!dialog.open || reading) return;
+  confirmButton.onclick = () => {
+    if (!dialog.open || confirmButton.disabled) return;
     close();
-    actions.transfer();
+    actions.confirm(operation);
   };
   return { open, close, translate(fn) {
     tr = fn;
@@ -374,11 +386,20 @@ var messages = {
   "Downloads and uploads include hidden entries.": ["Downloads und \xDCbertragungen enthalten auch ausgeblendete Eintr\xE4ge.", "Pobieranie i przesy\u0142anie obejmuje te\u017C ukryte wpisy.", "Les t\xE9l\xE9chargements et les transferts incluent aussi les entr\xE9es masqu\xE9es.", "Las descargas y transferencias incluyen tambi\xE9n las entradas ocultas.", "Os ficheiros descarregados e enviados incluem tamb\xE9m os registos ocultos."],
   "The end date must be on or after the start date.": ["Das Enddatum darf nicht vor dem Anfangsdatum liegen.", "Data ko\u0144cowa nie mo\u017Ce by\u0107 wcze\u015Bniejsza ni\u017C pocz\u0105tkowa.", "La date de fin ne peut pas pr\xE9c\xE9der la date de d\xE9but.", "La fecha final no puede ser anterior a la inicial.", "A data final n\xE3o pode ser anterior \xE0 inicial."],
   "History Editor": ["Verlaufseditor", "Edytor historii", "\xC9diteur d\u2019historique", "Editor del historial", "Editor de hist\xF3rico"],
-  "File info": ["Dateiinfo", "Dane pliku", "D\xE9tails du fichier", "Detalles del archivo", "Detalhes do ficheiro"],
+  "Received": ["Empfangen", "Odebrano", "Re\xE7u", "Recibido", "Recebido"],
+  "Refresh history": ["Verlauf aktualisieren", "Od\u015Bwie\u017C histori\u0119", "Actualiser l\u2019historique", "Actualizar historial", "Atualizar hist\xF3rico"],
+  "Show device history": ["Ger\xE4teverlauf anzeigen", "Poka\u017C histori\u0119 urz\u0105dzenia", "Afficher l\u2019historique de l\u2019appareil", "Mostrar historial del dispositivo", "Mostrar hist\xF3rico do dispositivo"],
+  "History refreshed.": ["Ger\xE4teverlauf aktualisiert.", "Od\u015Bwie\u017Cono histori\u0119 urz\u0105dzenia.", "Historique de l\u2019appareil actualis\xE9.", "Historial del dispositivo actualizado.", "Hist\xF3rico do dispositivo atualizado."],
+  "Device history refreshed. The local draft is still open.": ["Der Ger\xE4teverlauf ist aktuell. Der lokale Entwurf bleibt ge\xF6ffnet.", "Od\u015Bwie\u017Cono histori\u0119 urz\u0105dzenia. Lokalna wersja robocza pozostaje otwarta.", "L\u2019historique de l\u2019appareil est \xE0 jour. Le brouillon local reste ouvert.", "Se ha actualizado el historial del dispositivo. El borrador local sigue abierto.", "O hist\xF3rico do dispositivo foi atualizado. O rascunho local continua aberto."],
+  "Delete device history?": ["Ger\xE4teverlauf l\xF6schen?", "Usun\u0105\u0107 histori\u0119 urz\u0105dzenia?", "Supprimer l\u2019historique de l\u2019appareil ?", "\xBFBorrar el historial del dispositivo?", "Apagar o hist\xF3rico do dispositivo?"],
+  "All entries on your Smart Rosary will be permanently deleted, including hidden ones. We recommend saving a backup first.": ["Alle Eintr\xE4ge auf deinem Smart Rosary werden unwiderruflich gel\xF6scht, auch die ausgeblendeten. Wir empfehlen, vorher eine Sicherheitskopie zu speichern.", "Wszystkie wpisy w Smart Rosary, r\xF3wnie\u017C ukryte, zostan\u0105 trwale usuni\u0119te. Zalecamy wcze\u015Bniejsze zapisanie kopii zapasowej.", "Toutes les entr\xE9es de votre Smart Rosary seront d\xE9finitivement supprim\xE9es, y compris les entr\xE9es masqu\xE9es. Nous vous recommandons de faire une sauvegarde au pr\xE9alable.", "Se borrar\xE1n permanentemente todas las entradas de tu Smart Rosary, incluidas las ocultas. Recomendamos guardar antes una copia de seguridad.", "Todos os registos do Smart Rosary ser\xE3o apagados definitivamente, incluindo os ocultos. Recomendamos que guarde primeiro uma c\xF3pia de seguran\xE7a."],
+  "Delete without backup": ["Ohne Sicherung l\xF6schen", "Usu\u0144 bez kopii zapasowej", "Supprimer sans sauvegarde", "Borrar sin copia de seguridad", "Apagar sem c\xF3pia de seguran\xE7a"],
+  "Delete all entries": ["Alle Eintr\xE4ge l\xF6schen", "Usu\u0144 wszystkie wpisy", "Supprimer toutes les entr\xE9es", "Borrar todas las entradas", "Apagar todos os registos"],
+  "Check that the backup was saved before deleting.": ["Pr\xFCfe vor dem L\xF6schen, ob die Sicherheitskopie gespeichert wurde.", "Przed usuni\u0119ciem upewnij si\u0119, \u017Ce kopia zapasowa zosta\u0142a zapisana.", "Avant de supprimer, v\xE9rifiez que la sauvegarde a bien \xE9t\xE9 enregistr\xE9e.", "Antes de borrar, comprueba que la copia de seguridad se haya guardado.", "Antes de apagar, confirme que a c\xF3pia de seguran\xE7a foi guardada."],
+  "Device history deleted.": ["Ger\xE4teverlauf gel\xF6scht.", "Usuni\u0119to histori\u0119 urz\u0105dzenia.", "Historique de l\u2019appareil supprim\xE9.", "Historial del dispositivo borrado.", "Hist\xF3rico do dispositivo apagado."],
   "Sync clock": ["Uhr stellen", "Ustaw zegar", "R\xE9gler l\u2019heure", "Ajustar reloj", "Ajustar rel\xF3gio"],
   "Download Raw": ["Original sichern", "Pobierz orygina\u0142", "Sauvegarder l\u2019original", "Guardar original", "Guardar original"],
   "Delete Log": ["Verlauf l\xF6schen", "Usu\u0144 histori\u0119", "Effacer l\u2019historique", "Borrar historial", "Apagar hist\xF3rico"],
-  "Create New Log": ["Neuer Verlauf", "Nowa historia", "Nouvel historique", "Nuevo historial", "Novo hist\xF3rico"],
   "Open local file": ["Datei \xF6ffnen", "Otw\xF3rz plik", "Ouvrir un fichier", "Abrir archivo", "Abrir ficheiro"],
   "\u25C0 Prev": ["\u25C0 Zur\xFCck", "\u25C0 Wstecz", "\u25C0 Avant", "\u25C0 Anterior", "\u25C0 Anterior"],
   "Next \u25B6": ["Weiter \u25B6", "Dalej \u25B6", "Apr\xE8s \u25B6", "Siguiente \u25B6", "Seguinte \u25B6"],
@@ -413,8 +434,6 @@ var messages = {
   "device time was not set": ["Uhr nicht gestellt", "Nie ustawiono zegara", "Heure non r\xE9gl\xE9e", "Reloj sin ajustar", "Rel\xF3gio por ajustar"],
   "invalid timestamp": ["Ung\xFCltige Zeit", "B\u0142\u0119dny czas", "Heure invalide", "Hora no v\xE1lida", "Hora inv\xE1lida"],
   "Delete this entry?": ["Eintrag l\xF6schen?", "Usun\u0105\u0107 wpis?", "Supprimer cette entr\xE9e ?", "\xBFBorrar este registro?", "Apagar este registo?"],
-  "Delete history.bin (truncate)?": ["Den gesamten Verlauf auf dem Ger\xE4t l\xF6schen?", "Usun\u0105\u0107 ca\u0142\u0105 histori\u0119 na urz\u0105dzeniu?", "Supprimer tout l\u2019historique de l\u2019appareil ?", "\xBFBorrar todo el historial del dispositivo?", "Apagar todo o hist\xF3rico do dispositivo?"],
-  "Create new empty history.bin?": ["Ger\xE4teverlauf durch eine leere Datei ersetzen?", "Zast\u0105pi\u0107 histori\u0119 pustym plikiem?", "Remplacer l\u2019historique par un fichier vide ?", "\xBFReemplazar el historial por un archivo vac\xEDo?", "Substituir o hist\xF3rico por um ficheiro vazio?"],
   "Discard local changes?": ["Lokale \xC4nderungen verwerfen?", "Odrzuci\u0107 zmiany lokalne?", "Abandonner les modifications locales ?", "\xBFDescartar cambios locales?", "Descartar altera\xE7\xF5es locais?"],
   "Not connected": ["Nicht verbunden", "Brak po\u0142\u0105czenia", "Non connect\xE9", "Sin conexi\xF3n", "Sem liga\xE7\xE3o"],
   "Replace device history?": ["Ger\xE4teverlauf ersetzen?", "Zast\u0105pi\u0107 histori\u0119 urz\u0105dzenia?", "Remplacer l\u2019historique de l\u2019appareil ?", "\xBFReemplazar el historial del dispositivo?", "Substituir o hist\xF3rico do dispositivo?"],
@@ -441,7 +460,6 @@ var messages = {
   "BLE packet size too small.": ["BLE-Paket zu klein.", "Za ma\u0142y pakiet BLE.", "Paquet BLE trop petit.", "Paquete BLE demasiado peque\xF1o.", "Pacote BLE demasiado pequeno."],
   "Device is not ready.": ["Ger\xE4t nicht bereit.", "Urz\u0105dzenie nie jest gotowe.", "Appareil indisponible.", "Dispositivo no disponible.", "Dispositivo indispon\xEDvel."],
   "Device": ["Ger\xE4t", "Urz\u0105dzenie", "Appareil", "Dispositivo", "Dispositivo"],
-  "Use device history": ["Ger\xE4teverlauf laden", "Wczytaj histori\u0119 urz\u0105dzenia", "Charger l\u2019historique de l\u2019appareil", "Usar historial del dispositivo", "Usar hist\xF3rico do dispositivo"],
   "History file is too large.": ["Verlaufsdatei zu gro\xDF.", "Plik historii jest za du\u017Cy.", "Fichier d\u2019historique trop volumineux.", "El archivo de historial es demasiado grande.", "O ficheiro de hist\xF3rico \xE9 demasiado grande."]
 };
 function translate(lang, key) {
@@ -592,9 +610,10 @@ function initHistoryEditor(actions) {
     el("Open").disabled = locked;
     el("Raw").disabled = !original;
     el("Save").disabled = !rows.length;
-    el("Revert").disabled = locked || !device || !(dirty || local);
+    el("Revert").hidden = !device || !(dirty || local);
+    el("Revert").disabled = locked || el("Revert").hidden;
     el("Upload").disabled = offline || !rows.length || !(dirty || local);
-    for (const id of ["Clock", "List", "New", "Clear"]) el(id).disabled = offline;
+    for (const id of ["Clock", "Refresh", "Clear"]) el(id).disabled = offline;
     body.querySelectorAll("button").forEach((button) => button.disabled = locked);
   }
   function showPage() {
@@ -737,12 +756,17 @@ function initHistoryEditor(actions) {
     if (original) actions.download(new Blob([original.slice()]), "history.bin");
   };
   el("Save").onclick = () => actions.download(new Blob([encodeHistory(rows)]), "history-edited.bin");
-  const upload = initHistoryUpload(el("UploadDialog"), {
+  const prompt = initHistoryConfirmation(el("UploadDialog"), {
     readDevice: actions.readDevice,
     download: actions.download,
-    transfer: () => {
+    confirm: (operation) => {
       if (!ready) return;
       void run(async () => {
+        if (operation === "clear") {
+          await actions.clear();
+          report("Device history deleted.");
+          return;
+        }
         const bytes = encodeHistory(rows);
         await actions.restore(bytes);
         load(bytes);
@@ -751,25 +775,22 @@ function initHistoryEditor(actions) {
     }
   });
   el("Upload").onclick = () => {
-    if (ready && !busy && !pending) void upload.open();
+    if (ready && !busy && !pending) void prompt.open("upload");
+  };
+  el("Clear").onclick = () => {
+    if (ready && !busy && !pending) void prompt.open("clear");
   };
   document.addEventListener("sr-section", (event) => {
-    if (event.detail !== "historyEditorTitle") upload.close();
+    if (event.detail !== "historyEditorTitle") prompt.close();
   });
-  el("List").onclick = () => void run(actions.list);
+  el("Refresh").onclick = () => void run(async () => {
+    await actions.refresh();
+    report(dirty || local ? "Device history refreshed. The local draft is still open." : "History refreshed.");
+  });
   el("Clock").onclick = () => void run(async () => {
     await actions.clock();
     report("Device confirmed");
   });
-  for (const create of [false, true]) {
-    el(create ? "New" : "Clear").onclick = () => {
-      if (!confirm(tr(create ? "Create new empty history.bin?" : "Delete history.bin (truncate)?"))) return;
-      void run(async () => {
-        await actions.clear(create);
-        report("Device confirmed");
-      });
-    };
-  }
   window.addEventListener("beforeunload", (event) => {
     if (!dirty && !pending && !dialog.open) return;
     event.preventDefault();
@@ -777,7 +798,7 @@ function initHistoryEditor(actions) {
   });
   translated((lang) => {
     tr = (key) => translate(lang, key);
-    upload.translate(tr);
+    prompt.translate(tr);
     filters.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium" });
     root.querySelectorAll("[data-he]").forEach((node) => node.textContent = tr(node.dataset.he));
@@ -795,7 +816,7 @@ function initHistoryEditor(actions) {
     report,
     setReady(value) {
       ready = value;
-      if (!ready) upload.close();
+      if (!ready) prompt.close();
       controls();
     },
     setBusy(value) {
@@ -812,8 +833,8 @@ export {
   deviceWall,
   encodeHistory,
   filteredIndices,
+  initHistoryConfirmation,
   initHistoryEditor,
-  initHistoryUpload,
   localTime,
   sortedIndices,
   withTime

@@ -10,6 +10,14 @@
 #heConnected { min-width:0; }
 #heDeviceInfo .pill { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
 #heTools { margin-inline-start:auto; }
+#historyEditor #heRefresh { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+#heRefresh svg { flex:none; }
+#historyEditor :is(#heDownloadProgress,#heBackupProgress) {
+  font-variant-numeric:tabular-nums; background:var(--sr-soft); color:var(--sr-ink); max-width:100%;
+  white-space:normal; overflow-wrap:anywhere; box-sizing:border-box;
+}
+#heBackupProgress { margin-bottom:12px; }
+#historyEditor #heUploadDialog[data-operation="clear"] #heConfirmUpload:enabled { color:white; background:#ab2433; border-color:#ab2433; }
 #hePages { justify-content:center; padding-top:14px; }
 #historyEditor button { white-space:normal; font:inherit; font-size:.9rem; cursor:pointer; padding:7px 12px; }
 #historyEditor button:hover:enabled { box-shadow:inset 0 0 0 1px var(--sr-blue); }

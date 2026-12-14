@@ -1,16 +1,20 @@
 // The file open in the editor may belong to another device. Only offer a
 // fresh read from this connection, and never write as a side effect of saving.
-type UploadActions = {
+type Operation = 'upload' | 'clear';
+type ConfirmationActions = {
   readDevice: () => Promise<Blob>;
   download: (blob: Blob, name: string) => boolean;
-  transfer: () => void;
+  confirm: (operation: Operation) => void;
 };
 
-export function initHistoryUpload(dialog: HTMLDialogElement, actions: UploadActions) {
+export function initHistoryConfirmation(dialog: HTMLDialogElement, actions: ConfirmationActions) {
+  const title = dialog.querySelector<HTMLElement>('#heUploadTitle')!;
+  const warning = dialog.querySelector<HTMLElement>('#heUploadWarning')!;
   const save = dialog.querySelector<HTMLButtonElement>('#heBackup')!;
   const cancel = dialog.querySelector<HTMLButtonElement>('#heAbortUpload')!;
-  const transfer = dialog.querySelector<HTMLButtonElement>('#heConfirmUpload')!;
+  const confirmButton = dialog.querySelector<HTMLButtonElement>('#heConfirmUpload')!;
   const status = dialog.querySelector<HTMLElement>('#heBackupStatus')!;
+  let operation: Operation = 'upload';
   let version = 0;
   let backup: Blob | null = null;
   let reading = false;
@@ -19,10 +23,19 @@ export function initHistoryUpload(dialog: HTMLDialogElement, actions: UploadActi
   let tr = (key: string) => key;
 
   function render() {
+    const clearing = operation === 'clear';
+    title.textContent = tr(clearing ? 'Delete device history?' : 'Replace device history?');
+    warning.textContent = tr(clearing
+      ? 'All entries on your Smart Rosary will be permanently deleted, including hidden ones. We recommend saving a backup first.'
+      : 'Uploading replaces all entries on your Smart Rosary. You can save the current device history first.');
     status.textContent = tr(message);
     save.disabled = reading || !backup?.size;
-    transfer.disabled = reading;
-    transfer.textContent = tr(requested || backup?.size === 0 ? 'Upload now' : 'Upload without backup');
+    confirmButton.disabled = reading || (clearing && backup?.size === 0);
+    if (clearing) {
+      confirmButton.textContent = tr(requested || backup?.size === 0 ? 'Delete all entries' : 'Delete without backup');
+    } else {
+      confirmButton.textContent = tr(requested || backup?.size === 0 ? 'Upload now' : 'Upload without backup');
+    }
   }
 
   function close() {
@@ -31,8 +44,10 @@ export function initHistoryUpload(dialog: HTMLDialogElement, actions: UploadActi
     dialog.close();
   }
 
-  async function open() {
+  async function open(action: Operation) {
     if (dialog.open) return;
+    operation = action;
+    dialog.dataset.operation = action;
     const current = ++version;
     backup = null;
     requested = false;
@@ -64,13 +79,15 @@ export function initHistoryUpload(dialog: HTMLDialogElement, actions: UploadActi
       requested = false;
     }
     // A browser can start a download or a share sheet, but cannot confirm the save.
-    message = requested ? 'Check that the backup was saved before uploading.' : 'Could not start the download.';
+    message = !requested ? 'Could not start the download.' : operation === 'clear'
+      ? 'Check that the backup was saved before deleting.'
+      : 'Check that the backup was saved before uploading.';
     render();
   };
-  transfer.onclick = () => {
-    if (!dialog.open || reading) return;
+  confirmButton.onclick = () => {
+    if (!dialog.open || confirmButton.disabled) return;
     close();
-    actions.transfer();
+    actions.confirm(operation);
   };
   return {open, close, translate(fn: typeof tr) { tr = fn; render(); }};
 }

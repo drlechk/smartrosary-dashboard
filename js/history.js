@@ -14,6 +14,8 @@ const dom = {
   uploadProg: $('histUploadProg'),
   parseSummary: $('histParseSummary'),
   downloadProgress: $('histDownloadProgress'),
+  editorProgress: $('heDownloadProgress'),
+  backupProgress: $('heBackupProgress'),
   bucketSel: $('histBucketSel'),
   prevBtn: $('histPrevBtn'),
   nextBtn: $('histNextBtn'),
@@ -139,7 +141,6 @@ const FS_STAT_UUID = '12345678-1234-5678-1234-56789abcf104';
 const OPC = {
   LIST: 0x70,
   DELETE_LOG: 0x75,
-  CREATE_NEW: 0x76,
   SET_RTC: 0x7A,
 };
 
@@ -329,7 +330,24 @@ function setControlsEnabled(enabled) {
   setCardMuted(!enabled);
 }
 
-function resetProgress() {
+let badgeTimer;
+function updateReadBadges(text = '') {
+  clearTimeout(badgeTimer);
+  for (const badge of [dom.editorProgress, dom.backupProgress]) {
+    badge.hidden = !text;
+    badge.lastElementChild.textContent = text;
+  }
+}
+
+function resetProgress(completed = false) {
+  if (completed) {
+    // Keep the result visible for short reads, including an empty device file.
+    updateReadBadges('100 % · ' + downloadTotal + ' B');
+    // Keep the confirmation buttons in place until the dialog closes.
+    badgeTimer = setTimeout(() => { dom.editorProgress.hidden = true; }, 3000);
+  } else {
+    updateReadBadges();
+  }
   downloadActive = false;
   downloadTotal = 0;
   downloadSoFar = 0;
@@ -351,6 +369,7 @@ function showProgress() {
   const soFar = downloadTotal > 0 ? Math.min(downloadSoFar, downloadTotal) : downloadSoFar;
   if (downloadTotal > 0) {
     const pct = Math.min(100, Math.floor((soFar * 100) / downloadTotal));
+    updateReadBadges(`${pct} % · ${soFar} / ${downloadTotal} B`);
     dom.downloadProgress.textContent = `${label} ${soFar}/${downloadTotal} B (${pct}%)`;
     if (historyProgressDelegated && historyProgressReporter) {
       historyProgressReporter(pct);
@@ -358,6 +377,7 @@ function showProgress() {
       historyProgressUpdate(soFar, label);
     }
   } else {
+    updateReadBadges(`0 % · ${soFar} B`);
     dom.downloadProgress.textContent = `${label} ${soFar} B`;
     if (!(historyProgressDelegated && historyProgressReporter)) {
       const fallbackPct = downloadSoFar ? Math.min(95, 15 + Math.floor((Math.min(downloadSoFar, 65536) * 70) / 65536)) : 5;
@@ -472,15 +492,19 @@ function cacheDevice(bytes) {
 
 async function openAndRead() {
   const session = transport;
+  let completed = false;
   downloadActive = true;
   showProgress();
   try {
     const bytes = await session.read(capacity(), isBluefyClient, (sent, total) => {
+      if (session !== transport || !consentOk) return;
       downloadTotal = total;
       downloadSoFar = sent;
       showProgress();
     });
-    if (session === transport && consentOk) cacheDevice(bytes);
+    if (session !== transport || !consentOk) throw Error('Device disconnected.');
+    cacheDevice(bytes);
+    completed = true;
   } catch (error) {
     if (session === transport) {
       cacheDevice(null);
@@ -488,7 +512,7 @@ async function openAndRead() {
     }
     throw error;
   } finally {
-    if (session === transport) resetProgress();
+    if (session === transport) resetProgress(completed);
   }
 }
 
@@ -503,6 +527,7 @@ export function restoreHistoryData(data) {
     const session = transport;
     if (!data.length || data.length % 5) throw Error('Expected complete five-byte history records.');
     if (data.length > capacity()) throw Error('History file is too large.');
+    updateReadBadges();
     uploading = true;
     upTotal = data.length;
     showUploadProgress();
@@ -523,19 +548,15 @@ export function restoreHistoryData(data) {
   });
 }
 
-function clearHistory(create) {
+export function resetHistoryData() {
   return enqueue(async () => {
     const session = transport;
-    await session.confirm(Uint8Array.of(create ? OPC.CREATE_NEW : OPC.DELETE_LOG));
+    updateReadBadges();
+    await session.confirm(Uint8Array.of(OPC.DELETE_LOG));
     if (session !== transport || !consentOk) throw Error('Device disconnected.');
     cacheDevice(new Uint8Array());
   });
 }
-
-export function resetHistoryData() {
-  return clearHistory(false);
-}
-
 
 const MONTH_SHORT_DEFAULT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEK_DOW_DEFAULT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -937,8 +958,8 @@ export function initHistory() {
     }),
     restore: restoreHistoryData,
     clock: () => enqueue(setRtcNow),
-    list: () => enqueue(doList),
-    clear: clearHistory,
+    refresh: refreshHistory,
+    clear: resetHistoryData,
   });
   setControlsEnabled(false);
 }

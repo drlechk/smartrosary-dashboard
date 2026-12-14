@@ -290,6 +290,7 @@
       <section class="card" data-section="historyEditorTitle" id="historyEditor">
         <span id="historyEditorTitle" hidden></span>
         <div id="heDeviceInfo" class="he-bar">
+          <span id="heDownloadProgress" class="pill" hidden><span data-he="Received"></span> <span></span></span>
           <span id="heOffline" class="pill" data-he="Not connected"></span>
           <div class="he-bar" id="heConnected" hidden>
             <span class="pill" id="heDevice"></span>
@@ -302,11 +303,13 @@
           <button type="button" class="primary" id="heOpen" data-he="Open local file"></button>
           <input type="file" id="heFile" accept=".bin,application/octet-stream" hidden>
           <button type="button" id="heRaw" data-he="Download Raw" disabled></button>
-          <button type="button" id="heRevert" data-he="Use device history" disabled></button>
+          <button type="button" id="heRevert" data-he="Show device history" hidden disabled></button>
           <div class="he-bar" id="heTools">
-            <button type="button" id="heList" data-he="File info" disabled></button>
+            <button type="button" id="heRefresh" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+              <span data-he="Refresh history"></span>
+            </button>
             <button type="button" id="heClock" data-he="Sync clock" disabled></button>
-            <button type="button" id="heNew" data-he="Create New Log" disabled></button>
             <button type="button" id="heClear" class="he-remove" data-he="Delete Log" disabled></button>
           </div>
         </div>
@@ -369,8 +372,9 @@
           <button type="button" id="heNext" data-he="Next ▶"></button>
         </div>
         <dialog id="heUploadDialog" aria-labelledby="heUploadTitle" aria-describedby="heUploadWarning">
-          <strong id="heUploadTitle" data-he="Replace device history?"></strong>
-          <p id="heUploadWarning" data-he="Uploading replaces all entries on your Smart Rosary. You can save the current device history first."></p>
+          <strong id="heUploadTitle"></strong>
+          <p id="heUploadWarning"></p>
+          <span id="heBackupProgress" class="pill" hidden><span data-he="Received"></span> <span></span></span>
           <button type="button" class="primary" id="heBackup" data-he="Download backup" disabled></button>
           <p id="heBackupStatus" role="status" aria-live="polite"></p>
           <div class="he-bar">

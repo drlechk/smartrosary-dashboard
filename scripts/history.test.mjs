@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
 import { decodeHistory, encodeHistory, localTime, withTime, deviceWall, sortedIndices, filteredIndices, allHistory,
-  HistoryTransport, initHistoryUpload } from '../dist/design/history-editor.js';
+  HistoryTransport, initHistoryConfirmation } from '../dist/design/history-editor.js';
 
 test('round trip all 256 flag combinations, unsigned timestamps and view offsets', () => {
   const bytes = new Uint8Array(1282).subarray(1,1281);
@@ -91,7 +91,9 @@ test('download uses the announced size, not notification boundaries, and closes 
       if(op===0x72) data(chunks.shift());
       if(op===0x73) stat(0xd2);
     });
-    assert.deepEqual([...await session.read(100,false,noop)],[1,2,3,4,5].slice(0,size));
+    const progress = [];
+    assert.deepEqual([...await session.read(100,false,(n,total)=>progress.push([n,total]))],[1,2,3,4,5].slice(0,size));
+    assert.deepEqual(progress, size ? [[0,5],[2,5],[5,5]] : [[0,0]]);
     assert.equal(writes.at(-1),0x73);
   }
 });
@@ -161,13 +163,13 @@ test('disconnect cancels the waiter and invalidates the old connection',async()=
 function uploadPrompt(readDevice, download = () => true) {
   const elements = {};
   const dialog = {
-    open:false,
+    open:false, dataset:{},
     querySelector(selector) { return elements[selector] ??= {}; },
     showModal() { this.open = true; },
     close() { this.open = false; }
   };
   const writes = [];
-  const prompt = initHistoryUpload(dialog, {readDevice, download, transfer:()=>writes.push(true)});
+  const prompt = initHistoryConfirmation(dialog, {readDevice, download, confirm:operation=>writes.push(operation)});
   return {dialog, prompt, writes, save:elements['#heBackup'], confirm:elements['#heConfirmUpload'],
     cancel:elements['#heAbortUpload'], status:elements['#heBackupStatus']};
 }
@@ -177,7 +179,7 @@ test('saving the latest device history never starts an upload', async()=>{
   const file=new Blob([Uint8Array.of(9,8,7,6,5)]);
   const {prompt,save,confirm,dialog,writes}=uploadPrompt(async()=>file,
     (blob,name)=>{ files.push({blob,name}); return true; });
-  await prompt.open();
+  await prompt.open('upload');
   assert.equal(confirm.textContent,'Upload without backup');
   save.onclick();
   assert.equal(files[0].blob,file);
@@ -187,14 +189,69 @@ test('saving the latest device history never starts an upload', async()=>{
   assert.equal(confirm.textContent,'Upload now');
   confirm.onclick();
   confirm.onclick();
-  assert.equal(writes.length,1);
+  assert.deepEqual(writes,['upload']);
+});
+
+test('clearing requires explicit confirmation after a fresh backup offer, even after switching modes',async()=>{
+  const files = [];
+  let reads = 0;
+  const {dialog,prompt,save,confirm,cancel,status,writes} = uploadPrompt(
+    async()=>new Blob([String(++reads)]),
+    (blob,name)=>{ files.push({blob,name}); return true; });
+  await prompt.open('clear');
+  assert.equal(dialog.dataset.operation,'clear');
+  assert.equal(confirm.textContent,'Delete without backup');
+  save.onclick();
+  assert.equal(await files[0].blob.text(),'1');
+  assert.match(status.textContent,/before deleting/);
+  assert.equal(confirm.textContent,'Delete all entries');
+  cancel.onclick();
+  await prompt.open('upload');
+  assert.equal(confirm.textContent,'Upload without backup');
+  cancel.onclick();
+  await prompt.open('clear');
+  assert.equal(confirm.textContent,'Delete without backup');
+  assert.deepEqual(writes,[]);
+  confirm.onclick();
+  confirm.onclick();
+  assert.deepEqual(writes,['clear']);
+});
+
+test('a failed backup download cannot mark deletion as backed up', async()=>{
+  const {prompt,save,confirm,status,writes} = uploadPrompt(async()=>new Blob(['12345']),()=>false);
+  await prompt.open('clear');
+  save.onclick();
+  assert.match(status.textContent,/Could not/);
+  assert.equal(confirm.textContent,'Delete without backup');
+  assert.deepEqual(writes,[]);
+});
+
+test('empty logs, Escape and disconnect cannot trigger deletion',async()=>{
+  const empty=uploadPrompt(async()=>new Blob());
+  await empty.prompt.open('clear');
+  assert.ok(empty.confirm.disabled);
+  empty.confirm.onclick();
+  assert.deepEqual(empty.writes,[]);
+  for (const dismiss of ['escape','disconnect']) {
+    let finish;
+    const {prompt,dialog,confirm,writes}=uploadPrompt(()=>new Promise(resolve=>finish=resolve));
+    const request=prompt.open('clear');
+    assert.ok(confirm.disabled);
+    confirm.onclick();
+    if (dismiss==='escape') dialog.oncancel();
+    else prompt.close();
+    finish(new Blob(['12345']));
+    await request;
+    confirm.onclick();
+    assert.deepEqual(writes,[]);
+  }
 });
 
 test('cancel, escape and connection loss invalidate a pending backup',async()=>{
   for (const dismiss of ['cancel','escape','disconnect']) {
     let finish;
     const {prompt,dialog,save,confirm,cancel,writes}=uploadPrompt(()=>new Promise(resolve=>finish=resolve));
-    const request=prompt.open();
+    const request=prompt.open('upload');
     assert.ok(save.disabled && confirm.disabled);
     confirm.onclick();
     if(dismiss==='cancel') cancel.onclick();
@@ -214,10 +271,10 @@ test('a failed read cannot offer a stale file, and skipping the backup is explic
     if(reads++) throw Error('read failed');
     return new Blob(['12345']);
   });
-  await prompt.open();
+  await prompt.open('upload');
   save.onclick();
   cancel.onclick();
-  await prompt.open();
+  await prompt.open('upload');
   assert.ok(save.disabled);
   assert.match(status.textContent,/Cannot read/);
   assert.equal(confirm.textContent,'Upload without backup');
@@ -228,13 +285,13 @@ test('a failed read cannot offer a stale file, and skipping the backup is explic
 
 test('failed downloads and empty device histories never imply a saved backup',async()=>{
   const {prompt,save,confirm,status,writes}=uploadPrompt(async()=>new Blob(['12345']),()=>false);
-  await prompt.open();
+  await prompt.open('upload');
   save.onclick();
   assert.match(status.textContent,/Could not/);
   assert.equal(confirm.textContent,'Upload without backup');
   assert.equal(writes.length,0);
   const empty=uploadPrompt(async()=>new Blob());
-  await empty.prompt.open();
+  await empty.prompt.open('upload');
   assert.ok(empty.save.disabled);
   assert.match(empty.status.textContent,/empty/);
   assert.equal(empty.writes.length,0);

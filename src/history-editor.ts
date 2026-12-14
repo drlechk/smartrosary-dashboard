@@ -1,6 +1,6 @@
-import { initHistoryUpload } from './history-upload';
+import { initHistoryConfirmation } from './history-upload';
 import { initHistoryFilters } from './history-filters';
-export { initHistoryUpload };
+export { initHistoryConfirmation };
 export { allHistory, filteredIndices } from './history-filters';
 import { entryColor } from './history-colors';
 import { translated } from './theme';
@@ -18,8 +18,8 @@ type Actions = {
   readDevice: () => Promise<Blob>;
   restore: (bytes: Uint8Array) => Promise<void>;
   clock: () => Promise<void>;
-  list: () => Promise<void>;
-  clear: (create: boolean) => Promise<void>;
+  refresh: () => Promise<void>;
+  clear: () => Promise<void>;
 };
 
 export function initHistoryEditor(actions: Actions) {
@@ -67,9 +67,10 @@ export function initHistoryEditor(actions: Actions) {
     el('Open').disabled = locked;
     el('Raw').disabled = !original;
     el('Save').disabled = !rows.length;
-    el('Revert').disabled = locked || !device || !(dirty || local);
+    el('Revert').hidden = !device || !(dirty || local);
+    el('Revert').disabled = locked || el('Revert').hidden;
     el('Upload').disabled = offline || !rows.length || !(dirty || local);
-    for (const id of ['Clock','List','New','Clear']) el(id).disabled = offline;
+    for (const id of ['Clock','Refresh','Clear']) el(id).disabled = offline;
     body.querySelectorAll('button').forEach(button => button.disabled = locked);
   }
 
@@ -213,12 +214,17 @@ export function initHistoryEditor(actions: Actions) {
     if (original) actions.download(new Blob([original.slice()]), 'history.bin');
   };
   el('Save').onclick = () => actions.download(new Blob([encodeHistory(rows)]), 'history-edited.bin');
-  const upload = initHistoryUpload(el<HTMLDialogElement>('UploadDialog'), {
+  const prompt = initHistoryConfirmation(el<HTMLDialogElement>('UploadDialog'), {
     readDevice: actions.readDevice,
     download: actions.download,
-    transfer: () => {
+    confirm: operation => {
       if (!ready) return;
       void run(async () => {
+        if (operation === 'clear') {
+          await actions.clear();
+          report('Device history deleted.');
+          return;
+        }
         const bytes = encodeHistory(rows);
         await actions.restore(bytes);
         load(bytes);
@@ -226,24 +232,19 @@ export function initHistoryEditor(actions: Actions) {
       });
     }
   });
-  el('Upload').onclick = () => { if (ready && !busy && !pending) void upload.open(); };
+  el('Upload').onclick = () => { if (ready && !busy && !pending) void prompt.open('upload'); };
+  el('Clear').onclick = () => { if (ready && !busy && !pending) void prompt.open('clear'); };
   document.addEventListener('sr-section', event => {
-    if ((event as CustomEvent).detail !== 'historyEditorTitle') upload.close();
+    if ((event as CustomEvent).detail !== 'historyEditorTitle') prompt.close();
   });
-  el('List').onclick = () => void run(actions.list);
+  el('Refresh').onclick = () => void run(async () => {
+    await actions.refresh();
+    report(dirty || local ? 'Device history refreshed. The local draft is still open.' : 'History refreshed.');
+  });
   el('Clock').onclick = () => void run(async () => {
     await actions.clock();
     report('Device confirmed');
   });
-  for (const create of [false, true]) {
-    el(create ? 'New' : 'Clear').onclick = () => {
-      if (!confirm(tr(create ? 'Create new empty history.bin?' : 'Delete history.bin (truncate)?'))) return;
-      void run(async () => {
-        await actions.clear(create);
-        report('Device confirmed');
-      });
-    };
-  }
   window.addEventListener('beforeunload', event => {
     if (!dirty && !pending && !dialog.open) return;
     event.preventDefault();
@@ -251,7 +252,7 @@ export function initHistoryEditor(actions: Actions) {
   });
   translated(lang => {
     tr = key => translate(lang, key);
-    upload.translate(tr);
+    prompt.translate(tr);
     filters.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, {dateStyle:'medium', timeStyle:'medium'});
     root.querySelectorAll<HTMLElement>('[data-he]').forEach(node => node.textContent = tr(node.dataset.he!));
@@ -268,7 +269,7 @@ export function initHistoryEditor(actions: Actions) {
     receive, report,
     setReady(value: boolean) {
       ready = value;
-      if (!ready) upload.close();
+      if (!ready) prompt.close();
       controls();
     },
     setBusy(value: boolean) { busy = value; controls(); }
