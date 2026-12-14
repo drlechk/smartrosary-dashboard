@@ -312,12 +312,60 @@
         </div>
         <div class="he-bar he-heading">
           <strong data-he="Entries"></strong>
-          <span class="pill" id="heCount"></span>
+          <span class="pill" id="heCount" aria-live="polite"></span>
           <span id="heSource"></span>
           <button type="button" id="heSave" data-he="Download Edited" disabled></button>
           <button type="button" class="primary" id="heUpload" data-he="Upload Edited" disabled></button>
         </div>
         <p class="muted" data-he="Entries use local time. Charts use device time (CET/CEST)."></p>
+        <div class="he-bar" id="heFilters">
+          <button type="button" id="heFilter" aria-haspopup="dialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span data-he="Filter history"></span>
+          </button>
+          <label for="hePeriod" data-he="Date range"></label>
+          <select id="hePeriod">
+            <option value="all" data-he="All dates"></option>
+            <option value="today" data-he="Today"></option>
+            <option value="last7" data-he="Last 7 days"></option>
+            <option value="last30" data-he="Last 30 days"></option>
+            <option value="dated" data-he="Dated only"></option>
+            <option value="undated" data-he="Undated only"></option>
+            <option value="custom" data-he="Custom range"></option>
+          </select>
+          <div class="he-bar" id="heDateFields" hidden>
+            <label><span data-he="From"></span><input type="date" id="heFrom" required></label>
+            <label><span data-he="To"></span><input type="date" id="heTo" required></label>
+          </div>
+          <button type="button" id="heResetFilters" data-he="Reset" hidden></button>
+        </div>
+        <p id="heCriteria" hidden></p>
+        <p id="heRangeError" role="alert" data-he="The end date must be on or after the start date." hidden></p>
+        <p id="heFilterNote" data-he="Downloads and uploads include hidden entries." hidden></p>
+        <p id="heNoMatches" role="status" data-he="No matching entries" hidden></p>
+        <dialog id="heFilterDialog" aria-labelledby="heFilterTitle">
+          <form id="heFilterForm">
+            <strong id="heFilterTitle" data-he="Filter history"></strong>
+            <fieldset>
+              <legend data-he="Prayer types"></legend>
+              <div id="heKinds">
+                <label><input id="heAllKinds" type="checkbox"><span data-he="All"></span></label>
+              </div>
+            </fieldset>
+            <label><span data-he="Part"></span><select id="heFilterPart"></select></label>
+            <label><span data-he="Intention"></span>
+              <select id="heFilterIntent">
+                <option value="" data-he="All"></option>
+                <option value="true" data-he="With intention only"></option>
+                <option value="false" data-he="Without intention only"></option>
+              </select>
+            </label>
+            <div class="he-bar">
+              <button type="button" id="heCancelFilter" data-he="Cancel"></button>
+              <button type="submit" class="primary" data-he="Apply"></button>
+            </div>
+          </form>
+        </dialog>
         <p id="heEmpty" data-he="No data yet. Open a local file or refresh the device first."></p>
         <table id="heTable" aria-labelledby="historyEditorTitle">
           <thead><tr>

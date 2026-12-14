@@ -52,8 +52,9 @@ export function deviceWall(date: Date) {
 }
 
 export type SortField = 'ts' | 'pk' | 'dec' | 'intent';
-export function sortedIndices(rows: readonly Entry[], field: SortField, descending: boolean) {
+export function sortedIndices(rows: readonly Entry[], field: SortField, descending: boolean, indices?: readonly number[]) {
   const value = (r: Entry) => field === 'ts' && !dated(r) ? -1 : Number(r[field]);
-  return rows.map((_, i) => i).sort((a, b) =>
+  const order = indices ? [...indices] : rows.map((_, i) => i);
+  return order.sort((a, b) =>
     (value(rows[a]!) - value(rows[b]!)) * (descending ? -1 : 1));
 }

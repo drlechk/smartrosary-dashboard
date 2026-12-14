@@ -68,6 +68,196 @@ function initHistoryUpload(dialog, actions) {
   } };
 }
 
+// src/history-records.ts
+function dated(row) {
+  return !row.noDate && row.ts >= 1577836800 && row.ts < 4102444800;
+}
+function decodeHistory(bytes) {
+  if (bytes.length % 5) throw Error("Expected complete five-byte history records.");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const rows = [];
+  for (let i = 0; i < bytes.length; i += 5) {
+    const flags = view.getUint8(i + 4);
+    rows.push({
+      ts: view.getUint32(i, true),
+      pk: flags >> 5,
+      dec: flags >> 2 & 7,
+      intent: !!(flags & 1),
+      noDate: !!(flags & 2)
+    });
+  }
+  return rows;
+}
+function encodeHistory(rows) {
+  const bytes = new Uint8Array(rows.length * 5);
+  const view = new DataView(bytes.buffer);
+  rows.forEach(({ ts, pk, dec, intent, noDate }, i) => {
+    view.setUint32(i * 5, ts, true);
+    bytes[i * 5 + 4] = pk << 5 | dec << 2 | Number(noDate) << 1 | Number(intent);
+  });
+  return bytes;
+}
+function localTime(row) {
+  if (!dated(row)) return "";
+  const d = new Date(row.ts * 1e3);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+}
+function withTime(row, value) {
+  if (value.length === 16) value += ":00";
+  if (value === localTime(row)) return row;
+  const result = { ...row, ts: Date.parse(value) / 1e3, noDate: false };
+  if (!dated(result) || localTime(result) !== value) throw Error("Choose a valid date between 2020 and 2099.");
+  return result;
+}
+var clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+  minute: "2-digit",
+  second: "2-digit"
+});
+function deviceWall(date) {
+  const t = Object.fromEntries(clock.formatToParts(date).map((p) => [p.type, Number(p.value)]));
+  return new Date(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second));
+}
+function sortedIndices(rows, field, descending, indices) {
+  const value = (r) => field === "ts" && !dated(r) ? -1 : Number(r[field]);
+  const order = indices ? [...indices] : rows.map((_, i) => i);
+  return order.sort((a, b) => (value(rows[a]) - value(rows[b])) * (descending ? -1 : 1));
+}
+
+// src/history-filters.ts
+function allHistory() {
+  return { kinds: [], part: null, intent: null, period: "all", from: "", to: "" };
+}
+function localDay(now, shift = 0) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift);
+}
+function dateValue(day) {
+  return [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-");
+}
+function filteredIndices(rows, filter, now = /* @__PURE__ */ new Date()) {
+  const { kinds, part, intent, period, from, to } = filter;
+  const days = period === "today" ? 1 : period === "last7" ? 7 : period === "last30" ? 30 : 0;
+  let start = -Infinity, end = Infinity;
+  if (days) {
+    start = localDay(now, 1 - days).getTime() / 1e3;
+    end = localDay(now, 1).getTime() / 1e3;
+  } else if (period === "custom") {
+    start = Date.parse(from + "T00:00:00") / 1e3;
+    end = localDay(/* @__PURE__ */ new Date(to + "T00:00:00"), 1).getTime() / 1e3;
+    if (!(start < end)) return [];
+  }
+  const visible = [];
+  rows.forEach((row, index) => {
+    if (kinds.length && !kinds.includes(row.pk)) return;
+    if (part !== null && row.dec !== part) return;
+    if (intent !== null && row.intent !== intent) return;
+    if (period === "undated" && dated(row)) return;
+    if (period !== "all" && period !== "undated" && (!dated(row) || row.ts < start || row.ts >= end)) return;
+    visible.push(index);
+  });
+  return visible;
+}
+function initHistoryFilters(prayers2, parts2, changed) {
+  const el = (id) => document.getElementById("he" + id);
+  const dialog = el("FilterDialog");
+  const period = el("Period");
+  const from = el("From");
+  const to = el("To");
+  const part = el("FilterPart");
+  const intent = el("FilterIntent");
+  let filter = allHistory();
+  let tr = (key) => key;
+  const checks = prayers2.map((name) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    const text = document.createElement("span");
+    text.dataset.he = name;
+    label.append(input, text);
+    el("Kinds").append(label);
+    return input;
+  });
+  function updateAll() {
+    el("AllKinds").checked = !checks.some((box) => box.checked);
+  }
+  function clearKinds() {
+    checks.forEach((box) => box.checked = false);
+    updateAll();
+  }
+  el("AllKinds").onchange = clearKinds;
+  for (const check of checks) check.onchange = () => {
+    if (checks.every((box) => box.checked)) clearKinds();
+    else updateAll();
+  };
+  el("Filter").onclick = () => {
+    checks.forEach((box, i) => box.checked = filter.kinds.includes(i));
+    updateAll();
+    part.value = String(filter.part ?? "");
+    intent.value = String(filter.intent ?? "");
+    dialog.showModal();
+  };
+  el("CancelFilter").onclick = () => dialog.close();
+  el("FilterForm").onsubmit = (event) => {
+    event.preventDefault();
+    filter.kinds = checks.flatMap((box, i) => box.checked ? [i] : []);
+    filter.part = part.value === "" ? null : Number(part.value);
+    filter.intent = intent.value === "" ? null : intent.value === "true";
+    dialog.close();
+    changed();
+  };
+  period.onchange = () => {
+    filter.period = period.value;
+    if (filter.period === "custom" && !filter.from && !filter.to) {
+      const now = /* @__PURE__ */ new Date();
+      filter.from = from.value = dateValue(localDay(now, -6));
+      filter.to = to.value = dateValue(now);
+    }
+    changed();
+  };
+  from.onchange = to.onchange = () => {
+    filter.from = from.value;
+    filter.to = to.value;
+    changed();
+  };
+  el("ResetFilters").onclick = () => {
+    filter = allHistory();
+    period.value = filter.period;
+    from.value = to.value = "";
+    changed();
+  };
+  return {
+    translate(fn) {
+      tr = fn;
+      const previous = part.value;
+      part.replaceChildren(new Option(tr("All"), ""), ...parts2.map((p, i) => new Option(tr(p), String(i))));
+      part.value = previous;
+    },
+    project(rows) {
+      const visible = filteredIndices(rows, filter);
+      const summary = filter.kinds.map((k) => tr(prayers2[k]));
+      if (filter.part !== null) summary.push(tr("Part") + " " + tr(parts2[filter.part]));
+      if (filter.intent !== null) summary.push(tr(filter.intent ? "With intention only" : "Without intention only"));
+      const active = summary.length > 0 || filter.period !== "all";
+      const custom = filter.period === "custom";
+      const invalid = custom && (!from.value || !to.value || from.value > to.value);
+      el("Filter").classList.toggle("he-selected", summary.length > 0);
+      el("Criteria").textContent = summary.join(" \xB7 ");
+      el("Criteria").hidden = !summary.length;
+      el("DateFields").hidden = !custom;
+      el("RangeError").hidden = !invalid;
+      el("FilterNote").hidden = !active;
+      el("ResetFilters").hidden = !active;
+      el("NoMatches").hidden = !rows.length || !!visible.length || invalid;
+      return { visible, active };
+    }
+  };
+}
+
 // src/history-colors.ts
 var shades = {
   none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
@@ -119,6 +309,26 @@ function translated(render) {
 // src/history-messages.ts
 var languages = ["de", "pl", "fr", "es", "pt"];
 var messages = {
+  "Without intention only": ["Nur ohne Anliegen", "Tylko bez intencji", "Sans intention uniquement", "Solo sin intenci\xF3n", "Apenas sem inten\xE7\xE3o"],
+  "Prayer types": ["Gebetsarten", "Rodzaje modlitwy", "Types de pri\xE8re", "Tipos de oraci\xF3n", "Tipos de ora\xE7\xE3o"],
+  "Today": ["Heute", "Dzisiaj", "Aujourd\u2019hui", "Hoy", "Hoje"],
+  "Last 7 days": ["Letzte 7 Tage", "Ostatnie 7 dni", "7 derniers jours", "\xDAltimos 7 d\xEDas", "\xDAltimos 7 dias"],
+  "Last 30 days": ["Letzte 30 Tage", "Ostatnie 30 dni", "30 derniers jours", "\xDAltimos 30 d\xEDas", "\xDAltimos 30 dias"],
+  "Dated only": ["Nur mit Datum", "Tylko z dat\u0105", "Avec date uniquement", "Solo con fecha", "Apenas com data"],
+  "All dates": ["Alle Zeitr\xE4ume", "Ca\u0142y okres", "Toutes les dates", "Todas las fechas", "Todas as datas"],
+  "Custom range": ["Eigener Zeitraum", "W\u0142asny zakres", "P\xE9riode personnalis\xE9e", "Per\xEDodo personalizado", "Per\xEDodo personalizado"],
+  "All": ["Alle", "Wszystkie", "Tous", "Todos", "Todos"],
+  "Reset": ["Zur\xFCcksetzen", "Resetuj", "R\xE9initialiser", "Restablecer", "Repor"],
+  "Filter history": ["Verlauf filtern", "Filtruj histori\u0119", "Filtrer l\u2019historique", "Filtrar historial", "Filtrar hist\xF3rico"],
+  "Date range": ["Zeitraum", "Zakres dat", "P\xE9riode", "Intervalo de fechas", "Intervalo de datas"],
+  "With intention only": ["Nur mit Anliegen", "Tylko z intencj\u0105", "Avec intention uniquement", "Solo con intenci\xF3n", "Apenas com inten\xE7\xE3o"],
+  "Undated only": ["Nur ohne Datum", "Tylko bez daty", "Sans date uniquement", "Solo sin fecha", "Apenas sem data"],
+  "No matching entries": ["Keine passenden Eintr\xE4ge", "Brak pasuj\u0105cych wpis\xF3w", "Aucune entr\xE9e correspondante", "No hay entradas que coincidan", "Nenhum registo correspondente"],
+  "From": ["Von", "Od", "Du", "Desde", "De"],
+  "To": ["Bis", "Do", "Au", "Hasta", "At\xE9"],
+  "Apply": ["Anwenden", "Zastosuj", "Appliquer", "Aplicar", "Aplicar"],
+  "Downloads and uploads include hidden entries.": ["Downloads und \xDCbertragungen enthalten auch ausgeblendete Eintr\xE4ge.", "Pobieranie i przesy\u0142anie obejmuje te\u017C ukryte wpisy.", "Les t\xE9l\xE9chargements et les transferts incluent aussi les entr\xE9es masqu\xE9es.", "Las descargas y transferencias incluyen tambi\xE9n las entradas ocultas.", "Os ficheiros descarregados e enviados incluem tamb\xE9m os registos ocultos."],
+  "The end date must be on or after the start date.": ["Das Enddatum darf nicht vor dem Anfangsdatum liegen.", "Data ko\u0144cowa nie mo\u017Ce by\u0107 wcze\u015Bniejsza ni\u017C pocz\u0105tkowa.", "La date de fin ne peut pas pr\xE9c\xE9der la date de d\xE9but.", "La fecha final no puede ser anterior a la inicial.", "A data final n\xE3o pode ser anterior \xE0 inicial."],
   "History Editor": ["Verlaufseditor", "Edytor historii", "\xC9diteur d\u2019historique", "Editor del historial", "Editor de hist\xF3rico"],
   "File info": ["Dateiinfo", "Dane pliku", "D\xE9tails du fichier", "Detalles del archivo", "Detalhes do ficheiro"],
   "Sync clock": ["Uhr stellen", "Ustaw zegar", "R\xE9gler l\u2019heure", "Ajustar reloj", "Ajustar rel\xF3gio"],
@@ -192,66 +402,6 @@ var messages = {
 };
 function translate(lang, key) {
   return messages[key]?.[languages.indexOf(lang)] ?? key;
-}
-
-// src/history-records.ts
-function dated(row) {
-  return !row.noDate && row.ts >= 1577836800 && row.ts < 4102444800;
-}
-function decodeHistory(bytes) {
-  if (bytes.length % 5) throw Error("Expected complete five-byte history records.");
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const rows = [];
-  for (let i = 0; i < bytes.length; i += 5) {
-    const flags = view.getUint8(i + 4);
-    rows.push({
-      ts: view.getUint32(i, true),
-      pk: flags >> 5,
-      dec: flags >> 2 & 7,
-      intent: !!(flags & 1),
-      noDate: !!(flags & 2)
-    });
-  }
-  return rows;
-}
-function encodeHistory(rows) {
-  const bytes = new Uint8Array(rows.length * 5);
-  const view = new DataView(bytes.buffer);
-  rows.forEach(({ ts, pk, dec, intent, noDate }, i) => {
-    view.setUint32(i * 5, ts, true);
-    bytes[i * 5 + 4] = pk << 5 | dec << 2 | Number(noDate) << 1 | Number(intent);
-  });
-  return bytes;
-}
-function localTime(row) {
-  if (!dated(row)) return "";
-  const d = new Date(row.ts * 1e3);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
-}
-function withTime(row, value) {
-  if (value.length === 16) value += ":00";
-  if (value === localTime(row)) return row;
-  const result = { ...row, ts: Date.parse(value) / 1e3, noDate: false };
-  if (!dated(result) || localTime(result) !== value) throw Error("Choose a valid date between 2020 and 2099.");
-  return result;
-}
-var clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Berlin",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  hourCycle: "h23",
-  minute: "2-digit",
-  second: "2-digit"
-});
-function deviceWall(date) {
-  const t = Object.fromEntries(clock.formatToParts(date).map((p) => [p.type, Number(p.value)]));
-  return new Date(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second));
-}
-function sortedIndices(rows, field, descending) {
-  const value = (r) => field === "ts" && !dated(r) ? -1 : Number(r[field]);
-  return rows.map((_, i) => i).sort((a, b) => (value(rows[a]) - value(rows[b])) * (descending ? -1 : 1));
 }
 
 // src/history-transport.ts
@@ -374,6 +524,11 @@ function initHistoryEditor(actions) {
   let ready = false;
   let busy = false;
   let pending = false;
+  let visible = [];
+  const filters = initHistoryFilters(prayers, parts, () => {
+    page = 0;
+    render();
+  });
   let selected = -1;
   let page = 0;
   let field = "ts";
@@ -399,7 +554,7 @@ function initHistoryEditor(actions) {
     body.querySelectorAll("button").forEach((button) => button.disabled = locked);
   }
   function showPage() {
-    const pages = Math.ceil(rows.length / pageSize);
+    const pages = Math.ceil(visible.length / pageSize);
     page = Math.max(0, Math.min(page, pages - 1));
     el("Pages").hidden = pages <= 1;
     el("Page").textContent = page + 1 + " / " + pages;
@@ -408,7 +563,7 @@ function initHistoryEditor(actions) {
     for (const button of sorts) {
       button.parentElement.setAttribute("aria-sort", button.dataset.sort !== field ? "none" : descending ? "descending" : "ascending");
     }
-    const indices = sortedIndices(rows, field, descending).slice(page * pageSize, (page + 1) * pageSize);
+    const indices = sortedIndices(rows, field, descending, visible).slice(page * pageSize, (page + 1) * pageSize);
     body.replaceChildren();
     for (const index of indices) {
       const row = rows[index];
@@ -440,12 +595,15 @@ function initHistoryEditor(actions) {
     controls();
   }
   function render() {
-    el("Count").textContent = rows.length + " \xB7 " + rows.length * 5 + " B";
+    const projection = filters.project(rows);
+    visible = projection.visible;
+    const count = projection.active ? visible.length + " / " + rows.length : rows.length;
+    el("Count").textContent = count + " \xB7 " + rows.length * 5 + " B";
     el("Source").textContent = [local || (original ? tr("Device") : ""), dirty ? tr("edited") : ""].filter(Boolean).join(" \xB7 ");
     el("Empty").hidden = !!original;
-    el("Table").hidden = !rows.length;
+    el("Table").hidden = !visible.length;
     showPage();
-    actions.preview(rows);
+    actions.preview(projection.active ? visible.map((index) => rows[index]) : rows);
   }
   function load(bytes, name = "") {
     const decoded = bytes ? decodeHistory(bytes) : [];
@@ -577,6 +735,7 @@ function initHistoryEditor(actions) {
   translated((lang) => {
     tr = (key) => translate(lang, key);
     upload.translate(tr);
+    filters.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium" });
     root.querySelectorAll("[data-he]").forEach((node) => node.textContent = tr(node.dataset.he));
     document.getElementById("historyEditorTitle").textContent = tr("History Editor");
@@ -604,10 +763,12 @@ function initHistoryEditor(actions) {
 }
 export {
   HistoryTransport,
+  allHistory,
   dated,
   decodeHistory,
   deviceWall,
   encodeHistory,
+  filteredIndices,
   initHistoryEditor,
   initHistoryUpload,
   localTime,

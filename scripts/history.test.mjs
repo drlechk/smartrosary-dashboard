@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
-import { decodeHistory, encodeHistory, localTime, withTime, deviceWall, sortedIndices,
+import { decodeHistory, encodeHistory, localTime, withTime, deviceWall, sortedIndices, filteredIndices, allHistory,
   HistoryTransport, initHistoryUpload } from '../dist/design/history-editor.js';
 
 test('round trip all 256 flag combinations, unsigned timestamps and view offsets', () => {
@@ -31,6 +31,40 @@ test('sorting leaves physical order intact, preserves undated timestamps and edi
 test('history charts use the device civil day across winter and summer', () => {
   assert.equal(deviceWall(new Date('2026-01-03T23:10:00Z')).toISOString(),'2026-01-04T00:10:00.000Z');
   assert.equal(deviceWall(new Date('2026-07-04T22:10:00Z')).toISOString(),'2026-07-05T00:10:00.000Z');
+});
+
+test('history periods include entire local days across a daylight saving transition', () => {
+  const now = new Date(2026, 2, 30, 11);
+  const ts = (day, h=0, m=0, s=0) => new Date(2026, 2, day, h, m, s).getTime() / 1000;
+  const rows = [ts(1), ts(23,23,59,59), ts(24), ts(29,23,59,59), ts(30,23,59,59), ts(31), 0, ts(30)]
+    .map((ts,i) => ({ts, noDate:i === 7, pk:1, dec:0, intent:false}));
+  const matching = (period, from='', to='') => filteredIndices(rows, {...allHistory(), period, from, to}, now);
+  assert.deepEqual(matching('today'), [4]);
+  assert.deepEqual(matching('last7'), [2,3,4]);
+  assert.deepEqual(matching('last30'), [0,1,2,3,4]);
+  assert.deepEqual(matching('dated'), [0,1,2,3,4,5]);
+  assert.deepEqual(matching('undated'), [6,7]);
+  assert.deepEqual(matching('custom','2026-03-29','2026-03-29'), [3]);
+  assert.deepEqual(matching('custom','2026-03-30','2026-03-29'), []);
+  assert.deepEqual(matching('custom','','2026-03-29'), []);
+});
+
+test('combining filters and sorting retains original indexes and hidden bytes', () => {
+  const rows = [2,1,1,3,3].map((pk,i) => ({
+    pk, ts:1783349900+i, noDate:false, dec:i === 2 ? 1 : 0, intent:i === 3,
+  }));
+  const original = encodeHistory(rows);
+  const filter = {...allHistory(), kinds:[1,3], part:0, intent:false, period:'dated'};
+  const visible = filteredIndices(rows,filter);
+  const order = sortedIndices(rows,'ts',true,visible);
+  assert.deepEqual(order,[4,1]);
+  assert.deepEqual(visible,[1,4]);
+  assert.deepEqual(encodeHistory(rows),original);
+  rows[order[0]].intent = true;
+  assert.deepEqual(filteredIndices(rows,filter),[1]);
+  original[24] |= 1;
+  assert.deepEqual(encodeHistory(rows),original);
+  assert.deepEqual(filteredIndices(rows,allHistory()),[0,1,2,3,4]);
 });
 
 const noop=()=>{};

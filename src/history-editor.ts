@@ -1,5 +1,7 @@
 import { initHistoryUpload } from './history-upload';
+import { initHistoryFilters } from './history-filters';
 export { initHistoryUpload };
+export { allHistory, filteredIndices } from './history-filters';
 import { colorFor } from './history-colors';
 import { translated } from './theme';
 import { translate } from './history-messages';
@@ -40,6 +42,11 @@ export function initHistoryEditor(actions: Actions) {
   let ready = false;
   let busy = false;
   let pending = false;
+  let visible: number[] = [];
+  const filters = initHistoryFilters(prayers, parts, () => {
+    page = 0;
+    render();
+  });
   let selected = -1;
   let page = 0;
   let field: SortField = 'ts';
@@ -68,7 +75,7 @@ export function initHistoryEditor(actions: Actions) {
   }
 
   function showPage() {
-    const pages = Math.ceil(rows.length / pageSize);
+    const pages = Math.ceil(visible.length / pageSize);
     page = Math.max(0, Math.min(page, pages - 1));
     el('Pages').hidden = pages <= 1;
     el('Page').textContent = (page + 1) + ' / ' + pages;
@@ -78,7 +85,7 @@ export function initHistoryEditor(actions: Actions) {
       button.parentElement!.setAttribute('aria-sort', button.dataset.sort !== field ? 'none' :
         descending ? 'descending' : 'ascending');
     }
-    const indices = sortedIndices(rows, field, descending).slice(page * pageSize, (page + 1) * pageSize);
+    const indices = sortedIndices(rows, field, descending, visible).slice(page * pageSize, (page + 1) * pageSize);
     body.replaceChildren();
     for (const index of indices) {
       const row = rows[index]!;
@@ -111,12 +118,15 @@ export function initHistoryEditor(actions: Actions) {
   }
 
   function render() {
-    el('Count').textContent = rows.length + ' · ' + (rows.length * 5) + ' B';
+    const projection = filters.project(rows);
+    visible = projection.visible;
+    const count = projection.active ? visible.length + ' / ' + rows.length : rows.length;
+    el('Count').textContent = count + ' · ' + (rows.length * 5) + ' B';
     el('Source').textContent = [local || (original ? tr('Device') : ''), dirty ? tr('edited') : ''].filter(Boolean).join(' · ');
     el('Empty').hidden = !!original;
-    el('Table').hidden = !rows.length;
+    el('Table').hidden = !visible.length;
     showPage();
-    actions.preview(rows);
+    actions.preview(projection.active ? visible.map(index => rows[index]!) : rows);
   }
 
   function load(bytes: Uint8Array | null, name = '') {
@@ -244,6 +254,7 @@ export function initHistoryEditor(actions: Actions) {
   translated(lang => {
     tr = key => translate(lang, key);
     upload.translate(tr);
+    filters.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, {dateStyle:'medium', timeStyle:'medium'});
     root.querySelectorAll<HTMLElement>('[data-he]').forEach(node => node.textContent = tr(node.dataset.he!));
     document.getElementById('historyEditorTitle')!.textContent = tr('History Editor');

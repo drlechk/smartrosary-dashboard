@@ -64,3 +64,35 @@
   #heTable button { font-size:.82rem; padding:6px; }
   #historyEditor #heTable th button { padding:2px; }
 }
+
+/* Filters affect only the visible rows and the activity preview. */
+#heFilters { margin:14px 0; }
+#heFilters label, #heFilterForm label, #heFilterForm legend { font-size:.9rem; }
+#heFilters #heFilter { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+#heFilter svg { flex:none; }
+#heFilters #heFilter.he-selected { color:var(--sr-blue); background:var(--sr-soft); border-color:currentColor; }
+#heFilters :is(input,select), #heFilterForm select { padding:7px 10px; min-width:0; font:inherit; font-size:.94rem; }
+#heDateFields label { display:flex; align-items:center; gap:6px; min-width:0; }
+#heCriteria { font-weight:650; color:var(--sr-ink); }
+#heFilterNote { font-size:.84rem; color:var(--sr-muted); }
+#heRangeError, #heNoMatches { font-weight:650; }
+#historyEditor #heFilterDialog { width:min(480px,94vw); max-height:90dvh; }
+#heFilterForm { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+#heFilterForm fieldset { margin:0; padding:0; border:0; min-width:0; }
+#heFilterForm legend { margin-bottom:6px; }
+#heKinds { display:flex; flex-wrap:wrap; gap:6px; }
+#heKinds label { position:relative; cursor:pointer; }
+#heKinds input { position:absolute; opacity:0; width:1px; height:1px; }
+#heKinds span { display:block; line-height:1.35; padding:9px 12px; border-radius:20px; border:1px solid var(--sr-line); }
+#heKinds input:checked + span { background:var(--sr-blue); color:var(--sr-on); border-color:var(--sr-blue); }
+#heKinds input:checked + span::before { content:"✓ "; }
+#heKinds input:focus-visible + span { outline:2px solid var(--sr-blue); outline-offset:2px; }
+#heFilterForm select { display:block; width:100%; margin-top:4px; }
+#heFilterForm .he-bar { justify-content:flex-end; }
+@media(max-width:720px) {
+  #heFilters > label { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  #heFilters #hePeriod { flex:1 1 144px; }
+  #heFilters #heDateFields { width:100%; }
+  #heDateFields label { flex:1 1 124px; flex-direction:column; align-items:stretch; }
+  #heFilters input[type=date] { width:100%; padding-inline:4px; }
+}
