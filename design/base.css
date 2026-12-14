@@ -216,8 +216,7 @@ html[data-site] { scroll-padding-top:var(--toolbar-height,95px); }
 }
 @media(max-width:365px){
   html[data-site] body>header.sr-bar { padding-inline:4px; column-gap:3px; }
-  html[data-site] body .sr-bar .toolbar-top button, html[data-site] body header.sr-bar .sr-burger,
-  html[data-site] body .sr-bar #sr-mode { width:38px; min-width:38px; }
+  html[data-site] body .sr-bar .toolbar-top button, html[data-site] body header.sr-bar .sr-burger { width:38px; min-width:38px; }
 }
 .sr-brand .dashboard-link { grid-area:logo; flex:none; display:block; border-radius:50%; }
 
@@ -452,7 +451,7 @@ html[data-site] body header.sr-mast #sr-mode {margin:0; position:static; flex:no
 }
 @media(max-width:500px) {
   html[data-site] body header.sr-mast a.sr-home {font-size:16px; gap:5px}
-  html[data-site] body header.sr-mast :is(#sr-mode,.sr-burger) {width:36px;min-width:36px}
+  html[data-site] body header.sr-mast .sr-burger {width:36px;min-width:36px}
   html[data-site] body header.sr-mast select.sr-language#langSelect {width:49px; padding:0 2px; font-size:13px}
 }
 @media(max-width:380px) {
