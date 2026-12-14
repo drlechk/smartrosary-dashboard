@@ -8,6 +8,12 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 Open one section at a time using the navigation or mobile menu. The pinned header offers refresh and one Bluetooth button for connection and disconnection. A supported `?lang=` value preselects the interface language. The thin lower edge shows transfer progress. Status messages and notices appear in a separate panel below the active section, before the footer. Section URLs support bookmarks and browser history.
 
+## History Editor
+
+Open the [History Editor](https://drlechk.github.io/smartrosary-dashboard/#historyEditorTitle) from the dashboard menu. The editor uses the same Bluetooth session, consent, refresh and clock as History. It can also open a local `history.bin` without Bluetooth. Sort the list by date, prayer, part or intention. Edit or delete individual records locally and download the original or edited file. Sorting leaves the file order intact. The activity chart previews the draft using device time (CET/CEST). History and unified backups use the device copy.
+
+Keep a backup before writing. Uploading replaces the device log after confirmation. The firmware truncates it when the transfer starts, so keep the device connected until it confirms the final byte count. The Device menu also offers clock sync, clearing and creating a log. Refreshing or disconnecting preserves local edits in memory until you discard them or leave the page. Five-byte records retain their original timestamp and flags when the date is unchanged.
+
 ## Storage on a connected rosary
 
 Overview displays both readings. History and Intentions repeat their own reading. Refresh reloads the device values. A dash means no valid result yet. Disconnecting clears the readings.

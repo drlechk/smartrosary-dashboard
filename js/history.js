@@ -1,6 +1,6 @@
 import { deviceStorage } from '../design/storage.js';
 import { colorFor, shades } from '../design/history-colors.js';
-//import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone } from './utils.js';
+import { initHistoryEditor, HistoryTransport, decodeHistory, dated, deviceWall } from '../design/history-editor.js';
 import { i18n } from './i18n.js';
 import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, platformFlags } from './utils.js';
 
@@ -11,14 +11,9 @@ const $ = (id) => document.getElementById(id);
 const dom = {
   card: $('historyCard'),
   title: $('historyTitle'),
-  restoreBtn: $('histRestoreBtn'),
-  downloadBtn: $('histDownloadBtn'),
-  deleteBtn: $('histDeleteBtn'),
   uploadProg: $('histUploadProg'),
-  fsInfo: $('histFsInfo'),
   parseSummary: $('histParseSummary'),
   downloadProgress: $('histDownloadProgress'),
-  fileList: $('histFileList'),
   bucketSel: $('histBucketSel'),
   prevBtn: $('histPrevBtn'),
   nextBtn: $('histNextBtn'),
@@ -26,7 +21,6 @@ const dom = {
   chartCanvas: $('histChart'),
   legendRow1: $('histLegendRow1'),
   legendRow2: $('histLegendRow2'),
-  restoreLabel: $('histRestoreLabel'),
   activityTitle: $('histActivityTitle'),
   bucketLabel: $('histBucketLabel'),
 };
@@ -135,16 +129,6 @@ function resolveHistoryPalette(mode) {
 
 let historyPalette = resolveHistoryPalette();
 
-const hiddenRestoreInput = (() => {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.bin,application/octet-stream';
-  input.style.display = 'none';
-  input.id = 'histRestoreFile';
-  document.body.appendChild(input);
-  return input;
-})();
-
 // Dedicated History FS service (separate from wallpaper FS)
 const FS_SVC_UUID = '12345678-1234-5678-1234-56789abcf100';
 const FS_CTRL_UUID = '12345678-1234-5678-1234-56789abcf101';
@@ -154,15 +138,8 @@ const FS_STAT_UUID = '12345678-1234-5678-1234-56789abcf104';
 
 const OPC = {
   LIST: 0x70,
-  SEND_OPEN: 0x71,
-  SEND_NEXT: 0x72,
-  SEND_CLOSE: 0x73,
-  DELETE: 0x74,
   DELETE_LOG: 0x75,
   CREATE_NEW: 0x76,
-  RESTORE_BEGIN: 0x77,
-  RESTORE_DATA: 0x78,
-  RESTORE_DONE: 0x79,
   SET_RTC: 0x7A,
 };
 
@@ -180,25 +157,18 @@ let dataListener = null;
 let statListener = null;
 
 let downloadActive = false;
-let downloadBuf = [];
-let downloadTarget = null;
 let downloadTotal = 0;
 let downloadSoFar = 0;
-let lastDownloadProgressTs = 0;
-let lastBlob = null;
+let editor;
+let transport = null;
+let deviceBytes = null;
+let deviceRows = [];
+let draftRows = [];
+let editing = false;
 
 let uploading = false;
 let upTotal = 0;
 let upSent = 0;
-let upCredits = 0;
-let lastCreditTs = 0;
-
-const CREDIT_STALL_MS = 2000;
-const PROGRESS_TIMEOUT_MS = 30000;
-const CHUNK_MAX = 200;
-const CHUNK_MIN = 40;
-let dynChunk = 160;
-
 let historyProgressDelegated = false;
 let historyProgressReporter = null;
 export function setHistoryProgressDelegated(flag) {
@@ -238,7 +208,13 @@ function getHistoryStrings() {
 }
 
 function enqueue(task) {
-  const run = queueChain.then(() => task());
+  const session = transport;
+  const run = queueChain.then(async () => {
+    if (!session || session !== transport || !connected || !consentOk) throw Error('Device is not ready.');
+    editor.setBusy(true);
+    try { return await task(); }
+    finally { if (session === transport) editor.setBusy(false); }
+  });
   queueChain = run.catch((err) => { log('task failed', err); });
   return run;
 }
@@ -339,10 +315,9 @@ function setCardMuted(muted) {
 }
 
 function setControlsEnabled(enabled) {
+  editor?.setReady(enabled);
+  enabled = enabled || editing;
   const ctrls = [
-    dom.restoreBtn,
-    dom.downloadBtn,
-    dom.deleteBtn,
     dom.bucketSel,
     dom.prevBtn,
     dom.nextBtn,
@@ -351,17 +326,17 @@ function setControlsEnabled(enabled) {
     if (!el) return;
     el.disabled = !enabled;
   });
-  if (dom.bucketSel && !enabled) dom.bucketSel.value = 'week';
+  if (dom.bucketSel && !enabled) {
+    dom.bucketSel.value = 'week';
+    setAnchorToNow('week');
+  }
   setCardMuted(!enabled);
 }
 
 function resetProgress() {
   downloadActive = false;
-  downloadBuf = [];
-  downloadTarget = null;
   downloadTotal = 0;
   downloadSoFar = 0;
-  lastDownloadProgressTs = 0;
   if (dom.downloadProgress) {
     dom.downloadProgress.style.display = 'none';
     dom.downloadProgress.textContent = '';
@@ -397,24 +372,10 @@ function showProgress() {
   }
 }
 
-async function waitForProgress(prevBytes, timeoutMs = 750) {
-  const started = performance.now();
-  while (downloadActive && downloadSoFar <= prevBytes) {
-    if (performance.now() - started >= timeoutMs) {
-      log('waitForProgress: timeout', { prevBytes, downloadSoFar, timeoutMs });
-      return false;
-    }
-    await sleep(16);
-  }
-  return downloadSoFar > prevBytes;
-}
-
 function resetUploadProgress() {
   uploading = false;
   upTotal = 0;
   upSent = 0;
-  upCredits = 0;
-  dynChunk = 160;
   if (dom.uploadProg) {
     dom.uploadProg.style.display = 'none';
     dom.uploadProg.textContent = '';
@@ -445,49 +406,30 @@ function showUploadProgress() {
   }
 }
 
-function resetList() {
-  if (!dom.fileList) return;
-  dom.fileList.innerHTML = '';
-}
-
-function appendFile(name, size) {
-  if (!dom.fileList) return;
-  const row = document.createElement('div');
-  row.className = 'history-file';
-  const nameSpan = document.createElement('span');
-  nameSpan.className = 'mono';
-  nameSpan.textContent = name;
-  const sizeSpan = document.createElement('span');
-  sizeSpan.className = 'muted';
-  sizeSpan.textContent = `${size} B`;
-  row.append(nameSpan, sizeSpan);
-  dom.fileList.appendChild(row);
-}
-
 function formatRtcNowForDevice() {
-  const now = new Date();
-  const month = now.toLocaleString('en-US', { month: 'short' });
-  const day = String(now.getDate()).padStart(2, '0');
-  const year = now.getFullYear();
+  const now = deviceWall(new Date());
+  const month = now.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  const day = String(now.getUTCDate()).padStart(2, '0');
+  const year = now.getUTCFullYear();
 
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
+  const hh = String(now.getUTCHours()).padStart(2, '0');
+  const mm = String(now.getUTCMinutes()).padStart(2, '0');
+  const ss = String(now.getUTCSeconds()).padStart(2, '0');
 
   return { date: `${month} ${day} ${year}`, time: `${hh}:${mm}:${ss}` };
 }
 
 function isGattBusy(err) {
   if (!err) return false;
-  if (err.name === 'NetworkError') return true;
   return String(err).includes('GATT operation already in progress');
 }
 
 async function writeCtrl(value, label = 'cmd') {
-  if (!chCtrl) throw new Error('CTRL unavailable');
+  const ctrl = chCtrl;
   for (let attempt = 0; attempt < RETRY_MAX; attempt++) {
     try {
-      await chCtrl.writeValue(value);
+      if (!ctrl || ctrl !== chCtrl || !consentOk) throw Error('Device disconnected.');
+      await ctrl.writeValue(value);
       return;
     } catch (err) {
       if (isGattBusy(err) && attempt < RETRY_MAX - 1) {
@@ -514,347 +456,99 @@ async function setRtcNow() {
   pkt.set(encTime, o);
 
   log('SET_RTC', date, time);
-  await writeCtrl(pkt, 'SET_RTC');
+  await transport.confirm(pkt);
 }
 
 async function doList() {
-  if (!chCtrl) return;
-  deviceStorage?.set('history', null);
-  log('doList: sending LIST');
-  resetList();
-  try {
-    await writeCtrl(new Uint8Array([OPC.LIST]), 'LIST');
-    if (dom.fsInfo) dom.fsInfo.textContent = 'Listing…';
-  } catch (e) {
-    console.warn('LIST failed', e);
-  }
+  await writeCtrl(Uint8Array.of(OPC.LIST), 'LIST');
+}
+
+function capacity() {
+  return deviceStorage?.historyCapacity ?? 0x40000;
+}
+
+function cacheDevice(bytes) {
+  deviceBytes = bytes;
+  deviceRows = bytes ? decodeHistory(bytes) : [];
+  deviceStorage?.set('history', bytes?.length ?? null);
+  editor.receive(bytes);
+  if (!editing) updateChart(deviceRows);
 }
 
 async function openAndRead() {
-  if (!chCtrl) return;
-
+  const session = transport;
   downloadActive = true;
-  downloadBuf = [];
-  downloadTarget = null;
-  downloadTotal = 0;
-  downloadSoFar = 0;
-  lastDownloadProgressTs = performance.now();
   showProgress();
-  log('openAndRead: begin download history.bin');
-
-  const name = 'history.bin';
-  const enc = new TextEncoder().encode(name);
-  const pkt = new Uint8Array(1 + 1 + enc.length);
-  pkt[0] = OPC.SEND_OPEN;
-  pkt[1] = enc.length;
-  pkt.set(enc, 2);
-
   try {
-    await writeCtrl(pkt, 'SEND_OPEN');
-    log('openAndRead: SEND_OPEN success');
-  } catch (e) {
-    console.error('SEND_OPEN failed', e);
-    resetProgress();
-    return;
-  }
-
-  const nextReq = new Uint8Array([OPC.SEND_NEXT, 0x00, 0x00]);
-  if (isBluefyClient) {
-    const chunkHint = 128; // keep payloads small for Bluefy/iOS reliability
-    nextReq[1] = chunkHint & 0xFF;
-    nextReq[2] = (chunkHint >> 8) & 0xFF;
-  }
-  let guard = 0;
-  let idleRounds = 0;
-
-  while (downloadActive) {
-    const before = downloadSoFar;
-    try {
-      await writeCtrl(nextReq, 'SEND_NEXT');
-    } catch {
-      await sleep(20);
+    const bytes = await session.read(capacity(), isBluefyClient, (sent, total) => {
+      downloadTotal = total;
+      downloadSoFar = sent;
+      showProgress();
+    });
+    if (session === transport && consentOk) cacheDevice(bytes);
+  } catch (error) {
+    if (session === transport) {
+      cacheDevice(null);
+      editor.report('History download rejected');
     }
-
-    const progressed = await waitForProgress(before, isBluefyClient ? 1200 : 650);
-    if (progressed) {
-      idleRounds = 0;
-      lastDownloadProgressTs = performance.now();
-      log('openAndRead: chunk received', downloadSoFar, '/', downloadTotal || '?');
-      if (isBluefyClient) {
-        await sleep(90);
-      }
-    } else {
-      idleRounds++;
-      log('openAndRead: no progress', { idleRounds, guard, downloadSoFar, downloadTotal });
-    }
-
-    if (!downloadActive) break;
-
-    if (downloadTotal && downloadSoFar >= downloadTotal) break;
-    if (idleRounds >= 5) break;
-    if (++guard > 1200) break;
-
-    if (performance.now() - lastDownloadProgressTs > PROGRESS_TIMEOUT_MS) break;
-  }
-
-  try {
-    await writeCtrl(new Uint8Array([OPC.SEND_CLOSE]), 'SEND_CLOSE');
-  } catch { }
-  log('openAndRead: loop exit guard=', guard, 'idleRounds=', idleRounds, 'downloadSoFar=', downloadSoFar, 'total=', downloadTotal);
-}
-
-function finalizeDownload() {
-  const expected = downloadTotal || 0;
-  const usedFromTarget = downloadTarget ? Math.min(downloadSoFar, downloadTarget.length) : 0;
-
-  let bytes;
-  if (downloadTarget && downloadBuf.length === 0) {
-    bytes = downloadTarget.subarray(0, usedFromTarget);
-  } else {
-    const buffered = downloadBuf.reduce((acc, chunk) => acc + chunk.length, 0);
-    const merged = new Uint8Array(usedFromTarget + buffered);
-    let offset = 0;
-    if (downloadTarget && usedFromTarget > 0) {
-      merged.set(downloadTarget.subarray(0, usedFromTarget), offset);
-      offset += usedFromTarget;
-    }
-    for (const chunk of downloadBuf) {
-      merged.set(chunk, offset);
-      offset += chunk.length;
-    }
-    bytes = merged.subarray(0, offset);
-  }
-
-  lastBlob = {
-    name: 'history.bin',
-    blob: new Blob([bytes], { type: 'application/octet-stream' })
-  };
-
-  try {
-    parseHistory(bytes);
-  } catch (err) {
-    console.error('parseHistory failed', err);
-  }
-
-  log('finalizeDownload:', { bytes: bytes.length, expected, bufferCount: downloadBuf.length });
-
-  if (dom.fsInfo) {
-    const extra = expected && expected !== bytes.length ? `/${expected}` : '';
-    dom.fsInfo.textContent = `Received ${bytes.length}${extra} B`;
+    throw error;
+  } finally {
+    if (session === transport) resetProgress();
   }
 }
-
-function hasPendingDownload() {
-  if (!downloadActive) return false;
-  if (downloadSoFar > 0) return true;
-  if (downloadBuf.length > 0) return true;
-  if (downloadTarget && downloadTotal > 0) return true;
-  return false;
-}
-
-function downloadRawFile() {
-  if (!lastBlob || !lastBlob.blob) {
-    alert('History data not available yet. Please wait for the device to sync.');
-    return;
-  }
-  downloadBlob(lastBlob.blob, lastBlob.name || 'history.bin');
-}
-
-function _crc32(bytes) {
-  let crc = 0xFFFFFFFF >>> 0;
-  for (let i = 0; i < bytes.length; i++) {
-    crc ^= bytes[i];
-    for (let j = 0; j < 8; j++) {
-      crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
-    }
-  }
-  return (~crc) >>> 0;
-}
-
-async function doRestoreFromFile(file) {
-  if (!file) {
-    alert('Pick a history.bin file first.');
-    return;
-  }
-  if (!chCtrl) {
-    alert('Not connected.');
-    return;
-  }
-
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.length % 5 !== 0) {
-    if (!confirm(`File size ${bytes.length} is not a multiple of 5 bytes. Upload anyway?`)) {
-      return;
-    }
-  }
-
-  uploading = true;
-  upTotal = bytes.length;
-  upSent = 0;
-  upCredits = 0;
-  dynChunk = Math.min(CHUNK_MAX, Math.max(CHUNK_MIN, 160));
-  showUploadProgress();
-
-  const sz = bytes.length >>> 0;
-  const begin = new Uint8Array(1 + 4);
-  begin[0] = OPC.RESTORE_BEGIN;
-  begin[1] = sz & 0xFF;
-  begin[2] = (sz >> 8) & 0xFF;
-  begin[3] = (sz >> 16) & 0xFF;
-  begin[4] = (sz >> 24) & 0xFF;
-
-  deviceStorage?.set('history', null);
-  await writeCtrl(begin, 'RESTORE_BEGIN');
-
-  lastCreditTs = performance.now();
-  let guardWait = 0;
-  while (upCredits <= 0 && guardWait < 5000) {
-    if (performance.now() - lastCreditTs > CREDIT_STALL_MS) {
-      lastCreditTs = performance.now();
-    }
-    await new Promise((r) => setTimeout(r, 10));
-    guardWait++;
-  }
-  if (upCredits <= 0) {
-    alert('Device did not grant credit to start upload.');
-    resetUploadProgress();
-    return;
-  }
-
-  for (let off = 0; off < bytes.length;) {
-    let waited = 0;
-    while (upCredits <= 0) {
-      if (performance.now() - lastCreditTs > CREDIT_STALL_MS) {
-        dynChunk = Math.max(CHUNK_MIN, (dynChunk / 2) | 0);
-        lastCreditTs = performance.now();
-      }
-      if (waited > PROGRESS_TIMEOUT_MS / 10) {
-        alert('Upload timed out (no credits).');
-        resetUploadProgress();
-        return;
-      }
-      await new Promise((r) => setTimeout(r, 10));
-      waited++;
-    }
-    upCredits--;
-
-    const n = Math.min(dynChunk, bytes.length - off);
-    const slice = bytes.subarray(off, off + n);
-    const c = _crc32(slice);
-
-    const pkt = new Uint8Array(1 + n + 4);
-    pkt[0] = OPC.RESTORE_DATA;
-    pkt.set(slice, 1);
-    pkt[1 + n] = c & 0xFF;
-    pkt[2 + n] = (c >> 8) & 0xFF;
-    pkt[3 + n] = (c >> 16) & 0xFF;
-    pkt[4 + n] = (c >> 24) & 0xFF;
-
-    let wrote = false;
-    let tries = 0;
-    while (!wrote && tries < 3) {
-      try {
-        await writeCtrl(pkt, 'RESTORE_DATA');
-        wrote = true;
-      } catch (e) {
-        tries++;
-        await new Promise((r) => setTimeout(r, 20));
-        if (tries === 3) throw e;
-      }
-    }
-
-    off += n;
-    upSent = off;
-    showUploadProgress();
-
-    if (performance.now() - lastCreditTs < 300) {
-      dynChunk = Math.min(CHUNK_MAX, dynChunk + 16);
-    }
-  }
-
-  try {
-    await writeCtrl(new Uint8Array([OPC.RESTORE_DONE]), 'RESTORE_DONE');
-  } catch { }
-  uploading = false;
-  showUploadProgress();
-
-  await new Promise((r) => setTimeout(r, 200));
-  await doList();
-}
-
-// ... existing code ...
 
 export async function getHistoryData() {
-  if (!lastBlob || !lastBlob.blob) {
-    // If not loaded, maybe try to download?
-    // For now, return null if not available.
-    // Or better, trigger a download if connected?
-    if (chCtrl) {
-      // Trigger download? That's async and takes time.
-      // Maybe just warn?
-      console.warn('History not loaded yet for backup.');
-      return null;
+  // Unified backup must never silently substitute a local draft.
+  if (!deviceBytes || !connected || !consentOk || uploading) throw Error('History not loaded');
+  return new Blob([deviceBytes], {type:'application/octet-stream'});
+}
+
+export function restoreHistoryData(data) {
+  return enqueue(async () => {
+    const session = transport;
+    if (!data.length || data.length % 5) throw Error('Expected complete five-byte history records.');
+    if (data.length > capacity()) throw Error('History file is too large.');
+    uploading = true;
+    upTotal = data.length;
+    showUploadProgress();
+    try {
+      await session.restore(data, capacity(), chCtrl.maxValueLength || 20, (sent) => {
+        upSent = sent;
+        showUploadProgress();
+      });
+      if (session !== transport || !consentOk) throw Error('Device disconnected.');
+      cacheDevice(data);
+    } catch (error) {
+      // The firmware may already have truncated the file. Require a fresh read.
+      if (session === transport) cacheDevice(null);
+      throw error;
+    } finally {
+      if (session === transport) resetUploadProgress();
     }
-    return null;
-  }
-  return lastBlob.blob;
-}
-
-export async function restoreHistoryData(data) {
-  // data is Uint8Array from JSZip
-  const blob = new Blob([data], { type: 'application/octet-stream' });
-  await doRestoreFromFile(blob);
-}
-
-async function resetHistoryCard(skipConfirm = false) {
-  if (!consentOk || !connected) {
-    alert('Connect first.');
-    return;
-  }
-  const strings = historyStrings || getHistoryStrings();
-  if (!skipConfirm) {
-    const confirmMsg =
-      strings?.confirmDeleteAll ||
-      'Delete all history records on the device? This cannot be undone.';
-    if (!confirm(confirmMsg)) return;
-  }
-
-  await new Promise((resolve, reject) => {
-    enqueue(async () => {
-      try {
-        log('deleteBtn: sending DELETE_LOG');
-        deviceStorage?.set('history', null);
-        await writeCtrl(new Uint8Array([OPC.DELETE_LOG]), 'DELETE_LOG');
-        // Clear local cache and refresh UI
-        gRows = [];
-        lastSummary = { nrec: 0, decades: 0, chaplets: 0, peaceRosaries: 0, intentions: 0 };
-        updateParseSummaryDisplay();
-        renderChart();
-        await doList();
-        resolve();
-      } catch (err) {
-        console.error('History delete failed', err);
-        const stringsNow = historyStrings || getHistoryStrings();
-        const errMsg = stringsNow?.deleteFailed || 'Delete history failed on device.';
-        alert(errMsg + (err?.message ? `: ${err.message}` : ''));
-        reject(err);
-      }
-    });
   });
 }
 
-export async function resetHistoryData() {
-  await resetHistoryCard(true);
+function clearHistory(create) {
+  return enqueue(async () => {
+    const session = transport;
+    await session.confirm(Uint8Array.of(create ? OPC.CREATE_NEW : OPC.DELETE_LOG));
+    if (session !== transport || !consentOk) throw Error('Device disconnected.');
+    cacheDevice(new Uint8Array());
+  });
 }
 
-// ... existing code ...
+export function resetHistoryData() {
+  return clearHistory(false);
+}
+
+
 const MONTH_SHORT_DEFAULT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEK_DOW_DEFAULT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 let MONTH_SHORT = [...MONTH_SHORT_DEFAULT];
 let WEEK_DOW = [...WEEK_DOW_DEFAULT];
 
 function startOfTodayUTC() {
-  const now = new Date();
+  const now = deviceWall(new Date());
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0));
 }
 
@@ -877,7 +571,7 @@ function fixedLabels(mode) {
 }
 
 function setAnchorToNow(mode) {
-  const now = new Date();
+  const now = deviceWall(new Date());
   if (mode === 'day') periodAnchor = startOfTodayUTC();
   else if (mode === 'week') periodAnchor = startOfFirmwareWeekUTC(now);
   else if (mode === 'month') periodAnchor = startOfMonthUTC(now);
@@ -1014,13 +708,13 @@ function buildDatasetsFixed(mode) {
       if (bin < 0 || bin >= L) continue;
 
       const rowIsPeace = r.pk === 6 && r.dec === 0;
-      const rowIsChaplet = !rowIsPeace && (r.dec === 0 || r.pk === 5);
+      const rowIsChaplet = !rowIsPeace && r.dec === 0;
       if (pk === 6) {
         if (!rowIsPeace) continue;
       } else if (pk === 5) {
         if (!rowIsChaplet) continue;
       } else {
-        if (rowIsPeace || rowIsChaplet || r.pk !== pk || r.dec !== part) continue;
+        if (rowIsPeace || rowIsChaplet || (r.pk >= 5 ? 0 : r.pk) !== pk || r.dec !== part) continue;
       }
       if (!!r.intent !== isIntent) continue;
 
@@ -1055,7 +749,7 @@ function buildDatasetsFixed(mode) {
 }
 
 function renderChart() {
-  if (!dom.chartCanvas) return;
+  if (!dom.chartCanvas || !window.Chart) return;
   const bucket = dom.bucketSel?.value || 'day';
   const { labels, datasets } = buildDatasetsFixed(bucket);
   log('renderChart: datasets built', { bucket, labels: labels.length, ds: datasets.length, first: datasets[0]?.data });
@@ -1172,201 +866,37 @@ function applyPaletteToLegendRows() {
   updateRow(dom.legendRow2);
 }
 
-function parseHistory(bytes) {
-  const recSize = 5;
-  if (bytes.length % recSize !== 0) {
-    console.warn(`History size ${bytes.length} not multiple of ${recSize}; trailing ${bytes.length % recSize}B ignored`);
-  }
-  const nrec = Math.floor(bytes.length / recSize);
-
+// The same chart follows the active tab. The editor previews the working copy,
+// while History and the unified backup always refer to the device.
+function updateChart(entries) {
+  let decades = 0, chaplets = 0, peaceRosaries = 0, intentions = 0;
   gRows = [];
-  let decades = 0;
-  let chaplets = 0;
-  let peaceRosaries = 0;
-  let intentions = 0;
-
-  for (let i = 0; i < nrec; i++) {
-    const off = i * recSize;
-    const ts = (
-      (bytes[off]) |
-      (bytes[off + 1] << 8) |
-      (bytes[off + 2] << 16) |
-      (bytes[off + 3] << 24)
-    ) >>> 0;
-    const b0 = bytes[off + 4];
-    const pk = (b0 >> 5) & 0x07;
-    const dec = (b0 >> 2) & 0x07;
-    const intent = (b0 & 0x01) !== 0;
-
-    const d = new Date(ts * 1000);
-    if (dec === 0 && pk === 6) peaceRosaries++;
-    else if (dec === 0) chaplets++;
+  for (const row of entries) {
+    if (row.dec === 0 && row.pk === 6) peaceRosaries++;
+    else if (row.dec === 0) chaplets++;
     else decades++;
-    if (intent) intentions++;
-
-    gRows.push({ date: d, pk, dec, intent });
+    if (row.intent) intentions++;
+    if (dated(row)) gRows.push({...row, date: deviceWall(new Date(row.ts * 1000))});
   }
-
-  lastSummary = { nrec, decades, chaplets, peaceRosaries, intentions };
+  lastSummary = { nrec: entries.length, decades, chaplets, peaceRosaries, intentions };
   updateParseSummaryDisplay();
-
-  log('parseHistory:', { nrec, decades, chaplets, peaceRosaries, intentions, bucket: dom.bucketSel?.value });
-
-  const bucket = dom.bucketSel?.value || 'day';
-  setAnchorToNow(bucket);
   renderChart();
 }
 
 function onInfo(ev, storage) {
-  const v = new TextDecoder().decode(ev.target.value);
-  log('onInfo: payload', v);
-  for (const line of v.split('\n')) {
+  for (const line of new TextDecoder().decode(ev.target.value).split('\n')) {
     if (!line.trim()) continue;
     try {
       const obj = JSON.parse(line);
-      if (obj.name && typeof obj.size === 'number') {
-        if (obj.name === 'history.bin') storage?.set('history', obj.size);
-        appendFile(obj.name, obj.size);
+      if (obj.name === 'history.bin' && Number.isSafeInteger(obj.size)) {
+        storage?.set('history', obj.size);
       }
-      if (dom.fsInfo && obj.fs) {
-        dom.fsInfo.textContent = obj.fs;
-      }
-    } catch (e) {
-      // ignore non-JSON
-    }
+    } catch { /* Older firmware also sends plain text. */ }
   }
 }
 
-function onData(ev) {
-  if (!downloadActive) return;
-  const chunk = new Uint8Array(ev.target.value.buffer.slice(0));
-  if (downloadTarget) {
-    const remaining = Math.max(0, downloadTarget.length - downloadSoFar);
-    const take = Math.min(remaining, chunk.length);
-    if (take > 0) {
-      downloadTarget.set(chunk.subarray(0, take), downloadSoFar);
-    }
-    if (take < chunk.length) {
-      downloadBuf.push(chunk.subarray(take));
-    }
-  } else {
-    downloadBuf.push(chunk);
-  }
-  downloadSoFar += chunk.length;
-  lastDownloadProgressTs = performance.now();
-  log('onData: chunk', chunk.length, 'B -> total', downloadSoFar, '/', downloadTotal || '?', 'bufPending', downloadBuf.length);
-  showProgress();
-}
-
-function rd32LE(dv, off) {
-  return dv.getUint32(off, true);
-}
-
-function onStat(ev, storage) {
-  const dv = new DataView(ev.target.value.buffer);
-  const code = dv.getUint8(0);
-  const aux = rd32LE(dv, 1);
-
-  switch (code) {
-    case 0xD0:
-      downloadTotal = aux >>> 0;
-      storage?.set('history', downloadTotal);
-      if (downloadTotal > 0) {
-        try {
-          downloadTarget = new Uint8Array(downloadTotal);
-          downloadBuf = [];
-        } catch (err) {
-          console.warn('history alloc fallback', err);
-          downloadTarget = null;
-        }
-        downloadSoFar = 0;
-        lastDownloadProgressTs = performance.now();
-      }
-      log('onStat: size announced', downloadTotal);
-      showProgress();
-      break;
-    case 0xD1:
-      log('onStat: download complete signal (bytes=', aux, ')');
-      finalizeDownload();
-      resetProgress();
-      break;
-    case 0xD2:
-      log('onStat: closed');
-      if (hasPendingDownload()) {
-        try { finalizeDownload(); }
-        catch (err) { console.error('finalize on close failed', err); }
-      }
-      resetProgress();
-      break;
-    case 0x01:
-      upCredits++;
-      log('onStat: credit +1 (total', upCredits, ')');
-      showUploadProgress();
-      break;
-    case 0x00:
-      log('onStat: OK/ACK', aux);
-      break;
-    case 0xF5: {
-      log('onStat: deleteLog failed', aux);
-      const strings = historyStrings || getHistoryStrings();
-      const msg = strings?.deleteFailed || 'Delete history failed on device.';
-      try { alert(msg); } catch { }
-      break;
-    }
-    default:
-      log('STAT', code, aux);
-  }
-}
 
 function wireUi() {
-  hiddenRestoreInput.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!confirm('This will overwrite the current history on the device. Continue?')) return;
-    try {
-      await doRestoreFromFile(file);
-    } catch (err) {
-      console.error(err);
-      alert('Restore failed: ' + err.message);
-      resetUploadProgress();
-    }
-  });
-
-  dom.restoreBtn?.addEventListener('click', () => {
-    if (!consentOk || !connected) {
-      alert('Connect first.');
-      return;
-    }
-    hiddenRestoreInput.click();
-  });
-
-  dom.downloadBtn?.addEventListener('click', async () => {
-    log('downloadBtn clicked', { connected, consentOk });
-    if (!consentOk) {
-      alert('Allow dashboard access on the device first.');
-      return;
-    }
-    if (!connected) {
-      if (!serverRef) {
-        alert('Connect first.');
-        return;
-      }
-      try {
-        await attachHistoryFS(serverRef);
-      } catch (err) {
-        console.error('History attach failed', err);
-        alert('Failed to bind history service: ' + err.message);
-        return;
-      }
-    }
-    downloadRawFile();
-  });
-
-  dom.deleteBtn?.addEventListener('click', () => {
-    resetHistoryCard();
-  });
-
   dom.bucketSel?.addEventListener('change', () => {
     setAnchorToNow(dom.bucketSel.value);
     renderChart();
@@ -1384,12 +914,10 @@ function wireUi() {
 }
 
 function bootDefaults() {
-  resetList();
   resetProgress();
   resetUploadProgress();
   lastSummary = null;
   updateParseSummaryDisplay();
-  if (dom.fsInfo) dom.fsInfo.textContent = '';
   if (dom.bucketSel) dom.bucketSel.value = 'day';
   periodAnchor = startOfTodayUTC();
   renderLegend();
@@ -1399,14 +927,33 @@ async function cleanupCharacteristics() {
   try { chInfo?.removeEventListener('characteristicvaluechanged', infoListener); } catch { }
   try { chData?.removeEventListener('characteristicvaluechanged', dataListener); } catch { }
   try { chStat?.removeEventListener('characteristicvaluechanged', statListener); } catch { }
-  try { chInfo?.stopNotifications(); } catch { }
-  try { chData?.stopNotifications(); } catch { }
-  try { chStat?.stopNotifications(); } catch { }
+  for (const channel of [chInfo, chData, chStat]) {
+    try { await channel?.stopNotifications(); } catch { /* Already disconnected. */ }
+  }
 }
 
 export function initHistory() {
   wireUi();
   bootDefaults();
+  editing = location.hash === '#historyEditorTitle';
+  editor = initHistoryEditor({
+    download: downloadBlob,
+    restore: restoreHistoryData,
+    clock: () => enqueue(setRtcNow),
+    list: () => enqueue(doList),
+    clear: clearHistory,
+    preview(rows) {
+      draftRows = rows;
+      if (editing) updateChart(rows);
+    }
+  });
+  document.addEventListener('sr-section', ({detail}) => {
+    const next = detail === 'historyEditorTitle';
+    if (editing === next) return;
+    editing = next;
+    setControlsEnabled(connected && consentOk);
+    updateChart(editing ? draftRows : deviceRows);
+  });
   setControlsEnabled(false);
 }
 
@@ -1415,10 +962,6 @@ export function applyHistoryI18n(dict) {
   historyStrings = { ...dict };
   clearPkLabelCache();
   if (dom.title && dict.title) dom.title.textContent = dict.title;
-  if (dom.downloadBtn && dict.downloadRaw) dom.downloadBtn.textContent = dict.downloadRaw;
-  if (dom.restoreBtn && dict.uploadRestore) dom.restoreBtn.textContent = dict.uploadRestore;
-  if (dom.deleteBtn && dict.deleteAll) dom.deleteBtn.textContent = dict.deleteAll;
-  if (dom.restoreLabel && dict.restoreLabel) dom.restoreLabel.textContent = dict.restoreLabel;
   if (dom.activityTitle && dict.activity) dom.activityTitle.textContent = dict.activity;
   if (dom.bucketLabel && dict.bucket) dom.bucketLabel.textContent = dict.bucket;
   //if (dom.prevBtn && dict.prev) dom.prevBtn.textContent = dict.prev;
@@ -1483,8 +1026,13 @@ export async function attachHistoryFS(server, { autoFetch = true } = {}) {
 
     const storage = deviceStorage;
     infoListener = (ev) => onInfo(ev, storage);
-    dataListener = (ev) => onData(ev);
-    statListener = (ev) => onStat(ev, storage);
+    const ctrl = chCtrl;
+    const session = new HistoryTransport(packet => {
+      if (transport !== session || !consentOk) throw Error('Device disconnected.');
+      return ctrl.writeValue(packet);
+    });
+    dataListener = ev => session.data(ev.target.value);
+    statListener = ev => session.status(ev.target.value);
 
     const safeStart = async (char, name) => {
       const attempts = 2;
@@ -1511,30 +1059,14 @@ export async function attachHistoryFS(server, { autoFetch = true } = {}) {
     chData.addEventListener('characteristicvaluechanged', dataListener);
     chStat.addEventListener('characteristicvaluechanged', statListener);
 
+    if (server !== serverRef || !consentOk) throw Error('Device disconnected.');
+    transport = session;
     connected = true;
     setControlsEnabled(consentOk && connected);
     log('attachHistoryFS: notifications started; consentOk=', consentOk);
 
-    if (autoFetch) {
-      enqueue(async () => {
-        try {
-          log('attachHistoryFS: initial list/download');
-          await doList();
-          await openAndRead();
-        } catch (e) {
-          console.warn('Auto history fetch failed', e);
-        }
-      });
-    }
-
-    enqueue(async () => {
-      try { await sleep(200); } catch { }
-      try {
-        await setRtcNow();
-      } catch (e) {
-        console.warn('RTC sync failed', e);
-      }
-    });
+    if (autoFetch) refreshHistory().catch(error => console.warn('Auto history fetch failed', error));
+    enqueue(setRtcNow).catch(error => console.warn('RTC sync failed', error));
 
   } catch (e) {
     log('attachHistoryFS: failed', e);
@@ -1570,7 +1102,9 @@ export function applyHistoryTheme(mode) {
 }
 
 export async function resetHistory() {
-  await cleanupCharacteristics();
+  transport?.close();
+  transport = null;
+  const cleanup = cleanupCharacteristics();
   serverRef = null;
   chCtrl = chInfo = chData = chStat = null;
   connected = false;
@@ -1579,7 +1113,9 @@ export async function resetHistory() {
   resetProgress();
   resetUploadProgress();
   setControlsEnabled(false);
-  hiddenRestoreInput.value = '';
+  editor?.setBusy(false);
+  if (editor) cacheDevice(null);
+  await cleanup;
 }
 
 export function onHistoryDisconnected() {
@@ -1591,7 +1127,10 @@ export function refreshHistory() {
   log('refreshHistory: queued');
   return enqueue(async () => {
     log('refreshHistory: running');
+    const session = transport;
+    editor.report('');
     await doList();
+    if (session !== transport || !consentOk) throw Error('Device disconnected.');
     await openAndRead();
     log('refreshHistory: done');
   });

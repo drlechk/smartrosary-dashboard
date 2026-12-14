@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crc32 } from 'node:zlib';
+import { decodeHistory, encodeHistory, localTime, withTime, deviceWall, sortedIndices,
+  HistoryTransport } from '../dist/design/history-editor.js';
+
+test('round trip all 256 flag combinations, unsigned timestamps and view offsets', () => {
+  const bytes = new Uint8Array(1282).subarray(1,1281);
+  for (let i=0; i<256; i++) bytes.set([i,0,0,255,i], i*5);
+  const records = decodeHistory(bytes);
+  assert.deepEqual(encodeHistory(records), bytes);
+  assert.equal(records[255].ts, 0xff0000ff);
+  assert.equal(records[255].noDate, true);
+  assert.throws(() => decodeHistory(bytes.slice(1)), /five-byte/);
+});
+
+test('sorting leaves physical order intact, preserves undated timestamps and edits local seconds', () => {
+  const rows = decodeHistory(Uint8Array.of(1,0,0,0,39, 0,0,0,100,64));
+  assert.deepEqual(sortedIndices(rows,'ts',true), [1,0]);
+  assert.equal(localTime(rows[0]), '');
+  assert.equal(withTime(rows[0],''),rows[0]);
+  const input='2026-03-24T11:24:37';
+  const changed=withTime(rows[0],input);
+  assert.equal(localTime(changed),input);
+  assert.equal(encodeHistory([changed])[4],37);
+  assert.equal(encodeHistory(rows)[4],39);
+  assert.throws(()=>withTime(rows[1],'2025-02-29T00:00:00'),/valid date/);
+  assert.throws(()=>withTime(rows[1],'2010-03-15T00:00:00'),/valid date/);
+});
+
+test('history charts use the device civil day across winter and summer', () => {
+  assert.equal(deviceWall(new Date('2026-01-03T23:10:00Z')).toISOString(),'2026-01-04T00:10:00.000Z');
+  assert.equal(deviceWall(new Date('2026-07-04T22:10:00Z')).toISOString(),'2026-07-05T00:10:00.000Z');
+});
+
+const noop=()=>{};
+function simulated(onWrite) {
+  const writes=[];
+  const view=payload=>new DataView(Uint8Array.of(9,...payload,9).buffer,1,payload.length);
+  const session=new HistoryTransport(async packet=>{
+    writes.push(packet[0]);
+    onWrite(packet, (code,n=0)=>session.status(view([code,n&255,n>>>8,0,0])),
+      data=>session.data(view(data)));
+  },100);
+  return {session,writes};
+}
+
+test('download uses the announced size, not notification boundaries, and closes the file',async()=>{
+  for (const size of [0,5]) {
+    const chunks=[[1,2],[3,4,5]];
+    const {session,writes}=simulated(([op],stat,data)=>{
+      if(op===0x71) stat(0xd0,size);
+      if(op===0x72) data(chunks.shift());
+      if(op===0x73) stat(0xd2);
+    });
+    assert.deepEqual([...await session.read(100,false,noop)],[1,2,3,4,5].slice(0,size));
+    assert.equal(writes.at(-1),0x73);
+  }
+});
+
+test('reject short, overlong and unaligned downloads',async()=>{
+  for(const size of [4,5,10]) {
+    const {session,writes}=simulated(([op],stat,data)=>{
+      if(op===0x71) stat(0xd0,size);
+      if(op===0x72) size===5 ? data([1,2,3,4,5,6]) : stat(0xd1,0);
+      if(op===0x73) stat(0xd2);
+    });
+    await assert.rejects(session.read(100,false,noop));
+    assert.equal(writes.at(-1),0x73);
+  }
+});
+
+test('invalid input cannot issue a destructive BEGIN',async()=>{
+  const {session,writes}=simulated(noop);
+  for(const length of [0,7,15]) await assert.rejects(session.restore(new Uint8Array(length),10,20,noop));
+  await assert.rejects(session.restore(new Uint8Array(5),10,5,noop));
+  assert.deepEqual(writes,[]);
+});
+
+test('upload verifies CRC, early credits, negotiated packet length and final byte count',async()=>{
+  for(const final of [35,34]) {
+    const bytes=Uint8Array.from({length:35},(_,i)=>i);
+    const received=[];
+    const {session,writes}=simulated((packet,stat)=>{
+      const view=new DataView(packet.buffer);
+      if(packet[0]===0x77) assert.equal(view.getUint32(1,true),35);
+      if(packet[0]===0x78){
+        assert.ok(packet.length<=20);
+        const block=packet.slice(1,-4);
+        assert.equal(view.getUint32(packet.length-4,true),crc32(block));
+        received.push(...block);
+      }
+      packet[0]===0x79 ? stat(0,final) : stat(1);
+    });
+    const restore=session.restore(bytes,100,20,noop);
+    if(final===35) await restore;
+    else await assert.rejects(restore,/incorrect history size/);
+    assert.deepEqual(received,[...bytes]);
+    assert.deepEqual(writes,[0x77,0x78,0x78,0x78,0x79]);
+  }
+});
+
+test('never replay appends after CRC errors, failed writes or lost credits',async()=>{
+  for(const code of [0xc3,0xf4,0]) {
+    const {session,writes}=simulated(([op],stat)=>{
+      if(op===0x77) stat(1);
+      else if(code) stat(code);
+    });
+    await assert.rejects(session.restore(new Uint8Array(30),100,20,noop),code ? /failed/ : /timed out/);
+    assert.deepEqual(writes,[0x77,0x78]);
+  }
+});
+
+test('disconnect cancels the waiter and invalidates the old connection',async()=>{
+  const {session,writes}=simulated(noop);
+  const pending=session.confirm(Uint8Array.of(0x7a));
+  session.close();
+  await assert.rejects(pending,/disconnected/);
+  await assert.rejects(session.confirm(Uint8Array.of(0x75)),/disconnected/);
+  assert.deepEqual(writes,[0x7a]);
+});

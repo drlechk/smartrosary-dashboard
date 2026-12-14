@@ -23,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
+  <link rel="stylesheet" href="design/history-editor.css">
   <script defer src="design/site.js"></script>
 </head>
 
@@ -286,7 +287,68 @@
         <div class="chart"><canvas id="partsChart"></canvas></div>
       </div>
 
-      <div class="card history-card" data-section="historyTitle" id="historyCard">
+      <section class="card" data-section="historyEditorTitle" id="historyEditor">
+        <span id="historyEditorTitle" hidden></span>
+        <div class="he-bar">
+          <button type="button" class="primary" id="heOpen" data-he="Open local file"></button>
+          <input type="file" id="heFile" accept=".bin,application/octet-stream" hidden>
+          <button type="button" id="heRaw" data-he="Download Raw" disabled></button>
+          <button type="button" id="heRevert" data-he="Use device history" disabled></button>
+          <details id="heTools">
+            <summary data-he="Device"></summary>
+            <div class="he-bar">
+              <span class="pill" data-storage="history" hidden></span>
+              <button type="button" id="heList" data-he="File info" disabled></button>
+              <button type="button" id="heClock" data-he="Sync clock" disabled></button>
+              <button type="button" id="heNew" data-he="Create New Log" disabled></button>
+              <button type="button" id="heClear" class="he-remove" data-he="Delete Log" disabled></button>
+            </div>
+          </details>
+        </div>
+        <div class="he-bar he-heading">
+          <strong data-he="Entries"></strong>
+          <span class="pill" id="heCount"></span>
+          <span id="heSource"></span>
+          <button type="button" id="heSave" data-he="Download Edited" disabled></button>
+          <button type="button" class="primary" id="heUpload" data-he="Upload Edited" disabled></button>
+        </div>
+        <p class="muted" data-he="Entries use local time. Charts use device time (CET/CEST)."></p>
+        <p id="heEmpty" data-he="No data yet. Open a local file or refresh the device first."></p>
+        <table id="heTable" aria-labelledby="historyEditorTitle">
+          <thead><tr>
+            <th scope="col"><button data-sort="ts" data-he="Date/Time"></button></th>
+            <th scope="col"><button data-sort="pk" data-he="Prayer"></button></th>
+            <th scope="col"><button data-sort="dec" data-he="Part"></button></th>
+            <th scope="col"><button data-sort="intent" data-he="Intent"></button></th>
+            <th scope="col" data-he="Actions"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="he-bar" id="hePages" hidden>
+          <button type="button" id="hePrev" data-he="◀ Prev"></button>
+          <span id="hePage" aria-live="polite"></span>
+          <button type="button" id="heNext" data-he="Next ▶"></button>
+        </div>
+        <dialog id="heDialog" aria-labelledby="heEditTitle">
+          <form id="heForm">
+            <strong id="heEditTitle" data-he="Edit entry"></strong>
+            <label><span data-he="Date/Time"></span>
+              <input type="datetime-local" id="heTime" step="1" min="2020-01-01T00:00" max="2099-12-31T23:59:59">
+            </label>
+            <label><span data-he="Prayer"></span><select id="heKind"></select></label>
+            <label><span data-he="Part"></span><select id="hePart"></select></label>
+            <label><input id="heIntent" type="checkbox"> <span data-he="Intention"></span></label>
+            <span id="heError" role="alert"></span>
+            <div class="he-bar">
+              <button type="button" class="he-remove" id="heDelete" data-he="Delete"></button>
+              <button type="button" id="heCancel" data-he="Cancel"></button>
+              <button type="submit" class="primary" data-he="Save"></button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <div class="card history-card" data-shared="historyEditorTitle" data-section="historyTitle" id="historyCard">
         <span id="historyTitle" hidden></span>
         <div class="row history-row">
           <span class="pill" data-storage="history" hidden></span>
@@ -458,6 +520,7 @@
           🚫 Storage full (6/6) — delete one on the device first.
         </div>
       </div>
+      <div data-section="historyEditorTitle" id="heStatus" role="status"></div>
       <div data-section="rcTitle" id="rcStatus">Touch + D-pad will activate after connecting.</div>
       <div id="fileOriginWarning" class="file-origin-warning" hidden>
         This dashboard must be opened via http://localhost or HTTPS. Do not open index.html directly as file://.

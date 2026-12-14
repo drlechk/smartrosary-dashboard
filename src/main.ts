@@ -5,15 +5,15 @@ import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
 
 const menu = {
-  pl: ['Przegląd','Historia','Statystyki','Intencje','Tapeta','Sterowanie','Ustawienia'],
-  en: ['Overview','History','Statistics','Intentions','Wallpaper','Remote','Settings'],
-  de: ['Übersicht','Verlauf','Statistik','Anliegen','Hintergrund','Fernsteuerung','Einstellungen'],
-  fr: ['Aperçu','Historique','Statistiques','Intentions','Fond d’écran','Télécommande','Réglages'],
-  es: ['Resumen','Historial','Estadísticas','Intenciones','Fondo','Control remoto','Ajustes'],
-  pt: ['Resumo','Histórico','Estatísticas','Intenções','Fundo','Controle remoto','Configurações'],
-  it: ['Panoramica','Cronologia','Statistiche','Intenzioni','Sfondo','Telecomando','Impostazioni'],
-  la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Moderamen','Optiones']
-} satisfies Record<Locale, [string,string,string,string,string,string,string]>;
+  pl: ['Przegląd','Historia','Edytor historii','Statystyki','Intencje','Tapeta','Sterowanie','Ustawienia'],
+  en: ['Overview','History','History Editor','Statistics','Intentions','Wallpaper','Remote','Settings'],
+  de: ['Übersicht','Verlauf','Verlaufseditor','Statistik','Anliegen','Hintergrund','Fernsteuerung','Einstellungen'],
+  fr: ['Aperçu','Historique','Éditeur d’historique','Statistiques','Intentions','Fond d’écran','Télécommande','Réglages'],
+  es: ['Resumen','Historial','Editor del historial','Estadísticas','Intenciones','Fondo','Control remoto','Ajustes'],
+  pt: ['Resumo','Histórico','Editor de histórico','Estatísticas','Intenções','Fundo','Controle remoto','Configurações'],
+  it: ['Panoramica','Cronologia','Editor cronologia','Statistiche','Intenzioni','Sfondo','Telecomando','Impostazioni'],
+  la: ['Conspectus','Historia','Editor historiae','Numeri','Intentiones','Imago','Moderamen','Optiones']
+} satisfies Record<Locale, [string,string,string,string,string,string,string,string]>;
 
 const readings: Partial<Record<Locale,string>> = {
   de: 'Akku, Gerätezeit und Signalstärke', en: 'Battery, device time and signal strength',
@@ -21,7 +21,7 @@ const readings: Partial<Record<Locale,string>> = {
   es: 'Batería, hora del dispositivo e intensidad de la señal', pt: 'Bateria, hora do dispositivo e intensidade do sinal'
 };
 
-const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
+const sections = ['overviewTitle','historyTitle','historyEditorTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
 type Section = typeof sections[number];
 
 function navigation() {
@@ -50,7 +50,8 @@ function navigation() {
   function showSection(active: Section) {
     heading.textContent = links[sections.indexOf(active)]!.textContent;
     // Keep device-managed visibility (e.g. paired apps) independent of navigation.
-    sectionItems.forEach(item => item.classList.toggle('sr-inactive', item.dataset.section !== active));
+    sectionItems.forEach(item => item.classList.toggle('sr-inactive', item.dataset.section !== active && item.dataset.shared !== active));
+    document.dispatchEvent(new CustomEvent('sr-section', {detail:active}));
     links.forEach((link, index) => {
       if (sections[index] === active) {
         link.setAttribute('aria-current', 'page');

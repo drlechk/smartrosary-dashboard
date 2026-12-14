@@ -1,0 +1,523 @@
+// Generated from src/history-editor.ts. Run npm run compile after editing.
+
+// src/history-colors.ts
+var shades = {
+  none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
+  joyful: ["#99ccff", "#66b2ff", "#3399ff", "#1a7fd6", "#0066cc"],
+  sorrowful: ["#ff6666", "#ff3333", "#cc0000", "#990000", "#730000"],
+  glorious: ["#66ff66", "#33e633", "#00cc00", "#00a300", "#007a00"],
+  luminous: ["#ffe680", "#ffdb4d", "#ffcc00", "#e6b800", "#cc9a00"],
+  chaplet: "#8B4513",
+  peace: "#ffffff",
+  peaceBorder: "#808080"
+};
+var byKind = [
+  shades.none,
+  shades.joyful,
+  shades.luminous,
+  shades.sorrowful,
+  shades.glorious
+];
+function colorFor(kind, part) {
+  if (kind === 6) return shades.peace;
+  if (kind === 5) return shades.chaplet;
+  const index = Math.min(5, Math.max(1, part)) - 1;
+  return byKind[kind]?.[index] ?? "#666";
+}
+
+// src/theme.ts
+var modes = {
+  en: ["Light mode", "Dark mode"],
+  pl: ["Tryb jasny", "Tryb ciemny"],
+  de: ["Heller Modus", "Dunkler Modus"],
+  fr: ["Mode clair", "Mode sombre"],
+  es: ["Modo claro", "Modo oscuro"],
+  pt: ["Modo claro", "Modo escuro"],
+  it: ["Modalit\xE0 chiara", "Modalit\xE0 scura"],
+  la: ["Modus clarus", "Modus obscurus"]
+};
+function locale() {
+  const language = document.documentElement.lang.split("-")[0] ?? "";
+  return Object.hasOwn(modes, language) ? language : "en";
+}
+function translated(render) {
+  render(locale());
+  new MutationObserver(() => render(locale())).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+  });
+}
+
+// src/history-messages.ts
+var languages = ["de", "pl", "fr", "es", "pt"];
+var messages = {
+  "History Editor": ["Verlaufseditor", "Edytor historii", "\xC9diteur d\u2019historique", "Editor del historial", "Editor de hist\xF3rico"],
+  "File info": ["Dateiinfo", "Dane pliku", "D\xE9tails du fichier", "Detalles del archivo", "Detalhes do ficheiro"],
+  "Sync clock": ["Uhr stellen", "Ustaw zegar", "R\xE9gler l\u2019heure", "Ajustar reloj", "Ajustar rel\xF3gio"],
+  "Download Raw": ["Original sichern", "Pobierz orygina\u0142", "Sauvegarder l\u2019original", "Guardar original", "Guardar original"],
+  "Delete Log": ["Verlauf l\xF6schen", "Usu\u0144 histori\u0119", "Effacer l\u2019historique", "Borrar historial", "Apagar hist\xF3rico"],
+  "Create New Log": ["Neuer Verlauf", "Nowa historia", "Nouvel historique", "Nuevo historial", "Novo hist\xF3rico"],
+  "Open local file": ["Datei \xF6ffnen", "Otw\xF3rz plik", "Ouvrir un fichier", "Abrir archivo", "Abrir ficheiro"],
+  "\u25C0 Prev": ["\u25C0 Zur\xFCck", "\u25C0 Wstecz", "\u25C0 Avant", "\u25C0 Anterior", "\u25C0 Anterior"],
+  "Next \u25B6": ["Weiter \u25B6", "Dalej \u25B6", "Apr\xE8s \u25B6", "Siguiente \u25B6", "Seguinte \u25B6"],
+  "Entries": ["Eintr\xE4ge", "Wpisy", "Entr\xE9es", "Registros", "Registos"],
+  "Download Edited": ["\xC4nderungen herunterladen", "Pobierz zmiany", "T\xE9l\xE9charger la copie", "Descargar copia", "Transferir c\xF3pia"],
+  "Upload Edited": ["Auf Ger\xE4t \xFCbertragen", "Wy\u015Blij na urz\u0105dzenie", "Envoyer \xE0 l\u2019appareil", "Enviar al dispositivo", "Enviar para o dispositivo"],
+  "edited": ["bearbeitet", "zmieniono", "modifi\xE9", "modificado", "alterado"],
+  "Entries use local time. Charts use device time (CET/CEST).": ["Eintr\xE4ge in Ortszeit. Diagramme in Ger\xE4tezeit (MEZ/MESZ).", "Wpisy wed\u0142ug czasu lokalnego. Wykresy wed\u0142ug czasu urz\u0105dzenia (CET/CEST).", "Entr\xE9es en heure locale. Graphiques \xE0 l\u2019heure de l\u2019appareil (CET/CEST).", "Registros en hora local. Gr\xE1ficos en hora del dispositivo (CET/CEST).", "Registos na hora local. Gr\xE1ficos na hora do dispositivo (CET/CEST)."],
+  "Edit entry": ["Eintrag bearbeiten", "Edytuj wpis", "Modifier l\u2019entr\xE9e", "Editar registro", "Editar registo"],
+  "Date": ["Datum", "Data", "Date", "Fecha", "Data"],
+  "Time": ["Uhrzeit", "Godzina", "Heure", "Hora", "Hora"],
+  "Date/Time": ["Datum/Zeit", "Data i czas", "Date/heure", "Fecha/hora", "Data/hora"],
+  "Prayer": ["Gebet", "Modlitwa", "Pri\xE8re", "Oraci\xF3n", "Ora\xE7\xE3o"],
+  "Part": ["Teil", "Cz\u0119\u015B\u0107", "Partie", "Parte", "Parte"],
+  "Intent": ["Anliegen", "Intencja", "Intention", "Intenci\xF3n", "Inten\xE7\xE3o"],
+  "Intention": ["Anliegen", "Intencja", "Intention", "Intenci\xF3n", "Inten\xE7\xE3o"],
+  "Actions": ["Aktionen", "Opcje", "Actions", "Acciones", "A\xE7\xF5es"],
+  "Cancel": ["Abbrechen", "Anuluj", "Annuler", "Cancelar", "Cancelar"],
+  "Save": ["Speichern", "Zapisz", "Enregistrer", "Guardar", "Guardar"],
+  "Edit": ["Bearbeiten", "Edytuj", "Modifier", "Editar", "Editar"],
+  "Delete": ["L\xF6schen", "Usu\u0144", "Supprimer", "Borrar", "Apagar"],
+  "None": ["Keine", "Brak", "Aucun", "Ninguno", "Nenhum"],
+  "Joyful": ["Freudenreiche", "Radosne", "Joyeux", "Gozosos", "Gozosos"],
+  "Sorrowful": ["Schmerzhafte", "Bolesne", "Douloureux", "Dolorosos", "Dolorosos"],
+  "Glorious": ["Glorreiche", "Chwalebne", "Glorieux", "Gloriosos", "Gloriosos"],
+  "Luminous": ["Lichtreiche", "\u015Awiat\u0142a", "Lumineux", "Luminosos", "Luminosos"],
+  "Divine Mercy": ["G\xF6ttliche Barmherzigkeit", "Mi\u0142osierdzie Bo\u017Ce", "Mis\xE9ricorde divine", "Divina Misericordia", "Divina Miseric\xF3rdia"],
+  "Chaplet of Peace": ["Friedenskrone", "Koronka pokoju", "Chapelet de la paix", "Coronilla de la paz", "Ter\xE7o da paz"],
+  "Other": ["Sonstige", "Inne", "Autres", "Otros", "Outros"],
+  "Complete": ["Vollst\xE4ndig", "Ca\u0142o\u015B\u0107", "Complet", "Completo", "Completo"],
+  "Date unavailable": ["Ohne Datum", "Brak daty", "Sans date", "Sin fecha", "Sem data"],
+  "device time was not set": ["Uhr nicht gestellt", "Nie ustawiono zegara", "Heure non r\xE9gl\xE9e", "Reloj sin ajustar", "Rel\xF3gio por ajustar"],
+  "invalid timestamp": ["Ung\xFCltige Zeit", "B\u0142\u0119dny czas", "Heure invalide", "Hora no v\xE1lida", "Hora inv\xE1lida"],
+  "Delete this entry?": ["Eintrag l\xF6schen?", "Usun\u0105\u0107 wpis?", "Supprimer cette entr\xE9e ?", "\xBFBorrar este registro?", "Apagar este registo?"],
+  "Delete history.bin (truncate)?": ["Den gesamten Verlauf auf dem Ger\xE4t l\xF6schen?", "Usun\u0105\u0107 ca\u0142\u0105 histori\u0119 na urz\u0105dzeniu?", "Supprimer tout l\u2019historique de l\u2019appareil ?", "\xBFBorrar todo el historial del dispositivo?", "Apagar todo o hist\xF3rico do dispositivo?"],
+  "Create new empty history.bin?": ["Ger\xE4teverlauf durch eine leere Datei ersetzen?", "Zast\u0105pi\u0107 histori\u0119 pustym plikiem?", "Remplacer l\u2019historique par un fichier vide ?", "\xBFReemplazar el historial por un archivo vac\xEDo?", "Substituir o hist\xF3rico por um ficheiro vazio?"],
+  "Discard local changes?": ["Lokale \xC4nderungen verwerfen?", "Odrzuci\u0107 zmiany lokalne?", "Abandonner les modifications locales ?", "\xBFDescartar cambios locales?", "Descartar altera\xE7\xF5es locais?"],
+  "Overwrite device history? Keep a backup first.": ["Verlauf auf dem Ger\xE4t \xFCberschreiben? Sichere zuvor das Original.", "Nadpisa\u0107 histori\u0119 na urz\u0105dzeniu? Najpierw wykonaj kopi\u0119.", "\xC9craser l\u2019historique de l\u2019appareil ? Gardez d\u2019abord une copie.", "\xBFSobrescribir el historial del dispositivo? Guarda antes una copia.", "Substituir o hist\xF3rico do dispositivo? Guarde primeiro uma c\xF3pia."],
+  "Choose a complete history.bin file.": ["Bitte eine vollst\xE4ndige history.bin ausw\xE4hlen.", "Wybierz pe\u0142ny plik history.bin.", "S\xE9lectionnez un fichier history.bin complet.", "Selecciona un archivo history.bin completo.", "Selecione um ficheiro history.bin completo."],
+  "Device disconnected.": ["Ger\xE4t getrennt.", "Roz\u0142\u0105czono urz\u0105dzenie.", "Appareil d\xE9connect\xE9.", "Dispositivo desconectado.", "Dispositivo desligado."],
+  "No data yet. Open a local file or refresh the device first.": ["\xD6ffne zuerst eine Datei oder aktualisiere den Ger\xE4teverlauf.", "Otw\xF3rz plik lub od\u015Bwie\u017C histori\u0119 urz\u0105dzenia.", "Ouvrez un fichier ou actualisez l\u2019appareil.", "Abre un archivo o actualiza el dispositivo.", "Abra um ficheiro ou atualize o dispositivo."],
+  "History transfer timed out.": ["Zeit\xFCberschreitung bei der \xDCbertragung.", "Przekroczono czas przesy\u0142ania.", "D\xE9lai de transfert d\xE9pass\xE9.", "Se agot\xF3 el tiempo de transferencia.", "Tempo de transfer\xEAncia esgotado."],
+  "Expected complete five-byte history records.": ["Es sind vollst\xE4ndige 5-Byte-Eintr\xE4ge erforderlich.", "Wymagane s\u0105 pe\u0142ne wpisy po 5 bajt\xF3w.", "Entr\xE9es compl\xE8tes de 5 octets requises.", "Se requieren registros completos de 5 bytes.", "S\xE3o necess\xE1rios registos completos de 5 bytes."],
+  "Device reported an incorrect history size.": ["Das Ger\xE4t meldet eine falsche Dateigr\xF6\xDFe.", "Urz\u0105dzenie zg\u0142osi\u0142o nieprawid\u0142owy rozmiar.", "Taille de fichier incorrecte sur l\u2019appareil.", "El dispositivo indica un tama\xF1o incorrecto.", "O dispositivo indicou um tamanho incorreto."],
+  "Device confirmed": ["Vom Ger\xE4t best\xE4tigt", "Potwierdzono", "Confirm\xE9 par l\u2019appareil", "Confirmado por el dispositivo", "Confirmado pelo dispositivo"],
+  "Choose a valid date between 2020 and 2099.": ["Bitte ein g\xFCltiges Datum zwischen 2020 und 2099 w\xE4hlen.", "Wybierz prawid\u0142ow\u0105 dat\u0119 od 2020 do 2099.", "Choisissez une date entre 2020 et 2099.", "Elige una fecha entre 2020 y 2099.", "Selecione uma data entre 2020 e 2099."],
+  "Transfer failed": ["\xDCbertragung fehlgeschlagen", "B\u0142\u0105d przesy\u0142ania", "\xC9chec du transfert", "Error de transferencia", "Erro de transfer\xEAncia"],
+  "History download rejected": ["Download abgelehnt", "Odrzucono pobieranie", "T\xE9l\xE9chargement refus\xE9", "Descarga rechazada", "Transfer\xEAncia recusada"],
+  "Another transfer is in progress.": ["Eine \xDCbertragung l\xE4uft bereits.", "Trwa przesy\u0142anie.", "Un transfert est en cours.", "Hay una transferencia en curso.", "Transfer\xEAncia em curso."],
+  "BLE packet size too small.": ["BLE-Paket zu klein.", "Za ma\u0142y pakiet BLE.", "Paquet BLE trop petit.", "Paquete BLE demasiado peque\xF1o.", "Pacote BLE demasiado pequeno."],
+  "Device is not ready.": ["Ger\xE4t nicht bereit.", "Urz\u0105dzenie nie jest gotowe.", "Appareil indisponible.", "Dispositivo no disponible.", "Dispositivo indispon\xEDvel."],
+  "Device": ["Ger\xE4t", "Urz\u0105dzenie", "Appareil", "Dispositivo", "Dispositivo"],
+  "Use device history": ["Ger\xE4teverlauf laden", "Wczytaj histori\u0119 urz\u0105dzenia", "Charger l\u2019historique de l\u2019appareil", "Usar historial del dispositivo", "Usar hist\xF3rico do dispositivo"],
+  "History file is too large.": ["Verlaufsdatei zu gro\xDF.", "Plik historii jest za du\u017Cy.", "Fichier d\u2019historique trop volumineux.", "El archivo de historial es demasiado grande.", "O ficheiro de hist\xF3rico \xE9 demasiado grande."]
+};
+function translate(lang, key) {
+  return messages[key]?.[languages.indexOf(lang)] ?? key;
+}
+
+// src/history-records.ts
+function dated(row) {
+  return !row.noDate && row.ts >= 1577836800 && row.ts < 4102444800;
+}
+function decodeHistory(bytes) {
+  if (bytes.length % 5) throw Error("Expected complete five-byte history records.");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const rows = [];
+  for (let i = 0; i < bytes.length; i += 5) {
+    const flags = view.getUint8(i + 4);
+    rows.push({
+      ts: view.getUint32(i, true),
+      pk: flags >> 5,
+      dec: flags >> 2 & 7,
+      intent: !!(flags & 1),
+      noDate: !!(flags & 2)
+    });
+  }
+  return rows;
+}
+function encodeHistory(rows) {
+  const bytes = new Uint8Array(rows.length * 5);
+  const view = new DataView(bytes.buffer);
+  rows.forEach(({ ts, pk, dec, intent, noDate }, i) => {
+    view.setUint32(i * 5, ts, true);
+    bytes[i * 5 + 4] = pk << 5 | dec << 2 | Number(noDate) << 1 | Number(intent);
+  });
+  return bytes;
+}
+function localTime(row) {
+  if (!dated(row)) return "";
+  const d = new Date(row.ts * 1e3);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+}
+function withTime(row, value) {
+  if (value.length === 16) value += ":00";
+  if (value === localTime(row)) return row;
+  const result = { ...row, ts: Date.parse(value) / 1e3, noDate: false };
+  if (!dated(result) || localTime(result) !== value) throw Error("Choose a valid date between 2020 and 2099.");
+  return result;
+}
+var clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+  minute: "2-digit",
+  second: "2-digit"
+});
+function deviceWall(date) {
+  const t = Object.fromEntries(clock.formatToParts(date).map((p) => [p.type, Number(p.value)]));
+  return new Date(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second));
+}
+function sortedIndices(rows, field, descending) {
+  const value = (r) => field === "ts" && !dated(r) ? -1 : Number(r[field]);
+  return rows.map((_, i) => i).sort((a, b) => (value(rows[a]) - value(rows[b])) * (descending ? -1 : 1));
+}
+
+// src/history-transport.ts
+var DATA = -1;
+var SIZE_ERROR = "Device reported an incorrect history size.";
+function crc32(bytes) {
+  let crc = 4294967295;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = crc >>> 1 ^ 3988292384 & -(crc & 1);
+  }
+  return ~crc >>> 0;
+}
+var HistoryTransport = class {
+  constructor(write, timeout = 1e4) {
+    this.write = write;
+    this.timeout = timeout;
+  }
+  pending;
+  closed = false;
+  close() {
+    this.closed = true;
+    this.pending?.reject(Error("Device disconnected."));
+  }
+  status(view) {
+    const wait = this.pending;
+    if (!wait || view.byteLength < 5) return;
+    const code = view.getUint8(0);
+    if (code === wait.expected) wait.resolve(view.getUint32(1, true));
+    else if (code === 195 || code >= 224 || code === 209) wait.reject(Error("Transfer failed"));
+  }
+  data(view) {
+    if (this.pending?.expected === DATA && view.byteLength)
+      this.pending.resolve(new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice());
+  }
+  async request(packet, expected) {
+    if (this.closed) throw Error("Device disconnected.");
+    if (this.pending) throw Error("Another transfer is in progress.");
+    let timer;
+    try {
+      const ack = new Promise((resolve, reject) => {
+        this.pending = { expected, resolve, reject };
+      });
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("History transfer timed out.")), this.timeout);
+      });
+      const [reply] = await Promise.race([Promise.all([ack, this.write(packet)]), timeout]);
+      return reply;
+    } finally {
+      clearTimeout(timer);
+      this.pending = void 0;
+    }
+  }
+  async confirm(packet) {
+    return await this.request(packet, 0);
+  }
+  async read(maximum, bluefy, progress) {
+    const name = new TextEncoder().encode("history.bin");
+    const size = await this.request(Uint8Array.of(113, name.length, ...name), 208);
+    try {
+      if (size > maximum || size % 5) throw Error(SIZE_ERROR);
+      const bytes = new Uint8Array(size);
+      const next = Uint8Array.of(114, bluefy ? 128 : 0, 0);
+      progress(0, size);
+      for (let offset = 0; offset < size; ) {
+        const chunk = await this.request(next, DATA);
+        if (offset + chunk.length > size) throw Error(SIZE_ERROR);
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+        progress(offset, size);
+      }
+      return bytes;
+    } finally {
+      if (!this.closed) await this.request(Uint8Array.of(115), 210);
+    }
+  }
+  async restore(bytes, maximum, packetSize, progress) {
+    if (!bytes.length || bytes.length % 5) throw Error("Expected complete five-byte history records.");
+    if (bytes.length > maximum) throw Error("History file is too large.");
+    const chunk = Math.min(160, packetSize - 5);
+    if (!Number.isInteger(chunk) || chunk <= 0) throw Error("BLE packet size too small.");
+    const begin = Uint8Array.of(119, 0, 0, 0, 0);
+    new DataView(begin.buffer).setUint32(1, bytes.length, true);
+    await this.request(begin, 1);
+    for (let offset = 0; offset < bytes.length; ) {
+      const block = bytes.subarray(offset, offset + chunk);
+      const packet = new Uint8Array(block.length + 5);
+      packet[0] = 120;
+      packet.set(block, 1);
+      new DataView(packet.buffer).setUint32(1 + block.length, crc32(block), true);
+      await this.request(packet, 1);
+      offset += block.length;
+      progress(offset, bytes.length);
+    }
+    const stored = await this.confirm(Uint8Array.of(121));
+    if (stored !== bytes.length) throw Error(SIZE_ERROR);
+  }
+};
+
+// src/history-editor.ts
+var prayers = ["None", "Joyful", "Luminous", "Sorrowful", "Glorious", "Divine Mercy", "Chaplet of Peace", "Other"];
+var parts = ["Complete", "I", "II", "III", "IV", "V", "VI", "VII"];
+var pageSize = 50;
+function initHistoryEditor(actions) {
+  const root = document.getElementById("historyEditor");
+  const el = (id) => document.getElementById("he" + id);
+  const dialog = el("Dialog");
+  const file = el("File");
+  const time = el("Time");
+  const kind = el("Kind");
+  const part = el("Part");
+  const intent = el("Intent");
+  const body = root.querySelector("tbody");
+  const sorts = root.querySelectorAll("[data-sort]");
+  let rows = [];
+  let original = null;
+  let device = null;
+  let local = "";
+  let dirty = false;
+  let ready = false;
+  let busy = false;
+  let pending = false;
+  let selected = -1;
+  let page = 0;
+  let field = "ts";
+  let descending = true;
+  let message = "";
+  let tr = (key) => key;
+  let formatter;
+  function report(key) {
+    message = key;
+    el("Status").textContent = tr(key);
+  }
+  function controls() {
+    const locked = busy || pending;
+    const offline = !ready || locked;
+    el("Open").disabled = locked;
+    el("Raw").disabled = !original;
+    el("Save").disabled = !rows.length;
+    el("Revert").disabled = locked || !device || !(dirty || local);
+    el("Upload").disabled = offline || !rows.length || !(dirty || local);
+    for (const id of ["Clock", "List", "New", "Clear"]) el(id).disabled = offline;
+    body.querySelectorAll("button").forEach((button) => button.disabled = locked);
+  }
+  function showPage() {
+    const pages = Math.ceil(rows.length / pageSize);
+    page = Math.max(0, Math.min(page, pages - 1));
+    el("Pages").hidden = pages <= 1;
+    el("Page").textContent = page + 1 + " / " + pages;
+    el("Prev").disabled = page === 0;
+    el("Next").disabled = page >= pages - 1;
+    for (const button of sorts) {
+      button.parentElement.setAttribute("aria-sort", button.dataset.sort !== field ? "none" : descending ? "descending" : "ascending");
+    }
+    const indices = sortedIndices(rows, field, descending).slice(page * pageSize, (page + 1) * pageSize);
+    body.replaceChildren();
+    for (const index of indices) {
+      const row = rows[index];
+      const line = body.insertRow();
+      const color = row.pk === 7 ? "#9164bc" : colorFor(row.pk, row.dec);
+      line.style.setProperty("--prayer", color);
+      const date = line.insertCell();
+      date.textContent = dated(row) ? formatter.format(row.ts * 1e3) : tr("Date unavailable");
+      if (!dated(row)) date.title = tr(row.noDate ? "device time was not set" : "invalid timestamp");
+      line.insertCell().textContent = tr(prayers[row.pk]);
+      line.insertCell().textContent = tr(parts[row.dec]);
+      line.insertCell().textContent = row.intent ? "\u2713" : "\u2014";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = tr("Edit");
+      edit.setAttribute("aria-label", tr("Edit entry") + " " + (index + 1));
+      edit.onclick = () => {
+        selected = index;
+        time.value = localTime(row);
+        time.required = !!time.value;
+        kind.selectedIndex = row.pk;
+        part.selectedIndex = row.dec;
+        intent.checked = row.intent;
+        el("Error").textContent = "";
+        dialog.showModal();
+      };
+      line.insertCell().append(edit);
+    }
+    controls();
+  }
+  function render() {
+    el("Count").textContent = rows.length + " \xB7 " + rows.length * 5 + " B";
+    el("Source").textContent = [local || (original ? tr("Device") : ""), dirty ? tr("edited") : ""].filter(Boolean).join(" \xB7 ");
+    el("Empty").hidden = !!original;
+    el("Table").hidden = !rows.length;
+    showPage();
+    actions.preview(rows);
+  }
+  function load(bytes, name = "") {
+    const decoded = bytes ? decodeHistory(bytes) : [];
+    dialog.close();
+    original = bytes;
+    local = name;
+    rows = decoded;
+    dirty = false;
+    page = 0;
+    report("");
+    render();
+  }
+  function receive(bytes) {
+    device = bytes;
+    if (!dirty && !local && !dialog.open) load(device);
+    else {
+      if (!local) local = "history.bin";
+      render();
+    }
+  }
+  function commitEdit() {
+    dirty = true;
+    dialog.close();
+    report("");
+    render();
+  }
+  el("Cancel").onclick = () => dialog.close();
+  el("Delete").onclick = () => {
+    if (!confirm(tr("Delete this entry?"))) return;
+    rows.splice(selected, 1);
+    commitEdit();
+  };
+  el("Form").onsubmit = (event) => {
+    event.preventDefault();
+    try {
+      const row = withTime(rows[selected], time.value);
+      rows[selected] = { ...row, pk: kind.selectedIndex, dec: part.selectedIndex, intent: intent.checked };
+      commitEdit();
+    } catch (e) {
+      el("Error").textContent = tr(e.message);
+    }
+  };
+  for (const button of sorts) button.onclick = () => {
+    const next = button.dataset.sort;
+    descending = next === field ? !descending : next === "ts";
+    field = next;
+    page = 0;
+    showPage();
+  };
+  el("Next").onclick = () => {
+    page++;
+    showPage();
+  };
+  el("Prev").onclick = () => {
+    page--;
+    showPage();
+  };
+  async function run(task) {
+    if (pending || busy) return;
+    pending = true;
+    controls();
+    report("");
+    try {
+      await task();
+    } catch (e) {
+      report(e instanceof Error && e.name === "Error" ? e.message : "Transfer failed");
+    } finally {
+      pending = false;
+      controls();
+    }
+  }
+  const discard = () => !dirty || confirm(tr("Discard local changes?"));
+  el("Revert").onclick = () => {
+    if (discard()) load(device);
+  };
+  el("Open").onclick = () => file.click();
+  file.onchange = () => {
+    const source = file.files?.[0];
+    file.value = "";
+    if (!source || !discard()) return;
+    void run(async () => {
+      if (!source.size || source.size % 5) throw Error("Choose a complete history.bin file.");
+      if (source.size > 262144) throw Error("History file is too large.");
+      load(new Uint8Array(await source.arrayBuffer()), source.name);
+    });
+  };
+  el("Raw").onclick = () => {
+    if (original) actions.download(new Blob([original.slice()]), "history.bin");
+  };
+  el("Save").onclick = () => actions.download(new Blob([encodeHistory(rows)]), "history-edited.bin");
+  el("Upload").onclick = () => {
+    if (!confirm(tr("Overwrite device history? Keep a backup first."))) return;
+    void run(async () => {
+      const bytes = encodeHistory(rows);
+      await actions.restore(bytes);
+      load(bytes);
+      report("Device confirmed");
+    });
+  };
+  el("List").onclick = () => void run(actions.list);
+  el("Clock").onclick = () => void run(async () => {
+    await actions.clock();
+    report("Device confirmed");
+  });
+  for (const create of [false, true]) {
+    el(create ? "New" : "Clear").onclick = () => {
+      if (!confirm(tr(create ? "Create new empty history.bin?" : "Delete history.bin (truncate)?"))) return;
+      void run(async () => {
+        await actions.clear(create);
+        report("Device confirmed");
+      });
+    };
+  }
+  window.addEventListener("beforeunload", (event) => {
+    if (!dirty && !pending && !dialog.open) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+  translated((lang) => {
+    tr = (key) => translate(lang, key);
+    formatter = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium" });
+    root.querySelectorAll("[data-he]").forEach((node) => node.textContent = tr(node.dataset.he));
+    document.getElementById("historyEditorTitle").textContent = tr("History Editor");
+    for (const [select, names] of [[kind, prayers], [part, parts]]) {
+      const previous = select.selectedIndex;
+      select.replaceChildren(...names.map((name) => new Option(tr(name))));
+      select.selectedIndex = Math.max(0, previous);
+    }
+    report(message);
+    render();
+  });
+  return {
+    receive,
+    report,
+    setReady(value) {
+      ready = value;
+      controls();
+    },
+    setBusy(value) {
+      busy = value;
+      controls();
+    }
+  };
+}
+export {
+  HistoryTransport,
+  dated,
+  decodeHistory,
+  deviceWall,
+  encodeHistory,
+  initHistoryEditor,
+  localTime,
+  sortedIndices,
+  withTime
+};

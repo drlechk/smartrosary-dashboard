@@ -58,6 +58,9 @@ var DeviceStorage = class {
   }
   hardware = "";
   bytes = { history: null, intentions: null };
+  get historyCapacity() {
+    return historySizes.get(this.hardware.trim().toLowerCase());
+  }
   setHardware(id) {
     if (typeof id !== "string" || id === this.hardware) return;
     this.hardware = id;

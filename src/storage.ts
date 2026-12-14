@@ -63,6 +63,10 @@ class DeviceStorage {
 
   constructor(private language: string) {}
 
+  get historyCapacity() {
+    return historySizes.get(this.hardware.trim().toLowerCase());
+  }
+
   setHardware(id: string) {
     if (typeof id !== 'string' || id === this.hardware) return;
     this.hardware = id;
