@@ -217,3 +217,19 @@ test('the editor has a two-row legend above the filters and the chart belongs on
   assert.doesNotMatch(card, /data-shared/);
   assert.equal(html.match(/id="histChart"/g)?.length, 1);
 });
+
+test('last mystery uses the history shade for each stats name and part', async () => {
+  const { lastMysteryColor, entryColor } = await import('../dist/design/history-colors.js');
+  const sets = ['None','Joyful','Luminous','Sorrowful','Glorious'];
+  for (const [kind,set] of sets.entries()) {
+    for (let part = 1; part <= 5; part++) {
+      assert.equal(lastMysteryColor(set,part),entryColor(kind,part));
+    }
+  }
+  assert.equal(lastMysteryColor('Joyful',5),'#0066cc');
+  assert.equal(lastMysteryColor('Chaplet',0),'#8B4513');
+  assert.equal(lastMysteryColor('Peace',0),'#ffffff');
+  for (const [set,index] of [['None',0],['Unknown',3],['Glorious',6],['Joyful',0],['Joyful',1.5],[]]) {
+    assert.equal(lastMysteryColor(set,index),null);
+  }
+});

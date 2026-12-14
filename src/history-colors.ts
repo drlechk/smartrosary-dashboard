@@ -36,3 +36,15 @@ export function entryColor(kind: number, part: number): Pigment {
     Math.round(parseInt(channel,16) * .55).toString(16).padStart(2,'0'));
   return `#${rgb}`;
 }
+
+// Stats use English names. The translated label order differs from history.bin.
+const firmwareSets = ['None', 'Joyful', 'Luminous', 'Sorrowful', 'Glorious', 'Chaplet', 'Peace'];
+
+export function lastMysteryColor(set: string, index: number): Pigment | null {
+  const kind = firmwareSets.indexOf(set);
+  if (kind < 0) return null;
+  if (kind === 5 || kind === 6) return entryColor(kind, 0);
+  // Zero means no known part in statistics, unlike a complete history record.
+  if (!Number.isInteger(index) || index < 1 || index > 5) return null;
+  return entryColor(kind, index);
+}

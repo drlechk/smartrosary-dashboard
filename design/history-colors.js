@@ -32,8 +32,17 @@ function entryColor(kind, part) {
   const rgb = palette[4].slice(1).replace(/../g, (channel) => Math.round(parseInt(channel, 16) * 0.55).toString(16).padStart(2, "0"));
   return `#${rgb}`;
 }
+var firmwareSets = ["None", "Joyful", "Luminous", "Sorrowful", "Glorious", "Chaplet", "Peace"];
+function lastMysteryColor(set, index) {
+  const kind = firmwareSets.indexOf(set);
+  if (kind < 0) return null;
+  if (kind === 5 || kind === 6) return entryColor(kind, 0);
+  if (!Number.isInteger(index) || index < 1 || index > 5) return null;
+  return entryColor(kind, index);
+}
 export {
   colorFor,
   entryColor,
+  lastMysteryColor,
   shades
 };

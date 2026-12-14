@@ -1,3 +1,4 @@
+import { lastMysteryColor } from '../design/history-colors.js';
 import { $, u8ToStr, safeNum, supportsAudioSettings } from './utils.js';
 import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme, mysterySetBreakdown } from './charts.js';
 import { applyWallpaperI18n, setWallpaperLang, setWallpaperHardwareId } from './wallpaper.js';
@@ -380,7 +381,11 @@ export function renderPillsFromCache() {
   const lastIndex = lastStats?.lastMystery?.index;
   const lastSetLOC = lastSetEN ? localizeSetName(lastSetEN) : '—';
   const suffix = lastIndex ? ` #${lastIndex}` : '';
-  $('valLastMystery').textContent = `${lastSetLOC}${suffix}`;
+  const value = $('valLastMystery');
+  value.textContent = `${lastSetLOC}${suffix}`;
+  const color = lastMysteryColor(lastSetEN, Number(lastIndex));
+  value.style.setProperty('--mystery-color', color ?? '');
+  value.classList.toggle('has-color', !!color);
   renderDeviceStatus();
 }
 
@@ -564,11 +569,6 @@ export function updateFromJson({ jsStats, jsSettings, jsParts }) {
   $('valDevice').textContent = mergedSettings.device || jsStats.device || '—';
   $('valFW').textContent = mergedSettings.fwVersion || '—';
   $('valHW').textContent = mergedSettings.hardwareId || mergedSettings.hwType || mergedSettings.hardware || '—';
-
-  const lastSetEN = jsStats.lastMystery?.set;
-  const lastIndex = jsStats.lastMystery?.index;
-  const lastSetLOC = lastSetEN ? localizeSetName(lastSetEN) : '—';
-  $('valLastMystery').textContent = `${lastSetLOC}${lastIndex ? ` #${lastIndex}` : ''}`;
 
   const d = jsStats.durations || {};
   const avgBeadMs = safeNum(d.avgBeadMs, 0);

@@ -535,6 +535,13 @@ html[data-site] .pill[data-storage] {
 }
 .intentions-copy .pill[data-storage] {margin-bottom:8px}
 
+#valLastMystery.has-color {display:inline-flex; align-items:center; gap:6px; max-width:100%}
+#valLastMystery.has-color::after {
+  content:""; flex:none; width:11px; height:11px; border-radius:50%;
+  background:var(--mystery-color);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-ink) 35%,transparent);
+}
+
 .overview-status .sr-reading {display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
 .overview-status svg {color:var(--sr-blue); flex:none}
 .overview-status:not(.is-charging) #batteryCharge, .overview-status.is-charging #batteryLevel {display:none}
