@@ -5,14 +5,14 @@ import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
 
 const menu = {
-  pl: ['Przegląd','Historia','Edytor historii','Statystyki','Intencje','Tapeta','Sterowanie','Ustawienia'],
-  en: ['Overview','History','History Editor','Statistics','Intentions','Wallpaper','Remote','Settings'],
-  de: ['Übersicht','Verlauf','Verlaufseditor','Statistik','Anliegen','Hintergrund','Fernsteuerung','Einstellungen'],
-  fr: ['Aperçu','Historique','Éditeur d’historique','Statistiques','Intentions','Fond d’écran','Télécommande','Réglages'],
-  es: ['Resumen','Historial','Editor del historial','Estadísticas','Intenciones','Fondo','Control remoto','Ajustes'],
-  pt: ['Resumo','Histórico','Editor de histórico','Estatísticas','Intenções','Fundo','Controle remoto','Configurações'],
-  it: ['Panoramica','Cronologia','Editor cronologia','Statistiche','Intenzioni','Sfondo','Telecomando','Impostazioni'],
-  la: ['Conspectus','Historia','Editor historiae','Numeri','Intentiones','Imago','Moderamen','Optiones']
+  pl: ['Przegląd','Historia','Statystyki','Intencje','Tapeta','Sterowanie','Edytor historii','Ustawienia'],
+  en: ['Overview','History','Statistics','Intentions','Wallpaper','Remote','History Editor','Settings'],
+  de: ['Übersicht','Verlauf','Statistik','Anliegen','Hintergrund','Fernsteuerung','Verlaufseditor','Einstellungen'],
+  fr: ['Aperçu','Historique','Statistiques','Intentions','Fond d’écran','Télécommande','Éditeur d’historique','Réglages'],
+  es: ['Resumen','Historial','Estadísticas','Intenciones','Fondo','Control remoto','Editor del historial','Ajustes'],
+  pt: ['Resumo','Histórico','Estatísticas','Intenções','Fundo','Controle remoto','Editor de histórico','Configurações'],
+  it: ['Panoramica','Cronologia','Statistiche','Intenzioni','Sfondo','Telecomando','Editor cronologia','Impostazioni'],
+  la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Moderamen','Editor historiae','Optiones']
 } satisfies Record<Locale, [string,string,string,string,string,string,string,string]>;
 
 const readings: Partial<Record<Locale,string>> = {
@@ -21,7 +21,7 @@ const readings: Partial<Record<Locale,string>> = {
   es: 'Batería, hora del dispositivo e intensidad de la señal', pt: 'Bateria, hora do dispositivo e intensidade do sinal'
 };
 
-const sections = ['overviewTitle','historyTitle','historyEditorTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
+const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','historyEditorTitle','settingsTitle'] as const;
 type Section = typeof sections[number];
 
 function navigation() {
