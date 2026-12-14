@@ -54,7 +54,11 @@ test('combining filters and sorting retains original indexes and hidden bytes', 
     pk, ts:1783349900+i, noDate:false, dec:i === 2 ? 1 : 0, intent:i === 3,
   }));
   const original = encodeHistory(rows);
-  const filter = {...allHistory(), kinds:[1,3], part:0, intent:false, period:'dated'};
+  const filter = {...allHistory(), kinds:[1,3], parts:[0], intents:[false], period:'dated'};
+  assert.deepEqual(filteredIndices(rows,{...filter,parts:[0,1]}),[1,2,4]);
+  for (const field of ['kinds','parts','intents']) {
+    assert.deepEqual(filteredIndices(rows,{...allHistory(),[field]:[]}),[]);
+  }
   const visible = filteredIndices(rows,filter);
   const order = sortedIndices(rows,'ts',true,visible);
   assert.deepEqual(order,[4,1]);
@@ -234,4 +238,16 @@ test('failed downloads and empty device histories never imply a saved backup',as
   assert.ok(empty.save.disabled);
   assert.match(empty.status.textContent,/empty/);
   assert.equal(empty.writes.length,0);
+});
+
+test('editor colors match companion completion and part shades', async () => {
+  const { entryColor } = await import('../dist/design/history-colors.js');
+  assert.equal(entryColor(1,0),'#003870');
+  assert.equal(entryColor(1,1),'#99ccff');
+  assert.equal(entryColor(7,7),'#6e38c9');
+  for (const kind of [0,1,2,3,4,7]) {
+    assert.equal(new Set([0,1,2,3,4,5].map(part => entryColor(kind,part))).size,6);
+    assert.equal(entryColor(kind,5),entryColor(kind,7));
+  }
+  for (const kind of [5,6]) assert.equal(entryColor(kind,0),entryColor(kind,5));
 });

@@ -2,7 +2,7 @@ import { initHistoryUpload } from './history-upload';
 import { initHistoryFilters } from './history-filters';
 export { initHistoryUpload };
 export { allHistory, filteredIndices } from './history-filters';
-import { colorFor } from './history-colors';
+import { entryColor } from './history-colors';
 import { translated } from './theme';
 import { translate } from './history-messages';
 import { dated, decodeHistory, encodeHistory, localTime, sortedIndices, withTime, type Entry, type SortField } from './history-records';
@@ -90,7 +90,7 @@ export function initHistoryEditor(actions: Actions) {
     for (const index of indices) {
       const row = rows[index]!;
       const line = body.insertRow();
-      const color = row.pk === 7 ? '#9164bc' : colorFor(row.pk, row.dec);
+      const color = entryColor(row.pk, row.dec);
       line.style.setProperty('--prayer', color);
       const date = line.insertCell();
       date.textContent = dated(row) ? formatter.format(row.ts * 1000) : tr('Date unavailable');

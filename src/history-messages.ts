@@ -1,7 +1,10 @@
 // Shared wording from the SmartRosary history editor. English is the key.
 const languages = ['de','pl','fr','es','pt'];
 const messages: Record<string, [string,string,string,string,string]> = {
-  "Without intention only": ["Nur ohne Anliegen", "Tylko bez intencji", "Sans intention uniquement", "Solo sin intención", "Apenas sem intenção"],
+  "Legend": ["Legende", "Legenda", "Légende", "Leyenda", "Legenda"],
+  "Parts": ["Teile", "Części", "Parties", "Partes", "Partes"],
+  "With intention": ["Mit Anliegen", "Z intencją", "Avec intention", "Con intención", "Com intenção"],
+  "Without intention": ["Ohne Anliegen", "Bez intencji", "Sans intention", "Sin intención", "Sem intenção"],
   "Prayer types": ["Gebetsarten", "Rodzaje modlitwy", "Types de prière", "Tipos de oración", "Tipos de oração"],
   "Today": ["Heute", "Dzisiaj", "Aujourd’hui", "Hoy", "Hoje"],
   "Last 7 days": ["Letzte 7 Tage", "Ostatnie 7 dni", "7 derniers jours", "Últimos 7 días", "Últimos 7 dias"],
@@ -13,12 +16,10 @@ const messages: Record<string, [string,string,string,string,string]> = {
   "Reset": ["Zurücksetzen", "Resetuj", "Réinitialiser", "Restablecer", "Repor"],
   "Filter history": ["Verlauf filtern", "Filtruj historię", "Filtrer l’historique", "Filtrar historial", "Filtrar histórico"],
   "Date range": ["Zeitraum", "Zakres dat", "Période", "Intervalo de fechas", "Intervalo de datas"],
-  "With intention only": ["Nur mit Anliegen", "Tylko z intencją", "Avec intention uniquement", "Solo con intención", "Apenas com intenção"],
   "Undated only": ["Nur ohne Datum", "Tylko bez daty", "Sans date uniquement", "Solo sin fecha", "Apenas sem data"],
   "No matching entries": ["Keine passenden Einträge", "Brak pasujących wpisów", "Aucune entrée correspondante", "No hay entradas que coincidan", "Nenhum registo correspondente"],
   "From": ["Von", "Od", "Du", "Desde", "De"],
   "To": ["Bis", "Do", "Au", "Hasta", "Até"],
-  "Apply": ["Anwenden", "Zastosuj", "Appliquer", "Aplicar", "Aplicar"],
   "Downloads and uploads include hidden entries.": ["Downloads und Übertragungen enthalten auch ausgeblendete Einträge.", "Pobieranie i przesyłanie obejmuje też ukryte wpisy.", "Les téléchargements et les transferts incluent aussi les entrées masquées.", "Las descargas y transferencias incluyen también las entradas ocultas.", "Os ficheiros descarregados e enviados incluem também os registos ocultos."],
   "The end date must be on or after the start date.": ["Das Enddatum darf nicht vor dem Anfangsdatum liegen.", "Data końcowa nie może być wcześniejsza niż początkowa.", "La date de fin ne peut pas précéder la date de début.", "La fecha final no puede ser anterior a la inicial.", "A data final não pode ser anterior à inicial."],
   "History Editor": ["Verlaufseditor", "Edytor historii", "Éditeur d’historique", "Editor del historial", "Editor de histórico"],

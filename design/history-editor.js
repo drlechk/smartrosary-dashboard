@@ -68,6 +68,39 @@ function initHistoryUpload(dialog, actions) {
   } };
 }
 
+// src/history-colors.ts
+var shades = {
+  none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
+  joyful: ["#99ccff", "#66b2ff", "#3399ff", "#1a7fd6", "#0066cc"],
+  sorrowful: ["#ff6666", "#ff3333", "#cc0000", "#990000", "#730000"],
+  glorious: ["#66ff66", "#33e633", "#00cc00", "#00a300", "#007a00"],
+  luminous: ["#ffe680", "#ffdb4d", "#ffcc00", "#e6b800", "#cc9a00"],
+  chaplet: "#8B4513",
+  peace: "#ffffff",
+  peaceBorder: "#808080"
+};
+var byKind = [
+  shades.none,
+  shades.joyful,
+  shades.luminous,
+  shades.sorrowful,
+  shades.glorious
+];
+function colorFor(kind, part) {
+  if (kind === 6) return shades.peace;
+  if (kind === 5) return shades.chaplet;
+  const index = Math.min(5, Math.max(1, part)) - 1;
+  return byKind[kind]?.[index] ?? "#666";
+}
+var other = ["#d9b3ff", "#c180ff", "#b266ff", "#8f4ee6", "#6e38c9"];
+function entryColor(kind, part) {
+  if (kind === 5 || kind === 6) return colorFor(kind, part);
+  const palette = kind === 7 ? other : byKind[kind] ?? shades.none;
+  if (part > 0) return palette[Math.min(part, 5) - 1];
+  const rgb = palette[4].slice(1).replace(/../g, (channel) => Math.round(parseInt(channel, 16) * 0.55).toString(16).padStart(2, "0"));
+  return `#${rgb}`;
+}
+
 // src/history-records.ts
 function dated(row) {
   return !row.noDate && row.ts >= 1577836800 && row.ts < 4102444800;
@@ -130,8 +163,9 @@ function sortedIndices(rows, field, descending, indices) {
 }
 
 // src/history-filters.ts
+var codes = [0, 1, 2, 3, 4, 5, 6, 7];
 function allHistory() {
-  return { kinds: [], part: null, intent: null, period: "all", from: "", to: "" };
+  return { kinds: [...codes], parts: [...codes], intents: [true, false], period: "all", from: "", to: "" };
 }
 function localDay(now, shift = 0) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift);
@@ -140,7 +174,7 @@ function dateValue(day) {
   return [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-");
 }
 function filteredIndices(rows, filter, now = /* @__PURE__ */ new Date()) {
-  const { kinds, part, intent, period, from, to } = filter;
+  const { kinds, parts: parts2, intents, period, from, to } = filter;
   const days = period === "today" ? 1 : period === "last7" ? 7 : period === "last30" ? 30 : 0;
   let start = -Infinity, end = Infinity;
   if (days) {
@@ -153,63 +187,123 @@ function filteredIndices(rows, filter, now = /* @__PURE__ */ new Date()) {
   }
   const visible = [];
   rows.forEach((row, index) => {
-    if (kinds.length && !kinds.includes(row.pk)) return;
-    if (part !== null && row.dec !== part) return;
-    if (intent !== null && row.intent !== intent) return;
+    if (!kinds.includes(row.pk) || !parts2.includes(row.dec) || !intents.includes(row.intent)) return;
     if (period === "undated" && dated(row)) return;
     if (period !== "all" && period !== "undated" && (!dated(row) || row.ts < start || row.ts >= end)) return;
     visible.push(index);
   });
   return visible;
 }
+function addLegend(root, prayers2, parts2) {
+  for (let first = 0; first < prayers2.length; first += 4) {
+    let heading2 = function(row, name) {
+      const th = document.createElement("th");
+      th.scope = row === header ? "col" : "row";
+      th.dataset.he = name;
+      row.append(th);
+    };
+    var heading = heading2;
+    const table = document.createElement("table");
+    const header = table.createTHead().insertRow();
+    const body = table.createTBody();
+    for (const name of ["Prayer", ...parts2.slice(0, 5), "V\u2013VII"]) heading2(header, name);
+    for (let kind = first; kind < first + 4; kind++) {
+      const row = body.insertRow();
+      heading2(row, prayers2[kind]);
+      for (let part = 0; part <= 5; part++) {
+        const cell = row.insertCell();
+        const swatch = document.createElement("span");
+        swatch.style.backgroundColor = entryColor(kind, part);
+        cell.append(swatch);
+        if (kind === 5 || kind === 6) {
+          cell.colSpan = 6;
+          break;
+        }
+      }
+    }
+    root.append(table);
+  }
+}
+function anchorMenu(trigger, menu) {
+  trigger.popoverTargetElement = menu;
+  function place() {
+    const rect = trigger.getBoundingClientRect();
+    const above = rect.top - 76;
+    const below = window.innerHeight - rect.bottom - 12;
+    const up = below < menu.scrollHeight && above > below;
+    menu.style.maxHeight = Math.max(100, up ? above : below) + "px";
+    menu.style.left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - menu.offsetWidth - 8)) + "px";
+    menu.style.top = (up ? rect.top - menu.offsetHeight - 4 : rect.bottom + 4) + "px";
+  }
+  menu.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "open") {
+      requestAnimationFrame(place);
+      window.addEventListener("resize", place);
+      window.addEventListener("scroll", place);
+    } else {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place);
+    }
+  });
+  menu.addEventListener("focusout", (event) => {
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget) && event.relatedTarget !== trigger) {
+      menu.hidePopover();
+    }
+  });
+}
 function initHistoryFilters(prayers2, parts2, changed) {
   const el = (id) => document.getElementById("he" + id);
-  const dialog = el("FilterDialog");
   const period = el("Period");
   const from = el("From");
   const to = el("To");
-  const part = el("FilterPart");
-  const intent = el("FilterIntent");
   let filter = allHistory();
   let tr = (key) => key;
-  const checks = prayers2.map((name) => {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    const text = document.createElement("span");
-    text.dataset.he = name;
-    label.append(input, text);
-    el("Kinds").append(label);
-    return input;
-  });
-  function updateAll() {
-    el("AllKinds").checked = !checks.some((box) => box.checked);
+  addLegend(el("Legend"), prayers2, parts2);
+  function selector(id, title, names, options, get, set) {
+    const button = el(id);
+    const menu = el(id + "Menu");
+    const label = document.createElement("span");
+    const count = document.createElement("span");
+    button.append(label, count);
+    anchorMenu(button, menu);
+    const switches = ["All", ...names].map((name, i) => {
+      const row = document.createElement("label");
+      const text = document.createElement("span");
+      text.dataset.he = name;
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.role = "switch";
+      input.onchange = () => {
+        set(i === 0 ? input.checked ? [...options] : [] : options.filter((_, k) => switches[k + 1].checked));
+        changed();
+      };
+      if (id === "Kinds" && i) {
+        const dot = document.createElement("i");
+        dot.style.backgroundColor = entryColor(i - 1, 3);
+        row.append(dot);
+      }
+      row.append(text, input);
+      menu.append(row);
+      return input;
+    });
+    return () => {
+      const selected = get();
+      const all = selected.length === options.length;
+      switches[0].checked = all;
+      options.forEach((v, i) => switches[i + 1].checked = selected.includes(v));
+      button.classList.toggle("he-selected", !all);
+      const singleIntent = id === "Intents" && selected.length === 1;
+      label.textContent = tr(singleIntent ? names[options.indexOf(selected[0])] : title);
+      count.textContent = all || singleIntent ? "" : selected.length + "/" + options.length;
+      button.title = all ? tr("All") : names.filter((_, i) => switches[i + 1].checked).map(tr).join(", ") || tr("No matching entries");
+      return !all;
+    };
   }
-  function clearKinds() {
-    checks.forEach((box) => box.checked = false);
-    updateAll();
-  }
-  el("AllKinds").onchange = clearKinds;
-  for (const check of checks) check.onchange = () => {
-    if (checks.every((box) => box.checked)) clearKinds();
-    else updateAll();
-  };
-  el("Filter").onclick = () => {
-    checks.forEach((box, i) => box.checked = filter.kinds.includes(i));
-    updateAll();
-    part.value = String(filter.part ?? "");
-    intent.value = String(filter.intent ?? "");
-    dialog.showModal();
-  };
-  el("CancelFilter").onclick = () => dialog.close();
-  el("FilterForm").onsubmit = (event) => {
-    event.preventDefault();
-    filter.kinds = checks.flatMap((box, i) => box.checked ? [i] : []);
-    filter.part = part.value === "" ? null : Number(part.value);
-    filter.intent = intent.value === "" ? null : intent.value === "true";
-    dialog.close();
-    changed();
-  };
+  const selectors = [
+    selector("Kinds", "Prayer types", prayers2, codes, () => filter.kinds, (v) => filter.kinds = v),
+    selector("Parts", "Parts", parts2, codes, () => filter.parts, (v) => filter.parts = v),
+    selector("Intents", "Intention", ["With intention", "Without intention"], [true, false], () => filter.intents, (v) => filter.intents = v)
+  ];
   period.onchange = () => {
     filter.period = period.value;
     if (filter.period === "custom" && !filter.from && !filter.to) {
@@ -233,21 +327,13 @@ function initHistoryFilters(prayers2, parts2, changed) {
   return {
     translate(fn) {
       tr = fn;
-      const previous = part.value;
-      part.replaceChildren(new Option(tr("All"), ""), ...parts2.map((p, i) => new Option(tr(p), String(i))));
-      part.value = previous;
     },
     project(rows) {
       const visible = filteredIndices(rows, filter);
-      const summary = filter.kinds.map((k) => tr(prayers2[k]));
-      if (filter.part !== null) summary.push(tr("Part") + " " + tr(parts2[filter.part]));
-      if (filter.intent !== null) summary.push(tr(filter.intent ? "With intention only" : "Without intention only"));
-      const active = summary.length > 0 || filter.period !== "all";
+      const active = selectors.map((update) => update()).some(Boolean) || filter.period !== "all";
       const custom = filter.period === "custom";
       const invalid = custom && (!from.value || !to.value || from.value > to.value);
-      el("Filter").classList.toggle("he-selected", summary.length > 0);
-      el("Criteria").textContent = summary.join(" \xB7 ");
-      el("Criteria").hidden = !summary.length;
+      period.classList.toggle("he-selected", filter.period !== "all");
       el("DateFields").hidden = !custom;
       el("RangeError").hidden = !invalid;
       el("FilterNote").hidden = !active;
@@ -256,31 +342,6 @@ function initHistoryFilters(prayers2, parts2, changed) {
       return { visible, active };
     }
   };
-}
-
-// src/history-colors.ts
-var shades = {
-  none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
-  joyful: ["#99ccff", "#66b2ff", "#3399ff", "#1a7fd6", "#0066cc"],
-  sorrowful: ["#ff6666", "#ff3333", "#cc0000", "#990000", "#730000"],
-  glorious: ["#66ff66", "#33e633", "#00cc00", "#00a300", "#007a00"],
-  luminous: ["#ffe680", "#ffdb4d", "#ffcc00", "#e6b800", "#cc9a00"],
-  chaplet: "#8B4513",
-  peace: "#ffffff",
-  peaceBorder: "#808080"
-};
-var byKind = [
-  shades.none,
-  shades.joyful,
-  shades.luminous,
-  shades.sorrowful,
-  shades.glorious
-];
-function colorFor(kind, part) {
-  if (kind === 6) return shades.peace;
-  if (kind === 5) return shades.chaplet;
-  const index = Math.min(5, Math.max(1, part)) - 1;
-  return byKind[kind]?.[index] ?? "#666";
 }
 
 // src/theme.ts
@@ -309,7 +370,10 @@ function translated(render) {
 // src/history-messages.ts
 var languages = ["de", "pl", "fr", "es", "pt"];
 var messages = {
-  "Without intention only": ["Nur ohne Anliegen", "Tylko bez intencji", "Sans intention uniquement", "Solo sin intenci\xF3n", "Apenas sem inten\xE7\xE3o"],
+  "Legend": ["Legende", "Legenda", "L\xE9gende", "Leyenda", "Legenda"],
+  "Parts": ["Teile", "Cz\u0119\u015Bci", "Parties", "Partes", "Partes"],
+  "With intention": ["Mit Anliegen", "Z intencj\u0105", "Avec intention", "Con intenci\xF3n", "Com inten\xE7\xE3o"],
+  "Without intention": ["Ohne Anliegen", "Bez intencji", "Sans intention", "Sin intenci\xF3n", "Sem inten\xE7\xE3o"],
   "Prayer types": ["Gebetsarten", "Rodzaje modlitwy", "Types de pri\xE8re", "Tipos de oraci\xF3n", "Tipos de ora\xE7\xE3o"],
   "Today": ["Heute", "Dzisiaj", "Aujourd\u2019hui", "Hoy", "Hoje"],
   "Last 7 days": ["Letzte 7 Tage", "Ostatnie 7 dni", "7 derniers jours", "\xDAltimos 7 d\xEDas", "\xDAltimos 7 dias"],
@@ -321,12 +385,10 @@ var messages = {
   "Reset": ["Zur\xFCcksetzen", "Resetuj", "R\xE9initialiser", "Restablecer", "Repor"],
   "Filter history": ["Verlauf filtern", "Filtruj histori\u0119", "Filtrer l\u2019historique", "Filtrar historial", "Filtrar hist\xF3rico"],
   "Date range": ["Zeitraum", "Zakres dat", "P\xE9riode", "Intervalo de fechas", "Intervalo de datas"],
-  "With intention only": ["Nur mit Anliegen", "Tylko z intencj\u0105", "Avec intention uniquement", "Solo con intenci\xF3n", "Apenas com inten\xE7\xE3o"],
   "Undated only": ["Nur ohne Datum", "Tylko bez daty", "Sans date uniquement", "Solo sin fecha", "Apenas sem data"],
   "No matching entries": ["Keine passenden Eintr\xE4ge", "Brak pasuj\u0105cych wpis\xF3w", "Aucune entr\xE9e correspondante", "No hay entradas que coincidan", "Nenhum registo correspondente"],
   "From": ["Von", "Od", "Du", "Desde", "De"],
   "To": ["Bis", "Do", "Au", "Hasta", "At\xE9"],
-  "Apply": ["Anwenden", "Zastosuj", "Appliquer", "Aplicar", "Aplicar"],
   "Downloads and uploads include hidden entries.": ["Downloads und \xDCbertragungen enthalten auch ausgeblendete Eintr\xE4ge.", "Pobieranie i przesy\u0142anie obejmuje te\u017C ukryte wpisy.", "Les t\xE9l\xE9chargements et les transferts incluent aussi les entr\xE9es masqu\xE9es.", "Las descargas y transferencias incluyen tambi\xE9n las entradas ocultas.", "Os ficheiros descarregados e enviados incluem tamb\xE9m os registos ocultos."],
   "The end date must be on or after the start date.": ["Das Enddatum darf nicht vor dem Anfangsdatum liegen.", "Data ko\u0144cowa nie mo\u017Ce by\u0107 wcze\u015Bniejsza ni\u017C pocz\u0105tkowa.", "La date de fin ne peut pas pr\xE9c\xE9der la date de d\xE9but.", "La fecha final no puede ser anterior a la inicial.", "A data final n\xE3o pode ser anterior \xE0 inicial."],
   "History Editor": ["Verlaufseditor", "Edytor historii", "\xC9diteur d\u2019historique", "Editor del historial", "Editor de hist\xF3rico"],
@@ -568,7 +630,7 @@ function initHistoryEditor(actions) {
     for (const index of indices) {
       const row = rows[index];
       const line = body.insertRow();
-      const color = row.pk === 7 ? "#9164bc" : colorFor(row.pk, row.dec);
+      const color = entryColor(row.pk, row.dec);
       line.style.setProperty("--prayer", color);
       const date = line.insertCell();
       date.textContent = dated(row) ? formatter.format(row.ts * 1e3) : tr("Date unavailable");

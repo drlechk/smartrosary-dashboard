@@ -24,7 +24,16 @@ function colorFor(kind, part) {
   const index = Math.min(5, Math.max(1, part)) - 1;
   return byKind[kind]?.[index] ?? "#666";
 }
+var other = ["#d9b3ff", "#c180ff", "#b266ff", "#8f4ee6", "#6e38c9"];
+function entryColor(kind, part) {
+  if (kind === 5 || kind === 6) return colorFor(kind, part);
+  const palette = kind === 7 ? other : byKind[kind] ?? shades.none;
+  if (part > 0) return palette[Math.min(part, 5) - 1];
+  const rgb = palette[4].slice(1).replace(/../g, (channel) => Math.round(parseInt(channel, 16) * 0.55).toString(16).padStart(2, "0"));
+  return `#${rgb}`;
+}
 export {
   colorFor,
+  entryColor,
   shades
 };
