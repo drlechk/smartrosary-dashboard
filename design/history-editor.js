@@ -1,5 +1,73 @@
 // Generated from src/history-editor.ts. Run npm run compile after editing.
 
+// src/history-upload.ts
+function initHistoryUpload(dialog, actions) {
+  const save = dialog.querySelector("#heBackup");
+  const cancel = dialog.querySelector("#heAbortUpload");
+  const transfer = dialog.querySelector("#heConfirmUpload");
+  const status = dialog.querySelector("#heBackupStatus");
+  let version = 0;
+  let backup = null;
+  let reading = false;
+  let requested = false;
+  let message = "";
+  let tr = (key) => key;
+  function render() {
+    status.textContent = tr(message);
+    save.disabled = reading || !backup?.size;
+    transfer.disabled = reading;
+    transfer.textContent = tr(requested || backup?.size === 0 ? "Upload now" : "Upload without backup");
+  }
+  function close() {
+    version++;
+    backup = null;
+    dialog.close();
+  }
+  async function open() {
+    if (dialog.open) return;
+    const current = ++version;
+    backup = null;
+    requested = false;
+    reading = true;
+    message = "Reading device history\u2026";
+    render();
+    dialog.showModal();
+    try {
+      const file = await actions.readDevice();
+      if (current !== version || !dialog.open) return;
+      backup = file;
+      message = file.size ? "" : "The device history is empty.";
+    } catch {
+      if (current !== version || !dialog.open) return;
+      message = "Cannot read the device history. Cancel and try again to make a backup.";
+    }
+    reading = false;
+    render();
+  }
+  cancel.onclick = close;
+  dialog.oncancel = close;
+  save.onclick = () => {
+    if (!dialog.open || !backup?.size || reading) return;
+    const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+    try {
+      requested = actions.download(backup, "history-backup-" + stamp + ".bin");
+    } catch {
+      requested = false;
+    }
+    message = requested ? "Check that the backup was saved before uploading." : "Could not start the download.";
+    render();
+  };
+  transfer.onclick = () => {
+    if (!dialog.open || reading) return;
+    close();
+    actions.transfer();
+  };
+  return { open, close, translate(fn) {
+    tr = fn;
+    render();
+  } };
+}
+
 // src/history-colors.ts
 var shades = {
   none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
@@ -94,7 +162,17 @@ var messages = {
   "Delete history.bin (truncate)?": ["Den gesamten Verlauf auf dem Ger\xE4t l\xF6schen?", "Usun\u0105\u0107 ca\u0142\u0105 histori\u0119 na urz\u0105dzeniu?", "Supprimer tout l\u2019historique de l\u2019appareil ?", "\xBFBorrar todo el historial del dispositivo?", "Apagar todo o hist\xF3rico do dispositivo?"],
   "Create new empty history.bin?": ["Ger\xE4teverlauf durch eine leere Datei ersetzen?", "Zast\u0105pi\u0107 histori\u0119 pustym plikiem?", "Remplacer l\u2019historique par un fichier vide ?", "\xBFReemplazar el historial por un archivo vac\xEDo?", "Substituir o hist\xF3rico por um ficheiro vazio?"],
   "Discard local changes?": ["Lokale \xC4nderungen verwerfen?", "Odrzuci\u0107 zmiany lokalne?", "Abandonner les modifications locales ?", "\xBFDescartar cambios locales?", "Descartar altera\xE7\xF5es locais?"],
-  "Overwrite device history? Keep a backup first.": ["Verlauf auf dem Ger\xE4t \xFCberschreiben? Sichere zuvor das Original.", "Nadpisa\u0107 histori\u0119 na urz\u0105dzeniu? Najpierw wykonaj kopi\u0119.", "\xC9craser l\u2019historique de l\u2019appareil ? Gardez d\u2019abord une copie.", "\xBFSobrescribir el historial del dispositivo? Guarda antes una copia.", "Substituir o hist\xF3rico do dispositivo? Guarde primeiro uma c\xF3pia."],
+  "Not connected": ["Nicht verbunden", "Brak po\u0142\u0105czenia", "Non connect\xE9", "Sin conexi\xF3n", "Sem liga\xE7\xE3o"],
+  "Replace device history?": ["Ger\xE4teverlauf ersetzen?", "Zast\u0105pi\u0107 histori\u0119 urz\u0105dzenia?", "Remplacer l\u2019historique de l\u2019appareil ?", "\xBFReemplazar el historial del dispositivo?", "Substituir o hist\xF3rico do dispositivo?"],
+  "Uploading replaces all entries on your Smart Rosary. You can save the current device history first.": ["Die \xDCbertragung ersetzt alle Eintr\xE4ge auf deinem Smart Rosary. Du kannst vorher den aktuellen Ger\xE4teverlauf sichern.", "Przes\u0142anie zast\u0105pi wszystkie wpisy w Smart Rosary. Mo\u017Cesz najpierw zapisa\u0107 kopi\u0119 bie\u017C\u0105cej historii urz\u0105dzenia.", "Le transfert remplacera toutes les entr\xE9es de votre Smart Rosary. Vous pouvez d\u2019abord sauvegarder l\u2019historique actuel de l\u2019appareil.", "La transferencia reemplazar\xE1 todas las entradas de tu Smart Rosary. Antes puedes guardar una copia del historial actual del dispositivo.", "A transfer\xEAncia substituir\xE1 todos os registos do seu Smart Rosary. Pode guardar primeiro uma c\xF3pia do hist\xF3rico atual do dispositivo."],
+  "Reading device history\u2026": ["Ger\xE4teverlauf wird gelesen \u2026", "Odczytywanie historii urz\u0105dzenia\u2026", "Lecture de l\u2019historique de l\u2019appareil\u2026", "Leyendo el historial del dispositivo\u2026", "A ler o hist\xF3rico do dispositivo\u2026"],
+  "Download backup": ["Sicherung herunterladen", "Pobierz kopi\u0119 zapasow\u0105", "T\xE9l\xE9charger la sauvegarde", "Descargar copia de seguridad", "Descarregar c\xF3pia de seguran\xE7a"],
+  "Upload without backup": ["Ohne Sicherung \xFCbertragen", "Prze\u015Blij bez kopii zapasowej", "Transf\xE9rer sans sauvegarde", "Transferir sin copia de seguridad", "Transferir sem c\xF3pia de seguran\xE7a"],
+  "Upload now": ["Jetzt \xFCbertragen", "Prze\u015Blij teraz", "Transf\xE9rer maintenant", "Transferir ahora", "Transferir agora"],
+  "Check that the backup was saved before uploading.": ["Pr\xFCfe vor der \xDCbertragung, ob die Sicherungsdatei gespeichert wurde.", "Przed przes\u0142aniem upewnij si\u0119, \u017Ce kopia zosta\u0142a zapisana.", "Avant le transfert, v\xE9rifiez que la sauvegarde a bien \xE9t\xE9 enregistr\xE9e.", "Comprueba que se haya guardado la copia antes de transferir.", "Antes de transferir, confirme que a c\xF3pia foi guardada."],
+  "Could not start the download.": ["Der Download konnte nicht gestartet werden.", "Nie uda\u0142o si\u0119 rozpocz\u0105\u0107 pobierania.", "Impossible de lancer le t\xE9l\xE9chargement.", "No se pudo iniciar la descarga.", "N\xE3o foi poss\xEDvel iniciar a transfer\xEAncia do ficheiro."],
+  "The device history is empty.": ["Der Ger\xE4teverlauf ist leer.", "Historia urz\u0105dzenia jest pusta.", "L\u2019historique de l\u2019appareil est vide.", "El historial del dispositivo est\xE1 vac\xEDo.", "O hist\xF3rico do dispositivo est\xE1 vazio."],
+  "Cannot read the device history. Cancel and try again to make a backup.": ["Der Ger\xE4teverlauf konnte nicht gelesen werden. Brich ab und versuche es erneut, um eine Sicherung zu erstellen.", "Nie uda\u0142o si\u0119 odczyta\u0107 historii urz\u0105dzenia. Anuluj i spr\xF3buj ponownie, aby utworzy\u0107 kopi\u0119 zapasow\u0105.", "Impossible de lire l\u2019historique de l\u2019appareil. Annulez et r\xE9essayez pour cr\xE9er une sauvegarde.", "No se pudo leer el historial del dispositivo. Cancela y vuelve a intentarlo para crear una copia.", "N\xE3o foi poss\xEDvel ler o hist\xF3rico do dispositivo. Cancele e tente novamente para criar uma c\xF3pia."],
   "Choose a complete history.bin file.": ["Bitte eine vollst\xE4ndige history.bin ausw\xE4hlen.", "Wybierz pe\u0142ny plik history.bin.", "S\xE9lectionnez un fichier history.bin complet.", "Selecciona un archivo history.bin completo.", "Selecione um ficheiro history.bin completo."],
   "Device disconnected.": ["Ger\xE4t getrennt.", "Roz\u0142\u0105czono urz\u0105dzenie.", "Appareil d\xE9connect\xE9.", "Dispositivo desconectado.", "Dispositivo desligado."],
   "No data yet. Open a local file or refresh the device first.": ["\xD6ffne zuerst eine Datei oder aktualisiere den Ger\xE4teverlauf.", "Otw\xF3rz plik lub od\u015Bwie\u017C histori\u0119 urz\u0105dzenia.", "Ouvrez un fichier ou actualisez l\u2019appareil.", "Abre un archivo o actualiza el dispositivo.", "Abra um ficheiro ou atualize o dispositivo."],
@@ -310,6 +388,8 @@ function initHistoryEditor(actions) {
   function controls() {
     const locked = busy || pending;
     const offline = !ready || locked;
+    el("Connected").hidden = !ready;
+    el("Offline").hidden = ready;
     el("Open").disabled = locked;
     el("Raw").disabled = !original;
     el("Save").disabled = !rows.length;
@@ -456,15 +536,25 @@ function initHistoryEditor(actions) {
     if (original) actions.download(new Blob([original.slice()]), "history.bin");
   };
   el("Save").onclick = () => actions.download(new Blob([encodeHistory(rows)]), "history-edited.bin");
+  const upload = initHistoryUpload(el("UploadDialog"), {
+    readDevice: actions.readDevice,
+    download: actions.download,
+    transfer: () => {
+      if (!ready) return;
+      void run(async () => {
+        const bytes = encodeHistory(rows);
+        await actions.restore(bytes);
+        load(bytes);
+        report("Device confirmed");
+      });
+    }
+  });
   el("Upload").onclick = () => {
-    if (!confirm(tr("Overwrite device history? Keep a backup first."))) return;
-    void run(async () => {
-      const bytes = encodeHistory(rows);
-      await actions.restore(bytes);
-      load(bytes);
-      report("Device confirmed");
-    });
+    if (ready && !busy && !pending) void upload.open();
   };
+  document.addEventListener("sr-section", (event) => {
+    if (event.detail !== "historyEditorTitle") upload.close();
+  });
   el("List").onclick = () => void run(actions.list);
   el("Clock").onclick = () => void run(async () => {
     await actions.clock();
@@ -486,6 +576,7 @@ function initHistoryEditor(actions) {
   });
   translated((lang) => {
     tr = (key) => translate(lang, key);
+    upload.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium" });
     root.querySelectorAll("[data-he]").forEach((node) => node.textContent = tr(node.dataset.he));
     document.getElementById("historyEditorTitle").textContent = tr("History Editor");
@@ -502,6 +593,7 @@ function initHistoryEditor(actions) {
     report,
     setReady(value) {
       ready = value;
+      if (!ready) upload.close();
       controls();
     },
     setBusy(value) {
@@ -517,6 +609,7 @@ export {
   deviceWall,
   encodeHistory,
   initHistoryEditor,
+  initHistoryUpload,
   localTime,
   sortedIndices,
   withTime

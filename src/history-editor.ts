@@ -1,3 +1,5 @@
+import { initHistoryUpload } from './history-upload';
+export { initHistoryUpload };
 import { colorFor } from './history-colors';
 import { translated } from './theme';
 import { translate } from './history-messages';
@@ -10,7 +12,8 @@ const prayers = ['None','Joyful','Luminous','Sorrowful','Glorious','Divine Mercy
 const parts = ['Complete','I','II','III','IV','V','VI','VII'];
 const pageSize = 50;
 type Actions = {
-  download: (blob: Blob, name: string) => void;
+  download: (blob: Blob, name: string) => boolean;
+  readDevice: () => Promise<Blob>;
   preview: (rows: Entry[]) => void;
   restore: (bytes: Uint8Array) => Promise<void>;
   clock: () => Promise<void>;
@@ -53,6 +56,8 @@ export function initHistoryEditor(actions: Actions) {
   function controls() {
     const locked = busy || pending;
     const offline = !ready || locked;
+    el('Connected').hidden = !ready;
+    el('Offline').hidden = ready;
     el('Open').disabled = locked;
     el('Raw').disabled = !original;
     el('Save').disabled = !rows.length;
@@ -200,15 +205,23 @@ export function initHistoryEditor(actions: Actions) {
     if (original) actions.download(new Blob([original.slice()]), 'history.bin');
   };
   el('Save').onclick = () => actions.download(new Blob([encodeHistory(rows)]), 'history-edited.bin');
-  el('Upload').onclick = () => {
-    if (!confirm(tr('Overwrite device history? Keep a backup first.'))) return;
-    void run(async () => {
-      const bytes = encodeHistory(rows);
-      await actions.restore(bytes);
-      load(bytes);
-      report('Device confirmed');
-    });
-  };
+  const upload = initHistoryUpload(el<HTMLDialogElement>('UploadDialog'), {
+    readDevice: actions.readDevice,
+    download: actions.download,
+    transfer: () => {
+      if (!ready) return;
+      void run(async () => {
+        const bytes = encodeHistory(rows);
+        await actions.restore(bytes);
+        load(bytes);
+        report('Device confirmed');
+      });
+    }
+  });
+  el('Upload').onclick = () => { if (ready && !busy && !pending) void upload.open(); };
+  document.addEventListener('sr-section', event => {
+    if ((event as CustomEvent).detail !== 'historyEditorTitle') upload.close();
+  });
   el('List').onclick = () => void run(actions.list);
   el('Clock').onclick = () => void run(async () => {
     await actions.clock();
@@ -230,6 +243,7 @@ export function initHistoryEditor(actions: Actions) {
   });
   translated(lang => {
     tr = key => translate(lang, key);
+    upload.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, {dateStyle:'medium', timeStyle:'medium'});
     root.querySelectorAll<HTMLElement>('[data-he]').forEach(node => node.textContent = tr(node.dataset.he!));
     document.getElementById('historyEditorTitle')!.textContent = tr('History Editor');
@@ -241,6 +255,13 @@ export function initHistoryEditor(actions: Actions) {
     report(message);
     render();
   });
-  return { receive, report, setReady(value: boolean) { ready = value; controls(); },
-    setBusy(value: boolean) { busy = value; controls(); } };
+  return {
+    receive, report,
+    setReady(value: boolean) {
+      ready = value;
+      if (!ready) upload.close();
+      controls();
+    },
+    setBusy(value: boolean) { busy = value; controls(); }
+  };
 }

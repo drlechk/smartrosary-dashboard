@@ -938,6 +938,10 @@ export function initHistory() {
   editing = location.hash === '#historyEditorTitle';
   editor = initHistoryEditor({
     download: downloadBlob,
+    readDevice: () => enqueue(async () => {
+      await openAndRead();
+      return getHistoryData();
+    }),
     restore: restoreHistoryData,
     clock: () => enqueue(setRtcNow),
     list: () => enqueue(doList),

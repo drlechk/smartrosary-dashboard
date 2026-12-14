@@ -372,6 +372,9 @@ export function renderPillsFromCache() {
   $('valDevice').textContent = deviceName;
   $('valFW').textContent = lastSettings?.fwVersion ?? '—';
   $('valHW').textContent = lastSettings?.hardwareId ?? lastSettings?.hwType ?? lastSettings?.hardware ?? '—';
+  for (const field of ['Device', 'FW', 'HW']) {
+    setTxt('he' + field, $('pill' + field).textContent);
+  }
 
   const lastSetEN = lastStats?.lastMystery?.set;
   const lastIndex = lastStats?.lastMystery?.index;

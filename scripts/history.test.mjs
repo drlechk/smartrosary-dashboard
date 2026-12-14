@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
 import { decodeHistory, encodeHistory, localTime, withTime, deviceWall, sortedIndices,
-  HistoryTransport } from '../dist/design/history-editor.js';
+  HistoryTransport, initHistoryUpload } from '../dist/design/history-editor.js';
 
 test('round trip all 256 flag combinations, unsigned timestamps and view offsets', () => {
   const bytes = new Uint8Array(1282).subarray(1,1281);
@@ -118,4 +118,86 @@ test('disconnect cancels the waiter and invalidates the old connection',async()=
   await assert.rejects(pending,/disconnected/);
   await assert.rejects(session.confirm(Uint8Array.of(0x75)),/disconnected/);
   assert.deepEqual(writes,[0x7a]);
+});
+
+function uploadPrompt(readDevice, download = () => true) {
+  const elements = {};
+  const dialog = {
+    open:false,
+    querySelector(selector) { return elements[selector] ??= {}; },
+    showModal() { this.open = true; },
+    close() { this.open = false; }
+  };
+  const writes = [];
+  const prompt = initHistoryUpload(dialog, {readDevice, download, transfer:()=>writes.push(true)});
+  return {dialog, prompt, writes, save:elements['#heBackup'], confirm:elements['#heConfirmUpload'],
+    cancel:elements['#heAbortUpload'], status:elements['#heBackupStatus']};
+}
+
+test('saving the latest device history never starts an upload', async()=>{
+  const files=[];
+  const file=new Blob([Uint8Array.of(9,8,7,6,5)]);
+  const {prompt,save,confirm,dialog,writes}=uploadPrompt(async()=>file,
+    (blob,name)=>{ files.push({blob,name}); return true; });
+  await prompt.open();
+  assert.equal(confirm.textContent,'Upload without backup');
+  save.onclick();
+  assert.equal(files[0].blob,file);
+  assert.match(files[0].name,/^history-backup-[\dTZ-]+\.bin$/);
+  assert.ok(dialog.open);
+  assert.equal(writes.length,0);
+  assert.equal(confirm.textContent,'Upload now');
+  confirm.onclick();
+  confirm.onclick();
+  assert.equal(writes.length,1);
+});
+
+test('cancel, escape and connection loss invalidate a pending backup',async()=>{
+  for (const dismiss of ['cancel','escape','disconnect']) {
+    let finish;
+    const {prompt,dialog,save,confirm,cancel,writes}=uploadPrompt(()=>new Promise(resolve=>finish=resolve));
+    const request=prompt.open();
+    assert.ok(save.disabled && confirm.disabled);
+    confirm.onclick();
+    if(dismiss==='cancel') cancel.onclick();
+    else if(dismiss==='escape') dialog.oncancel();
+    else prompt.close();
+    finish(new Blob(['12345']));
+    await request;
+    confirm.onclick();
+    assert.equal(dialog.open,false);
+    assert.equal(writes.length,0);
+  }
+});
+
+test('a failed read cannot offer a stale file, and skipping the backup is explicit',async()=>{
+  let reads=0;
+  const {prompt,save,confirm,cancel,status,writes}=uploadPrompt(async()=>{
+    if(reads++) throw Error('read failed');
+    return new Blob(['12345']);
+  });
+  await prompt.open();
+  save.onclick();
+  cancel.onclick();
+  await prompt.open();
+  assert.ok(save.disabled);
+  assert.match(status.textContent,/Cannot read/);
+  assert.equal(confirm.textContent,'Upload without backup');
+  assert.equal(writes.length,0);
+  confirm.onclick();
+  assert.equal(writes.length,1);
+});
+
+test('failed downloads and empty device histories never imply a saved backup',async()=>{
+  const {prompt,save,confirm,status,writes}=uploadPrompt(async()=>new Blob(['12345']),()=>false);
+  await prompt.open();
+  save.onclick();
+  assert.match(status.textContent,/Could not/);
+  assert.equal(confirm.textContent,'Upload without backup');
+  assert.equal(writes.length,0);
+  const empty=uploadPrompt(async()=>new Blob());
+  await empty.prompt.open();
+  assert.ok(empty.save.disabled);
+  assert.match(empty.status.textContent,/empty/);
+  assert.equal(empty.writes.length,0);
 });
