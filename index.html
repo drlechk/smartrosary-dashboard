@@ -317,9 +317,12 @@
           <button type="button" id="heSave" data-he="Download Edited" disabled></button>
           <button type="button" class="primary" id="heUpload" data-he="Upload Edited" disabled></button>
         </div>
-        <p class="muted" data-he="Entries use local time. Charts use device time (CET/CEST)."></p>
-        <div id="heLegendTitle" data-he="Legend"></div>
-        <div id="heLegend" role="group" aria-labelledby="heLegendTitle"></div>
+        <p class="muted" data-he="Entries use local time."></p>
+        <span id="heLegendTitle" data-he="Legend" hidden></span>
+        <div id="heLegend" class="history-legend" role="group" aria-labelledby="heLegendTitle">
+          <div class="legend-row" id="hePrayerLegend"></div>
+          <div class="legend-row" id="hePartLegend"></div>
+        </div>
         <div id="heFilters" role="group" aria-labelledby="heFiltersTitle">
           <span hidden id="heFiltersTitle" data-he="Filter history"></span>
           <button type="button" class="he-trigger" id="heKinds" aria-controls="heKindsMenu"></button>
@@ -394,7 +397,7 @@
         </dialog>
       </section>
 
-      <div class="card history-card" data-shared="historyEditorTitle" data-section="historyTitle" id="historyCard">
+      <div class="card history-card" data-section="historyTitle" id="historyCard">
         <span id="historyTitle" hidden></span>
         <div class="row history-row">
           <span class="pill" data-storage="history" hidden></span>

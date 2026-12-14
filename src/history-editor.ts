@@ -16,7 +16,6 @@ const pageSize = 50;
 type Actions = {
   download: (blob: Blob, name: string) => boolean;
   readDevice: () => Promise<Blob>;
-  preview: (rows: Entry[]) => void;
   restore: (bytes: Uint8Array) => Promise<void>;
   clock: () => Promise<void>;
   list: () => Promise<void>;
@@ -126,7 +125,6 @@ export function initHistoryEditor(actions: Actions) {
     el('Empty').hidden = !!original;
     el('Table').hidden = !visible.length;
     showPage();
-    actions.preview(projection.active ? visible.map(index => rows[index]!) : rows);
   }
 
   function load(bytes: Uint8Array | null, name = '') {

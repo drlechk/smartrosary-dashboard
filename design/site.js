@@ -231,7 +231,7 @@
     });
     function showSection(active) {
       heading.textContent = links[sections.indexOf(active)].textContent;
-      sectionItems.forEach((item) => item.classList.toggle("sr-inactive", item.dataset.section !== active && item.dataset.shared !== active));
+      sectionItems.forEach((item) => item.classList.toggle("sr-inactive", item.dataset.section !== active));
       document.dispatchEvent(new CustomEvent("sr-section", { detail: active }));
       links.forEach((link2, index) => {
         if (sections[index] === active) {

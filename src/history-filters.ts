@@ -49,35 +49,16 @@ export function filteredIndices(rows: readonly Entry[], filter: HistoryFilter, n
   return visible;
 }
 
-function addLegend(root: HTMLElement, prayers: string[], parts: string[]) {
-  // The last two reserved codes use the same pigment as V.
-  for (let first = 0; first < prayers.length; first += 4) {
-    const table = document.createElement('table');
-    const header = table.createTHead().insertRow();
-    const body = table.createTBody();
-    function heading(row: HTMLTableRowElement, name: string) {
-      const th = document.createElement('th');
-      th.scope = row === header ? 'col' : 'row';
-      th.dataset.he = name;
-      row.append(th);
-    }
-    for (const name of ['Prayer', ...parts.slice(0,5), 'V–VII']) heading(header, name);
-    for (let kind = first; kind < first + 4; kind++) {
-      const row = body.insertRow();
-      heading(row, prayers[kind]!);
-      for (let part = 0; part <= 5; part++) {
-        const cell = row.insertCell();
-        const swatch = document.createElement('span');
-        swatch.style.backgroundColor = entryColor(kind,part);
-        cell.append(swatch);
-        if (kind === 5 || kind === 6) {
-          cell.colSpan = 6;
-          break;
-        }
-      }
-    }
-    root.append(table);
-  }
+function addLegendItem(row: HTMLElement, name: string, color: string) {
+  const item = document.createElement('span');
+  item.className = 'legend-item';
+  const swatch = document.createElement('span');
+  swatch.className = 'legend-color';
+  swatch.style.backgroundColor = color;
+  const label = document.createElement('span');
+  label.dataset.he = name;
+  item.append(swatch, label);
+  row.append(item);
 }
 
 // A native non-modal popover handles Escape, outside clicks and mutual exclusion.
@@ -117,7 +98,11 @@ export function initHistoryFilters(prayers: string[], parts: string[], changed: 
   const to = el<HTMLInputElement>('To');
   let filter = allHistory();
   let tr = (key: string) => key;
-  addLegend(el<HTMLElement>('Legend'), prayers, parts);
+  prayers.forEach((name, kind) =>
+    addLegendItem(el<HTMLElement>('PrayerLegend'), name, entryColor(kind, 3)));
+  // A single neutral scale explains the shade across all prayer colors.
+  [...parts.slice(0, 5), 'V–VII'].forEach((name, part) =>
+    addLegendItem(el<HTMLElement>('PartLegend'), name, entryColor(0, part)));
 
   function selector<T>(id: string, title: string, names: string[], options: T[],
       get: () => T[], set: (selected: T[]) => void) {

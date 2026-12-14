@@ -162,9 +162,6 @@ let downloadSoFar = 0;
 let editor;
 let transport = null;
 let deviceBytes = null;
-let deviceRows = [];
-let draftRows = [];
-let editing = false;
 
 let uploading = false;
 let upTotal = 0;
@@ -316,7 +313,6 @@ function setCardMuted(muted) {
 
 function setControlsEnabled(enabled) {
   editor?.setReady(enabled);
-  enabled = enabled || editing;
   const ctrls = [
     dom.bucketSel,
     dom.prevBtn,
@@ -469,10 +465,9 @@ function capacity() {
 
 function cacheDevice(bytes) {
   deviceBytes = bytes;
-  deviceRows = bytes ? decodeHistory(bytes) : [];
   deviceStorage?.set('history', bytes?.length ?? null);
   editor.receive(bytes);
-  if (!editing) updateChart(deviceRows);
+  updateChart(bytes ? decodeHistory(bytes) : []);
 }
 
 async function openAndRead() {
@@ -866,8 +861,7 @@ function applyPaletteToLegendRows() {
   updateRow(dom.legendRow2);
 }
 
-// The same chart follows the active tab. The editor previews the working copy,
-// while History and the unified backup always refer to the device.
+// History always shows device data, independently of local editor drafts.
 function updateChart(entries) {
   let decades = 0, chaplets = 0, peaceRosaries = 0, intentions = 0;
   gRows = [];
@@ -935,7 +929,6 @@ async function cleanupCharacteristics() {
 export function initHistory() {
   wireUi();
   bootDefaults();
-  editing = location.hash === '#historyEditorTitle';
   editor = initHistoryEditor({
     download: downloadBlob,
     readDevice: () => enqueue(async () => {
@@ -946,17 +939,6 @@ export function initHistory() {
     clock: () => enqueue(setRtcNow),
     list: () => enqueue(doList),
     clear: clearHistory,
-    preview(rows) {
-      draftRows = rows;
-      if (editing) updateChart(rows);
-    }
-  });
-  document.addEventListener('sr-section', ({detail}) => {
-    const next = detail === 'historyEditorTitle';
-    if (editing === next) return;
-    editing = next;
-    setControlsEnabled(connected && consentOk);
-    updateChart(editing ? draftRows : deviceRows);
   });
   setControlsEnabled(false);
 }

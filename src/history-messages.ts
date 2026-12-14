@@ -35,7 +35,7 @@ const messages: Record<string, [string,string,string,string,string]> = {
   "Download Edited": ["Änderungen herunterladen", "Pobierz zmiany", "Télécharger la copie", "Descargar copia", "Transferir cópia"],
   "Upload Edited": ["Auf Gerät übertragen", "Wyślij na urządzenie", "Envoyer à l’appareil", "Enviar al dispositivo", "Enviar para o dispositivo"],
   "edited": ["bearbeitet", "zmieniono", "modifié", "modificado", "alterado"],
-  "Entries use local time. Charts use device time (CET/CEST).": ["Einträge in Ortszeit. Diagramme in Gerätezeit (MEZ/MESZ).", "Wpisy według czasu lokalnego. Wykresy według czasu urządzenia (CET/CEST).", "Entrées en heure locale. Graphiques à l’heure de l’appareil (CET/CEST).", "Registros en hora local. Gráficos en hora del dispositivo (CET/CEST).", "Registos na hora local. Gráficos na hora do dispositivo (CET/CEST)."],
+  "Entries use local time.": ["Einträge in Ortszeit.", "Wpisy według czasu lokalnego.", "Entrées en heure locale.", "Registros en hora local.", "Registos na hora local."],
   "Edit entry": ["Eintrag bearbeiten", "Edytuj wpis", "Modifier l’entrée", "Editar registro", "Editar registo"],
   "Date": ["Datum", "Data", "Date", "Fecha", "Data"],
   "Time": ["Uhrzeit", "Godzina", "Heure", "Hora", "Hora"],

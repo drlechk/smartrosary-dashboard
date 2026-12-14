@@ -65,21 +65,11 @@
   #historyEditor #heTable th button { padding:2px; }
 }
 
-/* The legend and list share the editor palette. */
-#heLegend { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)); gap:0 32px; margin:4px 0 16px; }
-#heLegend table { border-collapse:separate; border-spacing:0 5px; width:100%; font-size:.84rem; }
-#heLegend :is(th,td) { padding:0 2px; border:0; background:none; text-align:center; }
-#heLegend th { color:var(--sr-muted); font-weight:550; }
-#heLegend th:first-child { text-align:start; padding-inline:0 6px; }
-#heLegend tbody th { color:var(--sr-ink); font-weight:500; }
-#heLegend thead th:not(:first-child) { width:8%; white-space:nowrap; }
-#heLegend thead th:nth-child(2) { width:18%; }
-#heLegend thead th:last-child { width:13%; }
-#heLegend td span, #heFilters label i { display:block; height:12px; border-radius:4px; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sr-ink) 24%,transparent); }
-#heLegend td:nth-child(2):not([colspan]) { padding-inline-end:9px; }
-#heLegend td:nth-child(2):not([colspan]) span { max-width:32px; margin:auto; }
-#heLegend td[colspan] span { height:9px; }
-#heLegendTitle { font-weight:650; font-size:.92rem; }
+#heLegend { margin:12px 0 16px; }
+#heLegend .legend-row { flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; scrollbar-width:thin; }
+#heLegend .legend-item { flex:none; color:var(--sr-ink); }
+#heLegend .legend-color { border-color:color-mix(in srgb,var(--sr-ink) 35%,transparent); }
+#heFilters label i { display:block; height:12px; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sr-ink) 24%,transparent); }
 #historyEditor #heFilters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch; gap:8px; margin:12px 0; }
 #heFilters label { font-size:.9rem; }
 #historyEditor #heFilters button.he-trigger { display:flex; text-align:start; justify-content:space-between; align-items:center; gap:6px; min-height:44px; padding:6px 10px; }
@@ -107,19 +97,13 @@
   #heFilters [popover] label { min-height:40px; }
 }
 @media(max-width:850px) {
-  #heLegend { grid-template-columns:1fr; }
-  #heLegend table { table-layout:fixed; }
-  #heLegend table + table thead { visibility:collapse; }
-  #heLegend thead th:not(:first-child) { width:7%; }
-  #heLegend thead th:nth-child(2) { width:23%; }
-  #heLegend thead th:last-child { width:13%; }
+  #heLegend .legend-row { gap:10px; }
+  #hePartLegend .legend-item { gap:4px; }
   #historyEditor #heFilters { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #heDateFields label { flex:1 1 124px; flex-direction:column; align-items:stretch; }
   #heFilters input[type=date] { padding-inline:4px; box-sizing:border-box; }
 }
 @media(max-width:480px) {
-  #heLegend table { font-size:.76rem; }
-  #heLegend thead th:not(:first-child) { font-size:.7rem; }
   #historyEditor #heFilters button.he-trigger { padding:6px 7px; font-size:.84rem; flex-wrap:wrap; gap:3px; }
   #heFilters .he-trigger > span:first-child { flex:1 1 min-content; }
   #hePeriod { font-size:.83rem; }

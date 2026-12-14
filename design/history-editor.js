@@ -194,35 +194,16 @@ function filteredIndices(rows, filter, now = /* @__PURE__ */ new Date()) {
   });
   return visible;
 }
-function addLegend(root, prayers2, parts2) {
-  for (let first = 0; first < prayers2.length; first += 4) {
-    let heading2 = function(row, name) {
-      const th = document.createElement("th");
-      th.scope = row === header ? "col" : "row";
-      th.dataset.he = name;
-      row.append(th);
-    };
-    var heading = heading2;
-    const table = document.createElement("table");
-    const header = table.createTHead().insertRow();
-    const body = table.createTBody();
-    for (const name of ["Prayer", ...parts2.slice(0, 5), "V\u2013VII"]) heading2(header, name);
-    for (let kind = first; kind < first + 4; kind++) {
-      const row = body.insertRow();
-      heading2(row, prayers2[kind]);
-      for (let part = 0; part <= 5; part++) {
-        const cell = row.insertCell();
-        const swatch = document.createElement("span");
-        swatch.style.backgroundColor = entryColor(kind, part);
-        cell.append(swatch);
-        if (kind === 5 || kind === 6) {
-          cell.colSpan = 6;
-          break;
-        }
-      }
-    }
-    root.append(table);
-  }
+function addLegendItem(row, name, color) {
+  const item = document.createElement("span");
+  item.className = "legend-item";
+  const swatch = document.createElement("span");
+  swatch.className = "legend-color";
+  swatch.style.backgroundColor = color;
+  const label = document.createElement("span");
+  label.dataset.he = name;
+  item.append(swatch, label);
+  row.append(item);
 }
 function anchorMenu(trigger, menu) {
   trigger.popoverTargetElement = menu;
@@ -258,7 +239,8 @@ function initHistoryFilters(prayers2, parts2, changed) {
   const to = el("To");
   let filter = allHistory();
   let tr = (key) => key;
-  addLegend(el("Legend"), prayers2, parts2);
+  prayers2.forEach((name, kind) => addLegendItem(el("PrayerLegend"), name, entryColor(kind, 3)));
+  [...parts2.slice(0, 5), "V\u2013VII"].forEach((name, part) => addLegendItem(el("PartLegend"), name, entryColor(0, part)));
   function selector(id, title, names, options, get, set) {
     const button = el(id);
     const menu = el(id + "Menu");
@@ -404,7 +386,7 @@ var messages = {
   "Download Edited": ["\xC4nderungen herunterladen", "Pobierz zmiany", "T\xE9l\xE9charger la copie", "Descargar copia", "Transferir c\xF3pia"],
   "Upload Edited": ["Auf Ger\xE4t \xFCbertragen", "Wy\u015Blij na urz\u0105dzenie", "Envoyer \xE0 l\u2019appareil", "Enviar al dispositivo", "Enviar para o dispositivo"],
   "edited": ["bearbeitet", "zmieniono", "modifi\xE9", "modificado", "alterado"],
-  "Entries use local time. Charts use device time (CET/CEST).": ["Eintr\xE4ge in Ortszeit. Diagramme in Ger\xE4tezeit (MEZ/MESZ).", "Wpisy wed\u0142ug czasu lokalnego. Wykresy wed\u0142ug czasu urz\u0105dzenia (CET/CEST).", "Entr\xE9es en heure locale. Graphiques \xE0 l\u2019heure de l\u2019appareil (CET/CEST).", "Registros en hora local. Gr\xE1ficos en hora del dispositivo (CET/CEST).", "Registos na hora local. Gr\xE1ficos na hora do dispositivo (CET/CEST)."],
+  "Entries use local time.": ["Eintr\xE4ge in Ortszeit.", "Wpisy wed\u0142ug czasu lokalnego.", "Entr\xE9es en heure locale.", "Registros en hora local.", "Registos na hora local."],
   "Edit entry": ["Eintrag bearbeiten", "Edytuj wpis", "Modifier l\u2019entr\xE9e", "Editar registro", "Editar registo"],
   "Date": ["Datum", "Data", "Date", "Fecha", "Data"],
   "Time": ["Uhrzeit", "Godzina", "Heure", "Hora", "Hora"],
@@ -665,7 +647,6 @@ function initHistoryEditor(actions) {
     el("Empty").hidden = !!original;
     el("Table").hidden = !visible.length;
     showPage();
-    actions.preview(projection.active ? visible.map((index) => rows[index]) : rows);
   }
   function load(bytes, name = "") {
     const decoded = bytes ? decodeHistory(bytes) : [];

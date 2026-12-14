@@ -50,7 +50,7 @@ function navigation() {
   function showSection(active: Section) {
     heading.textContent = links[sections.indexOf(active)]!.textContent;
     // Keep device-managed visibility (e.g. paired apps) independent of navigation.
-    sectionItems.forEach(item => item.classList.toggle('sr-inactive', item.dataset.section !== active && item.dataset.shared !== active));
+    sectionItems.forEach(item => item.classList.toggle('sr-inactive', item.dataset.section !== active));
     document.dispatchEvent(new CustomEvent('sr-section', {detail:active}));
     links.forEach((link, index) => {
       if (sections[index] === active) {

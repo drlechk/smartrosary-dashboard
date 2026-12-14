@@ -205,3 +205,15 @@ test('Waveshare preview follows firmware orientation and clears stale hardware',
     assert.equal(screen.src,undefined);
   }
 });
+
+test('the editor has a two-row legend above the filters and the chart belongs only to History', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  const editor = html.split('id="historyEditor"')[1].split('</section>')[0];
+  const legend = editor.split('id="heFilters"')[0];
+  assert.equal(legend.match(/class="legend-row"/g)?.length, 2);
+  assert.doesNotMatch(editor, /<canvas/);
+  const card = html.match(/<div [^>]*id="historyCard"[^>]*>/)[0];
+  assert.match(card, /data-section="historyTitle"/);
+  assert.doesNotMatch(card, /data-shared/);
+  assert.equal(html.match(/id="histChart"/g)?.length, 1);
+});
