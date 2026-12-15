@@ -191,7 +191,7 @@ export const i18n = {
       legendSets: ["None", "Joyful", "Sorrowful", "Glorious", "Luminous", "Chaplet", "Chaplet of Peace"],
       legendIntent: "Intention",
       legendRoman: ["I", "II", "III", "IV", "V"],
-      parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} record(s) — decades:${decades} chaplets:${chaplets} peace:${peaceRosaries} intentions:${intentions}`,
+      counts: { nrec: "Entries", decades: "Decades", chaplets: "Chaplets", peaceRosaries: "Peace", intentions: "Intentions" },
       periodLabel: (bucket) => {
         const map = { day: "Today", week: "This week", month: "This month", year: "This year" };
         return map[bucket] || map.day;
@@ -501,7 +501,7 @@ export const i18n = {
       legendIntent: "Intencja",
       legendRoman: ["I", "II", "III", "IV", "V"],
       periodWeekLabel: "Tydzień",
-      parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} zapisów — dziesiątki:${decades} koronki:${chaplets} pokój:${peaceRosaries} intencje:${intentions}`,
+      counts: { nrec: "Wpisy", decades: "Dziesiątki", chaplets: "Koronki", peaceRosaries: "Pokój", intentions: "Intencje" },
       periodLabel: (bucket) => {
         const map = { day: "Dziś", week: "Ten tydzień", month: "Ten miesiąc", year: "Ten rok" };
         return map[bucket] || map.day;
@@ -810,7 +810,7 @@ export const i18n = {
       legendSets: ["Keins", "Freudenreiche", "Schmerzensreiche", "Glorreiche", "Lichtreiche", "Korone", "Friedenskorone"],
       legendIntent: "Intention",
       legendRoman: ["I", "II", "III", "IV", "V"],
-      parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} Einträge — Gesätzchen:${decades} Koronen:${chaplets} Frieden:${peaceRosaries} Intentionen:${intentions}`,
+      counts: { nrec: "Einträge", decades: "Gesätzchen", chaplets: "Koronen", peaceRosaries: "Frieden", intentions: "Anliegen" },
       periodLabel: (bucket) => {
         const map = { day: "Heute", week: "Diese Woche", month: "Dieser Monat", year: "Dieses Jahr" };
         return map[bucket] || map.day;
@@ -1124,7 +1124,7 @@ i18n.fr = {
     notConnected: "– non connecté –",
     legendSets: ["Aucun", "Joyeux", "Douloureux", "Glorieux", "Lumineux", "Chapelet", "Chapelet de la Paix"],
     legendIntent: "Intention",
-    parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} enregistrement(s) — dizaines:${decades} chapelets:${chaplets} paix:${peaceRosaries} intentions:${intentions}`,
+    counts: { nrec: "Entrées", decades: "Dizaines", chaplets: "Chapelets", peaceRosaries: "Paix", intentions: "Intentions" },
     periodLabel: (bucket) => ({ day: "Aujourd'hui", week: "Cette semaine", month: "Ce mois-ci", year: "Cette année" }[bucket] || "Aujourd'hui"),
     progressDownload: "Téléchargement de l'historique…",
     progressUpload: "Envoi de l'historique…",
@@ -1417,7 +1417,7 @@ i18n.es = {
     notConnected: "– no conectado –",
     legendSets: ["Ninguno", "Gozosos", "Dolorosos", "Gloriosos", "Luminosos", "Coronilla", "Coronilla de la Paz"],
     legendIntent: "Intención",
-    parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} registro(s) — decenas:${decades} coronillas:${chaplets} paz:${peaceRosaries} intenciones:${intentions}`,
+    counts: { nrec: "Entradas", decades: "Decenas", chaplets: "Coronillas", peaceRosaries: "Paz", intentions: "Intenciones" },
     periodLabel: (bucket) => ({ day: "Hoy", week: "Esta semana", month: "Este mes", year: "Este año" }[bucket] || "Hoy"),
     progressDownload: "Descargando historial…",
     progressUpload: "Subiendo historial…",
@@ -1710,7 +1710,7 @@ i18n.pt = {
     notConnected: "– não conectado –",
     legendSets: ["Nenhum", "Gozosos", "Dolorosos", "Gloriosos", "Luminosos", "Terço", "Terço da Paz"],
     legendIntent: "Intenção",
-    parseSummary: ({ nrec, decades, chaplets, peaceRosaries, intentions }) => `${nrec} registro(s) — dezenas:${decades} terços:${chaplets} paz:${peaceRosaries} intenções:${intentions}`,
+    counts: { nrec: "Entradas", decades: "Dezenas", chaplets: "Terços", peaceRosaries: "Paz", intentions: "Intenções" },
     periodLabel: (bucket) => ({ day: "Hoje", week: "Esta semana", month: "Este mês", year: "Este ano" }[bucket] || "Hoje"),
     progressDownload: "Baixando histórico…",
     progressUpload: "Enviando histórico…",

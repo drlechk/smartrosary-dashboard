@@ -449,15 +449,15 @@
     margin: 0;
   }
 
-  .card-stats .card-separator {
-    margin: 0;
-  }
-
   .card-stats .chart {
     flex: 1 1 0;
     min-height: 220px;
     height: auto;
     display: flex;
+  }
+
+  .card-stats .donut-chart {
+    min-height: 292px;
   }
 
   .card-stats .chart canvas {
@@ -483,6 +483,14 @@
 
   .card .card-separator+h3+.chart {
     margin-top: 16px;
+  }
+
+  .card.card-stats .card-separator {
+    margin: 15px 0;
+  }
+
+  .card.card-stats h3 + .chart {
+    margin-top: 0;
   }
 
   canvas {

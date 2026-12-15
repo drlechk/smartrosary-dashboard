@@ -12,7 +12,6 @@ export * from './history-records';
 
 const prayers = ['None','Joyful','Luminous','Sorrowful','Glorious','Divine Mercy','Chaplet of Peace','Other'];
 const parts = ['Complete','I','II','III','IV','V','VI','VII'];
-const pageSize = 50;
 type Actions = {
   download: (blob: Blob, name: string) => boolean;
   readDevice: () => Promise<Blob>;
@@ -47,6 +46,8 @@ export function initHistoryEditor(actions: Actions) {
     render();
   });
   let selected = -1;
+  const sizeSelect = el<HTMLSelectElement>('PageSize');
+  let pageSize = Number(sizeSelect.value);
   let page = 0;
   let field: SortField = 'ts';
   let descending = true;
@@ -63,7 +64,6 @@ export function initHistoryEditor(actions: Actions) {
     const locked = busy || pending;
     const offline = !ready || locked;
     el('Connected').hidden = !ready;
-    el('Offline').hidden = ready;
     el('Open').disabled = locked;
     el('Raw').disabled = !original;
     el('Save').disabled = !rows.length;
@@ -77,7 +77,8 @@ export function initHistoryEditor(actions: Actions) {
   function showPage() {
     const pages = Math.ceil(visible.length / pageSize);
     page = Math.max(0, Math.min(page, pages - 1));
-    el('Pages').hidden = pages <= 1;
+    el('Pages').hidden = pages === 0;
+    el('PageNav').hidden = pages <= 1;
     el('Page').textContent = (page + 1) + ' / ' + pages;
     el('Prev').disabled = page === 0;
     el('Next').disabled = page >= pages - 1;
@@ -178,6 +179,13 @@ export function initHistoryEditor(actions: Actions) {
     descending = next === field ? !descending : next === 'ts';
     field = next;
     page = 0;
+    showPage();
+  };
+  sizeSelect.onchange = () => {
+    // Keep the first visible entry on the new page.
+    const first = page * pageSize;
+    pageSize = Number(sizeSelect.value);
+    page = Math.floor(first / pageSize);
     showPage();
   };
   el('Next').onclick = () => { page++; showPage(); };

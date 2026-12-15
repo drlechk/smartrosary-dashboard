@@ -385,6 +385,7 @@ var messages = {
   "To": ["Bis", "Do", "Au", "Hasta", "At\xE9"],
   "Downloads and uploads include hidden entries.": ["Downloads und \xDCbertragungen enthalten auch ausgeblendete Eintr\xE4ge.", "Pobieranie i przesy\u0142anie obejmuje te\u017C ukryte wpisy.", "Les t\xE9l\xE9chargements et les transferts incluent aussi les entr\xE9es masqu\xE9es.", "Las descargas y transferencias incluyen tambi\xE9n las entradas ocultas.", "Os ficheiros descarregados e enviados incluem tamb\xE9m os registos ocultos."],
   "The end date must be on or after the start date.": ["Das Enddatum darf nicht vor dem Anfangsdatum liegen.", "Data ko\u0144cowa nie mo\u017Ce by\u0107 wcze\u015Bniejsza ni\u017C pocz\u0105tkowa.", "La date de fin ne peut pas pr\xE9c\xE9der la date de d\xE9but.", "La fecha final no puede ser anterior a la inicial.", "A data final n\xE3o pode ser anterior \xE0 inicial."],
+  "Entries per page": ["Eintr\xE4ge pro Seite", "Wpisy na stron\u0119", "Entr\xE9es par page", "Entradas por p\xE1gina", "Entradas por p\xE1gina"],
   "History Editor": ["Verlaufseditor", "Edytor historii", "\xC9diteur d\u2019historique", "Editor del historial", "Editor de hist\xF3rico"],
   "Received": ["Empfangen", "Odebrano", "Re\xE7u", "Recibido", "Recebido"],
   "Refresh history": ["Verlauf aktualisieren", "Od\u015Bwie\u017C histori\u0119", "Actualiser l\u2019historique", "Actualizar historial", "Atualizar hist\xF3rico"],
@@ -435,7 +436,6 @@ var messages = {
   "invalid timestamp": ["Ung\xFCltige Zeit", "B\u0142\u0119dny czas", "Heure invalide", "Hora no v\xE1lida", "Hora inv\xE1lida"],
   "Delete this entry?": ["Eintrag l\xF6schen?", "Usun\u0105\u0107 wpis?", "Supprimer cette entr\xE9e ?", "\xBFBorrar este registro?", "Apagar este registo?"],
   "Discard local changes?": ["Lokale \xC4nderungen verwerfen?", "Odrzuci\u0107 zmiany lokalne?", "Abandonner les modifications locales ?", "\xBFDescartar cambios locales?", "Descartar altera\xE7\xF5es locais?"],
-  "Not connected": ["Nicht verbunden", "Brak po\u0142\u0105czenia", "Non connect\xE9", "Sin conexi\xF3n", "Sem liga\xE7\xE3o"],
   "Replace device history?": ["Ger\xE4teverlauf ersetzen?", "Zast\u0105pi\u0107 histori\u0119 urz\u0105dzenia?", "Remplacer l\u2019historique de l\u2019appareil ?", "\xBFReemplazar el historial del dispositivo?", "Substituir o hist\xF3rico do dispositivo?"],
   "Uploading replaces all entries on your Smart Rosary. You can save the current device history first.": ["Die \xDCbertragung ersetzt alle Eintr\xE4ge auf deinem Smart Rosary. Du kannst vorher den aktuellen Ger\xE4teverlauf sichern.", "Przes\u0142anie zast\u0105pi wszystkie wpisy w Smart Rosary. Mo\u017Cesz najpierw zapisa\u0107 kopi\u0119 bie\u017C\u0105cej historii urz\u0105dzenia.", "Le transfert remplacera toutes les entr\xE9es de votre Smart Rosary. Vous pouvez d\u2019abord sauvegarder l\u2019historique actuel de l\u2019appareil.", "La transferencia reemplazar\xE1 todas las entradas de tu Smart Rosary. Antes puedes guardar una copia del historial actual del dispositivo.", "A transfer\xEAncia substituir\xE1 todos os registos do seu Smart Rosary. Pode guardar primeiro uma c\xF3pia do hist\xF3rico atual do dispositivo."],
   "Reading device history\u2026": ["Ger\xE4teverlauf wird gelesen \u2026", "Odczytywanie historii urz\u0105dzenia\u2026", "Lecture de l\u2019historique de l\u2019appareil\u2026", "Leyendo el historial del dispositivo\u2026", "A ler o hist\xF3rico do dispositivo\u2026"],
@@ -566,7 +566,6 @@ var HistoryTransport = class {
 // src/history-editor.ts
 var prayers = ["None", "Joyful", "Luminous", "Sorrowful", "Glorious", "Divine Mercy", "Chaplet of Peace", "Other"];
 var parts = ["Complete", "I", "II", "III", "IV", "V", "VI", "VII"];
-var pageSize = 50;
 function initHistoryEditor(actions) {
   const root = document.getElementById("historyEditor");
   const el = (id) => document.getElementById("he" + id);
@@ -592,6 +591,8 @@ function initHistoryEditor(actions) {
     render();
   });
   let selected = -1;
+  const sizeSelect = el("PageSize");
+  let pageSize = Number(sizeSelect.value);
   let page = 0;
   let field = "ts";
   let descending = true;
@@ -606,7 +607,6 @@ function initHistoryEditor(actions) {
     const locked = busy || pending;
     const offline = !ready || locked;
     el("Connected").hidden = !ready;
-    el("Offline").hidden = ready;
     el("Open").disabled = locked;
     el("Raw").disabled = !original;
     el("Save").disabled = !rows.length;
@@ -619,7 +619,8 @@ function initHistoryEditor(actions) {
   function showPage() {
     const pages = Math.ceil(visible.length / pageSize);
     page = Math.max(0, Math.min(page, pages - 1));
-    el("Pages").hidden = pages <= 1;
+    el("Pages").hidden = pages === 0;
+    el("PageNav").hidden = pages <= 1;
     el("Page").textContent = page + 1 + " / " + pages;
     el("Prev").disabled = page === 0;
     el("Next").disabled = page >= pages - 1;
@@ -713,6 +714,12 @@ function initHistoryEditor(actions) {
     descending = next === field ? !descending : next === "ts";
     field = next;
     page = 0;
+    showPage();
+  };
+  sizeSelect.onchange = () => {
+    const first = page * pageSize;
+    pageSize = Number(sizeSelect.value);
+    page = Math.floor(first / pageSize);
     showPage();
   };
   el("Next").onclick = () => {

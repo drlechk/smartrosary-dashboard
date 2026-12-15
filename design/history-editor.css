@@ -6,7 +6,7 @@
 #historyEditor .he-heading { margin-top:18px; padding-top:18px; border-top:1px solid var(--sr-line); }
 #historyEditor strong { font-size:1.13rem; }
 #heSource { flex:1 1 90px; font-size:.9rem; color:var(--sr-muted); }
-#heDeviceInfo { margin-bottom:14px; }
+#heDeviceInfo:has(> :not([hidden])) { margin-bottom:14px; }
 #heConnected { min-width:0; }
 #heDeviceInfo .pill { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
 #heTools { margin-inline-start:auto; }
@@ -18,7 +18,9 @@
 }
 #heBackupProgress { margin-bottom:12px; }
 #historyEditor #heUploadDialog[data-operation="clear"] #heConfirmUpload:enabled { color:white; background:#ab2433; border-color:#ab2433; }
-#hePages { justify-content:center; padding-top:14px; }
+#hePages { justify-content:space-between; padding-top:14px; font-size:.9rem; }
+#hePages > .he-bar { justify-content:center; }
+#hePageSize { padding:6px 10px; font:inherit; }
 #historyEditor button { white-space:normal; font:inherit; font-size:.9rem; cursor:pointer; padding:7px 12px; }
 #historyEditor button:hover:enabled { box-shadow:inset 0 0 0 1px var(--sr-blue); }
 #historyEditor #heForm .he-remove, #historyEditor #heTools .he-remove { color:#b32030; }
@@ -54,7 +56,8 @@
 @media (max-width:720px) {
   #historyEditor .he-bar { gap:8px; }
   #historyEditor .he-bar > button { flex:1 1 125px; }
-  #heTools { width:100%; }
+  #heTools, #hePages > .he-bar { width:100%; }
+  #historyEditor #hePageNav > button { flex:1 1 0; }
   #heUploadDialog .he-bar { flex-direction:column; align-items:stretch; }
   #heUploadDialog .he-bar > button { flex:none; }
   #heTable, #heTable :is(thead,tbody) { display:block; }

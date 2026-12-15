@@ -102,6 +102,18 @@ html[data-site] :is(button,input,select,textarea){font-family:inherit}
 html[data-site] .wrap{width:min(1180px,94%);padding:0;margin:0 auto 32px}
 html[data-site] .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 html[data-site] .grid>.card{padding:24px}
+details.card > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:44px; margin-block:-8px; list-style:none; cursor:pointer;
+}
+details.card > summary::-webkit-details-marker { display:none; }
+details.card > summary h3 { margin:0; }
+details.card > summary::after {
+  content:""; flex:none; width:9px; height:9px; margin-inline-end:6px;
+  border:solid var(--sr-blue); border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+details.card[open] > summary { margin-bottom:8px; }
+details.card[open] > summary::after { transform:rotate(225deg); }
 
 html[data-site] .card:first-child>.kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px}
 html[data-site] .card .kpi{padding:16px 10px;border-radius:14px;min-width:0;display:flex;flex-direction:column-reverse;align-items:center;text-align:center}
@@ -510,7 +522,6 @@ html[data-site] .overview-card-head .overview-status {
   flex-wrap:wrap; justify-content:flex-end; overflow-wrap:anywhere;
 }
 html[data-site] .overview-status-sep {color:var(--sr-muted)}
-html[data-site] .grid .card #partsTitle {margin-top:24px}
 @media(max-width:900px) {
   html[data-site] .wrap > .overview-card-head {padding:44px 16px 14px; gap:16px; margin-bottom:16px}
   html[data-site] #sectionTitle {font-size:30px}
@@ -527,7 +538,7 @@ html[data-site] .grid .card #partsTitle {margin-top:24px}
 /* Constrain the previous chart width while Chart.js resizes a newly opened tab. */
 #histChart {max-width:100%}
 html[data-site] .pill[data-storage][hidden] {display:none}
-html[data-site] .pill[data-storage] {
+html[data-site] .pill:is([data-storage], [data-history-count]) {
   max-width:100%;
   white-space:normal;
   overflow-wrap:anywhere;

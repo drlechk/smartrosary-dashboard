@@ -184,17 +184,34 @@ test('section links select a tab without scrolling past the dashboard banner', (
   }
 });
 
-test('editors follow their overview in the same section with a plain, linkable heading', () => {
+test('editors start collapsed below their overview with a linkable summary', () => {
   const html = readFileSync('dist/index.html','utf8');
   for (const name of ['history', 'intentions']) {
     const section = name + 'Title';
     const editor = name + 'Editor';
-    const cards = [...html.matchAll(/<(?:div|section) class="card[^"]*" data-section="([^"]+)" id="([^"]+)"/g)];
+    const cards = [...html.matchAll(/<(?:div|details) class="card[^"]*" data-section="([^"]+)" id="([^"]+)"/g)];
     assert.deepEqual(cards.filter(match => match[1] === section).map(match => match[2]), [name + 'Card', editor]);
-    assert.ok(html.includes('<h3 id="' + editor + 'Title"'));
+    const panel = html.match(new RegExp('<details [^>]*id="' + editor + '"[^>]*>'))[0];
+    assert.doesNotMatch(panel, /\sopen\b/);
+    assert.ok(html.split(panel)[1].trimStart().startsWith('<summary><h3 id="' + editor + 'Title"'));
     assert.ok(!html.includes('data-section="' + editor + 'Title"'));
   }
+  assert.doesNotMatch(html, /id="heOffline"|data-he="Not connected"/);
   assert.match(html, /data-section="historyTitle" id="heStatus" role="status"/);
+});
+
+test('history offers four page sizes and a localized pill per device count', async () => {
+  const html = readFileSync('dist/index.html','utf8');
+  const sizes = html.split('<select id="hePageSize">')[1].split('</select>')[0];
+  const options = [...sizes.matchAll(/<option( selected)?>(\d+)<\/option>/g)];
+  assert.deepEqual(options.map(match => Number(match[2])), [10, 20, 50, 100]);
+  assert.deepEqual(options.filter(match => match[1]).map(match => match[2]), ['20']);
+  const keys = [...html.matchAll(/class="pill" data-history-count="(\w+)"/g)].map(match => match[1]);
+  assert.deepEqual(keys, ['nrec', 'decades', 'chaplets', 'peaceRosaries', 'intentions']);
+  const { i18n } = await import('../dist/js/i18n.js');
+  for (const lang of ['en', 'de', 'pl', 'fr', 'es', 'pt']) {
+    for (const key of keys) assert.ok(i18n[lang].history.counts[key], lang + ' ' + key);
+  }
 });
 
 test('Waveshare preview follows firmware orientation and clears stale hardware', async () => {
@@ -221,7 +238,7 @@ test('Waveshare preview follows firmware orientation and clears stale hardware',
 
 test('the editor has a two-row legend above the filters and the chart belongs only to History', () => {
   const html = readFileSync('dist/index.html','utf8');
-  const editor = html.split('id="historyEditor"')[1].split('</section>')[0];
+  const editor = html.split('id="historyEditor"')[1].split('</details>')[0];
   const legend = editor.split('id="heFilters"')[0];
   assert.equal(legend.match(/class="legend-row"/g)?.length, 2);
   assert.doesNotMatch(editor, /<canvas/);

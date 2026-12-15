@@ -104,7 +104,8 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
   btnCenter.addEventListener('pointerdown', e => { sendKey(CMD_CENTER); e.preventDefault(); });
 
   window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
+    // Leave disclosure keys, text editing and list navigation to the editor.
+    if (e.repeat || e.target.closest?.('details.card')) return;
     if (e.key === 'Enter' || e.key === ' ') { sendKey(CMD_CENTER); e.preventDefault(); }
     if (e.key === 'ArrowUp')    { sendKey(LV.TOP);    e.preventDefault(); }
     if (e.key === 'ArrowDown')  { sendKey(LV.BOTTOM); e.preventDefault(); }

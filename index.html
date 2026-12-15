@@ -282,7 +282,7 @@
 
       <div class="card card-stats" data-section="avgTitle">
         <h3 id="donutTitle">Mystery Sets Breakdown</h3>
-        <div class="chart"><canvas id="donutSets"></canvas></div>
+        <div class="chart donut-chart"><canvas id="donutSets"></canvas></div>
         <div class="card-separator"></div>
         <h3 id="partsTitle">Mystery Parts (I–V per set)</h3>
         <div class="chart"><canvas id="partsChart"></canvas></div>
@@ -292,7 +292,11 @@
         <span id="historyTitle" hidden></span>
         <div class="row history-row">
           <span class="pill" data-storage="history" hidden></span>
-          <span id="histParseSummary" class="badge"></span>
+          <span class="pill" data-history-count="nrec"></span>
+          <span class="pill" data-history-count="decades"></span>
+          <span class="pill" data-history-count="chaplets"></span>
+          <span class="pill" data-history-count="peaceRosaries"></span>
+          <span class="pill" data-history-count="intentions"></span>
           <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
         </div>
         <div class="row history-row overview-history">
@@ -327,11 +331,10 @@
         </div>
       </div>
 
-      <section class="card" data-section="historyTitle" id="historyEditor">
-        <h3 id="historyEditorTitle" data-he="History Editor">History Editor</h3>
+      <details class="card" data-section="historyTitle" id="historyEditor">
+        <summary><h3 id="historyEditorTitle" data-he="History Editor">History Editor</h3></summary>
         <div id="heDeviceInfo" class="he-bar">
           <span id="heDownloadProgress" class="pill" hidden><span data-he="Received"></span> <span></span></span>
-          <span id="heOffline" class="pill" data-he="Not connected"></span>
           <div class="he-bar" id="heConnected" hidden>
             <span class="pill" id="heDevice"></span>
             <span class="pill" id="heFW"></span>
@@ -407,9 +410,20 @@
           <tbody></tbody>
         </table>
         <div class="he-bar" id="hePages" hidden>
-          <button type="button" id="hePrev" data-he="◀ Prev"></button>
-          <span id="hePage" aria-live="polite"></span>
-          <button type="button" id="heNext" data-he="Next ▶"></button>
+          <div class="he-bar" id="hePageNav">
+            <button type="button" id="hePrev" data-he="◀ Prev"></button>
+            <span id="hePage" aria-live="polite"></span>
+            <button type="button" id="heNext" data-he="Next ▶"></button>
+          </div>
+          <div class="he-bar">
+            <label for="hePageSize" data-he="Entries per page">Entries per page</label>
+            <select id="hePageSize">
+              <option>10</option>
+              <option selected>20</option>
+              <option>50</option>
+              <option>100</option>
+            </select>
+          </div>
         </div>
         <dialog id="heUploadDialog" aria-labelledby="heUploadTitle" aria-describedby="heUploadWarning">
           <strong id="heUploadTitle"></strong>
@@ -439,7 +453,7 @@
             </div>
           </form>
         </dialog>
-      </section>
+      </details>
 
       <!-- Wallpaper / SPIFFS Explorer -->
       <div class="card wp-muted" data-section="wpTitle" id="wpCard">
@@ -525,8 +539,8 @@
         </div>
       </div>
 
-      <section class="card" data-section="intentionsTitle" id="intentionsEditor" aria-labelledby="intentionsEditorTitle">
-        <h3 id="intentionsEditorTitle" data-ie="heading">Intentions Editor</h3>
+      <details class="card" data-section="intentionsTitle" id="intentionsEditor" aria-labelledby="intentionsEditorTitle">
+        <summary><h3 id="intentionsEditorTitle" data-ie="heading">Intentions Editor</h3></summary>
         <div class="ie-actions">
           <button type="button" class="primary" id="ieAdd" data-ie="add">Add entry</button>
           <select id="iePresets" aria-labelledby="iePresetLabel" disabled>
@@ -575,7 +589,7 @@
         </div>
         <p class="muted" data-ie="hint">Changes stay local until uploaded. Save the schedule separately above.</p>
         <div id="ieStatus" role="status"></div>
-      </section>
+      </details>
 
       <div class="card" data-section="rcTitle">
         <span id="rcTitle" hidden></span>

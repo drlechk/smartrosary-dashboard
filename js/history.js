@@ -12,7 +12,7 @@ const dom = {
   card: $('historyCard'),
   title: $('historyTitle'),
   uploadProg: $('histUploadProg'),
-  parseSummary: $('histParseSummary'),
+  counts: document.querySelectorAll('[data-history-count]'),
   downloadProgress: $('histDownloadProgress'),
   editorProgress: $('heDownloadProgress'),
   backupProgress: $('heBackupProgress'),
@@ -193,7 +193,6 @@ let gRows = [];
 let histChart = null;
 let periodAnchor = null;
 let queueChain = Promise.resolve();
-//let lastSummary = null; // { nrec, decades, chaplets, intentions }
 
 function getHistoryStrings() {
   try {
@@ -221,30 +220,14 @@ function log(...args) {
   console.log('[history]', ...args);
 }
 
-function fallbackParseSummary({ nrec, decades, chaplets, peaceRosaries, intentions }) {
-  return `${nrec} record(s) — decades:${decades} chaplets:${chaplets} peace:${peaceRosaries} intentions:${intentions}`;
-}
-
 function updateParseSummaryDisplay() {
-  if (!dom.parseSummary) return;
-  if (!lastSummary) {
-    dom.parseSummary.textContent = '';
-    return;
+  const labels = (historyStrings || getHistoryStrings()).counts;
+  for (const pill of dom.counts) {
+    const key = pill.dataset.historyCount;
+    pill.textContent = lastSummary
+      ? labels[key] + ': ' + lastSummary[key].toLocaleString(document.documentElement.lang)
+      : '';
   }
-  const summary = lastSummary;
-  const strings = historyStrings || getHistoryStrings();
-  if (strings?.parseSummary) {
-    try {
-      const text = strings.parseSummary(summary);
-      if (typeof text === 'string') {
-        dom.parseSummary.textContent = text;
-        return;
-      }
-    } catch (err) {
-      console.warn('parseSummary i18n error', err);
-    }
-  }
-  dom.parseSummary.textContent = fallbackParseSummary(summary);
 }
 
 const PK_LABEL_CACHE = new Map();
@@ -487,7 +470,7 @@ function cacheDevice(bytes) {
   deviceBytes = bytes;
   deviceStorage?.set('history', bytes?.length ?? null);
   editor.receive(bytes);
-  updateChart(bytes ? decodeHistory(bytes) : []);
+  updateChart(bytes ? decodeHistory(bytes) : null);
 }
 
 async function openAndRead() {
@@ -886,14 +869,14 @@ function applyPaletteToLegendRows() {
 function updateChart(entries) {
   let decades = 0, chaplets = 0, peaceRosaries = 0, intentions = 0;
   gRows = [];
-  for (const row of entries) {
+  for (const row of entries ?? []) {
     if (row.dec === 0 && row.pk === 6) peaceRosaries++;
     else if (row.dec === 0) chaplets++;
     else decades++;
     if (row.intent) intentions++;
     if (dated(row)) gRows.push({...row, date: deviceWall(new Date(row.ts * 1000))});
   }
-  lastSummary = { nrec: entries.length, decades, chaplets, peaceRosaries, intentions };
+  lastSummary = entries ? { nrec: entries.length, decades, chaplets, peaceRosaries, intentions } : null;
   updateParseSummaryDisplay();
   renderChart();
 }

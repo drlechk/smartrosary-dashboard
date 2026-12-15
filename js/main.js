@@ -1130,6 +1130,11 @@ function updateConnectionAction() {
   const button = $('connectBtn');
   const connected = !!client.device?.gatt?.connected;
   const labels = i18n[getLang()] || i18n.en;
+  // Keep manual choices until the Bluetooth session actually changes.
+  if ((button.dataset.connected === 'true') !== connected) {
+    $('historyEditor').open = connected;
+    $('intentionsEditor').open = connected;
+  }
   button.dataset.connected = String(connected);
   button.textContent = connected ? labels.disconnect : labels.connect;
   button.disabled = changingConnection;
