@@ -26,6 +26,11 @@ export const UUID = {
 };
 
 const UI_CTRL_JSON = 0x70;
+
+function uiRequest(command, args) {
+  const text = JSON.stringify({ cmd: command, ...args });
+  return new Uint8Array([UI_CTRL_JSON, ...new TextEncoder().encode(text)]);
+}
 const APP_PAIR = 0x01;
 const APP_DELETE_SLOT = 0x03;
 const APP_LIST_SLOTS = 0x04;
@@ -288,11 +293,79 @@ export class BleClient extends EventTarget {
     finally { this._onDisconnected(); }
   }
 
+  // Keep the subscription bound to this pair of characteristics, even after reconnect.
+  watchUiState(onState, busy) {
+    const { chUi, chCtrl, device } = this;
+    if (!chUi || !chCtrl) return null;
+    let stopped = false, pending = false, tracing = false, needRead = false;
+    let nextSnapshot = 0, lastPayload;
+    const connected = () => device?.gatt?.connected && this.chUi === chUi && this.consentOk;
+    const trace = enabled => chCtrl.writeValue(uiRequest('trace.set', { enabled }));
+
+    function receive(value, notification) {
+      if (stopped || !connected()) return;
+      let message;
+      try {
+        if (value === lastPayload) return; // readValue can also fire a notification.
+        lastPayload = value;
+        message = JSON.parse(new TextDecoder().decode(value).split('\0')[0]);
+      } catch {
+        // A notification can be shorter than the full characteristic at small MTUs.
+        needRead = notification;
+        return;
+      }
+      if (!message?.ok || !message.state?.flags) return;
+      needRead = false;
+      nextSnapshot = Date.now() + 2500;
+      onState(message.state);
+    }
+
+    const onValue = event => receive(event.target.value, true);
+    async function tick() {
+      if (pending || stopped || !connected() || busy()) return;
+      pending = true;
+      try {
+        if (!tracing) {
+          await chUi.startNotifications();
+          if (stopped || !connected()) return;
+          await trace(true);
+          tracing = true;
+          if (stopped || !connected()) return;
+        }
+        if (needRead) {
+          needRead = false;
+          const value = await chUi.readValue();
+          receive(value, false);
+          needRead = false;
+        } else if (Date.now() >= nextSnapshot) {
+          nextSnapshot = Date.now() + 1200;
+          needRead = true; // Also cover missing notifications.
+          await chCtrl.writeValue(uiRequest('state.get'));
+        }
+      } catch {
+        // A transfer can take priority. Retry once the connection is idle.
+      } finally {
+        pending = false;
+        if (stopped && tracing && connected()) trace(false).catch(() => {});
+      }
+    }
+
+    chUi.addEventListener('characteristicvaluechanged', onValue);
+    const timer = setInterval(tick, 300);
+    tick();
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+      chUi.removeEventListener('characteristicvaluechanged', onValue);
+      if (!pending && tracing && connected()) trace(false).catch(() => {});
+    };
+  }
+
   async requestUiCommand(command, args = {}) {
     if (!this.chUi || !this.chCtrl) throw new Error('Firmware UI command channel unavailable.');
     await this.chUi.startNotifications();
-    const requestText = JSON.stringify({ cmd: command, ...args });
-    const request = new Uint8Array([UI_CTRL_JSON, ...new TextEncoder().encode(requestText)]);
+    const request = uiRequest(command, args);
     const decode = (value) => {
       try {
         const text = new TextDecoder().decode(

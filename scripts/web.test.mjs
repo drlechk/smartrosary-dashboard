@@ -304,3 +304,69 @@ test('each bundled intention preset fits the device and preview supports all six
   assert.equal(previewShape('esp32-s3-touch-amoled-1-8-landscape'), 'landscape');
   assert.equal(previewShape('esp32-01'), 'round');
 });
+
+import { liveModel } from '../dist/js/live-view.js';
+import { BleClient } from '../dist/js/ble.js';
+
+test('live view uses the connected board and supports compact settings without UI events', () => {
+  for (const [hardwareId, size] of [
+    ['esp32-01', [240, 240]],
+    ['esp32-c3-01', [240, 240]],
+    ['esp32-s3-touch-amoled-1-75', [466, 466]],
+    ['esp32-s3-touch-amoled-1-8-portrait', [368, 448]],
+    ['esp32-s3-touch-amoled-1-8-landscape', [448, 368]],
+  ]) {
+    const settings = { hardwareId, mystery: { pos: 2, part: 1, beadIndex: 2 }, language: { id: 'de' } };
+    const view = liveModel(settings, null, 'en');
+    assert.deepEqual([view.width, view.height], size);
+    assert.deepEqual(view.leds.slice(0, 4), [1, 1, 2, 0]);
+    assert.equal(view.short, 'Lichtreiche');
+    assert.match(view.description, /Taufe/);
+  }
+  assert.equal(liveModel({ hardwareId: 'esp32-01' }), null);
+  assert.equal(liveModel({ hardwareId: 'unknown', mystery: { beadIndex: 0 } }), null);
+});
+
+test('live UI flags override settings and distinguish Peace from Chaplet at position five', () => {
+  const settings = { hardwareId: 'esp32-01', mystery: { pos: 1, beadIndex: -1 } };
+  const flags = { mystery_pos: 5, bead_index: 2, bead_state: '48' + '0'.repeat(28) };
+  const chaplet = liveModel(settings, { flags }, 'en');
+  assert.equal(chaplet.count, 59);
+  assert.deepEqual(chaplet.leds.slice(0, 4), [1, 0, 2, 0]);
+  assert.equal(chaplet.title, 'Chaplet');
+  const peace = liveModel(settings, { flags: { ...flags, rosary_type: 'peace', bead_index: 14 } }, 'de');
+  assert.equal(peace.count, 22);
+  assert.equal(peace.group, 5);
+  assert.equal(peace.description, 'Gegrüßet seist du, Maria');
+  assert.equal(peace.title, 'Friedenskorone');
+});
+
+test('live tracking recovers short notifications and detaches on exit', async t => {
+  const client = new BleClient();
+  const ui = new EventTarget();
+  const writes = [], states = [];
+  client.device = { gatt: { connected: true } };
+  client.consentOk = true;
+  client.chUi = ui;
+  client.chCtrl = { writeValue: async data => {
+    assert.equal(data[0], 0x70);
+    writes.push(JSON.parse(new TextDecoder().decode(data.slice(1))));
+  }};
+  const state = { screen: 'rosary', flags: { bead_index: 4 } };
+  const bytes = new TextEncoder().encode(JSON.stringify({ ok: true, event: 'state.changed', state }));
+  ui.startNotifications = async () => {};
+  ui.readValue = async () => bytes;
+  const stop = client.watchUiState(value => states.push(value), () => false);
+  t.after(stop);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(writes, [{ cmd: 'trace.set', enabled: true }, { cmd: 'state.get' }]);
+  ui.value = bytes.slice(0, 20);
+  ui.dispatchEvent(new Event('characteristicvaluechanged'));
+  await new Promise(resolve => setTimeout(resolve, 350));
+  assert.deepEqual(states, [state]);
+  stop();
+  assert.deepEqual(writes.at(-1), { cmd: 'trace.set', enabled: false });
+  ui.value = bytes.slice();
+  ui.dispatchEvent(new Event('characteristicvaluechanged'));
+  assert.equal(states.length, 1);
+});

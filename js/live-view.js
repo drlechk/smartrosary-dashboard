@@ -1,0 +1,189 @@
+import { mysteries } from './live-text.js';
+
+const profiles = new Map([
+  ['esp32-01', ['ESP32', 240, 240]],
+  ['esp32-c3', ['ESP32-C3', 240, 240]],
+  ['esp32-c3-01', ['ESP32-C3', 240, 240]],
+  ['esp32-s3-touch-amoled-1-75', ['ESP32-S3 AMOLED 1.75″', 466, 466]],
+  ['esp32-s3-touch-amoled-1-8', ['ESP32-S3 AMOLED 1.8″', 368, 448]],
+  ['esp32-s3-touch-amoled-1-8-portrait', ['ESP32-S3 AMOLED 1.8″', 368, 448]],
+  ['esp32-s3-touch-amoled-1-8-landscape', ['ESP32-S3 AMOLED 1.8″', 448, 368]],
+]);
+
+const labels = {
+  de: ['Live-Ansicht', 'Perle', 'Bildschirm', 'Rosenkranz', 'Geheimnis', 'Geheimnisse', 'Anliegen', 'Einstellungen', 'Friedens'],
+  en: ['Live view', 'Bead', 'Screen', 'Rosary', 'Mystery', 'Mysteries', 'Intentions', 'Settings', 'Peace'],
+  pl: ['Podgląd na żywo', 'Paciorek', 'Ekran', 'Różaniec', 'Tajemnica', 'Tajemnice', 'Intencje', 'Ustawienia', 'Pokoju'],
+  fr: ['Vue en direct', 'Grain', 'Écran', 'Rosaire', 'Mystère', 'Mystères', 'Intentions', 'Réglages', 'Paix'],
+  es: ['Vista en vivo', 'Cuenta', 'Pantalla', 'Rosario', 'Misterio', 'Misterios', 'Intenciones', 'Ajustes', 'Paz'],
+  pt: ['Vista ao vivo', 'Conta', 'Tela', 'Rosário', 'Mistério', 'Mistérios', 'Intenções', 'Configurações', 'Paz'],
+  it: ['Vista in tempo reale', 'Grano', 'Schermo', 'Rosario', 'Mistero', 'Misteri', 'Intenzioni', 'Impostazioni', 'Pace'],
+  la: ['Conspectus vivus', 'Granum', 'Velum', 'Rosarium', 'Mysterium', 'Mysteria', 'Intentiones', 'Optiones', 'Pax'],
+};
+
+const colors = ['#888', '#39f', '#fc0', '#ce1010', '#0c0', '#8b4513', '#fff'];
+const limit = (value, min, max) => Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : min;
+
+export function liveModel(settings, state, lang) {
+  const hardware = settings.hardwareId || settings.hwType || settings.hardware;
+  const profile = profiles.get(String(hardware).trim().toLowerCase());
+  if (!profile) return null;
+  const [name, width, height] = profile;
+  const flags = state?.flags || {};
+  const fallback = settings.mystery || {};
+  const index = flags.bead_index ?? fallback.beadIndex;
+  if (!Number.isInteger(index)) return null;
+
+  // Peace shares Chaplet's position on the wire. Only the type distinguishes it.
+  const peace = (flags.rosary_type ?? fallback.type) === 'peace';
+  const count = peace ? 22 : 59;
+  const bead = limit(index, -1, count - 1);
+  const set = peace ? 6 : limit(flags.mystery_pos ?? fallback.pos ?? fallback.sel, 0, 5);
+  const part = limit(flags.mystery_part ?? fallback.part, 0, 5);
+  const group = peace && bead > 0 ? limit(flags.peace_group || fallback.peaceGroup || Math.ceil(bead / 3), 1, 7) : 0;
+  const key = peace ? (bead <= 0 ? bead : (bead - 1) % 3 + 1) : part;
+  const language = String(settings.language?.id || lang).toLowerCase().split(/[-_]/)[0];
+  const text = mysteries[language] || mysteries[lang] || mysteries.en;
+  const title = text['mT' + set] || '';
+  const short = peace ? (labels[language] || labels[lang] || labels.en)[8]
+    : title.split('\n').find(line => !/^(mysteries|geheimnisse|mystères|misterios|mistérios|misteri|tajemnice|mysteria)$/i.test(line)) || '';
+
+  // Firmware packs two LEDs per hex digit, most significant pair first.
+  const hex = flags.bead_state || '';
+  const packed = hex.length * 2 >= count && /^[0-9a-f]+$/i.test(hex);
+  const leds = Array.from({ length: count }, (_, i) => {
+    if (!packed) return i === bead ? 2 : Number(i < bead);
+    return (parseInt(hex[i >> 1], 16) >> (i % 2 ? 0 : 2)) & 3;
+  });
+  return { name, width, height, count, bead, group, set, part, leds, short,
+    title: title.replace('\n', ' '), description: text['m' + key + set] || '',
+    screen: state?.screen, language, peace };
+}
+
+function drawBeads(svg, { width, height, peace, count }) {
+  const scale = 240 / Math.min(width, height);
+  const w = width * scale, h = height * scale;
+  const cx = w / 2, cy = h / 2;
+  const round = w === h;
+  const ns = 'http://www.w3.org/2000/svg';
+  svg.setAttribute('viewBox', [0, 0, w, h].join(' '));
+  svg.replaceChildren();
+  // Start at six o'clock and follow the glass clockwise, including the corners.
+  const path = document.createElementNS(ns, 'path');
+  const r = 36, edge = 14, inset = r + edge;
+  path.setAttribute('d', [
+    'M', cx, h-edge, 'H', inset, 'a36 36 0 0 1 -36 -36',
+    'V', inset, 'a36 36 0 0 1 36 -36', 'H', w-inset, 'a36 36 0 0 1 36 36',
+    'V', h-inset, 'a36 36 0 0 1 -36 36', 'Z',
+  ].join(' '));
+  const perimeter = round ? 0 : path.getTotalLength();
+  for (let i = 0; i < count; i++) {
+    const red = i === 0 || (!peace && (i - 4) % 11 === 0);
+    let x = cx, y = cy + (peace ? 78 : 62);
+    if (i < (peace ? 1 : 4)) {
+      y += i * (round ? 12 : (h - edge - y) / 4);
+    } else {
+      const t = peace ? (Math.floor((i - 1) / 3) + .5) / 7 + ((i - 1) % 3 - 1) * 13 / 360 : (i - 4) / 55;
+      if (round) {
+        const radius = peace ? 103 : 110;
+        x = cx - radius * Math.sin(t * Math.PI * 2);
+        y = cy + radius * Math.cos(t * Math.PI * 2);
+      } else {
+        ({ x, y } = path.getPointAtLength(t * perimeter));
+      }
+    }
+    const led = document.createElementNS(ns, 'circle');
+    led.setAttribute('cx', x);
+    led.setAttribute('cy', y);
+    led.setAttribute('r', (red ? 5 : 4) + Number(peace));
+    if (red) led.classList.add('red');
+    svg.append(led);
+  }
+}
+
+function render(root, model, lang) {
+  const { name, width, height, count, set, group, screen, title, part, short, description, leds, language } = model;
+  const [heading, bead, display, rosary, mystery, mysteriesLabel, intentions, settings] = labels[lang] || labels.en;
+  const $ = id => root.querySelector('#live' + id);
+  const shape = width === height ? 'round' : width < height ? 'portrait' : 'landscape';
+  if (shape !== root.dataset.shape || $('Beads').childElementCount !== count) {
+    root.dataset.shape = shape;
+    drawBeads($('Beads'), model);
+  }
+  root.style.setProperty('--tone', colors[set]);
+  root.style.setProperty('--contrast', [3, 5].includes(set) ? '#fff' : '#080e17');
+  const text = (id, value) => {
+    const el = $(id);
+    if (el.textContent !== value) el.textContent = value;
+  };
+  text('Title', heading);
+  text('Model', name + ' · ' + width + ' × ' + height);
+  text('Pill', short);
+  text('Prayer', description);
+  text('Set', title || rosary);
+  text('Description', description || (set === 5 && part ? mystery + ' ' + part : ''));
+  text('BeadLabel', bead);
+  text('Bead', (model.bead + 1) + ' / ' + count);
+  text('GroupLabel', (mysteries[lang] || mysteries.en).m46);
+  text('Group', group + ' / 7');
+  $('Group').parentElement.hidden = !group;
+  const screens = { rosary, mystery, mysteries: mysteriesLabel, intention: intentions, intentions, info: 'Info' };
+  const page = screen?.startsWith('settings') ? settings : screens[screen];
+  text('ScreenLabel', display);
+  text('Screen', page || '');
+  $('Screen').parentElement.hidden = !page;
+  $('Set').lang = $('Description').lang = $('Prayer').lang = $('Pill').lang = language;
+  const circles = $('Beads').children;
+  leds.forEach((value, i) => {
+    circles[i].classList.toggle('on', value > 0);
+    circles[i].classList.toggle('active', value === 2);
+  });
+}
+
+export function initLiveView(client, getLang, busy) {
+  const root = document.getElementById('liveView');
+  const prayer = root.querySelector('#livePrayer');
+  new ResizeObserver(() => {
+    const overflow = prayer.offsetWidth - prayer.parentElement.clientWidth;
+    prayer.classList.toggle('scrolling', overflow > 1);
+    prayer.style.setProperty('--duration', Math.max(4, overflow / 24) + 's');
+  }).observe(prayer);
+  let settings, state, stop, channel, lastUpdate;
+  function refresh() {
+    const connected = client.device?.gatt?.connected && client.consentOk;
+    const visible = connected && settings && !document.hidden && !root.closest('.sr-inactive');
+    if (!visible || channel !== client.chUi) {
+      stop?.();
+      stop = state = null;
+    }
+    if (visible && !stop) {
+      channel = client.chUi;
+      stop = client.watchUiState(snapshot => {
+        lastUpdate = Date.now();
+        state = snapshot;
+        refresh();
+      }, busy);
+    }
+    // If the UI stream stalls, use the regular settings updates again.
+    if (state && Date.now() - lastUpdate > 6000) state = null;
+    const lang = getLang();
+    const model = visible && liveModel(settings, state, lang);
+    root.hidden = !model;
+    if (model) render(root, model, lang);
+  }
+  document.addEventListener('sr-section', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('sr-hardware', event => {
+    if (!event.detail) {
+      settings = null;
+      refresh();
+    }
+  });
+  return {
+    refresh,
+    settings(value) {
+      settings = { ...settings, ...value };
+      refresh();
+    }
+  };
+}

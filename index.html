@@ -23,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
+  <link rel="stylesheet" href="design/live-view.css">
   <link rel="stylesheet" href="design/history-editor.css">
   <link rel="stylesheet" href="design/intentions-editor.css">
   <script defer src="design/site.js"></script>
@@ -120,6 +121,29 @@
           <span class="pill" id="pillLastMystery"><span id="lblLastMystery">Last mystery</span>: <span
               id="valLastMystery">—</span></span>
         </div>
+        <section id="liveView" aria-labelledby="liveTitle" hidden>
+          <div class="live-stage" aria-hidden="true">
+            <div class="live-case">
+              <div class="live-glass">
+                <svg id="liveBeads"></svg>
+                <div id="livePill"></div>
+                <div class="live-line"><span id="livePrayer"></span></div>
+                <div class="live-cross"></div>
+              </div>
+            </div>
+          </div>
+          <div class="live-info">
+            <h3 id="liveTitle"></h3>
+            <div id="liveModel"></div>
+            <div id="liveSet"></div>
+            <div id="liveDescription"></div>
+            <dl>
+              <div><dt id="liveBeadLabel"></dt><dd id="liveBead"></dd></div>
+              <div hidden><dt id="liveGroupLabel"></dt><dd id="liveGroup"></dd></div>
+              <div hidden><dt id="liveScreenLabel"></dt><dd id="liveScreen"></dd></div>
+            </dl>
+          </div>
+        </section>
         <p class="smallnote" id="bkNote"></p>
         <h3 id="lblBackupRestore">Backup & Restore</h3>
         <div class="row">

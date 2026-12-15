@@ -1,6 +1,7 @@
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
 import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
 import { BleClient } from './ble.js';
+import { initLiveView } from './live-view.js';
 import { initCharts } from './charts.js';
 import { applyI18n, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
 import { doBackup } from './backup.js';
@@ -1074,7 +1075,12 @@ function applySettingsPayload(textPayload, contextLabel) {
   }
 }
 
+const liveView = initLiveView(client, getLang, () =>
+  changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'));
+
 function applyRemoteHardwareId(settings) {
+  if (deviceStorage) liveView.settings(settings);
   const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
   if (!hw) return;
   if (deviceStorage) document.dispatchEvent(new CustomEvent('sr-hardware', { detail: hw }));
@@ -1516,6 +1522,7 @@ function wireControls() {
   wireLangSelector(() => {
     // refresh labels + charts when language changes
     deviceStorage?.setLanguage(getLang());
+    liveView.refresh();
     try { intentions.onLangChange(); } catch { }
   });
 }

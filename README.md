@@ -26,6 +26,12 @@ Changes stay in memory across section changes, refreshes and disconnects. **Show
 
 The dashboard bundles a copy of `smartrosary-intentions/intentions-data.json` in `js/`. Refresh that file from the canonical catalog when presets change. The display layout and line breaking in `src/line-breaks.ts` come from SmartRosary Intentions Editor.
 
+## Live view
+
+After approving the Bluetooth connection, open **Overview** to follow the current prayer. The preview draws the reported beads, mystery and Peace group on a neutral display in the connected model's case. The screen name identifies other pages on the device. The dashboard renders the prayer locally and does not request the wallpaper or stream screenshots.
+
+While Overview is visible, the dashboard uses the firmware UI channel (`trace.set` and `state.get`). Devices without that channel use the bead position from settings. Disconnecting hides the panel. Unknown hardware IDs are omitted. Keep the display strings in `js/live-text.js` aligned with the `mysteries` entries in `smartrosary-language/fixtures/*.js`.
+
 ## Storage on a connected rosary
 
 Overview displays both readings. History and Intentions repeat their own reading. Refresh reloads the device values. A dash means no valid result yet. Disconnecting clears the readings.
