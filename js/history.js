@@ -784,7 +784,7 @@ function updateChart(entries) {
   gRows = (entries ?? []).filter(dated).map(row => ({
     ...row, date: deviceWall(new Date(row.ts * 1000))
   }));
-  lastSummary = entries && historyCounts(entries);
+  lastSummary = entries && { nrec: entries.length };
   showCounts(dom.counts, lastSummary);
   renderChart();
 }

@@ -196,18 +196,21 @@ test('editors start collapsed below their overview with a linkable summary', () 
   assert.match(html, /data-section="historyTitle" id="heStatus" role="status"/);
 });
 
-test('history offers four page sizes and a localized pill per device count', async () => {
+test('history offers four page sizes and one overall count and a separate period breakdown', async () => {
   const html = readFileSync('dist/index.html','utf8');
   const sizes = html.split('<select id="hePageSize">')[1].split('</select>')[0];
   const options = [...sizes.matchAll(/<option( selected)?>(\d+)<\/option>/g)];
   assert.deepEqual(options.map(match => Number(match[2])), [10, 20, 50, 100]);
   assert.deepEqual(options.filter(match => match[1]).map(match => match[2]), ['20']);
   const keys = [...html.matchAll(/class="pill" data-history-count="(\w+)"/g)].map(match => match[1]);
-  assert.deepEqual(keys, ['nrec', 'none', 'joyful', 'sorrowful', 'glorious', 'luminous', 'chaplets', 'peaceRosaries', 'intentions']);
+  assert.deepEqual(keys, ['nrec']);
+  assert.ok(html.indexOf('id="histPeriodLabel"') > html.indexOf('data-history-count="nrec"'));
+  assert.ok(html.indexOf('id="histPeriodLabel"') < html.indexOf('id="histPeriodCounts"'));
+  const periodKeys = [...html.matchAll(/data-period-count="(\w+)"/g)].map(match => match[1]);
   const { i18n } = await import('../dist/js/i18n.js');
   for (const lang of ['en', 'de', 'pl', 'fr', 'es', 'pt']) {
     const { counts, legendSets } = i18n[lang].history;
-    keys.forEach((key, i) => assert.ok(counts[key] ?? legendSets[i-1], lang + ' ' + key));
+    periodKeys.forEach((key, i) => assert.ok(counts[key] ?? legendSets[i-1], lang + ' ' + key));
   }
 });
 
@@ -446,4 +449,27 @@ test('both automatic selection controls use the settings switch and start disabl
   for (const id of ['swIntentionsAuto','intentionsAuto']) {
     assert.match(html, new RegExp('<label class="switch">\\s*<input type="checkbox" role="switch" id="' + id + '"[^>]* disabled>'));
   }
+});
+
+test('ring edges leave a uniform two-pixel gap around unequal slices', async () => {
+  const { ringSlice } = await import('../dist/js/charts.js');
+  const edges = [], arcs = [];
+  const path = {
+    lineTo() {},
+    quadraticCurveTo(x,y) { edges.push([x,y]); },
+    arc(...args) { arcs.push(args); }, closePath() {}, moveTo() {},
+  };
+  for (const [a,b] of [[-2,0],[0,0.3],[0.3,4]]) {
+    edges.length = 0;
+    ringSlice(path, 60, 100, a, b, false);
+    for (const [i, [x,y]] of edges.entries()) {
+      const angle = i === 0 || i === 3 ? a : b;
+      assert.ok(Math.abs(Math.abs(x*Math.sin(angle)-y*Math.cos(angle))-1) < 1e-8);
+    }
+  }
+  edges.length = 0;
+  ringSlice(path, 60, 100, 0, Math.PI*2, true);
+  assert.equal(edges.length, 0, 'a complete ring has no radial seam');
+  ringSlice(path, 60, 100, 0, 0.0001, false);
+  for (const [,,,a,b,reverse] of arcs.slice(-2)) assert.ok(reverse ? a > b : b > a);
 });

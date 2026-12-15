@@ -229,7 +229,34 @@
       nav.append(link2);
       return link2;
     });
+    const help = document.createElement("a");
+    const helpUrl = new URL("https://drlechk.github.io/smartrosary-howto/howto/dashboard.html");
+    const helpLabels = {
+      de: "Dashboard-Hilfe",
+      en: "Dashboard help",
+      pl: "Pomoc panelu",
+      fr: "Aide du tableau de bord",
+      es: "Ayuda del panel",
+      pt: "Ajuda do painel",
+      it: "Guida alla dashboard",
+      la: "Auxilium tabulae"
+    };
+    help.className = "sr-help";
+    help.target = "_blank";
+    help.rel = "noopener";
+    help.innerHTML = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.4"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.4Q12 12.3 12 13.6M12 16.8v.1"/></svg><span></span>';
+    nav.append(help);
+    document.addEventListener("sr-hardware", (event) => {
+      const id = String(event.detail ?? "").trim().toLowerCase();
+      const model = id === "esp32-c3" ? "esp32-c3-01" : id === "esp32-s3-touch-amoled-1-8" ? id + "-portrait" : id;
+      if (/^esp32-(c3-01|s3-touch-amoled-1-(75|8-(portrait|landscape)))$/.test(model)) {
+        helpUrl.searchParams.set("device", model);
+      } else helpUrl.searchParams.delete("device");
+      help.href = helpUrl.href;
+    });
     function showSection(active) {
+      helpUrl.hash = active;
+      help.href = helpUrl.href;
       heading.textContent = links[sections.indexOf(active)].textContent;
       sectionItems.forEach((item) => item.classList.toggle("sr-inactive", item.dataset.section !== active));
       document.dispatchEvent(new CustomEvent("sr-section", { detail: active }));
@@ -261,6 +288,10 @@
     narrow.addEventListener("change", placeMenu);
     placeMenu();
     translated((lang) => {
+      helpUrl.searchParams.set("lang", lang);
+      help.title = helpLabels[lang];
+      help.setAttribute("aria-label", help.title);
+      help.querySelector("span").textContent = help.title;
       document.querySelector(".overview-status")?.setAttribute("aria-label", readings[lang] ?? readings.en);
       links.forEach((link2, i) => {
         link2.textContent = menu[lang][i] ?? "";

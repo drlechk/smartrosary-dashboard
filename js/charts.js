@@ -3,6 +3,59 @@ import { barScales, themeBars, legendColors, partSets, plotShades, prayerLegend,
 
 let barWindow, donutSets, partsChart;
 
+// Chart.js scales its spacing with each slice's angle. Offset both radial
+// edges by the same pixel distance instead, including during animation.
+export function ringSlice(path, inner, outer, start, end, single) {
+  if (single) {
+    path.arc(0, 0, outer, 0, 2 * Math.PI);
+    path.closePath();
+    path.moveTo(inner, 0);
+    path.arc(0, 0, inner, 0, 2 * Math.PI, true);
+    path.closePath();
+    return;
+  }
+  // Limit the inset and corner radius so very small values stay visible.
+  const halfGap = Math.min(1, inner * Math.sin(Math.min(Math.PI, end - start) / 4));
+  const edge = (r, side) => side === 1 ? start + Math.asin(halfGap / r) : end - Math.asin(halfGap / r);
+  const corner = Math.min(3, (outer - inner) / 2, inner * (edge(inner, -1) - edge(inner, 1)) * 0.45);
+  const point = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+  for (const [radius, side] of [[outer, 1], [inner, -1]]) {
+    const a = edge(radius, side);
+    const b = edge(radius, -side);
+    const inset = radius - side * corner;
+    path.lineTo(...point(inset, edge(inset, side)));
+    path.quadraticCurveTo(...point(radius, a), ...point(radius, a + side * corner / radius));
+    path.arc(0, 0, radius, a + side * corner / radius, b - side * corner / radius, side < 0);
+    path.quadraticCurveTo(...point(radius, b), ...point(inset, edge(inset, -side)));
+  }
+  path.closePath();
+}
+
+const mysteryRing = {
+  id: 'mysteryRing',
+  beforeDatasetDraw({ ctx }, { meta }) {
+    for (const [index, arc] of meta.data.entries()) {
+      const { x, y, innerRadius, outerRadius, startAngle, endAngle } = arc;
+      if (!(innerRadius > 0 && outerRadius > innerRadius && endAngle > startAngle)) continue;
+      const path = new Path2D();
+      ringSlice(path, innerRadius, outerRadius, startAngle, endAngle, endAngle - startAngle >= 2 * Math.PI - 1e-8);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = arc.options.backgroundColor;
+      ctx.fill(path);
+      if (index === 6) {
+        // Clip the same stroke against its fill on all four edges.
+        ctx.clip(path);
+        ctx.strokeStyle = peaceOutline;
+        ctx.lineWidth = 2;
+        ctx.stroke(path);
+      }
+      ctx.restore();
+    }
+    return false; // Keep Chart.js layout, animation, hover state and tooltips.
+  }
+};
+
 export function initCharts() {
   const ctxBarEl   = $('barWindow');
   const ctxDonutEl = $('donutSets');
@@ -36,16 +89,13 @@ export function initCharts() {
 
   donutSets = new Chart(ctxDonut, {
     type: 'doughnut',
+    plugins: [mysteryRing],
     data: {
       labels: ['None','Joyful','Sorrowful','Glorious','Luminous','Chaplet','Chaplet of Peace'],
       datasets: [{
         data: [0,0,0,0,0,0,0],
         backgroundColor: legendColors.slice(),
-        borderColor: peaceOutline,
-        borderAlign: 'inner',
-        borderWidth: legendColors.map((_, i) => i === 6 ? 1.5 : 0),
-        borderRadius: 3,
-        spacing: 2,
+        borderWidth: 0,
       }]
     },
     options: {
