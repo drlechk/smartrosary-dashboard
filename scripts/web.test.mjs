@@ -179,9 +179,22 @@ test('intention usage follows the compact NVS layout, including UTF-8 and page b
 
 test('section links select a tab without scrolling past the dashboard banner', () => {
   const html = readFileSync('dist/index.html','utf8');
-  for (const section of ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','historyEditorTitle','settingsTitle']) {
+  for (const section of ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle']) {
     assert.ok(html.includes(`<span id="${section}" hidden></span>`), section);
   }
+});
+
+test('editors follow their overview in the same section with a plain, linkable heading', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  for (const name of ['history', 'intentions']) {
+    const section = name + 'Title';
+    const editor = name + 'Editor';
+    const cards = [...html.matchAll(/<(?:div|section) class="card[^"]*" data-section="([^"]+)" id="([^"]+)"/g)];
+    assert.deepEqual(cards.filter(match => match[1] === section).map(match => match[2]), [name + 'Card', editor]);
+    assert.ok(html.includes('<h3 id="' + editor + 'Title"'));
+    assert.ok(!html.includes('data-section="' + editor + 'Title"'));
+  }
+  assert.match(html, /data-section="historyTitle" id="heStatus" role="status"/);
 });
 
 test('Waveshare preview follows firmware orientation and clears stale hardware', async () => {
@@ -232,4 +245,45 @@ test('last mystery uses the history shade for each stats name and part', async (
   for (const [set,index] of [['None',0],['Unknown',3],['Glorious',6],['Joyful',0],['Joyful',1.5],[]]) {
     assert.equal(lastMysteryColor(set,index),null);
   }
+});
+
+test('intentions editor round-trips standalone JSON, Unicode text and multi-page NVS blobs', async () => {
+  const { buildIntentionsBin, parseIntentionsBin } = await import('../dist/js/intentions-nvs.js');
+  const { readIntentions, exportIntentions } = await import('../dist/js/intentions-model.js');
+  const entries = [{ title: 'Für Łódź', desc: 'Für den Frieden.\n'.repeat(310) }, { title: 'Paix', desc: '' }];
+  const payload = exportIntentions(entries);
+  assert.deepEqual(readIntentions(payload), entries);
+  const bin = buildIntentionsBin(payload);
+  assert.equal(bin.length, 20480);
+  assert.deepEqual(parseIntentionsBin(bin), entries);
+  bin[1024] ^= 1;
+  assert.throws(() => parseIntentionsBin(bin));
+  assert.throws(() => parseIntentionsBin(new Uint8Array(20480)));
+  assert.throws(() => readIntentions({ titles: ['Missing description'], descs: [] }));
+  assert.throws(() => readIntentions({ entries: Array(33).fill(entries[0]) }));
+  assert.throws(() => readIntentions({ entries: [{ start: 123, set: 1, part: 2 }] }));
+  const schedule = { auto: false, starts: [123, 456], sets: [1, 2], parts: [4, 5] };
+  const imported = readIntentions({ ...payload, scheduler: schedule });
+  assert.deepEqual(exportIntentions(imported, false).scheduler, schedule);
+});
+
+test('each bundled intention preset fits the device and preview supports all six languages', async () => {
+  const { estimateIntentionsBytes } = await import('../dist/js/intentions-nvs.js');
+  const { readIntentions, previewShape } = await import('../dist/js/intentions-model.js');
+  const { intentionLabel } = await import('../dist/js/intentions-messages.js');
+  const { suggest } = await import('../dist/design/line-breaks.js');
+  const { items } = JSON.parse(readFileSync('dist/js/intentions-data.json', 'utf8'));
+  assert.ok(items.length);
+  for (const item of items) {
+    const rows = readIntentions(item);
+    assert.equal(rows.length, item.count);
+    assert.ok(estimateIntentionsBytes(rows) > 0);
+  }
+  const html = readFileSync('dist/index.html', 'utf8');
+  for (const lang of ['en', 'de', 'pl', 'fr', 'es', 'pt']) {
+    for (const [,key] of html.matchAll(/data-ie="(\w+)"/g)) assert.ok(intentionLabel(lang, key));
+    assert.match(suggest('abcdefghij '.repeat(8), lang, 45, text => text.length * 10), /\n/);
+  }
+  assert.equal(previewShape('esp32-s3-touch-amoled-1-8-landscape'), 'landscape');
+  assert.equal(previewShape('esp32-01'), 'round');
 });

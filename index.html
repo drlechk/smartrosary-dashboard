@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
   <link rel="stylesheet" href="design/history-editor.css">
+  <link rel="stylesheet" href="design/intentions-editor.css">
   <script defer src="design/site.js"></script>
 </head>
 
@@ -287,8 +288,47 @@
         <div class="chart"><canvas id="partsChart"></canvas></div>
       </div>
 
-      <section class="card" data-section="historyEditorTitle" id="historyEditor">
-        <span id="historyEditorTitle" hidden></span>
+      <div class="card history-card" data-section="historyTitle" id="historyCard">
+        <span id="historyTitle" hidden></span>
+        <div class="row history-row">
+          <span class="pill" data-storage="history" hidden></span>
+          <span id="histParseSummary" class="badge"></span>
+          <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
+        </div>
+        <div class="row history-row overview-history">
+          <span id="histUploadProg" class="badge pill muted" style="display:none;"></span>
+        </div>
+
+        <div class="history-columns">
+          <section class="history-panel">
+            <div class="history-chart-head">
+              <div class="row history-chart-controls">
+                <label for="histBucketSel" id="histBucketLabel">Bucket:</label>
+                <select id="histBucketSel" disabled>
+                  <option value="day">Day</option>
+                  <option value="week" selected>Week</option>
+                  <option value="month">Month</option>
+                  <option value="year">Year</option>
+                </select>
+                <button id="histPrevBtn" disabled>&#x25C0;</button>
+                <button id="histNextBtn" disabled>&#x25B6;</button>
+                <span id="histPeriodLabel" class="badge"></span>
+              </div>
+            </div>
+
+            <div class="chart history-chart-wrap">
+              <canvas id="histChart"></canvas>
+            </div>
+            <div id="histLegend" class="history-legend">
+              <div class="legend-row" id="histLegendRow1"></div>
+              <div class="legend-row" id="histLegendRow2"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="card" data-section="historyTitle" id="historyEditor">
+        <h3 id="historyEditorTitle" data-he="History Editor">History Editor</h3>
         <div id="heDeviceInfo" class="he-bar">
           <span id="heDownloadProgress" class="pill" hidden><span data-he="Received"></span> <span></span></span>
           <span id="heOffline" class="pill" data-he="Not connected"></span>
@@ -401,45 +441,6 @@
         </dialog>
       </section>
 
-      <div class="card history-card" data-section="historyTitle" id="historyCard">
-        <span id="historyTitle" hidden></span>
-        <div class="row history-row">
-          <span class="pill" data-storage="history" hidden></span>
-          <span id="histParseSummary" class="badge"></span>
-          <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
-        </div>
-        <div class="row history-row overview-history">
-          <span id="histUploadProg" class="badge pill muted" style="display:none;"></span>
-        </div>
-
-        <div class="history-columns">
-          <section class="history-panel">
-            <div class="history-chart-head">
-              <div class="row history-chart-controls">
-                <label for="histBucketSel" id="histBucketLabel">Bucket:</label>
-                <select id="histBucketSel" disabled>
-                  <option value="day">Day</option>
-                  <option value="week" selected>Week</option>
-                  <option value="month">Month</option>
-                  <option value="year">Year</option>
-                </select>
-                <button id="histPrevBtn" disabled>&#x25C0;</button>
-                <button id="histNextBtn" disabled>&#x25B6;</button>
-                <span id="histPeriodLabel" class="badge"></span>
-              </div>
-            </div>
-
-            <div class="chart history-chart-wrap">
-              <canvas id="histChart"></canvas>
-            </div>
-            <div id="histLegend" class="history-legend">
-              <div class="legend-row" id="histLegendRow1"></div>
-              <div class="legend-row" id="histLegendRow2"></div>
-            </div>
-          </section>
-        </div>
-      </div>
-
       <!-- Wallpaper / SPIFFS Explorer -->
       <div class="card wp-muted" data-section="wpTitle" id="wpCard">
         <span id="wpTitle" hidden></span>
@@ -524,6 +525,58 @@
         </div>
       </div>
 
+      <section class="card" data-section="intentionsTitle" id="intentionsEditor" aria-labelledby="intentionsEditorTitle">
+        <h3 id="intentionsEditorTitle" data-ie="heading">Intentions Editor</h3>
+        <div class="ie-actions">
+          <button type="button" class="primary" id="ieAdd" data-ie="add">Add entry</button>
+          <select id="iePresets" aria-labelledby="iePresetLabel" disabled>
+            <option value="" id="iePresetLabel" data-ie="preset">Load preset…</option>
+          </select>
+          <button type="button" id="ieOpen" data-ie="open">Open local file</button>
+          <input type="file" id="ieFile" accept=".bin,.json,application/json,application/octet-stream" hidden>
+          <button type="button" id="ieRevert" data-ie="revert" hidden>Show device entries</button>
+        </div>
+        <div class="ie-workspace">
+          <div class="ie-entries">
+            <label id="ieEntries" data-ie="entries" for="ieList">Entries</label>
+            <select id="ieList" size="8"></select>
+            <div class="ie-actions">
+              <button type="button" id="ieUp" aria-label="Move up">↑</button>
+              <button type="button" id="ieDown" aria-label="Move down">↓</button>
+              <button type="button" id="ieRemove" data-ie="remove">Delete entry</button>
+            </div>
+          </div>
+          <div class="ie-fields">
+            <label for="ieTitle" data-ie="title">Title</label>
+            <input id="ieTitle" type="text" autocomplete="off">
+            <label for="ieDesc" data-ie="desc">Description</label>
+            <textarea id="ieDesc" rows="6"></textarea>
+            <label for="ieStrength" data-ie="strength">Word breaking</label>
+            <input id="ieStrength" type="range" min="0" max="100" value="45">
+            <div class="ie-actions">
+              <button type="button" id="ieSuggest" data-ie="suggest">Suggest line breaks</button>
+              <button type="button" id="ieUndo" data-ie="undo">Undo line breaks</button>
+            </div>
+          </div>
+          <div class="ie-preview">
+            <label data-ie="preview">Preview</label>
+            <div id="ieScreen" aria-hidden="true">
+              <div data-ie="intention">Intention</div>
+              <div id="ieScreenTitle"></div>
+              <div id="ieScreenDesc"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ie-actions ie-footer">
+          <span class="pill" id="ieUsage"></span>
+          <button type="button" id="ieJson" data-ie="json">Save JSON</button>
+          <button type="button" id="ieBin" data-ie="bin">Download BIN</button>
+          <button type="button" class="primary" id="ieUpload" data-ie="upload" disabled>Upload to device</button>
+        </div>
+        <p class="muted" data-ie="hint">Changes stay local until uploaded. Save the schedule separately above.</p>
+        <div id="ieStatus" role="status"></div>
+      </section>
+
       <div class="card" data-section="rcTitle">
         <span id="rcTitle" hidden></span>
         <div class="remote-wrap">
@@ -573,7 +626,7 @@
           🚫 Storage full (6/6) — delete one on the device first.
         </div>
       </div>
-      <div data-section="historyEditorTitle" id="heStatus" role="status"></div>
+      <div data-section="historyTitle" id="heStatus" role="status"></div>
       <div data-section="rcTitle" id="rcStatus">Touch + D-pad will activate after connecting.</div>
       <div id="fileOriginWarning" class="file-origin-warning" hidden>
         This dashboard must be opened via http://localhost or HTTPS. Do not open index.html directly as file://.

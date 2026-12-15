@@ -189,14 +189,14 @@
 
   // src/main.ts
   var menu = {
-    pl: ["Przegl\u0105d", "Historia", "Statystyki", "Intencje", "Tapeta", "Sterowanie", "Edytor historii", "Ustawienia"],
-    en: ["Overview", "History", "Statistics", "Intentions", "Wallpaper", "Remote", "History Editor", "Settings"],
-    de: ["\xDCbersicht", "Verlauf", "Statistik", "Anliegen", "Hintergrund", "Fernsteuerung", "Verlaufseditor", "Einstellungen"],
-    fr: ["Aper\xE7u", "Historique", "Statistiques", "Intentions", "Fond d\u2019\xE9cran", "T\xE9l\xE9commande", "\xC9diteur d\u2019historique", "R\xE9glages"],
-    es: ["Resumen", "Historial", "Estad\xEDsticas", "Intenciones", "Fondo", "Control remoto", "Editor del historial", "Ajustes"],
-    pt: ["Resumo", "Hist\xF3rico", "Estat\xEDsticas", "Inten\xE7\xF5es", "Fundo", "Controle remoto", "Editor de hist\xF3rico", "Configura\xE7\xF5es"],
-    it: ["Panoramica", "Cronologia", "Statistiche", "Intenzioni", "Sfondo", "Telecomando", "Editor cronologia", "Impostazioni"],
-    la: ["Conspectus", "Historia", "Numeri", "Intentiones", "Imago", "Moderamen", "Editor historiae", "Optiones"]
+    pl: ["Przegl\u0105d", "Historia", "Statystyki", "Intencje", "Tapeta", "Sterowanie", "Ustawienia"],
+    en: ["Overview", "History", "Statistics", "Intentions", "Wallpaper", "Remote", "Settings"],
+    de: ["\xDCbersicht", "Verlauf", "Statistik", "Anliegen", "Hintergrund", "Fernsteuerung", "Einstellungen"],
+    fr: ["Aper\xE7u", "Historique", "Statistiques", "Intentions", "Fond d\u2019\xE9cran", "T\xE9l\xE9commande", "R\xE9glages"],
+    es: ["Resumen", "Historial", "Estad\xEDsticas", "Intenciones", "Fondo", "Control remoto", "Ajustes"],
+    pt: ["Resumo", "Hist\xF3rico", "Estat\xEDsticas", "Inten\xE7\xF5es", "Fundo", "Controle remoto", "Configura\xE7\xF5es"],
+    it: ["Panoramica", "Cronologia", "Statistiche", "Intenzioni", "Sfondo", "Telecomando", "Impostazioni"],
+    la: ["Conspectus", "Historia", "Numeri", "Intentiones", "Imago", "Moderamen", "Optiones"]
   };
   var readings = {
     de: "Akku, Ger\xE4tezeit und Signalst\xE4rke",
@@ -206,7 +206,7 @@
     es: "Bater\xEDa, hora del dispositivo e intensidad de la se\xF1al",
     pt: "Bateria, hora do dispositivo e intensidade do sinal"
   };
-  var sections = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "rcTitle", "historyEditorTitle", "settingsTitle"];
+  var sections = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "rcTitle", "settingsTitle"];
   function navigation() {
     const wrapper = document.querySelector(".wrap");
     if (!wrapper) return;

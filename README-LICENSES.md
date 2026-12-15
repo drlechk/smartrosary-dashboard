@@ -8,6 +8,7 @@ The [SmartRosary Noncommercial Attribution License 1.0](LICENSE) permits noncomm
 The decorative device view comes from the SmartRosary mockup and its Fátima wallpaper.
 
 - Chart.js and Patternomaly draw statistics and intention patterns. JSZip handles backups. NoSleep.js helps keep the screen awake. The production build packages those dependencies locally. The source page also supports loading the libraries through jsDelivr and cdnjs.
+- The dashboard adapts the SmartRosary Intentions Editor preview and NVS format and bundles presets from SmartRosary Intentions. The preview uses [hyphen and its six language patterns](design/hyphen-LICENSE.txt) and [Montserrat Regular](design/Montserrat-LICENSE.txt) locally.
 - Material Symbols Outlined (Google Fonts) and the existing hosted Cloudflare Web Analytics beacon are external resources.
 
 The project license applies only to original material for which the contributors can grant rights. Third-party components, embedded art, fonts, model outputs and separately licensed files retain their original terms. This inventory does not grant rights to them.
@@ -18,6 +19,8 @@ Manrope is served locally under the [SIL Open Font License](design/Manrope-LICEN
 
 | Direct npm package | Version | Declared license |
 | --- | --- | --- |
+| [@fontsource/montserrat](https://www.npmjs.com/package/@fontsource/montserrat) | 5.3.1 | OFL-1.1 |
+| [hyphen](https://www.npmjs.com/package/hyphen) | 1.14.1 | ISC |
 | [chart.js](https://www.npmjs.com/package/chart.js) | 4.4.9 | MIT |
 | [esbuild](https://www.npmjs.com/package/esbuild) | 0.25.12 | MIT |
 | [jszip](https://www.npmjs.com/package/jszip) | 3.10.1 | (MIT OR GPL-3.0-or-later) |

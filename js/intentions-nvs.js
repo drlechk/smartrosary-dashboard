@@ -1,5 +1,5 @@
 // Minimal NVS V2 builder for the intentions partition.
-// Adapted from smartrosary-intentions-editor; only the writer/CRC pieces are kept.
+// Adapted from smartrosary-intentions-editor.
 
 const TYPES = {
   U8: 0x01,
@@ -290,4 +290,66 @@ export function estimateIntentionsBytes(entries) {
 
 export function crc32Bytes(bytes) {
   return crc32.run(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+}
+
+// Read the compact V2 images produced by the dashboard and standalone editor.
+// Only decoded, complete title/description pairs may replace the local draft.
+export function parseIntentionsBin(bytes) {
+  function check(condition) {
+    if (!condition) throw new Error('Invalid intentions partition');
+  }
+  check(bytes.length === 20480);
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const chunks = new Map();
+  const values = new Map();
+  let namespace;
+  let count;
+  for (let page = 0; page < bytes.length; page += CONSTS.PAGE_SIZE) {
+    const end = page + CONSTS.PAGE_SIZE;
+    if (view.getUint32(page, true) === 0xffffffff) continue;
+    check(bytes[page + 8] === CONSTS.VERSION2);
+    check(crc32.run(bytes.subarray(page + 4, page + 28), 0xffffffff) === view.getUint32(page + 28, true));
+    for (let offset = page + CONSTS.ENTRY_OFFSET; offset < end;) {
+      const header = bytes.subarray(offset, offset + 32);
+      if (header.every(b => b === 0xff)) break;
+      const [ns, type, span, chunk] = header;
+      check(span > 0 && offset + span * 32 <= end);
+      const fields = Uint8Array.of(...header.subarray(0, 4), ...header.subarray(8));
+      check(crc32.run(fields, 0xffffffff) === view.getUint32(offset + 4, true));
+      const key = decoder.decode(header.subarray(8, 24)).split('\0')[0];
+      if (ns === 0 && type === TYPES.U8 && key === 'intentions') {
+        namespace = header[24];
+      } else if (ns === namespace) {
+        if (type === TYPES.I32 && key === 'numIntentions') {
+          count = view.getInt32(offset + 24, true);
+        } else if (type === TYPES.BLOB_DATA) {
+          const length = view.getUint16(offset + 24, true);
+          check(length <= (span - 1) * 32);
+          const data = bytes.subarray(offset + 32, offset + 32 + length);
+          check(crc32.run(data, 0xffffffff) === view.getUint32(offset + 28, true));
+          chunks.set(key + ':' + chunk, data);
+        } else if (type === TYPES.BLOB_IDX) {
+          const length = view.getUint32(offset + 24, true);
+          check(length <= bytes.length);
+          const data = new Uint8Array(length);
+          let pos = 0;
+          for (let i = 0; i < header[28]; i++) {
+            const part = chunks.get(key + ':' + (header[29] + i));
+            check(part && pos + part.length <= length);
+            data.set(part, pos);
+            pos += part.length;
+          }
+          check(pos === length);
+          values.set(key, decoder.decode(data));
+        }
+      }
+      offset += span * 32;
+    }
+  }
+  check(count >= 0 && count <= 32);
+  return Array.from({ length: count }, (_, i) => {
+    check(values.has('iT' + i) && values.has('iD' + i));
+    return { title: values.get('iT' + i), desc: values.get('iD' + i) };
+  });
 }

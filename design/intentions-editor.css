@@ -1,0 +1,59 @@
+@font-face {
+  font-family: Montserrat;
+  src: url(montserrat-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-024F,U+1E00-1EFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: Montserrat;
+  src: url(montserrat-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+2000-206F;
+  font-display: swap;
+}
+#intentionsEditor { min-width:0; overflow-wrap:anywhere; }
+#intentionsEditor [hidden] { display:none !important; }
+#intentionsEditor .ie-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#intentionsEditor :is(button,select) { max-width:100%; min-width:0; font-size:.9rem; }
+#intentionsEditor button { white-space:normal; }
+#intentionsEditor .ie-workspace {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;
+  gap:24px; margin-block:20px; align-items:start;
+}
+#intentionsEditor .ie-workspace > div { display:grid; gap:8px; min-width:0; }
+#intentionsEditor .ie-workspace label { font-weight:700; }
+#intentionsEditor :is(input,textarea,#ieList) { box-sizing:border-box; width:100%; min-width:0; font:inherit; }
+#intentionsEditor :is(#ieTitle,#ieDesc,#ieList) {
+  color:var(--sr-ink); background:var(--sr-card); padding:9px; border:1px solid var(--sr-line); border-radius:10px;
+}
+#intentionsEditor #ieDesc { line-height:1.45; resize:vertical; }
+#intentionsEditor #ieList { padding:4px; height:254px; }
+#ieList option { padding:7px; overflow:hidden; text-overflow:ellipsis; border-radius:6px; }
+#ieList option:checked { background:var(--sr-blue); color:var(--sr-on); }
+#intentionsEditor #ieRemove, #intentionsEditor #ieStatus[data-error] { color:#b32030; }
+[data-sr-theme="dark"] #intentionsEditor :is(#ieRemove,#ieStatus[data-error]) { color:#ffacb4; }
+#intentionsEditor .ie-preview { justify-items:center; }
+#ieScreen {
+  display:grid; align-content:center; justify-items:center;
+  width:240px; height:240px; border-radius:50%; overflow:hidden;
+  color:#eee; background:#000; font:400 16px/18px Montserrat,sans-serif; text-align:center;
+}
+#ieScreen[data-shape="portrait"] { height:292px; border-radius:26px; }
+#ieScreen[data-shape="landscape"] { width:292px; border-radius:26px; }
+#ieScreen > :first-child { color:#5499ff; font-size:20px; line-height:28px; }
+#ieScreenTitle { color:#bbb; width:200px; white-space:pre; text-overflow:ellipsis; overflow:hidden; line-height:24px; }
+#ieScreenDesc { width:236px; height:146px; white-space:pre-wrap; overflow:auto; scrollbar-width:none; }
+#intentionsEditor .ie-footer { border-top:1px solid var(--sr-line); padding-top:16px; }
+#ieUsage { margin-right:auto; }
+#intentionsEditor p { margin:12px 0 0; font-size:.92rem; }
+#ieStatus:not(:empty) { margin-top:10px; }
+@media (max-width:980px) {
+  #intentionsEditor .ie-workspace { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:16px; }
+  #intentionsEditor .ie-preview { grid-column:1/-1; }
+}
+@media (max-width:640px) {
+  #intentionsEditor .ie-workspace { grid-template-columns:minmax(0,1fr); }
+  #intentionsEditor #ieList { height:135px; }
+  #intentionsEditor .ie-actions > :is(button,select) { flex:1 1 auto; }
+  #ieUsage { width:100%; }
+  #ieScreen { max-width:100%; }
+}

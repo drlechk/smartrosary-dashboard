@@ -235,7 +235,7 @@ export function initHistoryEditor(actions: Actions) {
   el('Upload').onclick = () => { if (ready && !busy && !pending) void prompt.open('upload'); };
   el('Clear').onclick = () => { if (ready && !busy && !pending) void prompt.open('clear'); };
   document.addEventListener('sr-section', event => {
-    if ((event as CustomEvent).detail !== 'historyEditorTitle') prompt.close();
+    if ((event as CustomEvent).detail !== root.dataset.section) prompt.close();
   });
   el('Refresh').onclick = () => void run(async () => {
     await actions.refresh();
@@ -256,7 +256,6 @@ export function initHistoryEditor(actions: Actions) {
     filters.translate(tr);
     formatter = new Intl.DateTimeFormat(lang, {dateStyle:'medium', timeStyle:'medium'});
     root.querySelectorAll<HTMLElement>('[data-he]').forEach(node => node.textContent = tr(node.dataset.he!));
-    document.getElementById('historyEditorTitle')!.textContent = tr('History Editor');
     for (const [select, names] of [[kind, prayers], [part, parts]] as const) {
       const previous = select.selectedIndex;
       select.replaceChildren(...names.map(name => new Option(tr(name))));

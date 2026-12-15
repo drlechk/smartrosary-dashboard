@@ -12,7 +12,10 @@ try {
   for (const name of files) {
     await cp(name, join(out,name), { recursive:true, filter: path => !path.split('/').some(s => s.startsWith('.')) });
   }
-  await build({entryPoints:['js/main.js'],bundle:true,format:'esm',target:'es2022',minify:true,outfile:join(out,'js/main.js')});
+  await build({
+    entryPoints: ['js/main.js'], bundle: true, format: 'esm', target: 'es2022', minify: true,
+    external: ['../design/line-breaks.js'], outfile: join(out, 'js/main.js')
+  });
   const packages = {
     "chart.js/dist/chart.umd.js": "chart.js",
     "patternomaly/dist/patternomaly.js": "patternomaly.js",

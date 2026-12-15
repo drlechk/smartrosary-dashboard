@@ -1,3 +1,5 @@
+import { initIntentionsEditor } from './intentions-editor.js';
+import { MAX_INTENTIONS, exportIntentions } from './intentions-model.js';
 import { $, enc, dec, packKV, le32, sleep, platformFlags, isLikelyGattError, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, downloadBlob, openFilePicker } from './utils.js';
 import { i18n } from './i18n.js';
 import { getLang } from './ui.js';
@@ -27,7 +29,7 @@ const INTENTIONS_FIELD_DESC = 1;
 
 const DEFAULT_SET_LABELS = ['None', 'Joyful', 'Sorrowful', 'Glorious', 'Luminous', 'Chaplet'];
 
-const ROW_LIMIT = 32;
+const ROW_LIMIT = MAX_INTENTIONS;
 const EXPORT_VERSION = 1;
 const NVS_FILENAME = 'nvs-intentions.bin';
 const NVS_CHUNK_SIZE = 320;
@@ -169,7 +171,11 @@ export function initIntentions({ client, setStatus }) {
     busy: false,
   };
 
+  const editor = initIntentionsEditor({ getLang, upload: uploadDraft });
+  let uploadMode = null;
+
   function updateActions() {
+    editor.setState(state.dirty ? 'schedule' : uploadMode, state.busy);
     const hasEntries = !!state.entries.length;
     if (saveBtn) saveBtn.disabled = state.busy || !hasEntries || !state.available || !state.dirty;
     if (downloadBtn) downloadBtn.disabled = state.busy || !state.available || !hasEntries;
@@ -500,6 +506,7 @@ export function initIntentions({ client, setStatus }) {
   async function refresh({ silent = false, ignoreBusy = false, consentRetry = false } = {}) {
     if (!state.available) return false;
     if (state.busy && !ignoreBusy) return false;
+    uploadMode = null;
     const alreadyBusy = state.busy;
     if (!alreadyBusy) setBusy(true);
     const strings = IL();
@@ -547,7 +554,11 @@ export function initIntentions({ client, setStatus }) {
         return false;
       }
 
-      if (summary.count === 0 && typeof summary.present === 'boolean') storage?.set('intentions', 0);
+      if (summary.count === 0 && typeof summary.present === 'boolean') {
+        storage?.set('intentions', 0);
+        uploadMode = 'records';
+        editor.receive([], summary.auto);
+      }
       if (!summary.present) {
         resetTable();
         if (autoToggle) autoToggle.checked = false;
@@ -611,6 +622,8 @@ export function initIntentions({ client, setStatus }) {
 
       if (records.length === summary.count && records.every(record => record.present && !record.requireConsent)) {
         storage?.set('intentions', estimateIntentionsBytes(records));
+        uploadMode = 'records';
+        editor.receive(records, summary.auto);
       }
       if (autoToggle) autoToggle.checked = !!summary.auto;
       renderTable();
@@ -709,6 +722,43 @@ export function initIntentions({ client, setStatus }) {
     onProgress(1);
   }
 
+  async function uploadDraft(entries, mode, label) {
+    const storage = deviceStorage;
+    if (!storage || !client.consentOk || !client.device?.gatt?.connected ||
+        state.busy || state.dirty || mode !== uploadMode || progAggregateActive() ||
+        !entries.length || entries.length > ROW_LIMIT || estimateIntentionsBytes(entries) == null) {
+      throw new Error('Intentions transfer unavailable');
+    }
+    const refreshButton = $('refreshBtn');
+    setBusy(true);
+    refreshButton.disabled = true;
+    try {
+      if (mode === 'legacy' && !client.chIntentEntry && client.chIntentionsBin) {
+        await uploadIntentionsBin(buildIntentionsBin(exportIntentions(entries)), { statusLabel: label });
+      } else if (mode === 'records' && client.chIntentEntry) {
+        storage.set('intentions', null);
+        globalProgressStart(label, 100);
+        try {
+          await replaceIntentionRecords(entries, fraction => globalProgressSet(fraction * 100, label));
+        } finally {
+          globalProgressDone(400);
+        }
+      } else {
+        throw new Error('Intentions service changed');
+      }
+      // Commit restarts the rosary. Wait for a complete read before another write.
+      if (storage !== deviceStorage) return;
+      uploadMode = null;
+      editor.receive(null);
+      setAvailable(false, IL().promptLoad);
+    } finally {
+      if (storage === deviceStorage) {
+        setBusy(false);
+        refreshButton.disabled = false;
+      }
+    }
+  }
+
   function snapshotEntries() {
     return state.entries.map((entry, index) => ({
       index,
@@ -785,6 +835,7 @@ export function initIntentions({ client, setStatus }) {
       });
 
       storage?.set('intentions', estimateIntentionsBytes(remaining));
+      editor.receive(remaining, nextAuto);
       state.entries = remaining;
       state.summary = {
         ...(state.summary || {}),
@@ -1262,6 +1313,7 @@ export function initIntentions({ client, setStatus }) {
 
   function onConnected() {
     log('onConnected');
+    uploadMode = !client.chIntentEntry && client.chIntentionsBin ? 'legacy' : null;
     const available = !!(client.chIntentions && client.chIntentEntry);
     if (!available) {
       setAvailable(false, IL().editorMissing);
@@ -1277,6 +1329,8 @@ export function initIntentions({ client, setStatus }) {
 
   function onDisconnected() {
     log('onDisconnected');
+    uploadMode = null;
+    editor.receive(null);
     state.summary = null;
     state.entries = [];
     state.dirty = false;
