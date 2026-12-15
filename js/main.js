@@ -8,7 +8,7 @@ import { doBackup } from './backup.js';
 import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
-import { attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
+import { wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
 import { initHistory, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
@@ -1079,7 +1079,7 @@ function applySettingsPayload(textPayload, contextLabel) {
 }
 
 const liveView = initLiveView(client, getLang, () =>
-  changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  wallpaperBusy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'));
 
 function applyRemoteHardwareId(settings) {
@@ -1110,7 +1110,7 @@ function startSettingsPolling(reason = 'fallback') {
   console.log('[settings] starting poll loop', reason);
   const interval = (platformFlags?.isBluefy || platformFlags?.isLikelyIOS) ? 1200 : 2200;
   settingsRealtime.timer = setInterval(async () => {
-    if (!client?.chSettings || settingsRealtime.inFlight) return;
+    if (wallpaperBusy() || !client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
     const session = deviceStorage;
     try {

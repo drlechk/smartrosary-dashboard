@@ -858,7 +858,7 @@
 	          // Fallback to NoSleep
 	          const ns = getNoSleep();
 	          if (ns) {
-	            ns.enable();
+	            await ns.enable();
 	            console.log('NoSleep fallback active');
 	          } else {
 	            console.warn('NoSleep.js failed to load; standby prevention unavailable on this browser.');
@@ -868,14 +868,14 @@
 	        console.warn('WakeLock error:', err);
 	        try {
 	          const ns = getNoSleep();
-	          if (ns) ns.enable();
+	          if (ns) await ns.enable();
 	        } catch { }
 	      }
 	    }
 
 	    function releaseWakeLock() {
 	      if (wakeLock) {
-	        wakeLock.release();
+	        wakeLock.release().catch(err => console.warn('WakeLock release:', err));
 	        wakeLock = null;
 	      }
 	      try {

@@ -3,28 +3,14 @@
 // --- import i18n dictionary (ESM) ---
 import { i18n } from './i18n.js';
 import { downloadBlob, openFilePicker, loadImageSource, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, platformFlags, isLikelyGattError } from './utils.js';
+import { wallpaperTransfer } from './wallpaper-transfer.js';
 import { makeLogger } from './debug-log.js';
 
 const log = (...args) => console.log('[wallpaper]', ...args);
 const dbg = makeLogger('wallpaper');
-const isBluefyClient = !!(platformFlags && platformFlags.isBluefy);
 const isChromeFamily = !!(platformFlags && platformFlags.isChromeFamily);
 const isAndroidChrome = !!(platformFlags && platformFlags.isAndroidChrome);
 const CANVAS_BG = '#2f3642';
-const BLUEFY_FLUSH_ROWS = 24;
-const BLUEFY_FLUSH_INTERVAL_MS = 140;
-const FS_READ_READY_CMD = 0x13;
-const FS_READ_READY_ARM = 0x80;
-const FS_READ_READY_RELEASE = 0x01;
-const FS_READ_READY_CANCEL = 0x40;
-
-let debugWallpaperChunks = false;
-try {
-  const stored = window?.localStorage?.getItem('wpChunkDebug') === '1';
-  debugWallpaperChunks = stored || isBluefyClient;
-} catch {}
-const logChunk = (...args) => { if (debugWallpaperChunks) log(...args); };
-
 let wpLang = 'en';
 export function setWallpaperLang(code) {
   wpLang = (i18n && i18n[code]) ? code : 'en';
@@ -93,11 +79,7 @@ const FS_CTRL_UUID = "12345678-1234-5678-1234-56789abcf001";
 const FS_INFO_UUID = "12345678-1234-5678-1234-56789abcf002";
 const FS_DATA_UUID = "12345678-1234-5678-1234-56789abcf003";
 const FS_STAT_UUID = "12345678-1234-5678-1234-56789abcf004";
-const bluefyReadGate = { armed:false };
-
 const TAG_LIST = 0xE0;   // ... 0xE1 (chunked listing)
-const TAG_DATA = 0x90;   // ... 0x91 (read/write data)
-
 export let MAX_IMAGES = 5;
 
 export function setWallpaperMaxImages(max) {
@@ -150,16 +132,6 @@ export function wallpaperMaxImagesForHardware(hwId) {
 
 let TARGET_W = 240, TARGET_H = 240;
 
-// Adaptive upload/read controls
-const CHUNK_MAX = 200;         // your previous cap
-const CHUNK_MIN = 40;          // conservative floor
-const CHUNK_STEP_UP = 16;      // how we ramp back up
-const CREDIT_STALL_MS = 2000;  // backoff if no credits for this long
-const PROGRESS_HARD_TIMEOUT_MS = 30000; // abort if no progress this long
-
-let lastCreditTs = 0;
-let lastProgressTs = 0;
-
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -197,8 +169,6 @@ const ui = {
 // ---------- State ----------
 let serverRef = null;
 let fsCtrl=null, fsInfo=null, fsData=null, fsStat=null;
-let fsCredits = 0;
-let fsLastError = null; // latest FS error from status stream
 let fsBindPromise = null;
 
 let consent = false;
@@ -216,13 +186,9 @@ let dlBlob = null;     // for Save .bin after read
 let viewCtx = null;
 let workCanvas = null, workCtx = null;
 
-// read-in-progress
-let readState = null;
-
-// busy flags so idle status packets don't hide progress mid-transfer
-const busy = { uploading:false, reading:false };
+let transfer = null;
+export const wallpaperBusy = () => transfer !== null;
 let currentGlobalProgressLabel = null;
-let currentGlobalProgressMax = null;
 
 // ---------- Utils ----------
 function _gattPropsSnapshot(char) {
@@ -261,32 +227,16 @@ function _clip16Bin(name) {
   if (stem.length > 16 - ext.length) stem = stem.slice(0, 16 - ext.length);
   return stem + ext;
 }
-function _crc32(bytes){
-  let crc = 0xFFFFFFFF>>>0;
-  for (let i=0;i<bytes.length;i++){
-    crc ^= bytes[i];
-    for (let j=0;j<8;j++) crc = (crc>>>1) ^ (0xEDB88320 & -(crc & 1));
-  }
-  return (~crc)>>>0;
-}
-
 // ---------- Progress helpers ----------
 function _hideProgress() {
   if (ui.prog) ui.prog.value = 0;
   if (ui.progText) ui.progText.textContent = '';
   const wrap = document.querySelector('#wpCard .wp-progress');
   if (wrap) wrap.style.display = 'none';
-  if (!progAggregateActive() && currentGlobalProgressLabel) {
-    const finalValue = (currentGlobalProgressMax != null && currentGlobalProgressMax > 0)
-      ? currentGlobalProgressMax
-      : 100;
-    try { globalProgressSet(finalValue, currentGlobalProgressLabel); } catch {}
-  }
   if (!progAggregateActive()) {
     try { globalProgressDone(400); } catch {}
   }
   currentGlobalProgressLabel = null;
-  currentGlobalProgressMax = null;
 }
 
 function _showProgress(max, label) {
@@ -300,7 +250,6 @@ function _showProgress(max, label) {
   if (wrap) wrap.style.display = 'flex';   // flex column per CSS
   const effectiveLabel = label || 'Working…';
   const effectiveMax = Number(max) > 0 ? Number(max) : 100;
-  currentGlobalProgressMax = effectiveMax;
   if (!progAggregateActive()) {
     try {
       globalProgressStart(effectiveLabel, effectiveMax);
@@ -308,11 +257,9 @@ function _showProgress(max, label) {
       currentGlobalProgressLabel = effectiveLabel;
     } catch {
       currentGlobalProgressLabel = null;
-      currentGlobalProgressMax = null;
     }
   } else {
     currentGlobalProgressLabel = null;
-    currentGlobalProgressMax = null;
   }
 }
 
@@ -396,8 +343,15 @@ export async function attachWallpaperFS(server) {
 
 export function resetWallpaperFS() {
   connected = false;
+  if (transfer) {
+    transfer.fail();
+    _endTransfer(transfer);
+  }
+  _detachFsListeners();
   fsCtrl=fsInfo=fsData=fsStat=null;
-  fsLastError = null;
+  serverRef = null;
+  listChunks = [];
+  _clearStaged();
   fsBindPromise = null;
   _resetUrls();
   _clearPreview();
@@ -417,9 +371,9 @@ function _detachFsListeners() {
   try { fsInfo?.removeEventListener('characteristicvaluechanged', _onFsInfo); } catch {}
   try { fsData?.removeEventListener('characteristicvaluechanged', _onFsData); } catch {}
   try { fsStat?.removeEventListener('characteristicvaluechanged', _onFsStat); } catch {}
-  try { fsInfo?.stopNotifications?.(); } catch {}
-  try { fsData?.stopNotifications?.(); } catch {}
-  try { fsStat?.stopNotifications?.(); } catch {}
+  try { fsInfo?.stopNotifications?.()?.catch(() => {}); } catch {}
+  try { fsData?.stopNotifications?.()?.catch(() => {}); } catch {}
+  try { fsStat?.stopNotifications?.()?.catch(() => {}); } catch {}
 }
 
 async function _rebindFsService() {
@@ -468,10 +422,6 @@ async function _rebindFsService() {
     });
 
     connected = true;
-    fsLastError = null;
-    fsCredits = 0;
-    lastCreditTs = performance.now();
-    lastProgressTs = performance.now();
     _updateMuted();
     _uiEnable(connected && consent);
   })();
@@ -544,7 +494,8 @@ ui.fileInput?.addEventListener('change', async (e) => {
 
   const f = e.target.files?.[0];
   e.target.value = '';
-  if (!f) return;
+  if (!f || wallpaperBusy()) return;
+  _resetUrls();
 
   // preview only; do not upload yet
   log('file selected', { name: f.name, type: f.type, size: f.size });
@@ -583,13 +534,14 @@ ui.uploadBtn?.addEventListener('click', async () => {
     _clearStaged();
     if (ui.uploadBtn) ui.uploadBtn.disabled = true;
   } catch (err) {
+    _blit();
     console.error('Wallpaper upload failed', err);
     const msg = err?.message || WP().uploadFailed || 'Upload failed.';
     const statusEl = document.getElementById('status');
     if (statusEl) statusEl.textContent = msg;
     if (ui.prog) ui.prog.style.display = 'none';
     if (ui.progText) ui.progText.textContent = msg;
-    if (ui.uploadBtn) ui.uploadBtn.disabled = false;
+    if (ui.uploadBtn) ui.uploadBtn.disabled = !connected || !consent || _isFull();
   }
 });
 
@@ -738,6 +690,7 @@ function _drawBadge(edgeYWork, pct, redrawBase) {
 function _fadeBadge(edgeYWork, redrawBase){
   const D = 650; const t0 = performance.now();
   function frame(now){
+    if (wallpaperBusy() || !connected) return;
     const tt = Math.min(1, (now - t0) / D);
     const a = 1 - tt;
     if (redrawBase) redrawBase();
@@ -838,62 +791,94 @@ function _canvasToLVGL(cf=4){
 // ---------- FS ops ----------
 async function _list() {
   log('_list', { connected, consent });
-  if (!connected || !consent) return;
+  if (wallpaperBusy() || !connected || !consent) return;
   // FS_LS_BEGIN path="/" pattern=""
   await _writeFs(new Uint8Array([0x10, 0x01, 0x00, '/'.charCodeAt(0)]));
-  if (!busy.uploading && !busy.reading) _hideProgress();
+  if (!wallpaperBusy()) _hideProgress();
 }
 async function _listAfter(ms=300){ await _sleep(ms); await _list(); }
 
-function _resetBluefyGateState() {
-  if (isBluefyClient && bluefyReadGate.armed) {
-    _writeFs(new Uint8Array([FS_READ_READY_CMD, FS_READ_READY_CANCEL]))
-      .catch((err) => console.warn('[wallpaper] Bluefy gate cancel failed', err));
-  }
-  bluefyReadGate.armed = false;
-  log('Bluefy gate reset');
+function _lockWallpaper(locked) {
+  const card = $('wpCard');
+  if (card) card.inert = locked;
+  if ($('refreshBtn')) $('refreshBtn').disabled = locked || !connected;
 }
-async function _armBluefyReadGate() {
-  if (!isBluefyClient) return;
-  _resetBluefyGateState();
-  log('Bluefy gate arm request');
-  try {
-    await _writeFs(new Uint8Array([FS_READ_READY_CMD, FS_READ_READY_ARM]));
-    bluefyReadGate.armed = true;
-    log('Bluefy gate armed');
-  } catch (err) {
-    console.warn('[wallpaper] Bluefy gate arm failed', err);
-  }
+
+function _startTransfer() {
+  const ctrl = fsCtrl;
+  const session = wallpaperTransfer(packet => {
+    if (transfer !== session || !connected || !consent || ctrl !== fsCtrl) throw new Error(WP().connectFirst);
+    // A data write appends bytes. Never retry a write with unknown delivery.
+    return ctrl.writeValueWithResponse ? ctrl.writeValueWithResponse(packet) : ctrl.writeValue(packet);
+  }, WP().incomplete);
+  transfer = session;
+  _lockWallpaper(true);
+  if (typeof preventStandby === 'function') preventStandby();
+  if ($('status')?.textContent === WP().incomplete) $('status').textContent = '';
+  return session;
 }
-function _releaseBluefyReadGate(reason) {
-  if (!isBluefyClient || !bluefyReadGate.armed) return;
-  log('Bluefy gate release', { reason });
-  _writeFs(new Uint8Array([FS_READ_READY_CMD, FS_READ_READY_RELEASE]))
-    .catch((err) => console.warn('[wallpaper] Bluefy gate release failed', reason, err));
+
+function _endTransfer(session) {
+  if (transfer !== session) return;
+  transfer = null;
+  _lockWallpaper(false);
+  if (typeof releaseWakeLock === 'function') releaseWakeLock();
+  _hideProgress();
+}
+
+function _progress(done, size, rows) {
+  if (ui.prog) ui.prog.value = done;
+  if (ui.progText) ui.progText.textContent = WP().kib?.(done / 1024, size / 1024) ?? (_toKiB(done) + ' / ' + _toKiB(size));
+  if (!progAggregateActive()) globalProgressSet(done, currentGlobalProgressLabel);
+  _blit();
+  if (done === size) return;
+  const y = _workYtoViewY(rows);
+  viewCtx.save();
+  viewCtx.fillStyle = 'rgba(0,0,0,0.35)';
+  viewCtx.fillRect(0, y, ui.canvas.clientWidth, ui.canvas.clientHeight - y);
+  viewCtx.restore();
+  _drawBadge(rows, Math.min(99, done * 100 / size));
 }
 
 async function _read(name) {
-  _resetUrls(); _clearPreview();
-  _clearBluefyFlushTimer();
-  const enc = new TextEncoder();
-  const nm = enc.encode(name.startsWith('/')? name : '/'+name);
-  const buf = new Uint8Array(2 + nm.length);
-  buf[0]=0x11; buf[1]=nm.length; buf.set(nm,2);
-  if (isBluefyClient) await _armBluefyReadGate();
-  readState = {
-    name, header:false, size:0, off:0, w:0, h:0, offset:4, rowsDrawn:0, bigEndian:true, buf:null,
-    firstDataTs:0, dataChunks:0, headerTs:0, noDataWarnTimer:null
-  };
-  log('_read begin', {
-    name,
-    bluefy:isBluefyClient,
-    fsDataBound: !!fsData,
-    fsDataProps: _gattPropsSnapshot(fsData),
-    fsInfoBound: !!fsInfo,
-    fsStatBound: !!fsStat
-  });
-  await _writeFs(buf);
+  if (wallpaperBusy() || !connected || !consent) return;
+  const session = _startTransfer();
+  _resetUrls();
+  _clearStaged();
+  _clearPreview();
+  if (ui.uploadBtn) ui.uploadBtn.disabled = true;
+  let img, drawn = 0, lastPaint = 0;
+  try {
+    const result = await session.read(_norm(name), ({ w, h, offset, bytes }, done) => {
+      if (!done) {
+        workCanvas.width = w;
+        workCanvas.height = h;
+        img = workCtx.createImageData(w, h);
+        _showProgress(bytes.length, WP().receiving);
+      }
+      const rows = Math.max(0, Math.floor((done - offset) / (2 * w)));
+      if (done && done < bytes.length && (rows <= drawn || performance.now() - lastPaint < 50)) return;
+      if (rows > drawn) {
+        _drawRowsRGB565(bytes, w, h, img, drawn, rows - drawn, { offset });
+        workCtx.putImageData(img, 0, 0, 0, drawn, w, rows - drawn);
+        drawn = rows;
+      }
+      lastPaint = performance.now();
+      _progress(done, bytes.length, rows);
+    });
+    if (transfer !== session) return;
+    _showSaveButtons(name, result.bytes);
+    _fadeBadge(result.h, _blit);
+  } catch (error) {
+    if (transfer !== session) return;
+    _clearPreview();
+    if ($('status')) $('status').textContent = error.message || WP().incomplete;
+    console.warn('[wallpaper] incomplete download', error);
+  } finally {
+    _endTransfer(session);
+  }
 }
+
 async function _show(name) {
   const enc = new TextEncoder();
   const nm = enc.encode(name.startsWith('/')? name : '/'+name);
@@ -924,185 +909,26 @@ async function _uploadFromCanvas(nameHint) {
   await _uploadBytes(bytes, _clip16Bin(_cleanName(nameHint||'image.bin')), workCanvas.width, workCanvas.height, 4);
 }
 async function _uploadBytes(bytes, filename, w, h, pixelOffset = 4) {
-  busy.uploading = true;
-
+  if (wallpaperBusy()) return;
+  if (w !== TARGET_W || h !== TARGET_H || bytes.length !== pixelOffset + 2 * w * h) {
+    throw new Error(WP().unsupportedFile);
+  }
+  const session = _startTransfer();
   try {
-    if (typeof preventStandby === 'function') preventStandby();
-
-    fsLastError = null;
-    dbg.log('upload:begin', { filename, size: bytes?.length ?? 0, w, h, pixelOffset, isChromeFamily, isAndroidChrome });
-
-    // --- WRITE_BEGIN header ---
-    const enc = new TextEncoder();
-    const nm  = enc.encode(filename);
-    const sz  = bytes.length >>> 0;
-
-    const hdr = new Uint8Array(1 + 1 + 2 + 2 + 4 + nm.length);
-    hdr[0] = 0x20;              // WRITE_BEGIN
-    hdr[1] = nm.length;
-    hdr[2] =  w & 0xFF;
-    hdr[3] = (w >> 8) & 0xFF;
-    hdr[4] =  h & 0xFF;
-    hdr[5] = (h >> 8) & 0xFF;
-    hdr[6] =  sz        & 0xFF;
-    hdr[7] = (sz >>  8) & 0xFF;
-    hdr[8] = (sz >> 16) & 0xFF;
-    hdr[9] = (sz >> 24) & 0xFF;
-    hdr.set(nm, 10);
-
-    await _writeFs(hdr);
-
-    // --- Fresh credit state every upload ---
-    fsCredits = 0;
-    lastCreditTs   = performance.now();
-    lastProgressTs = performance.now();
-
-    _throwIfFsError();
-
-    // --- Wait explicitly for the first credit (fixes "stuck at ~0.5 KiB") ---
-    while (fsCredits <= 0) {
-      _throwIfFsError();
-      const now = performance.now();
-      if (now - lastCreditTs > CREDIT_STALL_MS) {
-        // just nudge the timestamp; device will emit 0x01 when ready
-        lastCreditTs = now;
-      }
-      if (now - lastProgressTs > PROGRESS_HARD_TIMEOUT_MS) {
-        throw new Error('Upload timed out waiting for initial credit');
-      }
-      await _sleep(10);
-      _throwIfFsError();
-    }
-
-    // --- Chunk sizing (BLE 517 MTU typical, but cap to CHUNK_MAX) ---
-    const mtu = 517;
-    let payload  = (mtu >= 23) ? (mtu - 3) : 20;  // ATT header
-    let baseChunk = payload - 1 /*tag*/ - 4 /*CRC*/;
-    let dynChunk  = Math.min(CHUNK_MAX, Math.max(CHUNK_MIN, baseChunk));
-    dbg.log('upload:chunkInit', { mtu, payload, baseChunk, dynChunk, CHUNK_MIN, CHUNK_MAX });
-
-    // --- Progress UI / overlay ---
-    _showProgress(sz, WP().uploading || 'Uploading…');
-
-    const rowBytes = w * 2;
-    const uploadLabel = WP().uploading || 'Uploading…';
-    let   sent     = 0;
-
-    const redrawBase = () => {
-      const avail = Math.max(0, sent - pixelOffset);
-      const rows  = Math.min(h, Math.floor(avail / rowBytes));
-      _blit();
-      viewCtx.save();
-      viewCtx.fillStyle = 'rgba(0,0,0,0.35)';
-      const yv = _workYtoViewY(rows);
-      viewCtx.fillRect(0, yv, ui.canvas.clientWidth, ui.canvas.clientHeight - yv);
-      viewCtx.restore();
-      return rows;
-    };
-
-    // 0% badge
-    let rowsRevealed = redrawBase();
-    _drawBadge(rowsRevealed, 0, redrawBase);
-
-    // --- Send chunks ---
-    for (let off = 0; off < sz; ) {
-      _throwIfFsError();
-
-      // credit gate
-      while (fsCredits <= 0) {
-        _throwIfFsError();
-        const now = performance.now();
-        if (now - lastCreditTs > CREDIT_STALL_MS) {
-          dbg.log('upload:creditStall', { dynChunk, CREDIT_STALL_MS });
-          dynChunk = Math.max(CHUNK_MIN, (dynChunk / 2) | 0); // backoff
-          lastCreditTs = now;
-        }
-        if (now - lastProgressTs > PROGRESS_HARD_TIMEOUT_MS) {
-          throw new Error('Upload timed out: no progress from device');
-        }
-        await _sleep(10);
-        _throwIfFsError();
-      }
-      fsCredits--;
-
-      const n     = Math.min(dynChunk, sz - off);
-      const slice = bytes.subarray(off, off + n);
-      const c     = _crc32(slice);
-
-      const pkt = new Uint8Array(1 + n + 4);
-      pkt[0] = 0x21;            // WRITE_DATA
-      pkt.set(slice, 1);
-      pkt[1 + n] =  c        & 0xFF;
-      pkt[2 + n] = (c >>  8) & 0xFF;
-      pkt[3 + n] = (c >> 16) & 0xFF;
-      pkt[4 + n] = (c >> 24) & 0xFF;
-
-      // write with small retry
-      let wrote = false, tries = 0;
-      while (!wrote && tries < 3) {
-        try {
-          await _writeFs(pkt);
-          wrote = true;
-        } catch (err) {
-          tries++;
-          dbg.error('upload:chunkRetry', err, { tries, off, n, dynChunk });
-          await _sleep(20);
-          if (tries >= 3) throw err;
-        }
-      }
-
-      _throwIfFsError();
-
-      off  += n;
-      sent  = off;
-      lastProgressTs = performance.now();
-
-      if (ui.prog) ui.prog.value = off;
-      const pct = Math.floor((off * 100) / sz);
-      if (!progAggregateActive()) {
-        try {
-          globalProgressSet(sent, currentGlobalProgressLabel || uploadLabel);
-        } catch {}
-      }
-      if (ui.progText) {
-        const doneKiB  = off / 1024;
-        const totalKiB = sz  / 1024;
-        ui.progText.textContent =
-          (WP().kib ? WP().kib(doneKiB, totalKiB)
-                    : `${doneKiB.toFixed(1)} KiB / ${totalKiB.toFixed(1)} KiB`);
-      }
-
-      const pctBadge = (sent * 100) / sz;
-      rowsRevealed = redrawBase();
-      _drawBadge(rowsRevealed, pctBadge, redrawBase);
-
-      // gentle ramp-up if credits flowing quickly
-      if (performance.now() - lastCreditTs < 300) {
-        dynChunk = Math.min(CHUNK_MAX, dynChunk + CHUNK_STEP_UP);
-      }
-    }
-
-    // try a CLOSE/flush (0x22); ignore errors
-    try { await _writeFs(new Uint8Array([0x22])); } catch {}
-
-    // finish visuals
-    _blit();
+    _showProgress(bytes.length, WP().uploading);
+    _progress(0, bytes.length, 0);
+    let lastPaint = 0;
+    await session.upload(bytes, filename, w, h, done => {
+      if (done < bytes.length && performance.now() - lastPaint < 50) return;
+      lastPaint = performance.now();
+      _progress(done, bytes.length, Math.max(0, Math.floor((done - pixelOffset) / (w * 2))));
+    });
     _fadeBadge(h, _blit);
-    _hideProgress();
-
-    // show on device and refresh list
-    await _sleep(120);
-    await _show(filename);
-    await _listAfter(300);
-
   } finally {
-    busy.uploading = false;
-    if (typeof releaseWakeLock === 'function') releaseWakeLock();
-    dbg.log('upload:end', {});
+    _endTransfer(session);
   }
 }
 
-// ---------- FS notifications ----------
 function _fsStatusMessage(code) {
   const hex = code.toString(16).padStart(2, '0');
   const w = WP();
@@ -1125,101 +951,23 @@ function _fsStatusMessage(code) {
   }
 }
 
-function _recordFsError(code, aux) {
-  const previous = fsLastError?.code;
-  const message = _fsStatusMessage(code) || `Device reported error (0x${code.toString(16)})`;
-  fsLastError = { code, aux, message };
-  dbg.log('fsStat:error', { code, aux, message });
-  console.warn('[WallpaperFS] status 0x' + code.toString(16) + ' aux=' + aux);
-  if (ui.prog) ui.prog.style.display = 'none';
-  if (ui.progText) ui.progText.textContent = message;
-  const statusEl = document.getElementById('status');
-  if (statusEl && message) statusEl.textContent = message;
-  if (previous !== code) console.error(message);
+function _onFsStat(e) {
+  const view = e.target.value;
+  if (!view.byteLength) return;
+  const code = view.getUint8(0);
+  transfer?.status(code, _fsStatusMessage(code));
 }
 
-function _throwIfFsError() {
-  if (!fsLastError) return;
-  const err = fsLastError;
-  fsLastError = null;
-  throw new Error(err.message || `Device error (0x${err.code.toString(16)})`);
+function _onFsData(e) {
+  transfer?.data(e.target.value);
 }
 
-function _onFsStat(e){
-  const dv = e.target.value;
- // Device may pack multiple bytes; count all 0x01 credits.
- let added = 0;
- for (let i = 0; i < dv.byteLength; i++) {
-   const code = dv.getUint8(i);
-   if (code === 0x01) {
-     fsCredits++;
-     added++;
-   } else if (code === 0x00) {
-     if (!busy.uploading && !busy.reading) _hideProgress();
-   }
- }
- if (added) lastCreditTs = performance.now();
- if (added && debugWallpaperChunks) dbg.log('fsStat:credit', { added, fsCredits });
-}
 let listChunks = [];
 function _onFsInfo(e){
   const dv = e.target.value;
-  log('_onFsInfo', { len: dv.byteLength, first: dv.getUint8(0) });
-
-  // READ header
-    if (dv.byteLength === 10 && dv.getUint8(0) === 0x11) {
-      busy.reading = true;
-      readState = {
-        name: (readState?.name)||'',
-        header:true,
-      w: dv.getUint16(1, true),
-      h: dv.getUint16(3, true),
-      size: dv.getUint32(6, true),
-      off: 0, rowsDrawn: 0, offset: 4, bigEndian:true, buf:null, imgData:null,
-      pendingRows:0, lastFlushTs: performance.now(), lightPreview:isBluefyClient,
-      firstDataTs:0, dataChunks:0, headerTs: performance.now(), noDataWarnTimer:null
-    };
-    workCanvas.width = readState.w; workCanvas.height = readState.h;
-    readState.imgData = workCtx.createImageData(readState.w, readState.h);
-    log('READ header', {
-      name: readState.name,
-      w: readState.w,
-      h: readState.h,
-      size: readState.size,
-      offset: readState.offset,
-      bluefyMode: !!readState.lightPreview
-    });
-
-    const needRaw = readState.w * readState.h * 2;
-    if (readState.size === needRaw) readState.offset = 0; // raw without LVGL header
-
-    _blit();
-    _showProgress(readState.size, WP().receiving || 'Receiving…');
-
-    // draw 0% overlay
-    const redrawBase0 = () => {
-      _blit();
-      viewCtx.save();
-      viewCtx.fillStyle = "rgba(0,0,0,0.35)";
-      const yv = _workYtoViewY(0);
-      viewCtx.fillRect(0, yv, ui.canvas.clientWidth, ui.canvas.clientHeight - yv);
-      viewCtx.restore();
-    };
-    _drawBadge(0, 0, redrawBase0);
-    readState.noDataWarnTimer = setTimeout(() => {
-      if (!readState || !readState.header) return;
-      if (readState.off > 0) return;
-      log('READ waiting for FS_DATA', {
-        name: readState.name,
-        size: readState.size,
-        fsDataBound: !!fsData,
-        fsDataProps: _gattPropsSnapshot(fsData),
-        reading: busy.reading
-      });
-    }, 1500);
-    if (isBluefyClient) {
-      _releaseBluefyReadGate('header ready');
-    }
+  if (!dv.byteLength) return;
+  if (dv.byteLength === 10 && dv.getUint8(0) === 0x11) {
+    transfer?.header(dv);
     return;
   }
 
@@ -1257,206 +1005,6 @@ function _onFsInfo(e){
     }
   }
 }
-function _flushReadRows(targetRows) {
-  if (!readState || !workCtx) return readState?.rowsDrawn || 0;
-  if (!readState.imgData) {
-    readState.imgData = workCtx.createImageData(readState.w, readState.h);
-  }
-  const startRow = readState.rowsDrawn || 0;
-  const clampedTarget = Math.min(readState.h, Math.max(startRow, targetRows || 0));
-  const rowsToDraw = clampedTarget - startRow;
-  if (rowsToDraw <= 0) return readState.rowsDrawn || 0;
-  logChunk('flushRows', {
-    startRow,
-    target: clampedTarget,
-    rowsToDraw,
-    offset: readState.offset,
-    bytesAvailable: readState.off
-  });
-  _drawRowsRGB565(readState.buf, readState.w, readState.h, readState.imgData, startRow, rowsToDraw, { offset: readState.offset });
-  workCtx.putImageData(readState.imgData, 0, 0);
-  readState.rowsDrawn = clampedTarget;
-  return readState.rowsDrawn;
-}
-
-function _clearBluefyFlushTimer() {
-  if (readState?.pendingTimer) {
-    clearTimeout(readState.pendingTimer);
-    readState.pendingTimer = null;
-  }
-}
-
-function _maybeFlushBluefyRows(force = false) {
-  if (!readState || !readState.lightPreview) return;
-  const pending = Math.max(readState.pendingRows || 0, readState.rowsDrawn || 0);
-  const drawn = readState.rowsDrawn || 0;
-  const now = performance.now();
-  logChunk('_maybeFlushBluefyRows', {
-    force,
-    pending,
-    drawn,
-    since: now - (readState.lastFlushTs || 0)
-  });
-  if (!force) {
-    const gap = pending - drawn;
-    const since = now - (readState.lastFlushTs || 0);
-    if (gap <= 0) {
-      _clearBluefyFlushTimer();
-      return;
-    }
-    if (gap < BLUEFY_FLUSH_ROWS && since < BLUEFY_FLUSH_INTERVAL_MS) {
-      if (!readState.pendingTimer) {
-        readState.pendingTimer = setTimeout(() => {
-          readState.pendingTimer = null;
-          _maybeFlushBluefyRows(true);
-        }, BLUEFY_FLUSH_INTERVAL_MS - since);
-      }
-      return;
-    }
-  }
-  _clearBluefyFlushTimer();
-  const target = force ? pending : pending;
-  _flushReadRows(target);
-  readState.lastFlushTs = now;
-  readState.pendingRows = target;
-  _blit();
-}
-
-function _onFsData(e){
-  if (!readState || !readState.header) return;
-  const dv = e.target.value;
-  const tag = dv.getUint8(0);
-  const last = (tag & 1) === 1;
-  const now = performance.now();
-  if (!readState.firstDataTs) {
-    readState.firstDataTs = now;
-    log('FS_DATA first packet', {
-      name: readState.name,
-      delayMs: Math.round(now - (readState.headerTs || now)),
-      len: dv.byteLength,
-      tag,
-      last
-    });
-  }
-  readState.dataChunks = (readState.dataChunks || 0) + 1;
-  if (readState.dataChunks <= 3 || last) {
-    log('FS_DATA packet', {
-      name: readState.name,
-      chunkIndex: readState.dataChunks,
-      len: dv.byteLength,
-      tag,
-      last,
-      offBefore: readState.off,
-      expected: readState.size
-    });
-  }
-  logChunk('_onFsData chunk', {
-    tag,
-    last,
-    chunk: dv.byteLength - 1,
-    newOff: readState.off,
-    size: readState.size,
-    rowsDrawn: readState.rowsDrawn,
-    bluefyMode: !!readState.lightPreview
-  });
-  if ((tag & 0xFE) !== TAG_DATA) return;
-
-  const bytes = new Uint8Array(dv.buffer, dv.byteOffset+1, dv.byteLength-1);
-  if (!readState.buf) readState.buf = new Uint8Array(readState.size);
-  readState.buf.set(bytes, readState.off);
-  readState.off += bytes.length;
-  readState.lastProgressTs = performance.now();
-  if (readState.lightPreview) {
-    logChunk('_onFsData accumulate', {
-      bytes: bytes.length,
-      newOff: readState.off,
-      size: readState.size
-    });
-  }
-
-  if (ui.prog) ui.prog.value = readState.off;
-  const receiveLabel = WP().receiving || 'Receiving…';
-  if (!progAggregateActive()) {
-    try {
-      globalProgressSet(readState.off, currentGlobalProgressLabel || receiveLabel);
-    } catch {}
-  }
-  if (ui.progText) {
-    const doneKiB = readState.off/1024, totalKiB = readState.size/1024;
-    ui.progText.textContent = (WP().kib ? WP().kib(doneKiB, totalKiB) : `${doneKiB.toFixed(1)} KiB / ${totalKiB.toFixed(1)} KiB`);
-  }
-
-  // progressive draw
-  const rowBytes = readState.w * 2;
-  const availBytes = Math.max(0, readState.off - readState.offset);
-  const availRows  = Math.min(readState.h, Math.floor(availBytes / rowBytes));
-  if (availRows > (readState.rowsDrawn || 0)) {
-    if (readState.lightPreview) {
-      const newPending = Math.max(readState.pendingRows || 0, availRows);
-      if (newPending !== readState.pendingRows) {
-        logChunk('pendingRows update', { from: readState.pendingRows || 0, to: newPending });
-      }
-      readState.pendingRows = newPending;
-      _maybeFlushBluefyRows();
-    } else {
-      const drawnRows = _flushReadRows(availRows);
-      const redrawBase = () => {
-        _blit();
-        viewCtx.save();
-        viewCtx.fillStyle = "rgba(0,0,0,0.35)";
-        const yv = _workYtoViewY(drawnRows);
-        viewCtx.fillRect(0, yv, ui.canvas.clientWidth, ui.canvas.clientHeight - yv);
-        viewCtx.restore();
-      };
-      const pct = (readState.off / readState.size) * 100;
-      _drawBadge(drawnRows, pct, redrawBase);
-    }
-  } else if (!readState.lightPreview) {
-    const pct = (readState.off / readState.size) * 100;
-    const redrawBase = () => {
-      _blit();
-      viewCtx.save();
-      viewCtx.fillStyle = "rgba(0,0,0,0.35)";
-      const yv = _workYtoViewY(readState.rowsDrawn || 0);
-      viewCtx.fillRect(0, yv, ui.canvas.clientWidth, ui.canvas.clientHeight - yv);
-      viewCtx.restore();
-    };
-    _drawBadge(readState.rowsDrawn || 0, pct, redrawBase);
-  }
-
-  // done
-  if (last && readState.off >= readState.size) {
-    if (readState.noDataWarnTimer) {
-      clearTimeout(readState.noDataWarnTimer);
-      readState.noDataWarnTimer = null;
-    }
-    if (readState.lightPreview) {
-      readState.pendingRows = Math.max(readState.pendingRows || 0, readState.h);
-      _maybeFlushBluefyRows(true);
-    }
-    const finalRows = readState.lightPreview ? (readState.rowsDrawn || readState.pendingRows || 0) : _flushReadRows(readState.h);
-    log('READ complete', {
-      rows: finalRows,
-      bytes: readState.off,
-      size: readState.size,
-      bluefyMode: !!readState.lightPreview,
-      chunks: readState.dataChunks || 0
-    });
-    _blit();
-    if (!readState.lightPreview) {
-      _fadeBadge(readState.h, _blit);
-    }
-
-    _clearBluefyFlushTimer();
-    _releaseBluefyReadGate('read complete');
-    _resetBluefyGateState();
-    _showSaveButtons(readState.name, readState.buf);
-
-    busy.reading = false;
-    _hideProgress();
-  }
-}
-
 // ---------- File list / actions ----------
 const actionPaths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -1620,8 +1168,11 @@ async function _renderList(j) {
 // ---------- Save buttons after READ ----------
 function _resetUrls() {
   dlBlob = null;
-  if (ui.saveBinBtn) ui.saveBinBtn.style.display = 'none';
-  if (ui.savePngBtn) ui.savePngBtn.style.display = 'none';
+  for (const button of [ui.saveBinBtn, ui.savePngBtn]) {
+    if (!button) continue;
+    button.hidden = true;
+    button.onclick = null;
+  }
 }
 function _showSaveButtons(name, bytes) {
   _resetUrls();
@@ -1629,36 +1180,20 @@ function _showSaveButtons(name, bytes) {
   dlBlob = new Blob([bytes], { type:'application/octet-stream' });
 
   if (ui.saveBinBtn) {
-    ui.saveBinBtn.style.display='inline-block';
+    ui.saveBinBtn.hidden = false;
     ui.saveBinBtn.textContent = WP().saveBin || 'Save .bin';
     ui.saveBinBtn.onclick = () => {
       if (dlBlob) downloadBlob(dlBlob, clean);
     };
   }
   if (ui.savePngBtn) {
-    ui.savePngBtn.style.display='inline-block';
+    ui.savePngBtn.hidden = false;
     ui.savePngBtn.textContent = WP().savePng || 'Save .png';
     ui.savePngBtn.onclick = () => {
       const targetName = clean.replace(/\.bin$/i, '.png');
-      if (ui.canvas?.toBlob) {
-        ui.canvas.toBlob((blob) => {
-          if (blob) {
-            downloadBlob(blob, targetName);
-          }
-        }, 'image/png');
-      } else if (ui.canvas) {
-        const dataUrl = ui.canvas.toDataURL('image/png');
-        const opened = window.open(dataUrl, '_blank');
-        if (!opened) {
-          const link = document.createElement('a');
-          link.href = dataUrl;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-        }
-      }
+      workCanvas.toBlob(blob => {
+        if (blob) downloadBlob(blob, targetName);
+      }, 'image/png');
     };
   }
 }
@@ -1671,7 +1206,7 @@ let loadedPresets = [];
 let currentHwId = null;
 
 export async function setWallpaperHardwareId(hwId) {
-  if (currentHwId === hwId && loadedPresets.length > 0) return;
+  if (currentHwId === hwId && (loadedPresets.length > 0 || wallpaperBusy())) return;
   currentHwId = hwId;
   const profile = wallpaperProfileForHardware(hwId);
   setWallpaperMaxImages(profile.maxImages);
@@ -1718,7 +1253,8 @@ function _initPresetsUI() {
 // Handle preset choose (preview + stage, keep selection)
 ui.presetSelect?.addEventListener('change', async (e) => {
   const id = e.target.value;
-  if (!id) return;
+  if (!id || wallpaperBusy()) return;
+  _resetUrls();
 
   // If full, show banner and revert selection — no alert
   if (Array.isArray(files) && files.length >= MAX_IMAGES) {

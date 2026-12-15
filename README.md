@@ -6,6 +6,8 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 [Open website](https://drlechk.github.io/smartrosary-dashboard/)
 
+☕ Enjoying Smart Rosary? [Buy me a coffee](https://buymeacoffee.com/drlechk) to support the project.
+
 The full-screen startup view tracks the dashboard scripts, fonts, artwork, layout and intention presets. It works independently of Bluetooth and dismisses automatically after 15 seconds if an asset stalls.
 
 The question mark opens the [dashboard guide](https://drlechk.github.io/smartrosary-howto/howto/dashboard.html) in a separate tab at the current section, with the selected language and recognized device model.

@@ -1030,6 +1030,8 @@
   #wpCard .rosary-stage { margin: 12px 0 22px; user-select: none; }
   #wpCanvas { display: block; width: 100%; height: 100%; background: #2f3642; }
 
+  .wp-actions button[hidden] { display: none; }
+
   .wp-actions {
     margin-top: 10px;
     display: flex;

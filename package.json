@@ -8,7 +8,7 @@
   "scripts": {
     "compile": "tsc && node scripts/compile.mjs",
     "build": "tsc && node scripts/compile.mjs --check && node scripts/build-web.mjs",
-    "test": "node --test scripts/web.test.mjs scripts/history.test.mjs && node test-progress.mjs && node test-statistics.mjs && node test-intentions-entry-reader.mjs"
+    "test": "node --test scripts/web.test.mjs scripts/history.test.mjs scripts/wallpaper.test.mjs && node test-progress.mjs && node test-statistics.mjs && node test-intentions-entry-reader.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
