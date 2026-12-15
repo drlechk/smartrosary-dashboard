@@ -299,8 +299,8 @@ test('failed downloads and empty device histories never imply a saved backup',as
 
 test('editor colors match companion completion and part shades', async () => {
   const { entryColor } = await import('../dist/design/history-colors.js');
-  assert.equal(entryColor(1,0),'#003870');
-  assert.equal(entryColor(1,1),'#99ccff');
+  assert.equal(entryColor(1,0),'#1a3453');
+  assert.equal(entryColor(1,1),'#b2d8fa');
   assert.equal(entryColor(7,7),'#6e38c9');
   for (const kind of [0,1,2,3,4,7]) {
     assert.equal(new Set([0,1,2,3,4,5].map(part => entryColor(kind,part))).size,6);

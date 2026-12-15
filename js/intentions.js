@@ -157,7 +157,7 @@ export function initIntentions({ client, setStatus }) {
   const resetBtn = $('intentionsResetBtn');
   const deleteBtn = $('intentionsDeleteBtn');
   const eraseBtn = $('intentionsEraseBtn');
-  const autoToggle = $('intentionsAuto');
+  const autoToggles = [$('intentionsAuto'), $('swIntentionsAuto')];
   const table = $('intentionsTable');
   const tbody = table ? table.querySelector('tbody') : null;
   const emptyState = $('intentionsEmpty');
@@ -183,7 +183,10 @@ export function initIntentions({ client, setStatus }) {
     if (resetBtn) resetBtn.disabled = state.busy || !state.available;
     if (deleteBtn) deleteBtn.disabled = state.busy || !state.available;
     if (eraseBtn) eraseBtn.disabled = state.busy || !state.available;
-    if (autoToggle) autoToggle.disabled = state.busy || !hasEntries || !state.available;
+    for (const toggle of autoToggles) {
+      toggle.disabled = state.busy || !hasEntries || !state.available;
+      toggle.checked = hasEntries && !!state.summary?.auto;
+    }
     if (tbody) {
       tbody.querySelectorAll('button, input, select').forEach((control) => {
         control.disabled = state.busy || !state.available;
@@ -204,10 +207,6 @@ export function initIntentions({ client, setStatus }) {
     if (card) card.classList.toggle('card-muted', !flag);
     if (!flag) {
       showEmpty(message || strings.serviceMissing);
-      if (autoToggle) {
-        autoToggle.disabled = true;
-        autoToggle.checked = false;
-      }
       state.summary = null;
       state.entries = [];
       state.dirty = false;
@@ -546,7 +545,6 @@ export function initIntentions({ client, setStatus }) {
         renderTable();
         clearDirty();
         showEmpty(consentMsg);
-        if (autoToggle) autoToggle.checked = false;
         updateActions();
         log('refresh: requireConsent flag from device');
         setStatus(() => IL().consentRequired || consentDefault);
@@ -561,7 +559,6 @@ export function initIntentions({ client, setStatus }) {
       }
       if (!summary.present) {
         resetTable();
-        if (autoToggle) autoToggle.checked = false;
         clearDirty();
         const msg = strings.emptySchedule;
         showEmpty(msg);
@@ -577,7 +574,6 @@ export function initIntentions({ client, setStatus }) {
         renderTable();
         clearDirty();
         showEmpty(strings.emptySchedule);
-        if (autoToggle) autoToggle.checked = false;
         updateActions();
         updateStandaloneProgress(100);
         return true;
@@ -625,7 +621,6 @@ export function initIntentions({ client, setStatus }) {
         uploadMode = 'records';
         editor.receive(records, summary.auto);
       }
-      if (autoToggle) autoToggle.checked = !!summary.auto;
       renderTable();
       clearDirty();
       updateActions();
@@ -798,7 +793,7 @@ export function initIntentions({ client, setStatus }) {
     const nextSelected = remaining.length
       ? Math.min(targetIndex < selected ? selected - 1 : selected, remaining.length - 1)
       : 0;
-    const nextAuto = remaining.length > 0 && !!autoToggle?.checked;
+    const nextAuto = remaining.length > 0 && !!state.summary?.auto;
     const progressLabel = strings.statusDeletingEntry || 'Deleting intention…';
     const useStandaloneProgress = !progAggregateActive();
     let standaloneProgressActive = false;
@@ -846,7 +841,6 @@ export function initIntentions({ client, setStatus }) {
         names: remaining.map((entry) => entry.title).join('\n'),
         entries: remaining.map((entry) => `${entry.start}|${entry.set}|${entry.part}`).join(','),
       };
-      if (autoToggle) autoToggle.checked = nextAuto;
       renderTable();
       clearDirty();
       setStatus(() => IL().statusDeleteEntryDone || 'Intention deleted. The rosary is restarting.');
@@ -919,11 +913,9 @@ export function initIntentions({ client, setStatus }) {
       }
 
       await writePref('i-cnt', TYPE_U8, u8(state.entries.length));
-      await writePref('i-auto', TYPE_BOOL, u8(autoToggle.checked ? 1 : 0));
+      await writePref('i-auto', TYPE_BOOL, u8(state.summary?.auto ? 1 : 0));
       updateStandaloneProgress(90);
 
-      state.summary = state.summary || {};
-      state.summary.auto = autoToggle.checked;
       clearDirty();
       setStatus(() => IL().statusSavedRefreshing);
       await refresh({ silent: true, ignoreBusy: true });
@@ -1067,7 +1059,6 @@ export function initIntentions({ client, setStatus }) {
     state.entries = parsed.entries;
     state.summary = state.summary || {};
     if (parsed.auto != null) state.summary.auto = !!parsed.auto;
-    if (autoToggle) autoToggle.checked = !!state.summary.auto;
     renderTable();
     clearDirty();
     markDirty();
@@ -1125,7 +1116,6 @@ export function initIntentions({ client, setStatus }) {
       renderTable();
       clearDirty();
       showEmpty(strings.emptySchedule || 'No intentions stored on the device.');
-      if (autoToggle) autoToggle.checked = false;
       setStatus(() => strings.statusDeleteDone || strings.statusUpdated || 'Intentions deleted.');
     } catch (err) {
       console.error(err);
@@ -1219,7 +1209,6 @@ export function initIntentions({ client, setStatus }) {
     });
     state.summary = state.summary || {};
     state.summary.auto = false;
-    if (autoToggle) autoToggle.checked = false;
     markDirty();
     const alreadyBusy = state.busy;
     if (!alreadyBusy) setBusy(true);
@@ -1256,7 +1245,6 @@ export function initIntentions({ client, setStatus }) {
       renderTable();
       clearDirty();
       showEmpty(strings.emptySchedule || 'No intentions stored on the device.');
-      if (autoToggle) autoToggle.checked = false;
       setStatus(() => strings.statusDeleteDone || strings.statusUpdated || 'Intentions deleted.');
     } catch (err) {
       console.error(err);
@@ -1295,7 +1283,6 @@ export function initIntentions({ client, setStatus }) {
       renderTable();
       clearDirty();
       showEmpty(strings.emptySchedule || 'No intentions stored on the device.');
-      if (autoToggle) autoToggle.checked = false;
       await refresh({ silent: true, ignoreBusy: true });
       setStatus(() => strings.statusEraseDone || strings.statusUpdated || 'Intentions partition erased.');
     } catch (err) {
@@ -1338,7 +1325,6 @@ export function initIntentions({ client, setStatus }) {
     state.available = false;
     showEmpty(IL().emptyDisconnected);
     if (card) card.classList.add('card-muted');
-    if (autoToggle) autoToggle.checked = false;
     updateActions();
     clearDirty();
   }
@@ -1350,11 +1336,26 @@ export function initIntentions({ client, setStatus }) {
     });
   }
 
-  if (autoToggle) {
-    autoToggle.addEventListener('change', () => {
-      if (!state.summary) return;
-      state.summary.auto = autoToggle.checked;
-      markDirty();
+  // The setting is independent of unsaved date and mystery edits.
+  for (const toggle of autoToggles) {
+    toggle.addEventListener('change', async () => {
+      const summary = state.summary;
+      if (!summary || toggle.disabled) return;
+      const previous = summary.auto;
+      summary.auto = toggle.checked;
+      setBusy(true);
+      try {
+        await writePref('i-auto', TYPE_BOOL, u8(summary.auto ? 1 : 0));
+        if (state.summary !== summary) return;
+        editor.setAuto(summary.auto);
+        setStatus(() => IL().statusUpdated);
+      } catch (err) {
+        if (state.summary !== summary) return;
+        summary.auto = previous;
+        setStatus(() => IL().statusSaveFailed + ': ' + (err?.message || err));
+      } finally {
+        if (state.summary === summary) setBusy(false);
+      }
     });
   }
 

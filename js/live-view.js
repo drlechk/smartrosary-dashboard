@@ -163,10 +163,11 @@ export function initLiveView(client, getLang, busy) {
   });
   observer.observe(prayer);
   observer.observe(glass);
+  let ready = false;
   let settings, state, stop, channel, lastUpdate;
   function refresh() {
     const connected = client.device?.gatt?.connected && client.consentOk;
-    const visible = connected && settings && !document.hidden && !root.closest('.sr-inactive');
+    const visible = ready && connected && settings && !document.hidden && !root.closest('.sr-inactive');
     if (!visible || channel !== client.chUi) {
       stop?.();
       stop = state = null;
@@ -179,10 +180,10 @@ export function initLiveView(client, getLang, busy) {
         refresh();
       }, busy);
     }
-    // If the UI stream stalls, use the regular settings updates again.
+    // Never substitute the stored bead position while waiting for a UI snapshot.
     if (state && Date.now() - lastUpdate > 6000) state = null;
     const lang = getLang();
-    const model = visible && liveModel(settings, state, lang);
+    const model = visible && (!stop || state) && liveModel(settings, state, lang);
     root.hidden = !model;
     if (model) render(root, model, lang);
   }
@@ -190,12 +191,19 @@ export function initLiveView(client, getLang, busy) {
   document.addEventListener('visibilitychange', refresh);
   document.addEventListener('sr-hardware', event => {
     if (!event.detail) {
+      ready = false;
       settings = null;
       refresh();
     }
   });
   return {
     refresh,
+    ready() {
+      // Older firmware has no UI stream. Wait for its next settings reading.
+      if (settings) delete settings.mystery;
+      ready = true;
+      refresh();
+    },
     settings(value) {
       settings = { ...settings, ...value };
       refresh();

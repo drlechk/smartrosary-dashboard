@@ -282,6 +282,8 @@ export function applyI18n() {
   if (intentionsDeleteBtn && IL.deleteBtn) intentionsDeleteBtn.textContent = IL.deleteBtn;
   const intentionsEraseBtn = $('intentionsEraseBtn');
   if (intentionsEraseBtn && IL.eraseBtn) intentionsEraseBtn.textContent = IL.eraseBtn;
+  setTxt('lblIntentions', IL.title || 'Intentions Scheduler');
+  setTxt('descIntentionsAuto', IL.autoLabel || '');
   setTxt('intentionsAutoLabel', IL.autoLabel || '');
   const intentionsHint = $('intentionsHint');
   if (intentionsHint && IL.hint) intentionsHint.textContent = IL.hint;

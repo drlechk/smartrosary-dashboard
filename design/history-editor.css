@@ -77,9 +77,6 @@
 }
 
 #heLegend { margin:12px 0 16px; }
-#heLegend .legend-row { flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; scrollbar-width:thin; }
-#heLegend .legend-item { flex:none; color:var(--sr-ink); }
-#heLegend .legend-color { border-color:color-mix(in srgb,var(--sr-ink) 35%,transparent); }
 #heFilters label i { display:block; height:12px; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sr-ink) 24%,transparent); }
 #historyEditor #heFilters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch; gap:8px; margin:12px 0; }
 #heFilters label { font-size:.9rem; }
@@ -108,8 +105,6 @@
   #heFilters [popover] label { min-height:40px; }
 }
 @media(max-width:850px) {
-  #heLegend .legend-row { gap:10px; }
-  #hePartLegend .legend-item { gap:4px; }
   #historyEditor #heFilters { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #heDateFields label { flex:1 1 124px; flex-direction:column; align-items:stretch; }
   #heFilters input[type=date] { padding-inline:4px; box-sizing:border-box; }

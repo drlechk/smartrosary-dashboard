@@ -1,5 +1,5 @@
 import { $, safeNum } from './utils.js';
-import { barScales, themeBars, legendColors, partSets, plotShades, plotTheme, prayerLegend, peaceOutline } from './chart-style.js';
+import { barScales, themeBars, legendColors, partSets, plotShades, prayerLegend, peaceOutline } from './chart-style.js';
 
 let barWindow, donutSets, partsChart;
 
@@ -41,25 +41,16 @@ export function initCharts() {
       datasets: [{
         data: [0,0,0,0,0,0,0],
         backgroundColor: legendColors.slice(),
-        borderColor: legendColors.map((_, i) => i === 6 ? peaceOutline : plotTheme().surface),
-        borderWidth: 1.5,
+        borderColor: peaceOutline,
+        borderAlign: 'inner',
+        borderWidth: legendColors.map((_, i) => i === 6 ? 1.5 : 0),
         borderRadius: 3,
-        spacing: 1,
+        spacing: 2,
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '60%',
-      plugins: {
-        legend: {
-          position: 'bottom',
-          // Reserve one gap above the legend without increasing spacing between wrapped rows.
-          title: { display: true, text: '', font: { lineHeight: '12px' }, padding: 0 },
-          labels: {
-            color: plotTheme().text, usePointStyle: true, pointStyle: 'rectRounded',
-            boxWidth: 10, boxHeight: 10, padding: 14, font: { size: 12, family: 'Manrope, sans-serif' }
-          }
-        }
-      }
+      plugins: { legend: { display: false } },
     }
   });
 
@@ -87,12 +78,6 @@ export function initCharts() {
 export function applyChartTheme(mode) {
   themeBars(barWindow, mode);
   themeBars(partsChart, mode);
-  if (donutSets) {
-    const theme = plotTheme(mode);
-    donutSets.options.plugins.legend.labels.color = theme.text;
-    donutSets.data.datasets[0].borderColor = legendColors.map((_, i) => i === 6 ? peaceOutline : theme.surface);
-    donutSets.update('none');
-  }
 }
 
 export function setChartLabels(L) {

@@ -2,15 +2,19 @@
 type Pigment = `#${string}`;
 type Decades = readonly [Pigment, Pigment, Pigment, Pigment, Pigment];
 
+export const plotShades = {
+  none:      ['#c5ced8', '#adbaca', '#91a2b6', '#74899f', '#596e85'],
+  joyful:    ['#b2d8fa', '#88bded', '#609fdb', '#417fbd', '#305f96'],
+  sorrowful: ['#f5c2c2', '#ec9f9e', '#d8797d', '#bc5864', '#994251'],
+  glorious:  ['#acdfcb', '#84c8ac', '#5aaf90', '#398e76', '#266d60'],
+  luminous:  ['#f9e7ac', '#f4d683', '#eac05b', '#d6a13d', '#b57d2e'],
+} as const;
+
 export const shades = {
-  none: ['#9e9e9e', '#8f8f8f', '#808080', '#717171', '#626262'],
-  joyful: ['#99ccff', '#66b2ff', '#3399ff', '#1a7fd6', '#0066cc'],
-  sorrowful: ['#ff6666', '#ff3333', '#cc0000', '#990000', '#730000'],
-  glorious: ['#66ff66', '#33e633', '#00cc00', '#00a300', '#007a00'],
-  luminous: ['#ffe680', '#ffdb4d', '#ffcc00', '#e6b800', '#cc9a00'],
-  chaplet: '#8B4513',
+  ...plotShades,
+  chaplet: '#ae8065',
   peace: '#ffffff',
-  peaceBorder: '#808080'
+  peaceBorder: '#99adc1'
 } as const;
 
 // Firmware prayer kind order. Chaplets have no decade index.

@@ -18,21 +18,67 @@
       document.head.appendChild(script);
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link rel="stylesheet" href="design/splash.css">
+  <script defer src="design/site.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+
+<body>
+  <dialog id="dashboardSplash" aria-labelledby="splashName">
+    <svg class="splash-hills" viewBox="0 0 1600 480" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--far)" d="M0 16Q70 34 134 99L226 127 278 116 340 142 395 136 470 182 560 186 670 224 756 211 870 243 989 207 1040 211 1200 150 1286 158 1426 67 1470 76 1600 22V480H0Z"/>
+      <path fill="var(--middle)" d="M0 72C127 99 104 172 270 177S530 281 770 278Q1047 262 1210 195T1600 108V480H0Z"/>
+      <path fill="var(--near)" d="M0 132Q216 190 288 228T651 305L865 325Q1142 300 1233 252T1600 177V480H0Z"/>
+      <path fill="var(--water)" d="M0 301H1600V480H0Z"/>
+      <path fill="var(--glint)" d="M470 308h407l-193 3zm197 13h336l-182 3zm-221 12h245l-98 2zm240 9h138l-71 2zm-213 13h279l-158 3zm139 12h227l-156 2zm-67 19h194l-78 3z"/>
+      <path fill="var(--ridge)" d="M0 195C230 227 295 296 450 303Q558 308 597 322L0 339ZM1600 208Q1331 213 1221 292C1175 331 1036 319 900 353L1600 356Z"/>
+      <path fill="var(--ground)" d="M0 255Q140 271 248 325T745 412Q855 412 1032 391T1600 287V480H0Z"/>
+      <path fill="var(--front)" d="M0 312C321 369 372 444 759 451S1282 352 1600 335V480H0Z"/>
+    </svg>
+    <svg class="splash-chapel" viewBox="0 0 400 204" aria-hidden="true">
+      <defs>
+        <path id="cypress" d="M-1 0v-12C-11-11-6-44 0-67 6-48 12-10 1-12V0Z"/>
+      </defs>
+      <g fill="currentColor">
+        <path d="M0 204Q88 129 184 131T400 79V204Z"/>
+        <use href="#cypress" transform="translate(95 155) scale(.8)"/>
+        <use href="#cypress" transform="translate(111 148) scale(1.09)"/>
+        <use href="#cypress" transform="translate(126 149) scale(.68)"/>
+        <use href="#cypress" transform="translate(245 134) scale(.87)"/>
+        <use href="#cypress" transform="translate(263 133) scale(1.27)"/>
+        <use href="#cypress" transform="translate(278 130) scale(.66)"/>
+        <path d="M149 140V99h-6l29-25h42l18 25h-5v41Z"/>
+        <path d="M203 118V63h-4l14-40 14 40h-4v55Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2.5" d="M213 26V9m-6 7h12M172 77V63m-5 5h10"/>
+      </g>
+      <path fill="var(--glint)" d="M210 78v-8a3 3 0 0 1 6 0v8ZM166 135v-15a6 6 0 0 1 12 0v15Zm3-33a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M197 117v-8a3 3 0 0 1 6 0v8Zm15 0v-8a3 3 0 0 1 6 0v8Z"/>
+    </svg>
+    <svg class="splash-birds" viewBox="0 0 148 76" aria-hidden="true">
+      <path d="M3 53q12-1 17 6 3-10 15-12M59 15q14 0 21 9 2-12 18-17M109 47q8 0 14 5 3-8 12-10M52 68q6-1 11 3 2-6 9-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
+    </svg>
+    <div class="splash-center">
+      <div class="splash-mark">
+        <svg viewBox="-260 -260 520 520" aria-hidden="true"><use href="#marianHalo" x="-260" y="-260" width="520" height="520"/></svg>
+        <img src="favicon.svg" width="128" height="128" alt="" fetchpriority="high">
+      </div>
+      <div id="splashName">Smart Rosary</div>
+      <div class="splash-subtitle">Dashboard</div>
+      <progress value="0" max="100" aria-label="Smart Rosary Dashboard"></progress>
+    </div>
+  </dialog>
+  <script src="js/splash.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
   <link rel="stylesheet" href="design/rosary-frame.css">
   <link rel="stylesheet" href="design/live-view.css">
   <link rel="stylesheet" href="design/history-editor.css">
   <link rel="stylesheet" href="design/intentions-editor.css">
-  <script defer src="design/site.js"></script>
-</head>
-
-	<body>
 	  <header class="sr-bar header-with-lang sr-mast">
-    <div class="sr-brand"><a class="dashboard-link sr-home" href="https://drlechk.github.io/smartrosary/" aria-label="Smart Rosary"><img src="favicon.svg" alt="">Smart Rosary</a><h1 id="titleTxt">Dashboard</h1></div>
+    <div class="sr-brand"><a class="dashboard-link sr-home" href="https://drlechk.github.io/smartrosary/" aria-label="Smart Rosary"><img src="favicon.svg" alt=""><div class="sr-wordmark">Smart Rosary<h1 id="titleTxt">Dashboard</h1></div></a></div>
     <div class="toolbar-top">
         <button id="connectBtn">Connect</button>
         <button id="refreshBtn" disabled>Refresh</button>
@@ -54,7 +100,7 @@
 
   <section class="wrap">
         <div class="overview-card-head">
-          <div class="sr-emblem"><div class="sr-mini" aria-hidden="true"><svg class="halo ring3" viewBox="-260 -260 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(0)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(90)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(180)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(270)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="translate(0 -234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -21 L2.1 -4.5 10 -10 4.5 -2.1 17 0 4.5 2.1 10 10 2.1 4.5 0 21 -2.1 4.5 -10 10 -4.5 2.1 -17 0 -4.5 -2.1 -10 -10 -2.1 -4.5Z" fill="currentColor"/></g></g><g transform="translate(234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle r="8" cy="-11"/><path d="M0 -15v8m-3 -5h6M-11 0H11C10 13 -10 13 -11 0ZM0 10V16L-7 19H7L0 16"/></g></g><g transform="translate(0 234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -18V20M-12 -7H12" stroke-width="3"/></g></g><g transform="translate(-234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -6L-11 11H11L15 -6 6 1 0 -9 -6 1ZM-10 15H10M0 -20v10m-4 -6h8"/></g></g></svg><img class="sr-marian" src="favicon.svg" alt=""></div>
+          <div class="sr-emblem"><div class="sr-mini" aria-hidden="true"><svg class="halo ring3" id="marianHalo" viewBox="-260 -260 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(0)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(90)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(180)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(270)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="translate(0 -234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -21 L2.1 -4.5 10 -10 4.5 -2.1 17 0 4.5 2.1 10 10 2.1 4.5 0 21 -2.1 4.5 -10 10 -4.5 2.1 -17 0 -4.5 -2.1 -10 -10 -2.1 -4.5Z" fill="currentColor"/></g></g><g transform="translate(234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle r="8" cy="-11"/><path d="M0 -15v8m-3 -5h6M-11 0H11C10 13 -10 13 -11 0ZM0 10V16L-7 19H7L0 16"/></g></g><g transform="translate(0 234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -18V20M-12 -7H12" stroke-width="3"/></g></g><g transform="translate(-234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -6L-11 11H11L15 -6 6 1 0 -9 -6 1ZM-10 15H10M0 -20v10m-4 -6h8"/></g></g></svg><img class="sr-marian" src="favicon.svg" alt=""></div>
             <a class="sr-connected" href="https://drlechk.github.io/smartrosary-howto/howto/guide.html" hidden>
               <img alt="Waveshare ESP32-S3 Touch AMOLED 1.8 V2">
             </a>
@@ -199,6 +245,16 @@
           </div>
           <div class="setting">
             <div class="meta">
+              <span class="title" id="lblIntentions">Intentions Scheduler</span>
+              <label class="desc" id="descIntentionsAuto" for="swIntentionsAuto">Enable automatic selection based on start dates</label>
+            </div>
+            <label class="switch">
+              <input type="checkbox" role="switch" id="swIntentionsAuto" aria-labelledby="lblIntentions descIntentionsAuto" disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting">
+            <div class="meta">
               <span class="title" id="lblHaptic">Haptic feedback</span>
               <span class="desc" id="descHaptic">Vibration feedback on key/bead events.</span>
             </div>
@@ -307,7 +363,7 @@
 
       <div class="card card-stats" data-section="avgTitle">
         <h3 id="donutTitle">Mystery Sets Breakdown</h3>
-        <div class="chart donut-chart"><canvas id="donutSets"></canvas></div>
+        <div class="chart donut-chart"><canvas id="donutSets" aria-labelledby="donutTitle" aria-describedby="partsLegend"></canvas></div>
         <div class="card-separator"></div>
         <h3 id="partsTitle">Mystery Parts (I–V per set)</h3>
         <div class="chart"><canvas id="partsChart"></canvas></div>
@@ -320,7 +376,11 @@
           <div class="row history-row">
             <span class="pill" data-storage="history" hidden></span>
             <span class="pill" data-history-count="nrec"></span>
-            <span class="pill" data-history-count="decades"></span>
+            <span class="pill" data-history-count="none"></span>
+            <span class="pill" data-history-count="joyful"></span>
+            <span class="pill" data-history-count="sorrowful"></span>
+            <span class="pill" data-history-count="glorious"></span>
+            <span class="pill" data-history-count="luminous"></span>
             <span class="pill" data-history-count="chaplets"></span>
             <span class="pill" data-history-count="peaceRosaries"></span>
             <span class="pill" data-history-count="intentions"></span>
@@ -330,7 +390,11 @@
           <div id="histPeriodCounts" class="row history-row" role="group" aria-labelledby="histPeriodLabel">
             <span id="histPeriodLabel" class="pill"></span>
             <span class="pill" data-period-count="nrec"></span>
-            <span class="pill" data-period-count="decades"></span>
+            <span class="pill" data-period-count="none"></span>
+            <span class="pill" data-period-count="joyful"></span>
+            <span class="pill" data-period-count="sorrowful"></span>
+            <span class="pill" data-period-count="glorious"></span>
+            <span class="pill" data-period-count="luminous"></span>
             <span class="pill" data-period-count="chaplets"></span>
             <span class="pill" data-period-count="peaceRosaries"></span>
             <span class="pill" data-period-count="intentions"></span>
@@ -549,10 +613,15 @@
             <button id="intentionsSaveBtn" disabled>Save Changes</button>
           </div>
         </div>
-        <label class="intentions-auto">
-          <input type="checkbox" id="intentionsAuto" disabled>
-          <span id="intentionsAutoLabel">Enable automatic selection based on start dates</span>
-        </label>
+        <div class="settings-list">
+          <div class="setting">
+            <label class="meta title" id="intentionsAutoLabel" for="intentionsAuto">Enable automatic selection based on start dates</label>
+            <label class="switch">
+              <input type="checkbox" role="switch" id="intentionsAuto" disabled>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
         <p class="muted intentions-hint" id="intentionsHint">The active intention is the latest entry whose start date
           is on or before today (stored at 00:00 UTC).</p>
         <div class="intentions-table-wrap">
@@ -695,11 +764,6 @@
     <div id="deployInfo" class="deploy-info" aria-label="Last deploy"></div>
   </footer>
 
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
   <dialog id="selectionDialog"
     style="background:#101722; color:#eaf0f6; border:1px solid #172231; border-radius:14px; padding:20px; box-shadow:0 10px 40px rgba(0,0,0,0.5); max-width:400px; width:90%;">
     <h3 id="dialogTitle" style="margin-top:0; color:#cfe4ff;">Select Components</h3>
@@ -777,8 +841,6 @@
         }
       }
     </script>
-	  <script type="module" src="./js/main.js"></script>
-	  <script src="https://cdn.jsdelivr.net/npm/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
 	  <script>
 	    let wakeLock = null;
 	    let noSleep = null;

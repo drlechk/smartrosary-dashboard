@@ -172,7 +172,7 @@ export function initIntentionsEditor({ getLang, upload }) {
     edit();
   };
 
-  fetch('js/intentions-data.json').then(response => response.json()).then(({ items }) => {
+  const presets = fetch('js/intentions-data.json').then(response => response.json()).then(({ items }) => {
     for (const item of items) preset.add(new Option(item.label, item.id));
     preset.onchange = () => {
       const item = items.find(entry => entry.id === preset.value);
@@ -181,6 +181,7 @@ export function initIntentionsEditor({ getLang, upload }) {
     };
     controls();
   }).catch(() => { preset.hidden = true; });
+  document.dispatchEvent(new CustomEvent('sr-presets-loading', { detail: presets }));
 
   const file = el('File');
   el('Open').onclick = () => openFilePicker(file);
@@ -234,6 +235,10 @@ export function initIntentionsEditor({ getLang, upload }) {
   render();
   return {
     receive,
+    setAuto(value) {
+      if (device) device.auto = value;
+      if (!local) auto = value;
+    },
     setState(nextMode, isBusy) {
       mode = nextMode;
       busy = isBusy;

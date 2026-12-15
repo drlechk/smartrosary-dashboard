@@ -9,7 +9,7 @@ The decorative device view comes from the SmartRosary mockup and its Fátima wal
 
 - Chart.js and Patternomaly draw statistics and intention patterns. JSZip handles backups. NoSleep.js helps keep the screen awake. The production build packages those dependencies locally. The source page also supports loading the libraries through jsDelivr and cdnjs.
 - The dashboard adapts the SmartRosary Intentions Editor preview and NVS format and bundles presets from SmartRosary Intentions. The preview uses [hyphen and its six language patterns](design/hyphen-LICENSE.txt) and [Montserrat Regular](design/Montserrat-LICENSE.txt) locally.
-- Material Symbols Outlined (Google Fonts) and the existing hosted Cloudflare Web Analytics beacon are external resources.
+- The hosted Cloudflare Web Analytics beacon is an external resource.
 
 The project license applies only to original material for which the contributors can grant rights. Third-party components, embedded art, fonts, model outputs and separately licensed files retain their original terms. This inventory does not grant rights to them.
 

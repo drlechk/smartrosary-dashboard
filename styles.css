@@ -321,21 +321,6 @@
     font-size: 13px;
   }
 
-  .pill .material-symbols-outlined,
-  .status-icon {
-    font-family: "Material Symbols Outlined";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 16px;
-    line-height: 1;
-    vertical-align: -3px;
-    margin-right: 3px;
-  }
-
-  .status-icon.charging {
-    color: #fbbf24;
-  }
-
   .paired-apps-head {
     display: flex;
     align-items: center;
@@ -457,7 +442,7 @@
   }
 
   .card-stats .donut-chart {
-    min-height: 304px;
+    min-height: clamp(256px, 30vw, 336px);
   }
 
   .card-stats .chart canvas {
@@ -635,15 +620,30 @@
   }
 
   .switch input {
-    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .switch input:focus-visible + .slider {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .switch input:disabled + .slider {
+    cursor: default;
+    opacity: .65;
   }
 
   .slider {
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background: #1f2937;
-    border: 1px solid #263244;
+    background: color-mix(in srgb, var(--sr-muted) 50%, var(--sr-card));
+    border: 1px solid var(--sr-muted);
     border-radius: 999px;
     transition: background .2s, border-color .2s;
   }
@@ -655,7 +655,7 @@
     width: 20px;
     left: 2px;
     top: 2px;
-    background: #eaf0f6;
+    background: #fff;
     border-radius: 50%;
     transition: transform .2s;
   }
@@ -663,10 +663,11 @@
   /* Active (checked) color = #03a9f4 */
   .switch input:checked+.slider {
     background: var(--accent);
-    border-color: #075da3;
+    border-color: var(--accent);
   }
 
   .switch input:checked+.slider:before {
+    background: var(--sr-on);
     transform: translateX(20px);
   }
 
@@ -707,7 +708,7 @@
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--sr-blue) 30%, var(--sr-card));
     height: 6px;
     border-radius: 999px;
   }
@@ -723,7 +724,7 @@
   }
 
   input[type="range"]::-moz-range-track {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--sr-blue) 30%, var(--sr-card));
     height: 6px;
     border-radius: 999px;
   }
@@ -739,7 +740,7 @@
   }
 
   input[type="range"]::-ms-track {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--sr-blue) 30%, var(--sr-card));
     height: 6px;
     border-radius: 999px;
   }
@@ -1063,7 +1064,7 @@
   table.files {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   table.files th,
@@ -1074,7 +1075,7 @@
 
   table.files th {
     font-weight: 600;
-    font-size: 13px;
+    font-size: 14px;
     text-align: left;
     color: #cfe4ff;
   }
@@ -1082,7 +1083,6 @@
   /* Name column narrower with ellipsis */
   table.files th.name,
   table.files td.name {
-    width: 38%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1099,7 +1099,7 @@
   /* Actions column centered */
   table.files th.actions,
   table.files td.actions {
-    width: 130px;
+    width: 222px;
     text-align: center;
     white-space: nowrap;
   }
@@ -1112,6 +1112,10 @@
   }
 
   .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     background: none;
     border: 1px solid #1d3551;
     padding: 4px;
@@ -1128,24 +1132,13 @@
     border-color: #2a4c6d;
   }
 
-  /* Material Symbols */
-  .material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal;
-    font-style: normal;
-    font-size: 18px;
-    line-height: 1;
-    display: inline-block;
-    text-transform: none;
-    letter-spacing: normal;
-    white-space: nowrap;
-    direction: ltr;
-    font-feature-settings: 'liga';
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    vertical-align: middle;
+  @media (max-width: 600px) {
+    #wpFilesPanel table.files, #wpFiles { display: block; }
+    #wpFilesPanel thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    #wpFiles tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--sr-line); }
+    #wpFiles td { width: auto; padding: 6px 0; border: 0; }
+    #wpFiles td.size { padding-left: 8px; }
+    #wpFiles td.actions { grid-column: 1 / -1; padding-bottom: 12px; }
   }
 
   .intentions-card {
@@ -1197,26 +1190,6 @@
     background: #1f2937;
     color: #5b6b86;
     box-shadow: none;
-  }
-
-  .intentions-auto {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-    color: #cde3ff;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    width: fit-content;
-  }
-
-  .intentions-auto input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-    cursor: pointer;
   }
 
   .intentions-hint {
@@ -1732,7 +1705,7 @@
   /* --- Light theme overrides --- */
   /* Keep the same global background/colors as dark mode; only cards and inner surfaces differ. */
   body.theme-light {
-    color-scheme: dark;
+    color-scheme: light;
     background: var(--bg);
     color: #eaf0f6;
   }
@@ -1754,14 +1727,6 @@
 
   body.theme-light .overview-status-sep {
     color: #94a3b8;
-  }
-
-  body.theme-light .overview-status .status-icon {
-    color: #475569;
-  }
-
-  body.theme-light .overview-status .status-icon.charging {
-    color: #b45309;
   }
 
   body.theme-light .paired-app-row {

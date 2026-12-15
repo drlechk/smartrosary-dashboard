@@ -49,18 +49,6 @@ export function filteredIndices(rows: readonly Entry[], filter: HistoryFilter, n
   return visible;
 }
 
-function addLegendItem(row: HTMLElement, name: string, color: string) {
-  const item = document.createElement('span');
-  item.className = 'legend-item';
-  const swatch = document.createElement('span');
-  swatch.className = 'legend-color';
-  swatch.style.backgroundColor = color;
-  const label = document.createElement('span');
-  label.dataset.he = name;
-  item.append(swatch, label);
-  row.append(item);
-}
-
 // A native non-modal popover handles Escape, outside clicks and mutual exclusion.
 // Keep it next to its trigger, even inside a scrolling or clipped card.
 function anchorMenu(trigger: HTMLButtonElement, menu: HTMLElement) {
@@ -98,12 +86,6 @@ export function initHistoryFilters(prayers: string[], parts: string[], changed: 
   const to = el<HTMLInputElement>('To');
   let filter = allHistory();
   let tr = (key: string) => key;
-  prayers.forEach((name, kind) =>
-    addLegendItem(el<HTMLElement>('PrayerLegend'), name, entryColor(kind, 3)));
-  // A single neutral scale explains the shade across all prayer colors.
-  [...parts.slice(0, 5), 'V–VII'].forEach((name, part) =>
-    addLegendItem(el<HTMLElement>('PartLegend'), name, entryColor(0, part)));
-
   function selector<T>(id: string, title: string, names: string[], options: T[],
       get: () => T[], set: (selected: T[]) => void) {
     const button = el(id);

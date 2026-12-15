@@ -1,6 +1,6 @@
 import { deviceStorage } from '../design/storage.js';
 import { barScales, themeBars, legendColors, legendItem, prayerLegend, legendIndex, peaceOutline,
-  plotColor, plotShades, stripeColor } from './chart-style.js';
+  plotColor, plotShades, partSets, stripeColor } from './chart-style.js';
 import { initHistoryEditor, HistoryTransport, decodeHistory, dated, deviceWall } from '../design/history-editor.js';
 import { i18n } from './i18n.js';
 import { historyCounts, rowsInPeriod } from './history-summary.js';
@@ -203,7 +203,7 @@ function showCounts(pills, summary) {
   for (const pill of pills) {
     const key = pill.dataset.historyCount ?? pill.dataset.periodCount;
     pill.textContent = summary
-      ? labels[key] + ': ' + summary[key].toLocaleString(document.documentElement.lang)
+      ? (labels[key] ?? legendSets[partSets.indexOf(key)]) + ': ' + summary[key].toLocaleString(document.documentElement.lang)
       : '';
   }
 }
@@ -768,10 +768,15 @@ function renderChart() {
 }
 
 function renderLegend() {
-  if (!dom.legendRow1 || !dom.legendRow2) return;
-  prayerLegend(dom.legendRow1, legendSets);
-  dom.legendRow1.append(legendItem('#edf2f7', legendIntentLabel, true));
-  dom.legendRow2.replaceChildren(...plotShades.none.map((color, i) => legendItem(color, legendRoman[i])));
+  for (const [prayers, parts] of [
+    [dom.legendRow1, dom.legendRow2],
+    [$('hePrayerLegend'), $('hePartLegend')],
+  ]) {
+    if (!prayers || !parts) continue;
+    prayerLegend(prayers, legendSets);
+    prayers.append(legendItem('#edf2f7', legendIntentLabel, true));
+    parts.replaceChildren(...plotShades.none.map((color, i) => legendItem(color, legendRoman[i])));
+  }
 }
 
 // History always shows device data, independently of local editor drafts.
@@ -800,17 +805,13 @@ function onInfo(ev, storage) {
 function wireUi() {
   const tones = {
     nrec: 'var(--sr-blue)',
-    decades: legendColors[0],
+    ...Object.fromEntries(partSets.map((key, i) => [key, legendColors[i]])),
     chaplets: legendColors[5],
     peaceRosaries: legendColors[6],
     intentions: 'var(--sr-muted)',
   };
   for (const pill of dom.periodCounts) {
     pill.style.setProperty('--tone', tones[pill.dataset.periodCount]);
-    if (pill.dataset.periodCount === 'decades') {
-      const segments = legendColors.slice(0, 5).map((color, i) => color + ' ' + i*20 + '% ' + (i+1)*20 + '%');
-      pill.style.setProperty('--marker', 'linear-gradient(90deg, ' + segments.join(',') + ')');
-    }
     if (pill.dataset.periodCount === 'intentions') pill.style.setProperty('--stripe', stripeColor);
   }
   document.addEventListener('sr-section', event => {

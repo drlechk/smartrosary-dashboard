@@ -88,16 +88,12 @@ test('saved choice wins over system settings and translated labels track the nex
 
 test('history respects firmware order, all five shades and both chaplets', async () => {
   const { colorFor } = await import('../dist/design/history-colors.js');
-  const expected = [
-    ['#99ccff','#66b2ff','#3399ff','#1a7fd6','#0066cc'],
-    ['#ffe680','#ffdb4d','#ffcc00','#e6b800','#cc9a00'],
-    ['#ff6666','#ff3333','#cc0000','#990000','#730000'],
-    ['#66ff66','#33e633','#00cc00','#00a300','#007a00']
-  ];
+  const { plotShades } = await import('../dist/js/chart-style.js');
+  const expected = [plotShades.joyful, plotShades.luminous, plotShades.sorrowful, plotShades.glorious];
   expected.forEach((colors,i) => {
     assert.deepEqual([1,2,3,4,5].map(part => colorFor(i+1,part)), colors);
   });
-  assert.equal(colorFor(5,0), '#8B4513');
+  assert.equal(colorFor(5,0), '#ae8065');
   assert.equal(colorFor(6,0), '#ffffff');
   assert.equal(colorFor(7,1), '#666');
 });
@@ -207,10 +203,11 @@ test('history offers four page sizes and a localized pill per device count', asy
   assert.deepEqual(options.map(match => Number(match[2])), [10, 20, 50, 100]);
   assert.deepEqual(options.filter(match => match[1]).map(match => match[2]), ['20']);
   const keys = [...html.matchAll(/class="pill" data-history-count="(\w+)"/g)].map(match => match[1]);
-  assert.deepEqual(keys, ['nrec', 'decades', 'chaplets', 'peaceRosaries', 'intentions']);
+  assert.deepEqual(keys, ['nrec', 'none', 'joyful', 'sorrowful', 'glorious', 'luminous', 'chaplets', 'peaceRosaries', 'intentions']);
   const { i18n } = await import('../dist/js/i18n.js');
   for (const lang of ['en', 'de', 'pl', 'fr', 'es', 'pt']) {
-    for (const key of keys) assert.ok(i18n[lang].history.counts[key], lang + ' ' + key);
+    const { counts, legendSets } = i18n[lang].history;
+    keys.forEach((key, i) => assert.ok(counts[key] ?? legendSets[i-1], lang + ' ' + key));
   }
 });
 
@@ -256,8 +253,8 @@ test('last mystery uses the history shade for each stats name and part', async (
       assert.equal(lastMysteryColor(set,part),entryColor(kind,part));
     }
   }
-  assert.equal(lastMysteryColor('Joyful',5),'#0066cc');
-  assert.equal(lastMysteryColor('Chaplet',0),'#8B4513');
+  assert.equal(lastMysteryColor('Joyful',5),'#305f96');
+  assert.equal(lastMysteryColor('Chaplet',0),'#ae8065');
   assert.equal(lastMysteryColor('Peace',0),'#ffffff');
   for (const [set,index] of [['None',0],['Unknown',3],['Glorious',6],['Joyful',0],['Joyful',1.5],[]]) {
     assert.equal(lastMysteryColor(set,index),null);
@@ -377,15 +374,17 @@ test('history period pills count records within the plotted half-open interval',
   const end = new Date('2027-01-01T00:00:00Z');
   const rows = [
     { date: new Date(+start - 1), dec: 1 },
-    { date: start, dec: 2, intent: true },
+    { date: start, dec: 2, pk: 2, intent: true },
     { date: start, dec: 0, pk: 5 },
     { date: new Date(+end - 1), dec: 0, pk: 6, intent: true },
     { date: end, dec: 1 },
     { dec: 0, pk: 6 },
   ];
   const period = historyCounts(rowsInPeriod(rows, start, end));
-  assert.deepEqual(period, { nrec: 3, decades: 1, chaplets: 1, peaceRosaries: 1, intentions: 2 });
+  assert.deepEqual(period, { nrec: 3, none: 0, joyful: 0, sorrowful: 0, glorious: 0, luminous: 1, chaplets: 1, peaceRosaries: 1, intentions: 2 });
   assert.equal(historyCounts(rows).nrec, 6);
+  const split = historyCounts([0,1,1,3,3,3,4,4,4,4,2,2,2,2,2].map(pk => ({pk, dec: 1})));
+  assert.deepEqual([split.none, split.joyful, split.sorrowful, split.glorious, split.luminous], [1,2,3,4,5]);
   assert.equal(historyCounts(rowsInPeriod(rows, end, end)).nrec, 0);
   const html = readFileSync('dist/index.html','utf8');
   assert.deepEqual([...html.matchAll(/data-period-count="(\w+)"/g)].map(m => m[1]), Object.keys(period));
@@ -400,5 +399,51 @@ test('statistics and history share seven colors in display order and five distin
     assert.equal(new Set(shades).size, 5);
     const brightness = shades.map(hex => hex.slice(1).match(/../g).reduce((sum, h) => sum + parseInt(h, 16), 0));
     assert.deepEqual(brightness, [...brightness].sort((a,b) => b-a));
+  }
+});
+
+test('live view ignores saved positions during handshake and while awaiting a new UI snapshot', async () => {
+  const { buildSync } = await import('esbuild');
+  const code = buildSync({
+    entryPoints: ['js/live-view.js'], bundle: true, write: false, globalName: 'preview',
+  }).outputFiles[0].text;
+  const events = new EventTarget();
+  const root = {
+    hidden: true, closest: () => null,
+    querySelector: () => ({ parentElement: { closest: () => ({}) } }),
+  };
+  events.getElementById = () => root;
+  const { initLiveView } = runInNewContext(code + '\npreview', {
+    document: events, ResizeObserver: class { observe() {} },
+  });
+  let watches = 0;
+  const client = {
+    device: {gatt: {connected: true}}, consentOk: true, chUi: {},
+    watchUiState() { watches++; return () => watches--; },
+  };
+  const live = initLiveView(client, () => 'de', () => false);
+  const saved = {hardwareId: 'esp32-01', mystery: {beadIndex: 12, pos: 1, part: 3}};
+  for (let connection = 0; connection < 2; connection++) {
+    live.settings(saved);
+    assert.equal(watches, 0);
+    assert.ok(root.hidden);
+    live.ready();
+    live.settings(saved);
+    assert.equal(watches, 1);
+    assert.ok(root.hidden);
+    events.dispatchEvent(new Event('sr-hardware'));
+    assert.equal(watches, 0);
+  }
+  client.chUi = null;
+  client.watchUiState = () => null;
+  live.settings(saved);
+  live.ready();
+  assert.ok(root.hidden);
+});
+
+test('both automatic selection controls use the settings switch and start disabled', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  for (const id of ['swIntentionsAuto','intentionsAuto']) {
+    assert.match(html, new RegExp('<label class="switch">\\s*<input type="checkbox" role="switch" id="' + id + '"[^>]* disabled>'));
   }
 });

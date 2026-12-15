@@ -81,15 +81,18 @@ function initHistoryConfirmation(dialog, actions) {
 }
 
 // src/history-colors.ts
+var plotShades = {
+  none: ["#c5ced8", "#adbaca", "#91a2b6", "#74899f", "#596e85"],
+  joyful: ["#b2d8fa", "#88bded", "#609fdb", "#417fbd", "#305f96"],
+  sorrowful: ["#f5c2c2", "#ec9f9e", "#d8797d", "#bc5864", "#994251"],
+  glorious: ["#acdfcb", "#84c8ac", "#5aaf90", "#398e76", "#266d60"],
+  luminous: ["#f9e7ac", "#f4d683", "#eac05b", "#d6a13d", "#b57d2e"]
+};
 var shades = {
-  none: ["#9e9e9e", "#8f8f8f", "#808080", "#717171", "#626262"],
-  joyful: ["#99ccff", "#66b2ff", "#3399ff", "#1a7fd6", "#0066cc"],
-  sorrowful: ["#ff6666", "#ff3333", "#cc0000", "#990000", "#730000"],
-  glorious: ["#66ff66", "#33e633", "#00cc00", "#00a300", "#007a00"],
-  luminous: ["#ffe680", "#ffdb4d", "#ffcc00", "#e6b800", "#cc9a00"],
-  chaplet: "#8B4513",
+  ...plotShades,
+  chaplet: "#ae8065",
   peace: "#ffffff",
-  peaceBorder: "#808080"
+  peaceBorder: "#99adc1"
 };
 var byKind = [
   shades.none,
@@ -206,17 +209,6 @@ function filteredIndices(rows, filter, now = /* @__PURE__ */ new Date()) {
   });
   return visible;
 }
-function addLegendItem(row, name, color) {
-  const item = document.createElement("span");
-  item.className = "legend-item";
-  const swatch = document.createElement("span");
-  swatch.className = "legend-color";
-  swatch.style.backgroundColor = color;
-  const label = document.createElement("span");
-  label.dataset.he = name;
-  item.append(swatch, label);
-  row.append(item);
-}
 function anchorMenu(trigger, menu) {
   trigger.popoverTargetElement = menu;
   function place() {
@@ -251,8 +243,6 @@ function initHistoryFilters(prayers2, parts2, changed) {
   const to = el("To");
   let filter = allHistory();
   let tr = (key) => key;
-  prayers2.forEach((name, kind) => addLegendItem(el("PrayerLegend"), name, entryColor(kind, 3)));
-  [...parts2.slice(0, 5), "V\u2013VII"].forEach((name, part) => addLegendItem(el("PartLegend"), name, entryColor(0, part)));
   function selector(id, title, names, options, get, set) {
     const button = el(id);
     const menu = el(id + "Menu");

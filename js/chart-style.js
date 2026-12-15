@@ -1,15 +1,11 @@
+import { plotShades, shades } from '../design/history-colors.js';
+export { plotShades };
+
 // Display order matches the localized legends. History records use firmware order.
-export const plotShades = {
-  none:      ['#c5ced8', '#adbaca', '#91a2b6', '#74899f', '#596e85'],
-  joyful:    ['#b2d8fa', '#88bded', '#609fdb', '#417fbd', '#305f96'],
-  sorrowful: ['#f5c2c2', '#ec9f9e', '#d8797d', '#bc5864', '#994251'],
-  glorious:  ['#acdfcb', '#84c8ac', '#5aaf90', '#398e76', '#266d60'],
-  luminous:  ['#f9e7ac', '#f4d683', '#eac05b', '#d6a13d', '#b57d2e'],
-};
 export const partSets = Object.keys(plotShades);
-export const legendColors = [...partSets.map(name => plotShades[name][2]), '#ae8065', '#ffffff'];
+export const legendColors = [...partSets.map(name => plotShades[name][2]), shades.chaplet, shades.peace];
 export const legendIndex = [0, 1, 4, 2, 3, 5, 6];
-export const peaceOutline = '#99adc1';
+export const peaceOutline = shades.peaceBorder;
 export const stripeColor = 'rgba(32, 54, 80, .46)';
 
 export function plotColor(kind, part) {

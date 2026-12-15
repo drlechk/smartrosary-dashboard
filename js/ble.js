@@ -314,7 +314,7 @@ export class BleClient extends EventTarget {
         needRead = notification;
         return;
       }
-      if (!message?.ok || !message.state?.flags) return;
+      if (!message?.ok || !Number.isInteger(message.state?.flags?.bead_index)) return;
       needRead = false;
       nextSnapshot = Date.now() + 2500;
       onState(message.state);
@@ -328,6 +328,7 @@ export class BleClient extends EventTarget {
         if (!tracing) {
           await chUi.startNotifications();
           if (stopped || !connected()) return;
+          chUi.addEventListener('characteristicvaluechanged', onValue);
           await trace(true);
           tracing = true;
           if (stopped || !connected()) return;
@@ -350,7 +351,6 @@ export class BleClient extends EventTarget {
       }
     }
 
-    chUi.addEventListener('characteristicvaluechanged', onValue);
     const timer = setInterval(tick, 300);
     tick();
     return () => {

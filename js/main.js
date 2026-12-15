@@ -849,6 +849,7 @@ async function handleConnect() {
     lastSuccessfulSettings = null;
     await client.connect();
     startStorage(getLang());
+    const session = deviceStorage;
     updateConnectionAction();
     setStatusKey('statusDeviceConnected', 'Device connected'); bumpConnect();
 
@@ -950,6 +951,7 @@ async function handleConnect() {
         console.warn('Settings startNotifications failed', err);
       }
       client.chSettings.addEventListener('characteristicvaluechanged', (ev) => {
+        if (deviceStorage !== session || ev.target !== client.chSettings) return;
         try {
           const u8 = new Uint8Array(ev.target.value.buffer, ev.target.value.byteOffset, ev.target.value.byteLength);
           const textPayload = new TextDecoder().decode(u8);
@@ -967,13 +969,14 @@ async function handleConnect() {
           try {
             const v = await client.robustRead(client.chSettings);
             const raw = u8ToStr(v);
-            applySettingsPayload(raw, 'Settings-poll-instant');
+            if (session === deviceStorage) applySettingsPayload(raw, 'Settings-poll-instant');
           } catch (err) {
             console.warn('Immediate settings poll failed', err?.message || err);
           }
         })();
       }
     }
+    if (session === deviceStorage) liveView.ready();
     setStatusKey('statusReady', (L.statusReady || L.statusUpdated || 'Ready.'));
     progAggregateSet('connect', 100);
 
@@ -1109,12 +1112,15 @@ function startSettingsPolling(reason = 'fallback') {
   settingsRealtime.timer = setInterval(async () => {
     if (!client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
+    const session = deviceStorage;
     try {
       const v = await client.robustRead(client.chSettings);
       const raw = u8ToStr(v);
+      if (session !== deviceStorage) return;
       applySettingsPayload(raw, 'Settings-poll');
       settingsFailCount = 0;
     } catch (err) {
+      if (session !== deviceStorage) return;
       console.warn('Settings poll read failed', err?.message || err);
       settingsFailCount++;
       if (settingsFailCount >= 3) {
@@ -1127,7 +1133,7 @@ function startSettingsPolling(reason = 'fallback') {
         }
       }
     } finally {
-      settingsRealtime.inFlight = false;
+      if (session === deviceStorage) settingsRealtime.inFlight = false;
     }
   }, interval);
 }

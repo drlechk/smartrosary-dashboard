@@ -1458,10 +1458,19 @@ function _onFsData(e){
 }
 
 // ---------- File list / actions ----------
+const actionPaths = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  slideshow: 'M3 4h18v16H3z M10 8l6 4-6 4z',
+  delete: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  edit: 'M4 16 17 3l4 4L8 20l-5 1z M14 6l4 4',
+};
+
 function _mkIconBtn(iconName, tooltip, onclick) {
   const b = document.createElement('button');
   b.className = 'icon-btn';
-  b.innerHTML = `<span class="material-symbols-outlined">${iconName}</span>`;
+  b.innerHTML = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="' + actionPaths[iconName] + '"/></svg>';
   b.title = tooltip;
   b.onclick = onclick;
   return b;
@@ -1545,6 +1554,7 @@ async function _renderList(j) {
     tdN.className = 'name';
     const dispName = f.name.startsWith('/') ? f.name.slice(1) : f.name;
     tdN.textContent = dispName;
+    tdN.title = dispName;
 
     // Size
     const tdS = document.createElement('td');
