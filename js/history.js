@@ -1,7 +1,9 @@
 import { deviceStorage } from '../design/storage.js';
-import { colorFor, shades } from '../design/history-colors.js';
+import { barScales, themeBars, legendColors, legendItem, prayerLegend, legendIndex, peaceOutline,
+  plotColor, plotShades, stripeColor } from './chart-style.js';
 import { initHistoryEditor, HistoryTransport, decodeHistory, dated, deviceWall } from '../design/history-editor.js';
 import { i18n } from './i18n.js';
+import { historyCounts, rowsInPeriod } from './history-summary.js';
 import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, platformFlags } from './utils.js';
 
 // history.js — BLE history explorer card integration
@@ -13,6 +15,7 @@ const dom = {
   title: $('historyTitle'),
   uploadProg: $('histUploadProg'),
   counts: document.querySelectorAll('[data-history-count]'),
+  periodCounts: document.querySelectorAll('[data-period-count]'),
   downloadProgress: $('histDownloadProgress'),
   editorProgress: $('heDownloadProgress'),
   backupProgress: $('heBackupProgress'),
@@ -106,31 +109,6 @@ function historyProgressComplete(defaultLabel) {
 }
 let lastSummary = null;
 
-const HISTORY_THEMES = {
-  dark: {
-    axisGrid: '#1a2733',
-    axisTick: '#cfe4ff',
-    legendText: '#cfe4ff',
-    legendBorder: '#333',
-    legendIntentBorder: '#2e2e2e',
-  },
-  light: {
-    axisGrid: '#d4deeb',
-    axisTick: '#1f2937',
-    legendText: '#0f172a',
-    legendBorder: '#94a3b8',
-    legendIntentBorder: '#94a3b8',
-  },
-};
-
-function resolveHistoryPalette(mode) {
-  if (mode === 'light') return HISTORY_THEMES.light;
-  if (mode === 'dark') return HISTORY_THEMES.dark;
-  return document.body.classList.contains('theme-light') ? HISTORY_THEMES.light : HISTORY_THEMES.dark;
-}
-
-let historyPalette = resolveHistoryPalette();
-
 // Dedicated History FS service (separate from wallpaper FS)
 const FS_SVC_UUID = '12345678-1234-5678-1234-56789abcf100';
 const FS_CTRL_UUID = '12345678-1234-5678-1234-56789abcf101';
@@ -220,12 +198,12 @@ function log(...args) {
   console.log('[history]', ...args);
 }
 
-function updateParseSummaryDisplay() {
+function showCounts(pills, summary) {
   const labels = (historyStrings || getHistoryStrings()).counts;
-  for (const pill of dom.counts) {
-    const key = pill.dataset.historyCount;
-    pill.textContent = lastSummary
-      ? labels[key] + ': ' + lastSummary[key].toLocaleString(document.documentElement.lang)
+  for (const pill of pills) {
+    const key = pill.dataset.historyCount ?? pill.dataset.periodCount;
+    pill.textContent = summary
+      ? labels[key] + ': ' + summary[key].toLocaleString(document.documentElement.lang)
       : '';
   }
 }
@@ -237,11 +215,11 @@ const PK_LABEL_CACHE = new Map();
 // Device/history records use pk values in the "device" order:
 //   0 None, 1 Joyful, 2 Luminous, 3 Sorrowful, 4 Glorious, 5 Chaplet
 // Map pk -> index within legendSets display order.
-const LEGEND_SET_INDEX_FOR_PK = [0, 1, 4, 2, 3, 5, 6];
+
 
 function legendSetLabelForPk(sets, pk) {
   if (!Array.isArray(sets)) return null;
-  const idx = LEGEND_SET_INDEX_FOR_PK[pk];
+  const idx = legendIndex[pk];
   if (typeof idx !== 'number') return null;
   const label = sets[idx];
   return typeof label === 'string' && label ? label : null;
@@ -695,15 +673,17 @@ function buildDatasetsFixed(mode) {
 
   log('buildDatasetsFixed: inputs', { mode, records: gRows.length, startUTC, endUTC });
 
+  const selected = rowsInPeriod(gRows, startUTC, endUTC);
+  showCounts(dom.periodCounts, lastSummary && historyCounts(selected));
+  const bins = selected.map(row => binIndexForDate(row.date, mode, startUTC));
+
   for (const item of FIRMWARE_HISTORY_STACK_ORDER) {
     const { pk, part, isIntent } = item;
     const data = new Array(L).fill(0);
 
-    for (const r of gRows) {
-      const t = r.date instanceof Date ? r.date : new Date(r.date);
-      if (!(t >= startUTC && t < endUTC)) continue;
-
-      const bin = binIndexForDate(t, mode, startUTC);
+    for (let i = 0; i < selected.length; i++) {
+      const r = selected[i];
+      const bin = bins[i];
       if (bin < 0 || bin >= L) continue;
 
       const rowIsPeace = r.pk === 6 && r.dec === 0;
@@ -721,10 +701,10 @@ function buildDatasetsFixed(mode) {
       data[bin] += weight;
     }
 
-    const base = colorFor(pk, part);
+    const base = plotColor(pk, part);
     const isPeace = pk === 6;
     const stripe = (window.pattern && window.pattern.draw)
-      ? window.pattern.draw('diagonal', base, '#2e2e2e', 6)
+      ? window.pattern.draw('diagonal', base, stripeColor, 6)
       : base;
     const label = `${lookupPkLabel(pk)}${pk >= 5 ? '' : (' ' + part)}`;
 
@@ -732,9 +712,10 @@ function buildDatasetsFixed(mode) {
       label: isIntent ? `${label} (${legendIntentLabel})` : label,
       data,
       backgroundColor: isIntent ? stripe : base,
-      borderColor: isPeace ? shades.peaceBorder : 'transparent',
+      borderColor: isPeace ? peaceOutline : 'transparent',
       borderWidth: isPeace ? 1 : 0,
       borderSkipped: isPeace ? false : 'start',
+      maxBarThickness: 54,
       stack: 'all',
       meta: { pk, part, isIntent, baseColor: base }
     });
@@ -756,17 +737,20 @@ function renderChart() {
   const ctx = dom.chartCanvas.getContext('2d');
   if (!ctx) return;
 
-  historyPalette = resolveHistoryPalette();
-
   const options = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
-    scales: {
-      x: { type: 'category', stacked: true, ticks: { color: historyPalette.axisTick, autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 10 } }, grid: { color: historyPalette.axisGrid } },
-      y: { stacked: true, beginAtZero: true, ticks: { color: historyPalette.axisTick, precision: 0, font: { size: 10 } }, grid: { color: historyPalette.axisGrid } }
-    },
-    animations: { y: { from: 0, duration: 700, easing: 'easeOutCubic' } }
+    scales: barScales(),
+    // Both ends of every stacked segment start on the zero line. Keep columns fixed.
+    animations: {
+      numbers: {
+        properties: ['y', 'base'],
+        from: context => context.chart.scales.y.getBasePixel(),
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
+        easing: 'easeOutCubic'
+      }
+    }
   };
 
   updatePeriodLabelDisplay(bucket);
@@ -775,109 +759,28 @@ function renderChart() {
     log('renderChart: creating chart instance');
     histChart = new Chart(ctx, { type: 'bar', data: { labels, datasets }, options });
   } else {
+    histChart.stop();
     histChart.data.labels = labels;
     histChart.data.datasets = datasets;
-    if (histChart.options?.scales) {
-      const { scales } = histChart.options;
-      if (scales.x) {
-        if (!scales.x.ticks) scales.x.ticks = {};
-        scales.x.ticks.color = historyPalette.axisTick;
-        if (!scales.x.grid) scales.x.grid = {};
-        scales.x.grid.color = historyPalette.axisGrid;
-      }
-      if (scales.y) {
-        if (!scales.y.ticks) scales.y.ticks = {};
-        scales.y.ticks.color = historyPalette.axisTick;
-        if (!scales.y.grid) scales.y.grid = {};
-        scales.y.grid.color = historyPalette.axisGrid;
-      }
-    }
     histChart.update();
     log('renderChart: chart updated');
   }
 }
 
-function makeLegendItem(color, label, hatched = false) {
-  const item = document.createElement('div');
-  item.className = 'legend-item';
-  item.style.color = historyPalette.legendText;
-  const box = document.createElement('span');
-  box.className = 'legend-color';
-  box.style.setProperty('--legend-base', color);
-  box.style.borderColor = hatched ? historyPalette.legendIntentBorder : historyPalette.legendBorder;
-  if (hatched) {
-    box.classList.add('hatched');
-  } else {
-    box.classList.remove('hatched');
-    box.style.backgroundColor = color;
-  }
-  const txt = document.createElement('span');
-  txt.textContent = label;
-  item.append(box, txt);
-  return item;
-}
-
 function renderLegend() {
   if (!dom.legendRow1 || !dom.legendRow2) return;
-  dom.legendRow1.innerHTML = '';
-  dom.legendRow2.innerHTML = '';
-
-  historyPalette = resolveHistoryPalette();
-
-  const sets = legendSets.length >= 6 ? legendSets : FALLBACK_LEGEND_SETS;
-  const romans = legendRoman.length >= 5 ? legendRoman : FALLBACK_LEGEND_ROMAN;
-
-  const top = [
-    makeLegendItem('#808080', sets[0] ?? FALLBACK_LEGEND_SETS[0]),
-    makeLegendItem('#3399ff', sets[1] ?? FALLBACK_LEGEND_SETS[1]),
-    makeLegendItem('#ff6666', sets[2] ?? FALLBACK_LEGEND_SETS[2]),
-    makeLegendItem('#00cc00', sets[3] ?? FALLBACK_LEGEND_SETS[3]),
-    makeLegendItem('#ffcc00', sets[4] ?? FALLBACK_LEGEND_SETS[4]),
-    makeLegendItem('#8B4513', sets[5] ?? FALLBACK_LEGEND_SETS[5]),
-    makeLegendItem('#ffffff', sets[6] ?? FALLBACK_LEGEND_SETS[6]),
-    makeLegendItem('#eeeeee', legendIntentLabel, true),
-  ];
-  const bottom = [
-    makeLegendItem('#9e9e9e', romans[0] ?? FALLBACK_LEGEND_ROMAN[0]),
-    makeLegendItem('#8f8f8f', romans[1] ?? FALLBACK_LEGEND_ROMAN[1]),
-    makeLegendItem('#808080', romans[2] ?? FALLBACK_LEGEND_ROMAN[2]),
-    makeLegendItem('#717171', romans[3] ?? FALLBACK_LEGEND_ROMAN[3]),
-    makeLegendItem('#626262', romans[4] ?? FALLBACK_LEGEND_ROMAN[4]),
-  ];
-
-  top.forEach((el) => dom.legendRow1.appendChild(el));
-  bottom.forEach((el) => dom.legendRow2.appendChild(el));
-  applyPaletteToLegendRows();
-}
-
-function applyPaletteToLegendRows() {
-  const updateRow = (row) => {
-    if (!row) return;
-    row.querySelectorAll('.legend-item').forEach((item) => {
-      item.style.color = historyPalette.legendText;
-      item.querySelectorAll('.legend-color').forEach((box) => {
-        const isHatched = box.classList.contains('hatched');
-        box.style.borderColor = isHatched ? historyPalette.legendIntentBorder : historyPalette.legendBorder;
-      });
-    });
-  };
-  updateRow(dom.legendRow1);
-  updateRow(dom.legendRow2);
+  prayerLegend(dom.legendRow1, legendSets);
+  dom.legendRow1.append(legendItem('#edf2f7', legendIntentLabel, true));
+  dom.legendRow2.replaceChildren(...plotShades.none.map((color, i) => legendItem(color, legendRoman[i])));
 }
 
 // History always shows device data, independently of local editor drafts.
 function updateChart(entries) {
-  let decades = 0, chaplets = 0, peaceRosaries = 0, intentions = 0;
-  gRows = [];
-  for (const row of entries ?? []) {
-    if (row.dec === 0 && row.pk === 6) peaceRosaries++;
-    else if (row.dec === 0) chaplets++;
-    else decades++;
-    if (row.intent) intentions++;
-    if (dated(row)) gRows.push({...row, date: deviceWall(new Date(row.ts * 1000))});
-  }
-  lastSummary = entries ? { nrec: entries.length, decades, chaplets, peaceRosaries, intentions } : null;
-  updateParseSummaryDisplay();
+  gRows = (entries ?? []).filter(dated).map(row => ({
+    ...row, date: deviceWall(new Date(row.ts * 1000))
+  }));
+  lastSummary = entries && historyCounts(entries);
+  showCounts(dom.counts, lastSummary);
   renderChart();
 }
 
@@ -895,6 +798,31 @@ function onInfo(ev, storage) {
 
 
 function wireUi() {
+  const tones = {
+    nrec: 'var(--sr-blue)',
+    decades: legendColors[0],
+    chaplets: legendColors[5],
+    peaceRosaries: legendColors[6],
+    intentions: 'var(--sr-muted)',
+  };
+  for (const pill of dom.periodCounts) {
+    pill.style.setProperty('--tone', tones[pill.dataset.periodCount]);
+    if (pill.dataset.periodCount === 'decades') {
+      const segments = legendColors.slice(0, 5).map((color, i) => color + ' ' + i*20 + '% ' + (i+1)*20 + '%');
+      pill.style.setProperty('--marker', 'linear-gradient(90deg, ' + segments.join(',') + ')');
+    }
+    if (pill.dataset.periodCount === 'intentions') pill.style.setProperty('--stripe', stripeColor);
+  }
+  document.addEventListener('sr-section', event => {
+    if (event.detail !== 'historyTitle' || !histChart) return;
+    // The chart can be populated while the card is hidden and has no height.
+    requestAnimationFrame(() => {
+      if (!dom.chartCanvas.clientHeight) return;
+      histChart.stop();
+      histChart.resize();
+      histChart.update();
+    });
+  });
   dom.bucketSel?.addEventListener('change', () => {
     setAnchorToNow(dom.bucketSel.value);
     renderChart();
@@ -915,7 +843,7 @@ function bootDefaults() {
   resetProgress();
   resetUploadProgress();
   lastSummary = null;
-  updateParseSummaryDisplay();
+  showCounts(dom.counts, lastSummary);
   if (dom.bucketSel) dom.bucketSel.value = 'day';
   periodAnchor = startOfTodayUTC();
   renderLegend();
@@ -965,7 +893,7 @@ export function applyHistoryI18n(dict) {
       if (dict.bucketOptions.year) opts[3].textContent = dict.bucketOptions.year;
     }
   }
-  if (Array.isArray(dict.legendSets) && dict.legendSets.length >= 6) {
+  if (Array.isArray(dict.legendSets) && dict.legendSets.length >= 7) {
     legendSets = dict.legendSets.slice();
   }
   if (dict.legendIntent) legendIntentLabel = dict.legendIntent;
@@ -987,7 +915,7 @@ export function applyHistoryI18n(dict) {
   }
   // ---
   updatePeriodLabelDisplay();
-  updateParseSummaryDisplay();
+  showCounts(dom.counts, lastSummary);
   renderLegend();
   if (histChart) {
     renderChart();
@@ -1069,26 +997,7 @@ export async function attachHistoryFS(server, { autoFetch = true } = {}) {
 }
 
 export function applyHistoryTheme(mode) {
-  historyPalette = resolveHistoryPalette(mode);
-
-  if (histChart?.options?.scales) {
-    const { scales } = histChart.options;
-    if (scales.x) {
-      if (!scales.x.ticks) scales.x.ticks = {};
-      scales.x.ticks.color = historyPalette.axisTick;
-      if (!scales.x.grid) scales.x.grid = {};
-      scales.x.grid.color = historyPalette.axisGrid;
-    }
-    if (scales.y) {
-      if (!scales.y.ticks) scales.y.ticks = {};
-      scales.y.ticks.color = historyPalette.axisTick;
-      if (!scales.y.grid) scales.y.grid = {};
-      scales.y.grid.color = historyPalette.axisGrid;
-    }
-    histChart.update('none');
-  }
-
-  applyPaletteToLegendRows();
+  themeBars(histChart, mode);
 }
 
 export async function resetHistory() {

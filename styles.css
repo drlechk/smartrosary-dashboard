@@ -1026,36 +1026,8 @@
 
   /* id alias */
 
-  /* Canvas area — match remote canvas spacing */
-  .wp-canvas-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 6px;
-    /* close to card title, like remote */
-  }
-
-  .wp-canvas-shell {
-    position: relative;
-    display: inline-block;
-    user-select: none;
-    border-radius: 50%;
-    padding: 4px;
-    width: fit-content;
-    /* tighter bezel, remote has 8px */
-    background: #11161d;
-  }
-
-  /* Canvas scaled like remote (#lvgl_canvas) */
-  #wpCanvas {
-    display: block;
-    width: min(92vw, 320px);
-    height: auto;
-    background: #2f3642;
-    border: 3px solid #6b7280;
-    /* gray border */
-    border-radius: 50%;
-    clip-path: circle(50% at 50% 50%);
-  }
+  #wpCard .rosary-stage { margin: 12px 0 22px; user-select: none; }
+  #wpCanvas { display: block; width: 100%; height: 100%; background: #2f3642; }
 
   .wp-actions {
     margin-top: 10px;
@@ -2026,19 +1998,13 @@
     color: #0f172a;
   }
 
-  body.theme-light .canvas-shell,
-  body.theme-light .wp-canvas-shell {
+  body.theme-light .canvas-shell {
     background: #f3f4f6;
   }
 
   body.theme-light #lvgl_canvas {
     background: #f9fafb;
     border-color: #94a3b8;
-  }
-
-  body.theme-light #wpCanvas {
-    background: #2f3642;
-    border-color: #d1d5db;
   }
 
   body.theme-light .dpad button {

@@ -106,8 +106,8 @@ function render(root, model, lang) {
   const [heading, bead, display, rosary, mystery, mysteriesLabel, intentions, settings] = labels[lang] || labels.en;
   const $ = id => root.querySelector('#live' + id);
   const shape = width === height ? 'round' : width < height ? 'portrait' : 'landscape';
-  if (shape !== root.dataset.shape || $('Beads').childElementCount !== count) {
-    root.dataset.shape = shape;
+  if (shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count) {
+    $('Device').dataset.shape = shape;
     drawBeads($('Beads'), model);
   }
   root.style.setProperty('--tone', colors[set]);
@@ -119,7 +119,12 @@ function render(root, model, lang) {
   text('Title', heading);
   text('Model', name + ' · ' + width + ' × ' + height);
   text('Pill', short);
-  text('Prayer', description);
+  const track = $('Prayer').parentElement;
+  track.dataset.resolution = Math.min(width, height);
+  if ($('Prayer').textContent !== description) {
+    text('Prayer', description);
+    track.dataset.copy = description;
+  }
   text('Set', title || rosary);
   text('Description', description || (set === 5 && part ? mystery + ' ' + part : ''));
   text('BeadLabel', bead);
@@ -143,11 +148,21 @@ function render(root, model, lang) {
 export function initLiveView(client, getLang, busy) {
   const root = document.getElementById('liveView');
   const prayer = root.querySelector('#livePrayer');
-  new ResizeObserver(() => {
-    const overflow = prayer.offsetWidth - prayer.parentElement.clientWidth;
-    prayer.classList.toggle('scrolling', overflow > 1);
-    prayer.style.setProperty('--duration', Math.max(4, overflow / 24) + 's');
-  }).observe(prayer);
+  const track = prayer.parentElement;
+  const glass = track.closest('.rosary-glass');
+  const observer = new ResizeObserver(() => {
+    const size = Math.min(glass.clientWidth, glass.clientHeight);
+    if (!size) return;
+    const overflow = prayer.getBoundingClientRect().width > track.parentElement.getBoundingClientRect().width;
+    track.classList.toggle('scrolling', overflow);
+    if (overflow) {
+      // The firmware moves the description at 90 device pixels per second.
+      const distance = track.getBoundingClientRect().width * Number(track.dataset.resolution) / size;
+      track.style.setProperty('--duration', distance / 90 + 's');
+    }
+  });
+  observer.observe(prayer);
+  observer.observe(glass);
   let settings, state, stop, channel, lastUpdate;
   function refresh() {
     const connected = client.device?.gatt?.connected && client.consentOk;

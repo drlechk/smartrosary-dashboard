@@ -16,7 +16,7 @@
 #intentionsEditor :is(button,select) { max-width:100%; min-width:0; font-size:.9rem; }
 #intentionsEditor button { white-space:normal; }
 #intentionsEditor .ie-workspace {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) min(32%, 304px);
   gap:24px; margin-block:20px; align-items:start;
 }
 #intentionsEditor .ie-workspace > div { display:grid; gap:8px; min-width:0; }
@@ -32,16 +32,14 @@
 #intentionsEditor #ieRemove, #intentionsEditor #ieStatus[data-error] { color:#b32030; }
 [data-sr-theme="dark"] #intentionsEditor :is(#ieRemove,#ieStatus[data-error]) { color:#ffacb4; }
 #intentionsEditor .ie-preview { justify-items:center; }
-#ieScreen {
-  display:grid; align-content:center; justify-items:center;
-  width:240px; height:240px; border-radius:50%; overflow:hidden;
-  color:#eee; background:#000; font:400 16px/18px Montserrat,sans-serif; text-align:center;
+#ieScreen .rosary-glass {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:center; justify-items:center;
+  color:#eee; background:#000; font:400 16px/1.125 Montserrat,sans-serif; text-align:center;
 }
-#ieScreen[data-shape="portrait"] { height:292px; border-radius:26px; }
-#ieScreen[data-shape="landscape"] { width:292px; border-radius:26px; }
-#ieScreen > :first-child { color:#5499ff; font-size:20px; line-height:28px; }
-#ieScreenTitle { color:#bbb; width:200px; white-space:pre; text-overflow:ellipsis; overflow:hidden; line-height:24px; }
-#ieScreenDesc { width:236px; height:146px; white-space:pre-wrap; overflow:auto; scrollbar-width:none; }
+/* Scale the editor's 240-unit layout together with the glass, including on narrow phones. */
+#ieScreen .rosary-glass > :first-child { color:#5499ff; font-size:8.333cqmin; line-height:1.4; }
+#ieScreenTitle { color:#bbb; width:83.333cqmin; white-space:pre; text-overflow:ellipsis; overflow:hidden; font-size:6.667cqmin; line-height:1.5; }
+#ieScreenDesc { font-size:6.667cqmin; width:98.333cqmin; height:60.833cqmin; white-space:pre-wrap; overflow:auto; scrollbar-width:none; }
 #intentionsEditor .ie-footer { border-top:1px solid var(--sr-line); padding-top:16px; }
 #ieUsage { margin-right:auto; }
 #intentionsEditor p { margin:12px 0 0; font-size:.92rem; }
@@ -55,5 +53,4 @@
   #intentionsEditor #ieList { height:135px; }
   #intentionsEditor .ie-actions > :is(button,select) { flex:1 1 auto; }
   #ieUsage { width:100%; }
-  #ieScreen { max-width:100%; }
 }

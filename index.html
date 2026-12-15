@@ -23,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
+  <link rel="stylesheet" href="design/rosary-frame.css">
   <link rel="stylesheet" href="design/live-view.css">
   <link rel="stylesheet" href="design/history-editor.css">
   <link rel="stylesheet" href="design/intentions-editor.css">
@@ -122,12 +123,12 @@
               id="valLastMystery">—</span></span>
         </div>
         <section id="liveView" aria-labelledby="liveTitle" hidden>
-          <div class="live-stage" aria-hidden="true">
-            <div class="live-case">
-              <div class="live-glass">
+          <div id="liveDevice" class="rosary-stage" aria-hidden="true">
+            <div class="rosary-case">
+              <div class="rosary-glass">
                 <svg id="liveBeads"></svg>
                 <div id="livePill"></div>
-                <div class="live-line"><span id="livePrayer"></span></div>
+                <div class="live-line"><span class="live-track"><span id="livePrayer"></span></span></div>
                 <div class="live-cross"></div>
               </div>
             </div>
@@ -310,21 +311,30 @@
         <div class="card-separator"></div>
         <h3 id="partsTitle">Mystery Parts (I–V per set)</h3>
         <div class="chart"><canvas id="partsChart"></canvas></div>
+        <div id="partsLegend" class="legend-row" aria-labelledby="partsTitle"></div>
       </div>
 
       <div class="card history-card" data-section="historyTitle" id="historyCard">
         <span id="historyTitle" hidden></span>
-        <div class="row history-row">
-          <span class="pill" data-storage="history" hidden></span>
-          <span class="pill" data-history-count="nrec"></span>
-          <span class="pill" data-history-count="decades"></span>
-          <span class="pill" data-history-count="chaplets"></span>
-          <span class="pill" data-history-count="peaceRosaries"></span>
-          <span class="pill" data-history-count="intentions"></span>
-          <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
-        </div>
-        <div class="row history-row overview-history">
-          <span id="histUploadProg" class="badge pill muted" style="display:none;"></span>
+        <div class="history-summaries">
+          <div class="row history-row">
+            <span class="pill" data-storage="history" hidden></span>
+            <span class="pill" data-history-count="nrec"></span>
+            <span class="pill" data-history-count="decades"></span>
+            <span class="pill" data-history-count="chaplets"></span>
+            <span class="pill" data-history-count="peaceRosaries"></span>
+            <span class="pill" data-history-count="intentions"></span>
+            <span id="histUploadProg" class="badge pill muted" style="display:none;"></span>
+            <span id="histDownloadProgress" class="badge pill muted" style="display:none;"></span>
+          </div>
+          <div id="histPeriodCounts" class="row history-row" role="group" aria-labelledby="histPeriodLabel">
+            <span id="histPeriodLabel" class="pill"></span>
+            <span class="pill" data-period-count="nrec"></span>
+            <span class="pill" data-period-count="decades"></span>
+            <span class="pill" data-period-count="chaplets"></span>
+            <span class="pill" data-period-count="peaceRosaries"></span>
+            <span class="pill" data-period-count="intentions"></span>
+          </div>
         </div>
 
         <div class="history-columns">
@@ -340,7 +350,6 @@
                 </select>
                 <button id="histPrevBtn" disabled>&#x25C0;</button>
                 <button id="histNextBtn" disabled>&#x25B6;</button>
-                <span id="histPeriodLabel" class="badge"></span>
               </div>
             </div>
 
@@ -496,10 +505,11 @@
             <tbody id="wpFiles"></tbody>
           </table>
         </div>
-        <!-- Round preview canvas -->
-        <div class="wp-canvas-wrap">
-          <div class="wp-canvas-shell muted">
-            <canvas id="wpCanvas" width="240" height="240"></canvas>
+        <div class="rosary-stage" data-shape="round">
+          <div class="rosary-case">
+            <div class="rosary-glass">
+              <canvas id="wpCanvas" width="240" height="240"></canvas>
+            </div>
           </div>
         </div>
 
@@ -598,10 +608,14 @@
           </div>
           <div class="ie-preview">
             <label data-ie="preview">Preview</label>
-            <div id="ieScreen" aria-hidden="true">
-              <div data-ie="intention">Intention</div>
-              <div id="ieScreenTitle"></div>
-              <div id="ieScreenDesc"></div>
+            <div id="ieScreen" class="rosary-stage" data-shape="round" aria-hidden="true">
+              <div class="rosary-case">
+                <div class="rosary-glass">
+                  <div data-ie="intention">Intention</div>
+                  <div id="ieScreenTitle"></div>
+                  <div id="ieScreenDesc"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

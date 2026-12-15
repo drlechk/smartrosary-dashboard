@@ -661,13 +661,8 @@ function _resizeViewCanvas() {
 
 function _applyCanvasProfile(profile) {
   if (!ui.canvas) return;
-  ui.canvas.style.aspectRatio = `${profile.width} / ${profile.height}`;
-  ui.canvas.style.borderRadius = profile.round ? '50%' : '18px';
-  ui.canvas.style.clipPath = profile.round ? 'circle(50% at 50% 50%)' : 'none';
-  const shell = ui.canvas.closest('.wp-canvas-shell');
-  if (shell) {
-    shell.style.borderRadius = profile.round ? '50%' : '22px';
-  }
+  const stage = ui.canvas.closest('.rosary-stage');
+  stage.dataset.shape = profile.round ? 'round' : profile.width < profile.height ? 'portrait' : 'landscape';
   if (!viewCtx) return;
   _resizeViewCanvas();
   if (workCanvas && workCtx) {

@@ -370,3 +370,35 @@ test('live tracking recovers short notifications and detaches on exit', async t 
   ui.dispatchEvent(new Event('characteristicvaluechanged'));
   assert.equal(states.length, 1);
 });
+
+test('history period pills count records within the plotted half-open interval', async () => {
+  const { historyCounts, rowsInPeriod } = await import('../dist/js/history-summary.js');
+  const start = new Date('2026-12-01T00:00:00Z');
+  const end = new Date('2027-01-01T00:00:00Z');
+  const rows = [
+    { date: new Date(+start - 1), dec: 1 },
+    { date: start, dec: 2, intent: true },
+    { date: start, dec: 0, pk: 5 },
+    { date: new Date(+end - 1), dec: 0, pk: 6, intent: true },
+    { date: end, dec: 1 },
+    { dec: 0, pk: 6 },
+  ];
+  const period = historyCounts(rowsInPeriod(rows, start, end));
+  assert.deepEqual(period, { nrec: 3, decades: 1, chaplets: 1, peaceRosaries: 1, intentions: 2 });
+  assert.equal(historyCounts(rows).nrec, 6);
+  assert.equal(historyCounts(rowsInPeriod(rows, end, end)).nrec, 0);
+  const html = readFileSync('dist/index.html','utf8');
+  assert.deepEqual([...html.matchAll(/data-period-count="(\w+)"/g)].map(m => m[1]), Object.keys(period));
+});
+
+test('statistics and history share seven colors in display order and five distinct shades', async () => {
+  const { legendColors, partSets, plotColor, plotShades } = await import('../dist/js/chart-style.js');
+  assert.deepEqual(partSets, ['none', 'joyful', 'sorrowful', 'glorious', 'luminous']);
+  assert.deepEqual([0,1,3,4,2,5,6].map(kind => plotColor(kind, 3)), legendColors);
+  assert.equal(legendColors[6], '#ffffff');
+  for (const shades of Object.values(plotShades)) {
+    assert.equal(new Set(shades).size, 5);
+    const brightness = shades.map(hex => hex.slice(1).match(/../g).reduce((sum, h) => sum + parseInt(h, 16), 0));
+    assert.deepEqual(brightness, [...brightness].sort((a,b) => b-a));
+  }
+});
