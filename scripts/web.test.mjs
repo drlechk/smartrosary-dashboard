@@ -214,26 +214,11 @@ test('history offers four page sizes and one overall count and a separate period
   }
 });
 
-test('Waveshare preview follows firmware orientation and clears stale hardware', async () => {
-  const {buildSync} = await import('esbuild');
-  const code = buildSync({entryPoints:['src/device-preview.ts'],bundle:true,write:false}).outputFiles[0].text;
-  const screen={removeAttribute(name){delete this[name]}};
-  const link={dataset:{},href:'https://example.test/guide',querySelector:()=>screen};
-  let publish;
-  new Script(code).runInNewContext({URL,document:{querySelector:()=>link,documentElement:{lang:'pl'},
-    addEventListener(name,fn){assert.equal(name,'sr-hardware');publish=detail=>fn({detail})}}});
-  for (const shape of ['portrait','landscape']) {
-    const id='esp32-s3-touch-amoled-1-8-'+shape;
-    publish(id);
-    assert.equal(link.hidden,false);
-    assert.equal(new URL(link.href).searchParams.get('device'),id);
-    assert.equal(new URL(link.href).searchParams.get('lang'),'pl');
-    assert.equal(screen.src,'design/rosary-'+shape+'.webp');
-    assert.ok(existsSync('dist/'+screen.src));
-    publish(shape==='portrait'?'esp32-c3-01':null);
-    assert.equal(link.hidden,true);
-    assert.equal(screen.src,undefined);
-  }
+test('the Marian emblem stays independent of hardware and orientation', () => {
+  const page = readFileSync('dist/index.html','utf8');
+  assert.match(page, /class="sr-mini"[^]*?class="sr-marian" src="favicon.svg"/);
+  assert.doesNotMatch(page, /class="sr-connected"/);
+  assert.doesNotMatch(readFileSync('dist/design/site.js','utf8'), /sr-connected/);
 });
 
 test('the editor has a two-row legend above the filters and the chart belongs only to History', () => {

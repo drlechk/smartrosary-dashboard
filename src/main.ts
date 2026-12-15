@@ -1,4 +1,3 @@
-import './device-preview';
 import './browser-hint';
 import './language-links';
 import { mobileMenu, labelActions } from './mobile-menu';
