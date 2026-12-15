@@ -8,13 +8,13 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 <a href="https://buymeacoffee.com/drlechk"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="180"></a>
 
-The full-screen startup view tracks the dashboard scripts, fonts, artwork, layout and intention presets. It works independently of Bluetooth and dismisses automatically after 15 seconds if an asset stalls.
+Choose **Connect** on the Marian welcome screen, select the rosary and confirm access on the device. Language and theme are available before pairing. The initial resource loader changes to a separate Bluetooth progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
 
 The question mark opens the [dashboard guide](https://drlechk.github.io/smartrosary-howto/howto/dashboard.html) in a separate tab at the current section, with the selected language and recognized device model.
 
 Open one section at a time using the navigation or mobile menu. The pinned header offers refresh and one Bluetooth button for connection and disconnection. A supported `?lang=` value preselects the interface language. The thin lower edge shows transfer progress. Status messages and notices appear in a separate panel below the active section, before the footer. Section URLs support bookmarks and browser history.
 
-The History Editor and Intentions Editor start collapsed. Connecting to a rosary expands both, and disconnecting collapses them. Select either heading to open or close that editor independently, including offline. This preserves local edits.
+The two editors expand after connection. Select their headings to collapse or expand them. For local editing without pairing, use the [standalone history editor](https://drlechk.github.io/smartrosary-history-editor/) or [standalone intentions editor](https://drlechk.github.io/smartrosary-intentions-editor/).
 
 ## History Editor
 

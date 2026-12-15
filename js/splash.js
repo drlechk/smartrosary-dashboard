@@ -1,14 +1,24 @@
 (() => {
   const splash = document.getElementById('dashboardSplash');
-  if (!splash.showModal || location.protocol === 'file:') return;
   let mode;
   try { mode = localStorage.getItem('dashboard-theme'); } catch { /* Optional storage. */ }
   if (mode !== 'light' && mode !== 'dark') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.srTheme = mode;
   splash.showModal();
   splash.addEventListener('cancel', event => event.preventDefault());
-  // A stalled transfer must never permanently block the connection controls.
-  const timeout = setTimeout(() => splash.remove(), 15000);
+  // Slow fonts or presets must not block pairing. Never expose an uninitialized dashboard.
+  let finish;
+  splash.assetsReady = new Promise(resolve => { finish = resolve; });
+  const timeout = setTimeout(() => {
+    finish();
+    if (!splash.initialized) {
+      const reload = document.getElementById('splashConnect');
+      reload.textContent = '↻ Reload';
+      reload.hidden = false;
+      reload.onclick = () => location.reload();
+      bar.hidden = true;
+    }
+  }, 15000);
   const bar = splash.querySelector('progress');
   const sky = new Image();
   sky.src = 'design/' + (mode === 'dark' ? 'night' : 'sky') + '.svg';
@@ -29,13 +39,9 @@
   ];
   bar.max = tasks.length;
   // Count each settled resource once, even when an optional asset is unavailable.
-  const advance = () => { bar.value++; };
-  Promise.all(tasks.map(task => task.then(advance, advance))).then(async () => {
-    if (!splash.isConnected) return;
-    if (splash.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      await splash.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 260, duration: 320 }).finished;
-    }
-    clearTimeout(timeout);
-    splash.remove();
+  const advance = () => { if (splash.dataset.phase === 'boot') bar.value++; };
+  Promise.all(tasks.map(task => task.then(advance, advance))).then(() => {
+    if (splash.initialized) clearTimeout(timeout);
+    finish();
   });
 })();

@@ -28,7 +28,7 @@
 </head>
 
 <body>
-  <dialog id="dashboardSplash" aria-labelledby="splashName">
+  <dialog id="dashboardSplash" data-phase="boot" aria-labelledby="splashName">
     <svg class="splash-hills" viewBox="0 0 1600 480" preserveAspectRatio="none" aria-hidden="true">
       <path fill="var(--far)" d="M0 16Q70 34 134 99L226 127 278 116 340 142 395 136 470 182 560 186 670 224 756 211 870 243 989 207 1040 211 1200 150 1286 158 1426 67 1470 76 1600 22V480H0Z"/>
       <path fill="var(--middle)" d="M0 72C127 99 104 172 270 177S530 281 770 278Q1047 262 1210 195T1600 108V480H0Z"/>
@@ -67,8 +67,13 @@
       </div>
       <div id="splashName">Smart Rosary</div>
       <div class="splash-subtitle">Dashboard</div>
-      <progress value="0" max="100" aria-label="Smart Rosary Dashboard"></progress>
+      <div class="splash-action">
+        <button type="button" id="splashConnect" hidden></button>
+        <progress value="0" max="100" aria-label="Smart Rosary Dashboard"></progress>
+        <div id="splashStatus" role="status" aria-atomic="true"></div>
+      </div>
     </div>
+    <div id="splashTools" hidden></div>
   </dialog>
   <script src="js/splash.js"></script>
   <link rel="stylesheet" href="styles.css">

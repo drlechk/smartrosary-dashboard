@@ -458,3 +458,52 @@ test('ring edges leave a uniform two-pixel gap around unequal slices', async () 
   ringSlice(path, 60, 100, 0, 0.0001, false);
   for (const [,,,a,b,reverse] of arcs.slice(-2)) assert.ok(reverse ? a > b : b > a);
 });
+
+test('the connection screen only releases the dashboard for the current session', async () => {
+  const { buildSync } = await import('esbuild');
+  const code = buildSync({ entryPoints:['js/connection-screen.js'], bundle:true,
+    write:false, format:'iife', globalName:'view' }).outputFiles[0].text;
+  const elements = {
+    dashboardSplash: {open:true, dataset:{}, querySelector:()=>bar, close(){this.open=false;}},
+    splashTools: {children:[], append(){}, contains:()=>false},
+    splashStatus: {dataset:{}}, splashConnect: {focus(){}}, connectBtn: {focus(){}},
+    langSelect: {addEventListener(){}}
+  };
+  const bar = {};
+  const ctx = { navigator:{bluetooth:{}}, window:{isSecureContext:true},
+    document:{documentElement:{lang:'de'}, getElementById:id=>elements[id], querySelector:()=>({append(){}})} };
+  new Script(code).runInNewContext(ctx);
+  const {dashboardSplash, splashConnect, splashStatus} = elements;
+  await ctx.view.initConnectionScreen(()=>{});
+  assert.equal(splashConnect.textContent, 'Verbinden');
+  assert.equal(bar.hidden, true);
+  ctx.view.reportConnection(75, 'statusLoadingHistory');
+  ctx.view.reportConnection(88);
+  ctx.view.reportConnection(78);
+  assert.match(splashStatus.textContent, /Gebetsverlauf.*88 %/);
+  assert.equal(bar.value, 88);
+  assert.equal(splashConnect.hidden, true);
+  await assert.rejects(ctx.view.revealDashboard(()=>false), /Connection lost/);
+  assert.equal(dashboardSplash.open, true);
+  ctx.view.showConnection('Retry');
+  assert.equal(splashConnect.hidden, false);
+  assert.equal(splashStatus.textContent, 'Retry');
+  ctx.view.reportConnection(0, 'statusRequestingDevice');
+  assert.equal(bar.value, 0);
+  await ctx.view.revealDashboard(()=>true);
+  assert.equal(bar.value, 100);
+  assert.equal(dashboardSplash.open, false);
+});
+
+test('failed Bluetooth consent writes and dropped connections release the handshake', async () => {
+  const { BleClient, UUID } = await import('../js/ble.js');
+  const client = new BleClient();
+  const status = new EventTarget();
+  status.startNotifications = async () => {};
+  const control = {writeValue:async()=>{throw Error('Write rejected');}};
+  client.server = {getPrimaryService:async()=>({getCharacteristic:async id=>id===UUID.STATUS ? status : control})};
+  await assert.rejects(client.requestConsent(), /Write rejected/);
+  control.writeValue = async()=>{client.dispatchEvent(new Event('disconnected'));};
+  await assert.rejects(client.requestConsent(), {name:'NotAllowedError'});
+  assert.equal(client.consentOk,false);
+});

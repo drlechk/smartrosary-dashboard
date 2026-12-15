@@ -45,3 +45,37 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   .splash-birds { top:18%; width:18vw; }
   #dashboardSplash progress { margin-top:7vmin; width:56vw; }
 }
+
+#dashboardSplash [hidden] {display:none!important}
+#dashboardSplash .splash-action {
+  margin:clamp(18px,4vmin,38px) auto 0;
+  width:min(88vw,440px);
+  min-height:86px;
+  font:500 clamp(14px,1.8vmin,17px)/1.45 Manrope,system-ui,sans-serif;
+}
+#dashboardSplash progress {margin:0 auto 16px; height:7px; width:min(100%,324px)}
+#dashboardSplash #splashConnect {
+  display:inline-flex; justify-content:center; align-items:center;
+  gap:10px; min-height:50px; padding:12px 30px; border:0; border-radius:28px;
+  background:#155993; color:white; box-shadow:0 6px 20px #12385b29;
+  font:650 16px/1.4 Manrope,system-ui,sans-serif; cursor:pointer;
+}
+[data-sr-theme="dark"] #dashboardSplash #splashConnect {background:#bbdeff;color:#092949}
+#dashboardSplash #splashConnect:hover {filter:brightness(1.07)}
+#dashboardSplash #splashConnect:focus-visible {outline:3px solid var(--gold); outline-offset:4px}
+#dashboardSplash #splashConnect:not([hidden]) + progress + #splashStatus:not(:empty) {margin-top:14px}
+#splashStatus {font-variant-numeric:tabular-nums; text-wrap:balance}
+#splashTools {position:absolute; top:max(16px,env(safe-area-inset-top)); right:5vw; display:flex; gap:10px}
+#dashboardSplash #splashTools :is(button,select) {
+  background:color-mix(in srgb,var(--blue) 9%,transparent); color:inherit;
+  border:1px solid color-mix(in srgb,var(--blue) 30%,transparent); border-radius:24px;
+  min-height:42px; min-width:42px; padding:0 10px; cursor:pointer;
+}
+#dashboardSplash #splashTools button {font-size:20px}
+#dashboardSplash {overflow-y:auto}
+#dashboardSplash .splash-center {transform:none; padding:90px 0 42px}
+@media (max-height:520px) {
+  #dashboardSplash .splash-center {padding:35px 0 12px}
+  #dashboardSplash .splash-mark {width:14vmin; margin-bottom:5vmin}
+  #dashboardSplash .splash-action {min-height:70px}
+}

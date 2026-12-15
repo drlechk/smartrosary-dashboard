@@ -68,7 +68,8 @@ export class BleClient extends EventTarget {
     this.consentOk = false;
   }
 
-  async connect() {
+  async connect(onPhase = () => {}) {
+    this.consentOk = false;
     if (!navigator.bluetooth) throw new Error('Web Bluetooth not available');
 
     let dev;
@@ -103,9 +104,12 @@ export class BleClient extends EventTarget {
 
     log('Connecting GATT server', { name: dev.name || '', id: dev.id || '' });
     dbg.log('connect', { name: dev.name || '', id: dev.id || '' });
+    onPhase('statusConnecting', 5);
     this.server = await dev.gatt.connect();
     dbg.log('connected', { connected: !!this.server?.connected });
+    onPhase('statusAwaitingConsent', 10);
     await this._helloAndConsent();
+    onPhase('statusDeviceConnected', 15);
 
     // settle for Android
     await sleep(300);
@@ -163,22 +167,28 @@ export class BleClient extends EventTarget {
     log('STATUS notifications started (consent flow)');
     dbg.log('hello:statusNotifications', { ok: true });
 
-    const ok = await new Promise(async (resolve) => {
-      const onStatus = (ev) => {
-        const v = new Uint8Array(ev.target.value.buffer)[0];
-        if (v === 0xA1) { stat.removeEventListener('characteristicvaluechanged', onStatus); resolve(true); }
-        if (v === 0xA0) { stat.removeEventListener('characteristicvaluechanged', onStatus); resolve(false); }
+    const ok = await new Promise((resolve, reject) => {
+      const finish = (result, error) => {
+        clearTimeout(timeout);
+        stat.removeEventListener('characteristicvaluechanged', onStatus);
+        this.removeEventListener('disconnected', lost);
+        if (error) reject(error);
+        else resolve(result);
       };
+      const lost = () => finish(false);
+      const onStatus = ev => {
+        const value = ev.target.value.getUint8(0);
+        if (value === 0xA1 || value === 0xA0) finish(value === 0xA1);
+      };
+      const timeout = setTimeout(lost, 25000);
+      this.addEventListener('disconnected', lost);
       stat.addEventListener('characteristicvaluechanged', onStatus);
-      log('Sending HELLO_WEB');
-      dbg.log('hello:write', { op: 'HELLO_WEB' });
-      await ctrl.writeValue(Uint8Array.from([0x41])); // HELLO_WEB
-      setTimeout(()=>resolve(false), 25000);
+      ctrl.writeValue(Uint8Array.of(0x41)).catch(error => finish(false, error));
     });
 
     log('Consent status', ok ? 'granted' : 'denied or timeout');
     dbg.log('hello:result', { ok });
-    if (!ok) throw new Error('Device denied consent or timed out.');
+    if (!ok) throw new DOMException('Device denied consent or timed out.', 'NotAllowedError');
     this.consentOk = true;
   }
 
@@ -504,6 +514,7 @@ export class BleClient extends EventTarget {
   }
 
   _onDisconnected() {
+    this.consentOk = false;
     log('GATT disconnected');
     dbg.log('disconnected', {});
     this.dispatchEvent(new CustomEvent('disconnected'));

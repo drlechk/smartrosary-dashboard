@@ -289,7 +289,12 @@ export async function attachWallpaperFS(server) {
 
   try {
     log('attachWallpaperFS: acquiring filesystem service');
-    const fss = await server.getPrimaryService(FS_SVC_UUID);
+    // Older devices without this optional service have no list to request.
+    const fss = await server.getPrimaryService(FS_SVC_UUID).catch(error => {
+      if (error.name !== 'NotFoundError') throw error;
+      return null;
+    });
+    if (!fss) return;
     fsCtrl = await fss.getCharacteristic(FS_CTRL_UUID); log('attachWallpaperFS: CTRL ready');
     fsInfo = await fss.getCharacteristic(FS_INFO_UUID); log('attachWallpaperFS: INFO ready');
     fsData = await fss.getCharacteristic(FS_DATA_UUID); log('attachWallpaperFS: DATA ready', { props: _gattPropsSnapshot(fsData) });
@@ -330,7 +335,19 @@ export async function attachWallpaperFS(server) {
 
 
     if (connected && consent) {
-      _list().catch((err) => console.warn('Wallpaper list failed', err));
+      // A completed GATT write only acknowledges the request, not the directory.
+      listChunks = [];
+      let timer;
+      const response = new Promise((resolve, reject) => {
+        initialList = {resolve, reject};
+        timer = setTimeout(() => reject(new Error('Wallpaper list timed out')), 15000);
+      });
+      try {
+        await Promise.all([response, _list()]);
+      } finally {
+        clearTimeout(timer);
+        initialList = null;
+      }
     }
   } catch (e) {
     connected = false;
@@ -342,6 +359,7 @@ export async function attachWallpaperFS(server) {
 }
 
 export function resetWallpaperFS() {
+  initialList?.reject(new Error('Device disconnected'));
   connected = false;
   if (transfer) {
     transfer.fail();
@@ -351,6 +369,9 @@ export function resetWallpaperFS() {
   fsCtrl=fsInfo=fsData=fsStat=null;
   serverRef = null;
   listChunks = [];
+  lastShownName = null;
+  files = [];
+  ui.filesBody?.replaceChildren();
   _clearStaged();
   fsBindPromise = null;
   _resetUrls();
@@ -965,8 +986,18 @@ function _onFsData(e) {
   transfer?.data(e.target.value);
 }
 
+let initialList = null;
 let listChunks = [];
+function acceptList(obj) {
+  if (!Array.isArray(obj?.files)) throw new Error('Invalid wallpaper list');
+  const pending = initialList;
+  _renderList(obj).then(() => pending?.resolve(), error => {
+    if (pending) pending.reject(error);
+    else console.warn('Wallpaper list failed', error);
+  });
+}
 function _onFsInfo(e){
+  if (e.target !== fsInfo) return;
   const dv = e.target.value;
   if (!dv.byteLength) return;
   if (dv.getUint8(0) === 0x11) {
@@ -981,12 +1012,8 @@ function _onFsInfo(e){
       const txt = new TextDecoder().decode(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
       log('_onFsInfo plain JSON', txt);
       const obj = JSON.parse(txt);
-      if (obj && Array.isArray(obj.files)) {
-        _renderList(obj);
-      } else {
-        log('_onFsInfo ignoring JSON without files[]');
-      }
-    } catch(e){ console.warn('List parse error', e); }
+      acceptList(obj);
+    } catch(e){ initialList?.reject(e); console.warn('List parse error', e); }
     return;
   }
 
@@ -1003,8 +1030,8 @@ function _onFsInfo(e){
       listChunks = [];
       try {
         const txt = new TextDecoder().decode(total);
-        _renderList(JSON.parse(txt));
-      } catch(e){ console.warn('Chunked list parse error', e); }
+        acceptList(JSON.parse(txt));
+      } catch(e){ initialList?.reject(e); console.warn('Chunked list parse error', e); }
     }
   }
 }

@@ -502,7 +502,7 @@ export function initIntentions({ client, setStatus }) {
     return parsed;
   }
 
-  async function refresh({ silent = false, ignoreBusy = false, consentRetry = false } = {}) {
+  async function refresh({ silent = false, ignoreBusy = false, consentRetry = false, initial = false, onProgress } = {}) {
     if (!state.available) return false;
     if (state.busy && !ignoreBusy) return false;
     uploadMode = null;
@@ -533,6 +533,8 @@ export function initIntentions({ client, setStatus }) {
       const summary = await readSummary();
       updateStandaloneProgress(20);
       if (storage !== deviceStorage) return false;
+      if (initial && (typeof summary.present !== 'boolean' ||
+          (summary.present && (!Number.isInteger(summary.count) || summary.count < 0 || summary.count > ROW_LIMIT)))) return false;
       state.summary = summary;
       state.entries = [];
 
@@ -587,7 +589,9 @@ export function initIntentions({ client, setStatus }) {
       for (let idx = 0; idx < count; idx++) {
         const detail = await readEntry(idx);
         if (storage !== deviceStorage) return false;
+        if (initial && (!detail.present || detail.requireConsent)) return false;
         records.push(detail);
+        onProgress?.((idx + 1) / count);
         const fallbackTitle = names[idx] || strings.fallbackTitle(idx + 1);
         const scheduleParts = (schedule[idx] || '').split('|');
         const scheduledStart = Number(scheduleParts[0]) || 0;

@@ -1,3 +1,4 @@
+import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
 import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
 import { BleClient } from './ble.js';
@@ -548,10 +549,10 @@ function parseJsonWithFallback(str, context, { dropEntries } = {}) {
   }
 }
 
-async function refreshOnce() {
+async function refreshOnce(initial = false) {
   const L = i18n[getLang()];
   const progressLabel = L?.statusRefreshing || 'Refreshing…';
-  const standaloneActive = standaloneProgressBegin(progressLabel, 100, 4);
+  const standaloneActive = !initial && standaloneProgressBegin(progressLabel, 100, 4);
   const updateStandaloneProgress = (pct) => {
     if (!standaloneActive) return;
     standaloneProgressUpdate(Math.max(0, Math.min(100, pct)), progressLabel);
@@ -576,6 +577,7 @@ async function refreshOnce() {
         console.log('[stats] parts characteristic length', vPartsMaybe?.byteLength ?? (vPartsMaybe?.buffer?.byteLength));
         updateStandaloneProgress(40);
       } catch (errParts) {
+        if (initial) return false;
         console.warn('Parts characteristic read skipped:', errParts);
       }
     }
@@ -588,7 +590,7 @@ async function refreshOnce() {
     const cleanedParts = rawParts ? rawParts.split('\0')[0] : null;
     if (!cleanedSettings?.trim() || cleanedSettings.trim() === '{}') return false;
 
-    try { jsSettings = parseJsonWithFallback(cleanedSettings, 'Settings', { dropEntries: true }); }
+    try { jsSettings = initial ? JSON.parse(cleanedSettings) : parseJsonWithFallback(cleanedSettings, 'Settings', { dropEntries: true }); }
     catch (parseErr) {
       console.warn('Settings JSON failed after recovery', parseErr);
       if (lastSuccessfulSettings) {
@@ -598,14 +600,16 @@ async function refreshOnce() {
         return false;
       }
     }
+    if (initial && (!jsSettings || typeof jsSettings !== 'object' || Array.isArray(jsSettings) || !Object.keys(jsSettings).length)) return false;
     if (jsSettings) lastSuccessfulSettings = jsSettings;
 
     // Firmware update info (non-blocking UI banner)
     try { scheduleFwUpdateCheck(jsSettings?.fwVersion); } catch { }
 
     if (cleanedParts != null) {
-      try { jsParts = parseJsonWithFallback(cleanedParts, 'Parts'); }
+      try { jsParts = initial ? JSON.parse(cleanedParts) : parseJsonWithFallback(cleanedParts, 'Parts'); }
       catch (parseErr) {
+        if (initial) return false;
         console.warn('Parts JSON failed after recovery', parseErr);
         jsParts = lastSuccessfulParts || null;
       }
@@ -639,12 +643,13 @@ async function refreshOnce() {
         return false;
       }
     } else {
-      try { jsStats = parseJsonWithFallback(cleanedStats, 'Stats'); }
+      try { jsStats = initial ? JSON.parse(cleanedStats) : parseJsonWithFallback(cleanedStats, 'Stats'); }
       catch (parseErr) {
         console.warn('Stats JSON failed after recovery', parseErr);
         jsStats = lastSuccessfulStats || null;
       }
     }
+    if (initial && (!jsStats || typeof jsStats !== 'object' || Array.isArray(jsStats) || !Object.keys(jsStats).length)) return false;
     if (jsStats) lastSuccessfulStats = jsStats;
     if (!jsStats && jsSettings) {
       try { applyRemoteSettingsOnly(jsSettings); } catch { }
@@ -708,14 +713,15 @@ async function refreshOnce() {
   }
 }
 
-async function refreshUntilValid({ tries = 8, delay = 250 } = {}) {
-  for (let i = 0; i < tries; i++) {
-    const ok = await refreshOnce();
-    if (ok) return true;
-    await sleep(delay * Math.pow(1.4, i));
-    if (i === 2) { try { await client.reacquire(); } catch { } }
+async function refreshUntilValid(connected) {
+  for (let i = 0; i < 5 && connected(); i++) {
+    // A previous device or a partial read must not satisfy the initial transfer.
+    lastSuccessfulSettings = lastSuccessfulStats = lastSuccessfulParts = null;
+    if (await refreshOnce(true)) return;
+    if (i === 2 && connected()) await client.reacquire();
+    if (i < 4 && connected()) await sleep(250 * (i + 1));
   }
-  return false;
+  throw new Error('Incomplete device information');
 }
 
 // Pref/stat writers using pacing
@@ -758,189 +764,59 @@ async function writeStatKey(key, type, value) {
 
 async function handleConnect() {
   const L = i18n[getLang()];
-  const segTimers = new Map();
-  let aggStarted = false;
+  const step = (key, percent) => {
+    setStatusKey(key, L[key]);
+    reportConnection(percent, key);
+  };
+  let choosing = true;
   try {
     stopSettingsPolling();
-    fwLastDeviceVersion = null;
-    fwPendingDeviceVersion = null;
-    try { clearFwUpdateBanner(); } catch { }
-    // --- Overall progress across connection + sync steps ---
-    // Plan weights sum to ~100; adjust as needed.
-    const PLAN = [
-      { id: 'connect', weight: 20 },
-      { id: 'wallpaper', weight: 20 },
-      { id: 'overview', weight: 20 },
-      { id: 'intentions', weight: 20 },
-      { id: 'history', weight: 20 },
-    ];
-    try { globalProgressStart('Syncing…', 100); } catch { }
-    progAggregateStart(PLAN);
-    aggStarted = true;
-    const updateSegment = (id, value) => {
-      const seg = segTimers.get(id);
-      if (!seg) return;
-      const clamped = Math.min(seg.peak, value);
-      const next = Math.max(seg.current, clamped);
-      seg.current = next;
-      progAggregateSet(id, next);
-    };
-
-    const beginSegment = (id, { initial = 10, peak = 85, duration = 15000 } = {}) => {
-      const clampedInitial = Math.max(0, Math.min(initial, peak));
-      progAggregateEnter(id);
-      progAggregateSet(id, clampedInitial);
-      const start = Date.now();
-      const seg = {
-        initial: clampedInitial,
-        peak,
-        duration,
-        current: clampedInitial,
-        timer: null,
-      };
-      seg.timer = setInterval(() => {
-        const elapsed = Date.now() - start;
-        const ratio = Math.min(1, elapsed / duration);
-        const computed = clampedInitial + (peak - clampedInitial) * ratio;
-        const next = Math.max(seg.current, computed);
-        seg.current = next;
-        progAggregateSet(id, next);
-        if (ratio >= 1 && seg.timer) {
-          clearInterval(seg.timer);
-          seg.timer = null;
-        }
-      }, 400);
-      segTimers.set(id, seg);
-      if (id === 'history') {
-        setHistoryProgressDelegated(true);
-        setHistoryProgressReporter((pct) => {
-          const normalized = Math.max(0, Math.min(100, pct));
-          const mapped = seg.initial + (seg.peak - seg.initial) * (normalized / 100);
-          updateSegment('history', mapped);
-        });
-      }
-    };
-
-    const finishSegment = (id, completeValue = 100) => {
-      const seg = segTimers.get(id);
-      if (seg?.timer) {
-        clearInterval(seg.timer);
-        seg.timer = null;
-      }
-      if (seg) {
-        segTimers.delete(id);
-        progAggregateLeave(id);
-        progAggregateSet(id, completeValue);
-      } else {
-        // Segment may not have been started (e.g., skipped). Ensure final value set.
-        progAggregateSet(id, completeValue);
-      }
-      if (id === 'history') {
-        setHistoryProgressReporter(null);
-        setHistoryProgressDelegated(false);
-      }
-    };
-    let connectStep = 0;
-    const CONNECT_STEPS = 5;
-    const bumpConnect = () => progAggregateSet('connect', Math.floor(++connectStep * 100 / CONNECT_STEPS));
-
-    // 1) Request device and connect
-    setStatusKey('statusRequestingDevice', 'Requesting device…');
-    lastSuccessfulSettings = null;
-    await client.connect();
+    fwLastDeviceVersion = fwPendingDeviceVersion = null;
+    clearFwUpdateBanner();
+    step('statusRequestingDevice', 0);
+    await client.connect((key, percent) => {
+      choosing = false;
+      step(key, percent);
+    });
     startStorage(getLang());
     const session = deviceStorage;
+    const connected = () => session === deviceStorage && client.consentOk && client.device?.gatt?.connected;
+    const check = () => {
+      if (!connected()) throw new Error('Device disconnected');
+    };
+    check();
     updateConnectionAction();
-    setStatusKey('statusDeviceConnected', 'Device connected'); bumpConnect();
-
-    // 2) Prepare UI and consent-dependent flags
-    setCardsMuted(false);
     intentions.onConnected();
-    setWallpaperConsent(!!client.consentOk);
-    setHistoryConsent(!!client.consentOk);
-    setStatusKey('statusPreparingUi', 'Preparing UI…'); bumpConnect();
+    setWallpaperConsent(true);
+    setHistoryConsent(true);
 
-    // 3) Bind Wallpaper FS service (optional)
-    beginSegment('wallpaper', { initial: 10, peak: 85, duration: 12000 });
-    try {
-      setStatusKey('statusBindingWallpaper', 'Binding wallpaper service…');
-      updateSegment('wallpaper', 45);
-      await attachWallpaperFS(client.server);
-      updateSegment('wallpaper', 75);
-    } catch (e) {
-      console.warn('WallpaperFS attach skipped:', e);
+    step('statusReadingInfo', 20);
+    await refreshUntilValid(connected);
+    check();
+    step('statusBindingWallpaper', 40);
+    await attachWallpaperFS(client.server);
+    check();
+    if (intentions.isAvailable()) {
+      step('statusLoadingIntentions', 55);
+      const complete = await intentions.refresh({
+        silent: true, initial: true,
+        onProgress: fraction => reportConnection(55 + 20 * fraction)
+      });
+      if (!complete) throw new Error('Incomplete intentions');
+      check();
     }
-    finishSegment('wallpaper');
-    setStatusKey('statusWallpaperReady', 'Wallpaper ready');
-    bumpConnect();
+    step('statusLoadingHistory', 75);
+    primeHistoryServer(client.server);
+    setHistoryProgressDelegated(true);
+    setHistoryProgressReporter(pct => reportConnection(78 + 0.19 * pct));
+    await attachHistoryFS(client.server, { autoFetch: false });
+    check();
+    reportConnection(78);
+    await refreshHistory();
+    check();
+    step('statusHistoryReady', 98);
 
-    // 4) Enable controls
-    $('refreshBtn').disabled = false;
-    unifiedBackup.updateButtons(false, true);
-    $('slDispBright').disabled = false;
-    $('slWallBright').disabled = false;
-    setStatusKey('statusEnablingControls', 'Enabling controls…'); bumpConnect();
-
-    // 5) Remote availability indicators
-    remoteAPI.onRemoteAvailability({ touch: !!client.touchChar, keys: !!client.keysChar });
-    setStatusKey('statusRemoteReady', 'Remote ready'); bumpConnect();
-
-    // 6) Read device info (settings/stats)
-    beginSegment('overview', { initial: 15, peak: 85, duration: 14000 });
-    setStatusKey('statusReadingInfo', 'Reading device info…');
-    const statsOk = await refreshUntilValid({ tries: 12, delay: 250 });
-    updateSegment('overview', statsOk ? 70 : 45);
-    if (!statsOk) {
-      await refreshOnce();
-      updateSegment('overview', 80);
-    }
-    finishSegment('overview');
-    setStatusKey('statusInfoLoaded', 'Device info loaded');
-
-    // 7) Load intentions
-    try {
-      beginSegment('intentions', { initial: 15, peak: 85, duration: 8000 });
-      setStatusKey('statusLoadingIntentions', 'Loading intentions…');
-      await intentions.refresh({ silent: true });
-      updateSegment('intentions', 70);
-    } catch (e) {
-      console.warn('Intentions load skipped:', e);
-    } finally {
-      finishSegment('intentions');
-    }
-    setStatusKey('statusIntentionsReady', 'Intentions ready');
-
-    // 8) Attach History FS if consent
-    const ua = navigator.userAgent || '';
-    const touchPoints = Number(navigator.maxTouchPoints || 0);
-    const isiOS = /iPad|iPhone|iPod/i.test(ua) || (/(Macintosh|Mac OS X)/.test(ua) && touchPoints > 1);
-    const isBluefy = /bluefy/i.test(ua);
-    const shouldAutoHistory = true;
-    if (client.consentOk) {
-      try { primeHistoryServer(client.server); } catch { }
-      try {
-        if (shouldAutoHistory) {
-          setStatusKey('statusLoadingHistory', 'Loading history…');
-          // Map history module's own progress into the overall bar segment
-          beginSegment('history', { initial: 10, peak: 85, duration: 16000 });
-          await attachHistoryFS(client.server, { autoFetch: false });
-          updateSegment('history', 60);
-          await refreshHistory();
-          updateSegment('history', 90);
-          finishSegment('history');
-        } else {
-          finishSegment('history', 100);
-        }
-      } catch (e) {
-        console.warn('History attach skipped:', e);
-        finishSegment('history', 100);
-      }
-    } else {
-      finishSegment('history', 100);
-    }
-    setStatusKey('statusHistoryReady', 'History ready');
-
-    // 9) Subscribe to settings live updates
+    // Subscribe to settings live updates
     const needsSettingsPoll = platformFlags?.isBluefy || platformFlags?.isLikelyIOS;
     if (client.chSettings) {
       let notifReady = false;
@@ -961,68 +837,29 @@ async function handleConnect() {
       if (!notifReady || needsSettingsPoll) {
         startSettingsPolling(!notifReady ? 'notifications failed' : 'ios/bluefy safeguard');
       }
-      // Always kick off a one-shot poll for freshness; timer will no-op if running
       if (!settingsRealtime.timer) startSettingsPolling('post-subscribe');
-      else {
-        // Immediate poll attempt without waiting interval
-        (async () => {
-          try {
-            const v = await client.robustRead(client.chSettings);
-            const raw = u8ToStr(v);
-            if (session === deviceStorage) applySettingsPayload(raw, 'Settings-poll-instant');
-          } catch (err) {
-            console.warn('Immediate settings poll failed', err?.message || err);
-          }
-        })();
-      }
     }
-    if (session === deviceStorage) liveView.ready();
-    setStatusKey('statusReady', (L.statusReady || L.statusUpdated || 'Ready.'));
-    progAggregateSet('connect', 100);
-
-    $('swHaptic').disabled = false;
-    $('swPreset').disabled = false;
-    $('swAutosave').disabled = false;
-
-  } catch (err) {
-    console.error(err);
-    const errMsg = err?.message || String(err);
-    status(() => {
-      const Ln = i18n[getLang()] || i18n.en;
-      const formatter = Ln.statusGenericError || ((msg) => `Error: ${msg}`);
-      return formatter(errMsg);
-    });
-    stopStorage();
-    // A failed consent/service handshake may still leave GATT open.
-    if (client.device?.gatt?.connected) await client.disconnect();
-    setCardsMuted(true);
-    setHistoryConsent(false);
-    intentions.onDisconnected();
-    try { await resetHistoryCard(); } catch { }
-    try { globalProgressDone(400); } catch { }
+    check();
+    setCardsMuted(false);
+    remoteAPI.onRemoteAvailability({ touch: !!client.touchChar, keys: !!client.keysChar });
+    $('refreshBtn').disabled = false;
+    unifiedBackup.updateButtons(false, true);
+    for (const id of ['slDispBright','slWallBright','swHaptic','swPreset','swAutosave']) $(id).disabled = false;
+    liveView.ready();
+    setStatusKey('statusReady', L.statusReady);
+    await revealDashboard(connected);
+  } catch (error) {
+    const cancelled = choosing && error.name === 'NotFoundError';
+    if (!cancelled) console.warn('Initial sync failed', error);
+    const message = cancelled ? '' : error.name === 'NotAllowedError' ? L.consentFailed : L.syncFailed;
+    await handleDisconnect(!!client.device?.gatt?.connected, message);
   } finally {
-    if (!client.consentOk) {
-      progAggregateSet('history', 100);
-    }
     setHistoryProgressDelegated(false);
     setHistoryProgressReporter(null);
-    for (const [id, seg] of segTimers) {
-      if (seg.timer) clearInterval(seg.timer);
-      progAggregateLeave(id);
-      progAggregateSet(id, 100);
-    }
-    segTimers.clear();
-    if (aggStarted) progAggregateDone();
-    if (!client.device?.gatt?.connected) {
-      stopSettingsPolling();
-      $('refreshBtn').disabled = true;
-      unifiedBackup.updateButtons(false, false);
-      setCardsMuted(true);
-    }
   }
 }
 
-async function handleDisconnect(closeGatt = true) {
+async function handleDisconnect(closeGatt = true, message = '') {
   stopStorage();
   try { resetWallpaperFS(); } catch { }
   try { await resetHistoryCard(); } catch { }
@@ -1034,7 +871,9 @@ async function handleDisconnect(closeGatt = true) {
   pairingRefreshSeq++;
   try { clearFwUpdateBanner(); } catch { }
   try { resetConnectionMetrics(); } catch { }
-  if (closeGatt) await client.disconnect();
+  if (closeGatt) {
+    try { await client.disconnect(); } catch (error) { console.warn('Disconnect failed', error); }
+  }
   intentions.onDisconnected();
   setCardsMuted(true);
   const L = i18n[getLang()];
@@ -1054,6 +893,8 @@ async function handleDisconnect(closeGatt = true) {
   remoteAPI.onRemoteAvailability({ touch: false, keys: false });
   remoteAPI.setHardwareId('');
   setHistoryConsent(false);
+  setWallpaperConsent(false);
+  showConnection(message);
 }
 
 // UI handlers
@@ -1169,7 +1010,13 @@ function wireControls() {
   $('connectBtn').addEventListener('click', () =>
     changeConnection(client.device?.gatt?.connected ? handleDisconnect : handleConnect));
   client.addEventListener('disconnected', () => {
-    if (!client.device?.gatt?.connected) stopStorage();
+    if (!client.device?.gatt?.connected) {
+      stopStorage();
+      if (changingConnection) {
+        resetWallpaperFS();
+        void resetHistoryCard();
+      }
+    }
     if (!changingConnection && !client.device?.gatt?.connected) {
       void changeConnection(() => handleDisconnect(false));
     }
@@ -1559,4 +1406,5 @@ const remoteAPI = (function () {
   remoteAPI.setHardwareId = r.setHardwareId;
 
   wireControls();
+  void initConnectionScreen(() => changeConnection(handleConnect));
 })();
