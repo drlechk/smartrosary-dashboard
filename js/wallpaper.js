@@ -1282,7 +1282,7 @@ ui.presetSelect?.addEventListener('change', async (e) => {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf  = await res.arrayBuffer();
-    const name = url.split('/').pop() || 'preset';
+    const name = new URL(url, document.baseURI).pathname.split('/').pop() || 'preset';
     const contentType = res.headers.get('content-type') || '';
 
     // Emulate the same staging as file input
