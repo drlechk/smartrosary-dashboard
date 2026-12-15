@@ -81,6 +81,78 @@ test('reject invalid dimensions, overflow, missing last tag and disconnect', asy
   }
 });
 
+// Independent encoder using Node's CRC implementation. Supply DataViews with
+// nonzero byteOffset, as is possible with Web Bluetooth notifications.
+function addressedRead(w, h, blockSize, persistent = false) {
+  const size = w * h * 2 + 4;
+  const bytes = Uint8Array.from({ length: size }, (_, i) => (i ^ (i >> 8)) & 255);
+  view(bytes).setUint32(0, (h << 21) | (w << 10) | 4, true);
+  let id, cancelled = false, previous;
+  const requests = new Map();
+  const client = wallpaperTransfer(async packet => {
+    const [op, flag] = packet;
+    if (op === 0x11) {
+      const info = new Uint8Array(12);
+      info.set(new Uint8Array(header(w, h, size).buffer));
+      info[5] = 0x81;
+      view(info).setUint16(10, id ^ 1, true);
+      client.header(view(info)); // stale header
+      view(info).setUint16(10, id, true);
+      client.header(view(info));
+      return;
+    }
+    assert.equal(op, 0x13);
+    if (flag === 0x80) {
+      id = view(packet).getUint16(4, true);
+      assert.ok(id);
+      return;
+    }
+    if (flag === 0x40) { cancelled = true; return; }
+    assert.equal(flag, 2);
+    assert.equal(view(packet).getUint16(2, true), id);
+    const start = view(packet).getUint32(4, true);
+    const end = Math.min(start + blockSize, size);
+    const first = !requests.has(start);
+    requests.set(start, (requests.get(start) || 0) + 1);
+    if (previous) client.data(view(previous)); // duplicate from the previous request
+    if (first && start <= size * 0.36 && end > size * 0.36) return;
+    const frame = new Uint8Array(11 + end - start + 2).subarray(1, -1);
+    frame[0] = end === size ? 0x93 : 0x92;
+    view(frame).setUint16(1, first && start === 0 ? id ^ 1 : id, true);
+    view(frame).setUint32(3, start, true);
+    frame.set(bytes.subarray(start, end), 7);
+    view(frame).setUint32(frame.length - 4, crc32(frame.subarray(0, -4)), true);
+    if (persistent || (first && start === blockSize)) frame[7] ^= 0x40;
+    if (first && end === size) return client.data(view(frame.subarray(0, -2)));
+    if (start === 2 * blockSize) return setImmediate(() => client.data(view(frame)));
+    client.data(view(frame));
+    previous = frame;
+  }, 'incomplete', 15);
+  return { client, bytes, requests, cancelled: () => cancelled };
+}
+
+for (const [w,h,n] of [[240,240,232],[466,466,234],[368,448,170],[448,368,232],[12,12,8]]) {
+  test('addressed read repairs CRC, stale, dropped and short final frames '+w+'x'+h, async () => {
+    const mock = addressedRead(w,h,n);
+    let last = -1;
+    const result = await mock.client.read('/fatima.bin', (_, done) => {
+      assert.ok(done > last);
+      last = done;
+    });
+    assert.equal(last, mock.bytes.length);
+    assert.deepEqual(result.bytes, mock.bytes);
+    assert.equal([...mock.requests.values()].filter(count => count === 2).length, 4);
+    assert.ok(mock.cancelled());
+  });
+}
+
+test('repeated bad CRC fails without exposing pixels or retrying indefinitely', async () => {
+  const mock = addressedRead(240,240,232,true);
+  await assert.rejects(mock.client.read('/fatima.bin', (_, done) => assert.equal(done, 0)), /incomplete/);
+  assert.deepEqual([...mock.requests], [[0, 4]]);
+  assert.ok(mock.cancelled());
+});
+
 test('upload accepts early credits, checks CRCs and waits for flash confirmation', async () => {
   const source = Uint8Array.from({length: 368*448*2+4}, (_, i) => i & 255);
   let sent = 0, progress = 0;

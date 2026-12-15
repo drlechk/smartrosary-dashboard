@@ -867,6 +867,9 @@ async function _read(name) {
       _progress(done, bytes.length, rows);
     });
     if (transfer !== session) return;
+    // Repaint from the completed buffer as well as the incremental rows.
+    // A profile/layout change while reading must not leave missing stripes.
+    await _previewRaw(result.bytes, result.w, result.h, result.offset);
     _showSaveButtons(name, result.bytes);
     _fadeBadge(result.h, _blit);
   } catch (error) {
@@ -966,7 +969,7 @@ let listChunks = [];
 function _onFsInfo(e){
   const dv = e.target.value;
   if (!dv.byteLength) return;
-  if (dv.byteLength === 10 && dv.getUint8(0) === 0x11) {
+  if (dv.getUint8(0) === 0x11) {
     transfer?.header(dv);
     return;
   }
