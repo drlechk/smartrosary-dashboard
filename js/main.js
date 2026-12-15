@@ -1,3 +1,4 @@
+import { initPrayerWallpapers } from './prayer-wallpapers.js';
 import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
 import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
@@ -9,7 +10,7 @@ import { doBackup } from './backup.js';
 import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
-import { wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
+import { wallpaperFiles, wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
 import { initHistory, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
@@ -17,6 +18,12 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
+const backgrounds = initPrayerWallpapers(client, wallpaperFiles);
+document.addEventListener('sr-section', event => {
+  if (event.detail === 'settingsTitle' && !changingConnection && client.device?.gatt?.connected) {
+    void backgrounds.load();
+  }
+});
 client.addEventListener('rssi', (ev) => {
   try { updateConnectionMetrics({ rssi: ev.detail?.rssi }); } catch { }
 });
@@ -796,6 +803,8 @@ async function handleConnect() {
     step('statusBindingWallpaper', 40);
     await attachWallpaperFS(client.server);
     check();
+    await backgrounds.load();
+    check();
     if (intentions.isAvailable()) {
       step('statusLoadingIntentions', 55);
       const complete = await intentions.refresh({
@@ -860,6 +869,7 @@ async function handleConnect() {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  backgrounds.reset();
   stopStorage();
   try { resetWallpaperFS(); } catch { }
   try { await resetHistoryCard(); } catch { }
@@ -920,7 +930,7 @@ function applySettingsPayload(textPayload, contextLabel) {
 }
 
 const liveView = initLiveView(client, getLang, () =>
-  wallpaperBusy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'));
 
 function applyRemoteHardwareId(settings) {
@@ -951,7 +961,7 @@ function startSettingsPolling(reason = 'fallback') {
   console.log('[settings] starting poll loop', reason);
   const interval = (platformFlags?.isBluefy || platformFlags?.isLikelyIOS) ? 1200 : 2200;
   settingsRealtime.timer = setInterval(async () => {
-    if (wallpaperBusy() || !client?.chSettings || settingsRealtime.inFlight) return;
+    if (wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
     const session = deviceStorage;
     try {
@@ -1156,6 +1166,7 @@ function wireControls() {
       }
 
       if (statsError) throw statsError;
+      await backgrounds.load();
     } finally {
       try { setHistoryProgressReporter(null); } catch { }
       try { setHistoryProgressDelegated(false); } catch { }

@@ -28,7 +28,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
 
   // prefs booleans
   sumKV("haptic-en",     0x01, !!prefs.haptic);
-  sumKV("afeed-vol",     0x21, prefs.feedbackVolume ?? 100);
+  sumKV("afeed-vol",     0x21, prefs.feedbackVolume ?? 25);
   sumKV("audio-en",      0x01, !!prefs.audio?.enabled);
   sumKV("audio-vol",     0x21, prefs.audio?.volume ?? 90);
   sumKV("m-preset-en",   0x01, !!(prefs.mystery?.preset));
@@ -106,7 +106,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
 
   // PREFS
   await writePrefKey("haptic-en",     0x01, !!prefs.haptic);                     tick();
-  await writePrefKey("afeed-vol",     0x21, prefs.feedbackVolume ?? 100);        tick();
+  await writePrefKey("afeed-vol",     0x21, prefs.feedbackVolume ?? 25);        tick();
   await writePrefKey("audio-en",      0x01, !!prefs.audio?.enabled);             tick();
   await writePrefKey("audio-vol",     0x21, prefs.audio?.volume ?? 90);          tick();
   await writePrefKey("m-preset-en",   0x01, !!(prefs.mystery?.preset));          tick();

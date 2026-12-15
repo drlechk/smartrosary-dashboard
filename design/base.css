@@ -592,3 +592,12 @@ html[data-site] #histPeriodCounts .pill[data-period-count]:not(:empty) {
 }
 
 .sr-marian {display:block; width:100%; aspect-ratio:1; filter:drop-shadow(0 6px 12px #08356222)}
+
+#prayerWallpapers .prayer-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:12px 32px}
+#prayerWallpapers label {display:flex; align-items:center; justify-content:space-between; gap:12px; font-weight:600; overflow-wrap:anywhere}
+#prayerWallpapers select {width:min(52%,220px); min-width:0; text-overflow:ellipsis; padding:9px}
+#prayerWallpapers input {width:22px; height:22px; accent-color:var(--sr-blue)}
+#prayerWallpapers details {margin-top:20px; border-top:1px solid var(--sr-line); padding-top:14px}
+#prayerWallpapers summary {font-weight:700; cursor:pointer}
+#prayerWallpapers #prayerGroup {width:auto; max-width:100%; margin:14px 0}
+#prayerWallpapers [role=alert] {font-weight:700}

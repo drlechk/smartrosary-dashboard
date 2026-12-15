@@ -108,3 +108,9 @@ Credit **SmartRosary and its contributors**. Noncommercial forks and changes are
 ## Page header
 
 The Marian emblem stays the same for every device and connection state. The help link still follows the connected model and active section.
+
+## Prayer wallpapers
+
+Open **Settings → Prayer wallpapers** on compatible firmware. Assign an installed image to a prayer group, the Divine Mercy Chaplet or the Rosary of Peace. Under **Individual mysteries**, choose a group and assign I–V individually. **Use group image** clears an individual override. **Factory default** restores the group assignment.
+
+A manual selection on the device or in Wallpaper updates the current assignment. With switching disabled, the last selected wallpaper stays visible across prayers. Settings are stored on the device. Older firmware hides these controls. Fresh audio devices start with speech off and bell volume at 25%. Stored preferences take priority.

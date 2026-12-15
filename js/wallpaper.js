@@ -175,6 +175,7 @@ let consent = false;
 let connected = false;
 
 let files = [];
+export const wallpaperFiles = () => files;
 let lastShownName = null; // normalized "/name.bin" last "show" sent to device
 
 // staged upload (selected by user but not auto-uploaded)

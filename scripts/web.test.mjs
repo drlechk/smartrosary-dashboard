@@ -507,3 +507,14 @@ test('failed Bluetooth consent writes and dropped connections release the handsh
   await assert.rejects(client.requestConsent(), {name:'NotAllowedError'});
   assert.equal(client.consentOk,false);
 });
+
+test('prayer wallpaper settings distinguish seven groups and five individual mysteries', async () => {
+  const { checkedPage } = await import('../js/prayer-wallpapers.js');
+  const group = {ok:true,enabled:false,page:0,files:['/a','/b','/c','/d','/e','/02_jezus.bin','/05_medjugorje.bin']};
+  assert.equal(checkedPage(group,0).enabled,false);
+  assert.throws(()=>checkedPage(group,1));
+  assert.throws(()=>checkedPage({...group,files:[]},0));
+  assert.throws(()=>checkedPage({...group,ok:false},0));
+  const parts={...group,page:1,files:['','','/own.bin','','']};
+  assert.equal(checkedPage(parts,1).files[2],'/own.bin');
+});

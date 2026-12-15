@@ -661,7 +661,7 @@ function applySettingsUi(settings) {
   const isAudioFeedback = supportsAudio && settings.feedbackMode === 'audio';
   const rowFeedbackVolume = document.getElementById('rowAudioFeedbackVolume');
   if (rowFeedbackVolume) rowFeedbackVolume.style.display = isAudioFeedback ? 'flex' : 'none';
-  const feedbackVolume = Math.max(0, Math.min(100, Number(settings.feedbackVolume ?? 100)));
+  const feedbackVolume = Math.max(0, Math.min(100, Number(settings.feedbackVolume ?? 25)));
   const slFeedbackVolume = document.getElementById('slAudioFeedbackVolume');
   const feedbackVolumeVal = document.getElementById('audioFeedbackVolumeVal');
   if (slFeedbackVolume && feedbackVolumeVal) {
