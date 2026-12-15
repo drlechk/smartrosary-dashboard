@@ -457,7 +457,7 @@
   }
 
   .card-stats .donut-chart {
-    min-height: 292px;
+    min-height: 304px;
   }
 
   .card-stats .chart canvas {
@@ -486,7 +486,7 @@
   }
 
   .card.card-stats .card-separator {
-    margin: 15px 0;
+    margin: 3px 0 15px;
   }
 
   .card.card-stats h3 + .chart {

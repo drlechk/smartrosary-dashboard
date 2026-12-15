@@ -68,7 +68,17 @@ export function initCharts() {
         borderWidth:1
       }]
     },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#eaf0f6' } } }, cutout:'60%' }
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          // Reserve one gap above the legend without increasing spacing between wrapped rows.
+          title: { display: true, text: '', font: { lineHeight: '12px' }, padding: 0 },
+          labels: { color: '#eaf0f6' }
+        }
+      }
+    }
   });
 
   const shades = {
