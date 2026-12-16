@@ -19,8 +19,29 @@ import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalize
 
 const client = new BleClient();
 const backgrounds = initPrayerWallpapers(client, wallpaperFiles);
+const muteLabels = {
+  de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
+  pt:'Altifalante silenciado', es:'Altavoz silenciado', fr:'Haut-parleur en sourdine'
+};
+function showMute(muted) {
+  if (typeof muted !== 'boolean') return;
+  const badge = $('speakerMuted');
+  badge.hidden = !muted;
+  $('liveMuted').toggleAttribute('hidden', !muted);
+  badge.title = badge.lastElementChild.textContent = muted ? (muteLabels[getLang()] || muteLabels.en) : '';
+}
+new MutationObserver(() => showMute(!$('speakerMuted').hidden))
+  .observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+function onDeviceStatus(event) {
+  if (!deviceStorage || event.target !== client.chUi) return;
+  try {
+    const packet = JSON.parse(new TextDecoder().decode(event.target.value).split('\0')[0]);
+    if (packet.ok && packet.cmd === 'device.status.get') showMute(packet.muted);
+  } catch { /* Other UI messages may span several packets. */ }
+}
+document.addEventListener('sr-wall-manual', () => void backgrounds.load());
 document.addEventListener('sr-section', event => {
-  if (event.detail === 'settingsTitle' && !changingConnection && client.device?.gatt?.connected) {
+  if (['wpTitle','settingsTitle'].includes(event.detail) && !changingConnection && client.device?.gatt?.connected) {
     void backgrounds.load();
   }
 });
@@ -670,6 +691,7 @@ async function refreshOnce(initial = false) {
           for (const key of ['soc', 'rtc', 'charging', 'powered', 'externalPower']) {
             if (statusResponse[key] !== undefined) jsStats[key] = statusResponse[key];
           }
+          showMute(statusResponse.muted);
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
       }
@@ -804,6 +826,7 @@ async function handleConnect() {
     step('statusBindingWallpaper', 40);
     await attachWallpaperFS(client.server);
     check();
+    client.chUi?.addEventListener('characteristicvaluechanged', onDeviceStatus);
     await backgrounds.load();
     check();
     if (intentions.isAvailable()) {
@@ -870,6 +893,8 @@ async function handleConnect() {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
+  showMute(false);
   backgrounds.reset();
   stopStorage();
   try { resetWallpaperFS(); } catch { }
@@ -935,7 +960,7 @@ const liveView = initLiveView(client, getLang, () =>
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), liveWallpaperCatalog);
 
 function applyRemoteHardwareId(settings) {
-  if (deviceStorage) liveView.settings(settings);
+  if (deviceStorage) { liveView.settings(settings); showMute(settings?.audio?.muted); }
   const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
   if (!hw) return;
   if (deviceStorage) document.dispatchEvent(new CustomEvent('sr-hardware', { detail: hw }));

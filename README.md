@@ -122,3 +122,16 @@ A manual selection on the device or in Wallpaper updates the current assignment.
 After connecting, open Wallpapers to see the images installed on this rosary. Previews and free slots match the connected screen, including portrait and landscape orientation. Select a thumbnail to open its file actions under Details. A down arrow marks an image that needs to be downloaded for preview.
 
 The Wallpaper gallery offers additional images by category and style. Check Painted, Graphic or both. Under Mary, choose from 55 pilgrimage sites including Aparecida, Kibeho, La Vang, Licheń and Sydney. Under Saints, look for St. Thomas Aquinas, St. Edith Stein or St. Pier Giorgio Frassati. The catalog supplies translated names and categories. The Saints category includes the original Maximilian Kolbe portrait and a separate Auschwitz memorial. Select one image, review the device preview and choose Upload. After a successful upload, wait for the rosary to restart and reconnect to the dashboard. A device with prayer wallpaper settings can use the uploaded picture for a group or an individual mystery. Complete packages are available only in the USB installer.
+
+## Prayer wallpapers and speaker status
+
+Open **Settings → Prayer wallpapers** or **Wallpaper → Details**. Select a prayer
+under a file name to assign that image. The file list shows group assignments
+and individual overrides. Use Settings to restore the default or inherit the
+group image. Switching off automatic backgrounds keeps one image in use.
+
+Firmware 1.80 includes an optional four-bit `overridePages` mask in page zero
+of `wall.get`. Bit zero denotes Joyful and bit three Glorious. An absent mask
+requires reading all four pages. Retry incomplete reads without writing
+defaults to the device. A red speaker indicates master mute, independently of
+speech and bell preferences.

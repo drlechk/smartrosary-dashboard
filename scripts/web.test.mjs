@@ -596,3 +596,11 @@ test('live backgrounds use device order, exact catalog matches and current brigh
   assert.equal(lookup(0,0),null);
   assert.equal(liveWallpaper({},null,catalog),null);
 });
+
+test('wall.get skips only confirmed inherited pages and supports legacy devices', async () => {
+  const { inheritsPage } = await import('../js/prayer-wallpapers.js');
+  const pages = [1,2,3,4];
+  assert.deepEqual(pages.filter(i=>inheritsPage(0,i)), pages);
+  assert.deepEqual(pages.filter(i=>inheritsPage(9,i)), [2,3]);
+  for (const mask of [undefined, null, '0', 16, -1, 15]) assert.ok(!pages.some(i=>inheritsPage(mask,i)));
+});

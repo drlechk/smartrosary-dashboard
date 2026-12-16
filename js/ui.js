@@ -716,7 +716,7 @@ function applySettingsUi(settings) {
       selShutdown.value = String(settings.shutdownTimer);
     } else {
       selShutdown.disabled = true;
-      selShutdown.value = "300"; // fallback default
+      selShutdown.value = "-1"; // No timer reported
     }
   }
 }

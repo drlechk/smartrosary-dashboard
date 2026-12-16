@@ -90,6 +90,12 @@ export function checkedPage(response, page) {
   return response;
 }
 
+// Only skip reads when firmware explicitly confirms inheritance. Older
+// versions do not return a mask and must be queried for each group.
+export function inheritsPage(mask, page) {
+  return Number.isInteger(mask) && mask >= 0 && mask <= 15 && !(mask & (1 << (page - 1)));
+}
+
 export function initPrayerWallpapers(client, catalog) {
   const root = document.getElementById('prayerWallpapers');
   let pages = [], epoch = 0, pending = false;
@@ -101,6 +107,8 @@ export function initPrayerWallpapers(client, catalog) {
   };
 
   function reset() {
+    incomplete = unavailable = false;
+    lock(false);
     epoch++;
     pending = false;
     pages = [];
@@ -108,28 +116,124 @@ export function initPrayerWallpapers(client, catalog) {
     root.replaceChildren();
   }
 
+  let incomplete = false;
+  const labels = () => ({
+    de:['Gebet zuordnen …','Erneut lesen','Einige Zuordnungen konnten nicht gelesen werden.','Aktiviere den Wechsel in den Einstellungen.','Zuordnungen werden gelesen …','Gespeichert','Die Firmware unterstützt keine Gebetshintergründe.'],
+    en:['Assign a prayer …','Read again','Some assignments could not be read.','Turn on switching in Settings.','Reading assignments …','Saved','This firmware does not support prayer wallpapers.'],
+    pl:['Przypisz modlitwę …','Odczytaj ponownie','Nie udało się odczytać części przypisań.','Włącz zmianę tapet w ustawieniach.','Odczytywanie przypisań …','Zapisano','Oprogramowanie nie obsługuje tapet modlitw.'],
+    fr:['Associer une prière …','Relire','Certaines associations sont indisponibles.','Activez le changement dans les réglages.','Lecture des associations …','Enregistré','Ce micrologiciel ne prend pas en charge les fonds de prière.'],
+    es:['Asignar una oración …','Volver a leer','No se han podido leer algunas asignaciones.','Activa el cambio en Ajustes.','Leyendo asignaciones …','Guardado','Este firmware no admite fondos de oración.'],
+    pt:['Atribuir oração …','Ler novamente','Não foi possível ler algumas associações.','Ativa a mudança nas definições.','A ler associações …','Guardado','Este firmware não suporta fundos de oração.']
+  }[lang()] || ['Assign a prayer …','Retry','Could not read assignments.','Enable switching in Settings.','Loading …','Saved','Unsupported firmware.']);
+  let unavailable = false;
+  function message(target, value, retry = false) {
+    target.textContent = value;
+    if (retry) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = labels()[1];
+      button.onclick = load;
+      target.append(' ', button);
+    }
+  }
+
+  async function read(page, session) {
+    for (let attempt=0; attempt<3; attempt++) {
+      if (epoch !== session || !client.consentOk) return;
+      try {
+        const value = await client.requestUiCommand('wall.get', {page});
+        if (value?.error === 'invalid_command') {
+          if (epoch === session) unavailable = true;
+          return;
+        }
+        return checkedPage(value, page);
+      } catch (error) {
+        if (attempt === 2) console.warn('wall.get', page, error);
+        else await new Promise(resolve => setTimeout(resolve, 180 * (attempt+1)));
+      }
+    }
+  }
+
+  function lock(value) {
+    root.inert = value;
+    root.setAttribute('aria-busy', String(value));
+    document.querySelectorAll('#wpFiles [data-prayer-file], #wpAssignments').forEach(el => el.inert = value);
+  }
+
   async function load() {
-    if (!client.chUi || !client.consentOk || pending) return;
+    if (!client.consentOk || pending) return;
     const session = ++epoch;
     pending = true;
-    root.inert = true;
+    unavailable = false;
+    lock(true);
+    if (!pages[0]) {
+      root.hidden = false;
+      message(root, labels()[4]);
+    }
     try {
-      const result = [];
-      for (let page = 0; page <= 4; page++) {
-        const response = await client.requestUiCommand('wall.get', {page});
+      const first = client.chUi && await read(0, session);
+      if (session !== epoch) return;
+      pages = first ? [first] : [];
+      incomplete = !first;
+      if (!first) return;
+      for (let page = 1; page <= 4; page++) {
+        const value = inheritsPage(first.overridePages, page)
+          ? {page, enabled:first.enabled, files:Array(5).fill('')}
+          : await read(page, session);
         if (session !== epoch) return;
-        if (!page && response?.error === 'invalid_command') return reset();
-        result.push(checkedPage(response, page));
+        pages[page] = value;
+        if (!value) incomplete = true;
       }
-      pages = result;
-      render();
-    } catch (error) {
-      // Older firmware can lack this optional UI command.
-      if (session === epoch) reset();
-      console.warn('Prayer wallpaper settings unavailable', error);
     } finally {
-      if (session === epoch) pending = false;
-      if (!pending) root.inert = false;
+      if (session === epoch) {
+        pending = false;
+        lock(false);
+        render();
+      }
+    }
+  }
+
+  function fileControls() {
+    const messageBox = document.getElementById('wpAssignments');
+    const words = labels();
+    message(messageBox, unavailable ? words[6] : incomplete ? words[2] :
+      pages[0] && !pages[0].enabled ? words[3] : '', incomplete && !unavailable);
+    const names = groups();
+    for (const cell of document.querySelectorAll('#wpFiles [data-prayer-file]')) {
+      cell.replaceChildren();
+      if (!pages[0]) continue;
+      const file = cell.dataset.prayerFile;
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', words[0] + ' ' + file.slice(1));
+      select.add(new Option(words[0], ''));
+      const assigned = [];
+      pages.forEach((value, page) => {
+        if (!value) return;
+        const group = document.createElement('optgroup');
+        group.label = page ? names[page] : text()[0];
+        value.files.forEach((path, i) => {
+          const index = page ? i+1 : i;
+          const name = page ? names[page]+' '+['I','II','III','IV','V'][i] : names[i];
+          const match = path && pathOf(path) === file;
+          if (match) assigned.push(name);
+          const option = new Option((match ? '✓ ' : '') + name, page+'-'+index);
+          option.disabled = !!match;
+          group.append(option);
+        });
+        select.append(group);
+      });
+      if (assigned.length) {
+        const summary = document.createElement('small');
+        summary.textContent = assigned.join(' · ');
+        cell.append(summary);
+      }
+      if (!pages[0].enabled) continue;
+      select.onchange = () => {
+        if (!select.value) return;
+        const [page,index] = select.value.split('-').map(Number);
+        void save({page,index,file}, select);
+      };
+      cell.append(select);
     }
   }
 
@@ -137,7 +241,7 @@ export function initPrayerWallpapers(client, catalog) {
     if (pending || !client.consentOk) return;
     const session = epoch;
     pending = true;
-    root.inert = true;
+    lock(true);
     let failed = false;
     try {
       const response = await client.requestUiCommand('wall.set', change);
@@ -148,15 +252,21 @@ export function initPrayerWallpapers(client, catalog) {
     } finally {
       if (session === epoch) {
         pending = false;
-        root.inert = false;
+        lock(false);
         render(failed);
-        root.querySelector('[data-slot="'+focus+'"]')?.focus({preventScroll:true});
+        if (typeof focus === 'string') {
+          root.querySelector('[data-slot="'+focus+'"]')?.focus({preventScroll:true});
+        } else {
+          const cell = [...document.querySelectorAll('[data-prayer-file]')].find(el=>el.dataset.prayerFile===change.file);
+          cell?.querySelector('select')?.focus({preventScroll:true});
+          if (!incomplete) message(document.getElementById('wpAssignments'), failed ? text()[9] : labels()[5]);
+        }
       }
     }
   }
 
   function render(failed = false) {
-    if (!pages.length) return;
+    if (!pages.length && !incomplete) return;
     const [heading,toggle,hint,individual,inherit,factory] = text();
     const open = root.querySelector('details')?.open;
     const selected = Number(root.querySelector('#prayerGroup')?.value || 1);
@@ -169,6 +279,9 @@ export function initPrayerWallpapers(client, catalog) {
       return el;
     };
     add(root, 'h3', heading);
+    fileControls();
+    if (incomplete) message(add(root,'p'), labels()[unavailable ? 6 : 2], !unavailable);
+    if (!pages[0]) return;
     const label = add(root, 'label', toggle);
     const enabled = add(label, 'input');
     enabled.type = 'checkbox';
@@ -185,7 +298,8 @@ export function initPrayerWallpapers(client, catalog) {
       picker.dataset.slot = page + '-' + index;
       picker.add(new Option(page ? inherit : factory, ''));
       for (const file of files) picker.add(new Option(title(file),file));
-      picker.value = files.includes(current) ? current : '';
+      if (current && !files.includes(pathOf(current))) picker.add(new Option(title(pathOf(current)),pathOf(current)));
+      picker.value = current ? pathOf(current) : '';
       picker.onchange = () => save({page,index,file:picker.value}, picker.dataset.slot);
     }
     const names = groups();
@@ -204,10 +318,14 @@ export function initPrayerWallpapers(client, catalog) {
     parts.className = 'prayer-grid';
     group.onchange = () => {
       parts.replaceChildren();
+      if (!pages[Number(group.value)]) return;
       ['I','II','III','IV','V'].forEach((n,i)=>choice(parts,Number(group.value),i+1,n));
     };
     group.onchange();
   }
+  document.addEventListener('sr-files-rendered', () => {
+    if (pages.length) render();
+  });
   new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   return {load,reset,busy:()=>pending};
 }

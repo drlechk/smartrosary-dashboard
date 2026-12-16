@@ -915,6 +915,7 @@ async function _show(name) {
   buf[0]=0x40; buf[1]=nm.length; buf.set(nm,2);
   await _writeFs(buf);
   lastShownName = _norm(name);
+  document.dispatchEvent(new Event('sr-wall-manual'));
 }
 async function _delete(name) {
   const enc = new TextEncoder();
@@ -1173,6 +1174,9 @@ function renderInventory() {
     };
     tdN.append(mini,dispName);
     tdN.title = dispName;
+    const assignments = document.createElement('div');
+    assignments.dataset.prayerFile = _norm(f.name);
+    tdN.append(assignments);
 
     // Size
     const tdS = document.createElement('td');
@@ -1218,6 +1222,7 @@ function renderInventory() {
     tb.append(tr);
   }
 
+  document.dispatchEvent(new Event('sr-files-rendered'));
   for(let n=files.length;n<MAX_IMAGES;n++){
     const space=document.createElement('span');
     space.className='wp-free';
@@ -1228,6 +1233,8 @@ function renderInventory() {
 }
 
 async function _renderList(j) {
+  const changed = haveListing && JSON.stringify(deviceFiles.map(f=>f.name)) !==
+      JSON.stringify((j.files || []).map(f=>f.name));
   haveListing = true;
   deviceFiles = j.files || [];
   wallpaperChanged();
@@ -1254,6 +1261,7 @@ async function _renderList(j) {
   }
 
   renderInventory();
+  if (changed) document.dispatchEvent(new Event('sr-wall-manual'));
 
   // Safety net: if the currently shown image disappeared, show the next
   if (lastShownName && !files.some(f => _norm(f.name) === _norm(lastShownName))) {

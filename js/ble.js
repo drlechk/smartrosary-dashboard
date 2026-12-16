@@ -374,7 +374,10 @@ export class BleClient extends EventTarget {
 
   async requestUiCommand(command, args = {}) {
     if (!this.chUi || !this.chCtrl) throw new Error('Firmware UI command channel unavailable.');
-    await this.chUi.startNotifications();
+    // A browser may refuse another subscription on an active characteristic.
+    // The response is also readable directly, including long ATT replies.
+    try { await this.chUi.startNotifications(); }
+    catch (error) { dbg('Reading UI command response without notifications', error); }
     const request = uiRequest(command, args);
     const decode = (value) => {
       try {
@@ -384,7 +387,10 @@ export class BleClient extends EventTarget {
             : new Uint8Array(value.buffer ?? value)
         ).split('\0')[0];
         const parsed = JSON.parse(text);
-        return parsed?.cmd === command ? parsed : null;
+        if (parsed?.cmd !== command) return null;
+        // A delayed notification or long read can belong to the previous page.
+        if (parsed.ok && args.page !== undefined && parsed.page !== args.page) return null;
+        return parsed;
       } catch {
         return null;
       }
