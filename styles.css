@@ -1040,6 +1040,8 @@
     flex-wrap: wrap;
   }
 
+  #wpRestart { max-width: 62ch; text-align: center; margin: 12px auto 0; line-height: 1.5; }
+
   #wpCard .wp-progress {
     margin-top: 10px;
     display: none;

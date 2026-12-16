@@ -19,6 +19,7 @@ export function setWallpaperLang(code) {
 const WP = () => (i18n?.[wpLang]?.wp || i18n.en.wp);
 
 function _applyStaticTexts() {
+  if (ui.restart) ui.restart.textContent = WP().restart;
   if (ui.installed) ui.installed.textContent = WP().installed;
   if (ui.title)      ui.title.textContent      = WP().title || 'Wallpaper';
   if (ui.selectBtn)  ui.selectBtn.textContent  = WP().select || 'Select file…';
@@ -117,6 +118,7 @@ const ui = {
   // header + state
   title: $('wpTitle'),
   installed: $('wpInstalled'),
+  restart: $('wpRestart'),
   listBtn: $('wpListBtn'),
   conn: $('wpConn'),
 

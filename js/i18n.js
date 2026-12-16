@@ -217,6 +217,7 @@ export const i18n = {
       savePng: "Save .png",
 
       // Table headers
+      restart: "After a successful wallpaper upload, the rosary restarts. Wait for it to start up, then reconnect to the dashboard.",
       installed: "Wallpapers installed on this rosary",
       thFile: "File",
       thSize: "Size",
@@ -532,6 +533,7 @@ export const i18n = {
       savePng: "Zapisz .png",
 
       // Nagłówki tabeli
+      restart: "Po przesłaniu tapety różaniec uruchomi się ponownie. Poczekaj na zakończenie uruchamiania i połącz się ponownie z panelem.",
       installed: "Tapety zainstalowane na tym różańcu",
       thFile: "Plik",
       thSize: "Rozmiar",
@@ -846,6 +848,7 @@ export const i18n = {
       savePng: "Als .png speichern",
 
       // Tabellenspalten
+      restart: "Nach dem Hochladen des Hintergrundbilds startet der Rosenkranz neu. Warte, bis er wieder eingeschaltet ist, und verbinde ihn erneut mit dem Dashboard.",
       installed: "Auf diesem Rosenkranz installierte Hintergrundbilder",
       thFile: "Datei",
       thSize: "Größe",
@@ -1161,6 +1164,7 @@ i18n.fr = {
     upload: "Téléverser",
     saveBin: "Enregistrer .bin",
     savePng: "Enregistrer .png",
+    restart: "Après le transfert du fond d’écran, le chapelet redémarre. Attendez la fin du redémarrage, puis reconnectez-le au tableau de bord.",
     installed: "Fonds d’écran installés sur ce chapelet",
     thFile: "Fichier",
     thSize: "Taille",
@@ -1459,6 +1463,7 @@ i18n.es = {
     upload: "Subir",
     saveBin: "Guardar .bin",
     savePng: "Guardar .png",
+    restart: "Al terminar de subir el fondo, el rosario se reinicia. Espera a que se encienda y vuelve a conectarlo al panel.",
     installed: "Fondos instalados en este rosario",
     thFile: "Archivo",
     thSize: "Tamaño",
@@ -1757,6 +1762,7 @@ i18n.pt = {
     upload: "Enviar",
     saveBin: "Salvar .bin",
     savePng: "Salvar .png",
+    restart: "Após o envio do fundo, o rosário reinicia. Aguarde o fim do reinício e volte a ligá-lo ao painel.",
     installed: "Fundos instalados neste rosário",
     thFile: "Arquivo",
     thSize: "Tamanho",

@@ -603,7 +603,7 @@
           <input id="wpFileInput" type="file" accept=".bin,.rgb565,.565,.raw,image/png,image/jpeg,image/webp"
             style="display:none">
 
-          <button id="wpUploadBtn" disabled>Upload</button>
+          <button id="wpUploadBtn" aria-describedby="wpRestart" disabled>Upload</button>
           <button id="wpGallery" type="button" disabled>Wallpaper gallery</button>
           <select id="wpPresetSelect" hidden style="display:none">
             <option value="">— Preset —</option>
@@ -614,6 +614,7 @@
           </div>
 
         </div>
+        <p id="wpRestart" class="muted">After a successful wallpaper upload, the rosary restarts. Wait for it to start up, then reconnect to the dashboard.</p>
 
 
 
