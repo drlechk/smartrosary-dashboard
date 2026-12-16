@@ -523,7 +523,7 @@ test('mobile browser handoff preserves language and section without passing extr
   const { buildSync } = await import('esbuild');
   const code = buildSync({entryPoints:['js/browser-access.js'],bundle:true,
     write:false,format:'iife',globalName:'access'}).outputFiles[0].text;
-  const ctx = {URL};
+  const ctx = {URL, URLSearchParams};
   new Script(code).runInNewContext(ctx);
   const {mobileBrowser, destinations, handoffBrowser} = ctx.access;
   for (const supported of [true,false]) {
@@ -548,6 +548,9 @@ test('mobile browser handoff preserves language and section without passing extr
   assert.doesNotMatch(android.open,/unrelated|private/);
   const selected = new URL('https://example.org/?wallpaper=jp2-graphic&private=1#wpTitle');
   assert.equal(destinations('Chrome',selected,'pl').url,'https://example.org/?lang=pl&wallpaper=jp2-graphic#wpTitle');
+  // A browser Location, unlike URL, exposes search but no searchParams.
+  const {origin,pathname,search,hash} = selected;
+  assert.equal(destinations('Chrome',{origin,pathname,search,hash},'pl').url,'https://example.org/?lang=pl&wallpaper=jp2-graphic#wpTitle');
   selected.searchParams.set('wallpaper',';end');
   assert.doesNotMatch(destinations('Chrome',selected,'pl').url,/wallpaper/);
 });

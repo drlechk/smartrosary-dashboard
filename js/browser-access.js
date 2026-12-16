@@ -46,7 +46,7 @@ export function destinations(browser, page, lang) {
   const target = new URL(page.pathname, page.origin);
   if (Object.hasOwn(messages,lang)) target.searchParams.set('lang',lang);
   if (/^#[a-zA-Z0-9_-]+$/.test(page.hash)) target.hash = page.hash;
-  const motif = page.searchParams.get('wallpaper');
+  const motif = new URLSearchParams(page.search).get('wallpaper');
   if (target.hash === '#wpTitle' && motif && /^[a-z0-9-]{1,32}$/.test(motif)) {
     target.searchParams.set('wallpaper',motif);
   }
