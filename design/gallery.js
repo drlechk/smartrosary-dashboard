@@ -115,7 +115,7 @@ const wallpaperGallery = (() => {
       }
       for(const {button,id,badge} of tabs){
         button.setAttribute('aria-pressed',String(id===category));
-        badge.textContent=String(counts.get(id)||0);
+        badge.textContent='('+(counts.get(id)||0)+')';
         button.setAttribute('aria-description',badge.textContent+' '+t[19]);
       }
       // At least one style stays visible. Filtering never removes a USB selection.
