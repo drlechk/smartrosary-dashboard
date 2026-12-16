@@ -21,7 +21,7 @@ const labels = {
   la: ['Conspectus vivus', 'Granum', 'Velum', 'Rosarium', 'Mysterium', 'Mysteria', 'Intentiones', 'Optiones', 'Pax'],
 };
 
-const colors = ['#888', '#39f', '#fc0', '#ce1010', '#0c0', '#8b4513', '#fff'];
+const colors = ['#91a2b6', '#609fdb', '#eac05b', '#d8797d', '#5aaf90', '#ae8065', '#fff'];
 const limit = (value, min, max) => Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : min;
 
 export function liveModel(settings, state, lang) {
@@ -111,7 +111,7 @@ function render(root, model, lang) {
     drawBeads($('Beads'), model);
   }
   root.style.setProperty('--tone', colors[set]);
-  root.style.setProperty('--contrast', [3, 5].includes(set) ? '#fff' : '#080e17');
+  root.style.setProperty('--contrast', '#080e17');
   const text = (id, value) => {
     const el = $(id);
     if (el.textContent !== value) el.textContent = value;
@@ -145,6 +145,19 @@ function render(root, model, lang) {
   });
 }
 
+// Match the firmware's CET/CEST wall clock, including when the browser is abroad.
+const deviceClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
+
+// The device reports Unix seconds, or uptime when its clock is unset.
+export function liveTime(epoch, elapsedMs) {
+  if (!Number.isFinite(epoch) || epoch < 1577836800 || epoch > 4102444800) return '';
+  const date = new Date(epoch * 1000 + elapsedMs);
+  if (!Number.isFinite(date.getTime())) return '';
+  return deviceClock.format(date);
+}
+
 export function initLiveView(client, getLang, busy) {
   const root = document.getElementById('liveView');
   const prayer = root.querySelector('#livePrayer');
@@ -163,6 +176,21 @@ export function initLiveView(client, getLang, busy) {
   });
   observer.observe(prayer);
   observer.observe(glass);
+  const clock = root.querySelector('#liveClock');
+  let sample, sampledAt, lastEpoch, clockTimer;
+  function tick() {
+    clock.textContent = liveTime(sample?.rtc, Date.now() - sampledAt);
+  }
+  function updateClock(visible) {
+    if (!visible || !liveTime(sample?.rtc, 0)) {
+      if (clockTimer !== undefined) clearInterval(clockTimer);
+      clockTimer = undefined;
+      clock.textContent = '';
+      return;
+    }
+    tick();
+    if (clockTimer === undefined) clockTimer = setInterval(tick, 1000);
+  }
   let ready = false;
   let settings, state, stop, channel, lastUpdate;
   function refresh() {
@@ -185,19 +213,35 @@ export function initLiveView(client, getLang, busy) {
     const lang = getLang();
     const model = visible && (!stop || state) && liveModel(settings, state, lang);
     root.hidden = !model;
-    if (model) render(root, model, lang);
+    updateClock(Boolean(model));
+    if (model) {
+      const soc = sample?.soc ?? sample?.batteryPercent ?? sample?.battery;
+      const valid = Number.isFinite(soc) && soc >= 0 && soc <= 100;
+      root.querySelector('#liveBattery').toggleAttribute('hidden', !valid);
+      root.querySelector('#liveCharge').setAttribute('width', valid ? soc * .15 : 0);
+      root.querySelector('#livePower').toggleAttribute('hidden', !(sample?.charging || sample?.powered || sample?.externalPower));
+      root.querySelector('#livePlay').toggleAttribute('hidden', !settings.audio?.autoPlay);
+      render(root, model, lang);
+    }
   }
   document.addEventListener('sr-section', refresh);
   document.addEventListener('visibilitychange', refresh);
   document.addEventListener('sr-hardware', event => {
     if (!event.detail) {
       ready = false;
-      settings = null;
+      settings = sample = null;
       refresh();
     }
   });
   return {
     refresh,
+    metrics(value) {
+      // Reusing a cached stats object must not restart its clock.
+      if (value !== sample || value?.rtc !== lastEpoch) sampledAt = Date.now();
+      sample = value;
+      lastEpoch = value?.rtc;
+      refresh();
+    },
     ready() {
       // Older firmware has no UI stream. Wait for its next settings reading.
       if (settings) delete settings.mystery;

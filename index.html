@@ -85,6 +85,7 @@
   <script src="js/splash.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="design/base.css">
+  <link rel="stylesheet" href="design/gallery.css">
   <link rel="stylesheet" href="design/rosary-frame.css">
   <link rel="stylesheet" href="design/live-view.css">
   <link rel="stylesheet" href="design/history-editor.css">
@@ -181,6 +182,19 @@
             <div class="rosary-case">
               <div class="rosary-glass">
                 <svg id="liveBeads"></svg>
+                <div class="live-status">
+                  <div class="live-icons">
+                    <svg id="liveBattery" viewBox="0 0 24 12" hidden>
+                      <rect x="1" y="1" width="19" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                      <path d="M22 4h2v4h-2Z"/>
+                      <rect id="liveCharge" x="3" y="3" width="0" height="6" rx=".7"/>
+                    </svg>
+                    <svg id="livePower" viewBox="0 0 10 16" hidden><path d="M6 0 0 9h4l-1 7 7-10H6Z"/></svg>
+                    <svg id="livePlay" viewBox="0 0 12 14" hidden><path d="M1 0v14l11-7Z"/></svg>
+                    <svg viewBox="0 0 12 16"><path d="M1 3.5 10 12 5.5 15V1L10 4 1 12.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                  </div>
+                  <time id="liveClock"></time>
+                </div>
                 <div id="livePill"></div>
                 <div class="live-line"><span class="live-track"><span id="livePrayer"></span></span></div>
                 <div class="live-cross"></div>
@@ -586,7 +600,8 @@
             style="display:none">
 
           <button id="wpUploadBtn" disabled>Upload</button>
-          <select id="wpPresetSelect" style="min-width:180px">
+          <button id="wpGallery" type="button" disabled>Wallpaper gallery</button>
+          <select id="wpPresetSelect" hidden style="display:none">
             <option value="">— Preset —</option>
           </select></br>
           <div>

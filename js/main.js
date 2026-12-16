@@ -693,6 +693,7 @@ async function refreshOnce(initial = false) {
     if (jsParts) console.log('[stats] parts parsed keys', Object.keys(jsParts || {}));
     updateStandaloneProgress(78);
 
+    liveView.metrics(jsStats);
     updateFromJson({ jsStats, jsSettings, jsParts });
     applyRemoteHardwareId(jsSettings);
     await refreshPairedAppsCard(jsSettings);

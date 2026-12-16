@@ -409,7 +409,7 @@ function formatDeviceTime(epoch) {
   const d = new Date(n * 1000);
   if (Number.isNaN(d.getTime())) return '—';
   try {
-    return d.toLocaleString(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString(lang, { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   } catch {
     return d.toLocaleString();
   }

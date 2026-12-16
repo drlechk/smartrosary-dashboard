@@ -541,3 +541,12 @@ test('mobile browser handoff preserves language and section without passing extr
   assert.ok(android.open.includes(encodeURIComponent(android.download)));
   assert.doesNotMatch(android.open,/unrelated|private/);
 });
+
+test('live clock advances from the device sample across midnight and rejects uptime', async () => {
+  const { liveTime } = await import('../js/live-view.js');
+  const epoch = Date.parse('2026-12-16T23:59:59+01:00') / 1000;
+  assert.equal(liveTime(epoch, 0), '23:59:59');
+  assert.equal(liveTime(epoch, 2040), '00:00:01');
+  assert.equal(liveTime(Date.parse('2026-06-01T10:00:00Z') / 1000, 0), '12:00:00');
+  for(const time of [undefined, null, 0, 3600, 4102444801, NaN]) assert.equal(liveTime(time, 0), '');
+});

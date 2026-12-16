@@ -214,3 +214,21 @@ test('abort a partial upload without duplicating a possibly accepted block', asy
   await assert.rejects(session.upload(new Uint8Array(204),'test.bin',10,10,()=>{}), /lost response/);
   assert.deepEqual(commands,[0x20,0x21,0x22]);
 });
+
+test('gallery preserves mystery categories and graphic file labels',async()=>{
+  const {wallpaperGallery}=await import('../design/gallery.js');
+  const previous=globalThis.document;
+  try {
+    globalThis.document={documentElement:{lang:'de'}};
+    for (const id of ['joyful','luminous','sorrowful','glorious']) {
+      const base=wallpaperGallery.describe({id});
+      assert.equal(base.category,4);
+      assert.equal(base.style,6);
+      for(const suffix of ['-graphic','-g']){
+        const graphic=wallpaperGallery.describe({id:id+suffix});
+        assert.equal(graphic.name,base.name);
+        assert.equal(graphic.style,7);
+      }
+    }
+  }finally{globalThis.document=previous}
+});

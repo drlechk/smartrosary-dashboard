@@ -1,3 +1,4 @@
+import {wallpaperGallery} from '../design/gallery.js';
 import { i18n } from './i18n.js';
 
 const copy = {
@@ -74,12 +75,12 @@ const copy = {
     "Não foi possível guardar a imagem. Atualize e tente novamente."
   ]
 };
-const titles = {fatima:'Fátima', jezus:'Jesus', guadalupe:'Guadalupe', czestochowa:'Częstochowa', medjugorje:'Medjugorje'};
 const pathOf = name => name.startsWith('/') ? name : '/' + name;
 function title(path) {
   const name = path.slice(1).replace(/\.bin$/i, '');
   const key = name.replace(/^\d+_/, "" );
-  return Object.hasOwn(titles, key) ? titles[key] : name;
+  const info=wallpaperGallery.describe({id:key,label:name});
+  return info.name + (info.style===7?' · '+wallpaperGallery.labels()[7]:'');
 }
 
 export function checkedPage(response, page) {

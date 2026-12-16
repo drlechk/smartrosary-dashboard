@@ -1,3 +1,4 @@
+import {wallpaperGallery} from '../design/gallery.js';
 // wallpaper.js — SPIFFS image explorer for SmartRosary (Wallpaper card)
 
 // --- import i18n dictionary (ESM) ---
@@ -35,6 +36,7 @@ function _applyStaticTexts() {
   if (thSize)    thSize.textContent    = WP().thSize    || 'Size';
   if (thActions) thActions.textContent = WP().thActions || 'Actions';
 
+  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
   if (ui.presetSelect) {
     ui.presetSelect.title = WP().presetTitle || 'Choose a preset';
    // Only update existing placeholder; do NOT create here
@@ -66,6 +68,7 @@ export function applyWallpaperI18n() {
   if (thActions) thActions.textContent = w.thActions;
 
   // Preset select placeholder
+  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
   if (ui.presetSelect) {
     ui.presetSelect.title = w.presetTitle;
     const ph = ui.presetSelect.querySelector('option[data-placeholder], option[value=""]');
@@ -155,6 +158,7 @@ const ui = {
   fileInput: $('wpFileInput'),
 
   // optional preset select (safe if missing)
+  gallery: $('wpGallery'),
   presetSelect: $('wpPresetSelect'),
 
   // downloads (optional, after READ)
@@ -1116,8 +1120,10 @@ async function _renderList(j) {
   if (ui.fileInput)  ui.fileInput.disabled  = isFull;
 
   // Optional: lock presets if present
+  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
   if (ui.presetSelect) {
     ui.presetSelect.disabled = isFull || !(connected && consent);
+    if (ui.gallery) ui.gallery.disabled = !(connected && consent);
     ui.presetSelect.title = isFull ? (WP().fullShort || 'Storage full — delete one on the device first.') : (WP().presetTitle || '');
   }
 
@@ -1251,6 +1257,7 @@ export async function setWallpaperHardwareId(hwId) {
     const res = await fetch(baseUrl + 'manifest.json?t=' + Date.now(), {cache: 'no-store'});
     if (res.ok) {
       const manifest = await res.json();
+      if (currentHwId !== hwId) return;
       loadedPresets = manifest[profile.manifestKey] || [];
       // attach base url to avoid logic in change listener
       loadedPresets.forEach(p => p.fullUrl = baseUrl + p.url);
@@ -1281,8 +1288,27 @@ function _initPresetsUI() {
   ui.presetSelect.dataset._filled = '1';
 }
 
+ui.gallery?.addEventListener('click',async()=>{
+  if (!connected || !consent || wallpaperBusy()) return;
+  const hw=currentHwId;
+  if (!loadedPresets.length) await setWallpaperHardwareId(hw);
+  if (!loadedPresets.length) return alert(WP().presetLoadFailed);
+  wallpaperGallery.show({
+    items:loadedPresets,round:TARGET_W===TARGET_H,
+    initial:ui.presetSelect.value?[ui.presetSelect.value]:[],
+    error:WP().presetLoadFailed,
+    apply:async ([item])=>{
+      if(!connected || !consent || currentHwId!==hw || wallpaperBusy())throw Error('Session changed');
+      if(_isFull()){alert(WP().fullShort);return;}
+      ui.presetSelect.value=item.id;
+      await stagePreset({target:ui.presetSelect});
+    }
+  });
+});
+
 // Handle preset choose (preview + stage, keep selection)
-ui.presetSelect?.addEventListener('change', async (e) => {
+ui.presetSelect?.addEventListener('change', stagePreset);
+async function stagePreset(e) {
   const id = e.target.value;
   if (!id || wallpaperBusy()) return;
   _resetUrls();
@@ -1306,11 +1332,13 @@ ui.presetSelect?.addEventListener('change', async (e) => {
   const url = opt ? opt.dataset.url : null;
   if (!url) { e.target.value = ''; return; }
 
+  if(ui.uploadBtn)ui.uploadBtn.disabled=true;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf  = await res.arrayBuffer();
-    const name = new URL(url, document.baseURI).pathname.split('/').pop() || 'preset';
+    if (ui.presetSelect.value!==id || !connected || !consent) return;
+    const name = id.replace(/-graphic$/, '-g')+'.png';
     const contentType = res.headers.get('content-type') || '';
 
     // Emulate the same staging as file input
@@ -1335,7 +1363,7 @@ ui.presetSelect?.addEventListener('change', async (e) => {
     alert(WP().presetLoadFailed || 'Failed to load preset. See console for details.');
     e.target.value = '';
   }
-});
+}
 
 // Ensure progress is hidden if the script loads before attach
 _hideProgress();

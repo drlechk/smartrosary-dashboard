@@ -116,3 +116,7 @@ The Marian emblem stays the same for every device and connection state. The help
 Open **Settings → Prayer wallpapers** on compatible firmware. Assign an installed image to a prayer group, the Divine Mercy Chaplet or the Rosary of Peace. Under **Individual mysteries**, choose a group and assign I–V individually. **Use group image** clears an individual override. **Factory default** restores the group assignment.
 
 A manual selection on the device or in Wallpaper updates the current assignment. With switching disabled, the last selected wallpaper stays visible across prayers. Settings are stored on the device. Older firmware hides these controls. Fresh audio devices start with speech off and bell volume at 25%. Stored preferences take priority.
+
+## Wallpaper gallery
+
+After connecting, open Wallpapers and select Wallpaper gallery. Filter by Mary, Jesus, Mysteries or Community and by visual style. Select one image, review the device preview and choose Upload. A device with prayer wallpaper settings can use the uploaded picture for a group or an individual mystery. Complete packages are available only in the USB installer.
