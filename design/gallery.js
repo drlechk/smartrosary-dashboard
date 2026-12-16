@@ -27,7 +27,7 @@ const wallpaperGallery = (() => {
     const saint = saints.indexOf(id);
     if (saint >= 0) return {name:labels()[21+saint], category:20, style:id===item.id ? 6 : 7};
     const i = mysteries.indexOf(id);
-    const category = item.category==='saints' ? 20 : i>=0 ? 4 : id==='jezus' ? 3 : item.category==='mary' || (names[id] && id!=='pmkdus') ? 2 : 5;
+    const category = item.category==='saints' ? 20 : i>=0 ? 4 : id==='jezus' || item.category==='jesus' ? 3 : item.category==='mary' || (names[id] && id!=='pmkdus') ? 2 : 5;
     const t = labels();
     const name = i>=0 ? t[i+11] : id==='jezus' ? t[15] : names[id] || item.names?.[document.documentElement.lang] || item.name || item.label;
     return {name,category,style:id===item.id ? 6 : 7};
@@ -56,7 +56,9 @@ const wallpaperGallery = (() => {
     let category=1;
     for(const i of [1,2,3,4,20,5]){
       const b=make(filters,'button',t[i]);
-      tabs.push({button:b,id:i});
+      const badge=make(b,'b','','wg-count');
+      badge.setAttribute('aria-hidden','true');
+      tabs.push({button:b,id:i,badge});
       b.onclick=()=>{category=i;filter()};
     }
     const styles=make(filters,'div','','wg-styles');
@@ -105,7 +107,17 @@ const wallpaperGallery = (() => {
       title.textContent=info.name+' · '+t[info.style];
     }
     function filter(){
-      tabs.forEach(({button,id})=>button.setAttribute('aria-pressed',String(id===category)));
+      const counts=new Map();
+      for(const {info} of cards) {
+        if(!checks.get(info.style).checked)continue;
+        counts.set(1,(counts.get(1)||0)+1);
+        counts.set(info.category,(counts.get(info.category)||0)+1);
+      }
+      for(const {button,id,badge} of tabs){
+        button.setAttribute('aria-pressed',String(id===category));
+        badge.textContent=String(counts.get(id)||0);
+        button.setAttribute('aria-description',badge.textContent+' '+t[19]);
+      }
       // At least one style stays visible. Filtering never removes a USB selection.
       for (const [id,box] of checks) box.disabled=!checks.get(id===6?7:6).checked;
       for(const {card,info} of cards) {

@@ -50,3 +50,7 @@ html[data-site] .wall-gallery .wg-tray button{width:38px;padding:0}
  html[data-site] .wall-gallery :is(header,footer,.wg-filters){padding:4px 8px;gap:4px}
  html[data-site] .wall-gallery button{padding:6px 9px;font-size:12px}
 }
+
+html[data-site] .wall-gallery .wg-filters button {display:inline-flex;align-items:center;gap:6px;padding:7px 10px}
+.wall-gallery .wg-count {font-size:.84em;font-variant-numeric:tabular-nums;padding:2px 6px;border-radius:20px;background:color-mix(in srgb,currentColor 10%,transparent)}
+html[data-site] .wall-gallery .wg-filters button[aria-pressed=true]:is(:hover,:focus,:active) {color:var(--sr-on);background:var(--sr-blue)}
