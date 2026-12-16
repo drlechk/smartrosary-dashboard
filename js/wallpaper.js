@@ -1238,6 +1238,7 @@ export async function setWallpaperHardwareId(hwId) {
       const manifest = await res.json();
       if (currentHwId !== hwId) return;
       loadedPresets = manifest[profile.manifestKey] || [];
+      wallpaperGallery.setCatalog(loadedPresets);
       // attach base url to avoid logic in change listener
       loadedPresets.forEach(p => p.fullUrl = baseUrl + p.url);
     }
@@ -1259,7 +1260,8 @@ function _initPresetsUI() {
   for (const p of loadedPresets) {
     const opt = document.createElement('option');
     opt.value = p.id; 
-    opt.textContent = p.label;
+    const info = wallpaperGallery.describe(p);
+    opt.textContent = info.name + ' · ' + wallpaperGallery.labels()[info.style];
     opt.dataset.url = p.fullUrl;
     ui.presetSelect.appendChild(opt);
   }

@@ -226,6 +226,12 @@ test('gallery preserves mystery categories and graphic file labels',async()=>{
       assert.equal(entry.style,suffix ? 7 : 6);
       assert.equal(entry.name,'Licheń');
     }
+    const newSaint = wallpaperGallery.describe({id:'aquinas-graphic',category:'saints',names:{de:'Hl. Thomas von Aquin'}});
+    assert.equal(newSaint.category,20);
+    wallpaperGallery.setCatalog([{id:'frassati-graphic',category:'saints',names:{de:'Hl. Pier Giorgio Frassati'}}]);
+    assert.equal(wallpaperGallery.describe({id:'frassati-g'}).name,'Hl. Pier Giorgio Frassati');
+    wallpaperGallery.setCatalog([]);
+    assert.equal(newSaint.name,'Hl. Thomas von Aquin');
     for(const id of ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe', 'kolbe41', 'joseph', 'peter', 'paul', 'magdalene', 'augustine', 'nicholas', 'benedict', 'francis', 'anthony', 'clare', 'catherine', 'avila', 'adalbert', 'jadwiga', 'stanislaus']){
       for(const suffix of ['','-graphic','-g']){
         const entry=wallpaperGallery.describe({id:id+suffix});
@@ -234,10 +240,10 @@ test('gallery preserves mystery categories and graphic file labels',async()=>{
         assert.ok(entry.name);
       }
     }
-    assert.equal(wallpaperGallery.describe({id:'magdalene-g'}).name,'Maria Magdalena');
-    assert.equal(wallpaperGallery.describe({id:'stanislaus-graphic'}).name,'Stanislaus von Krakau');
-    assert.equal(wallpaperGallery.describe({id:'kolbe41-graphic'}).name,'Maximilian Kolbe · Auschwitz');
-    assert.equal(wallpaperGallery.describe({id:'kolbe'}).name,'Maximilian Kolbe');
+    assert.equal(wallpaperGallery.describe({id:'magdalene-g'}).name,'Hl. Maria Magdalena');
+    assert.equal(wallpaperGallery.describe({id:'stanislaus-graphic'}).name,'Hl. Stanislaus von Krakau');
+    assert.equal(wallpaperGallery.describe({id:'kolbe41-graphic'}).name,'Hl. Maximilian Kolbe · Auschwitz');
+    assert.equal(wallpaperGallery.describe({id:'kolbe'}).name,'Hl. Maximilian Kolbe');
     for (const id of ['joyful','luminous','sorrowful','glorious']) {
       const base=wallpaperGallery.describe({id});
       assert.equal(base.category,4);
