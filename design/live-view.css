@@ -37,7 +37,7 @@
 .live-icons [hidden] { display:none; }
 .live-icons #liveBattery { height:95%; }
 .live-icons #livePlay { color:#b5c1ce; }
-#liveDevice[data-shape="landscape"] .live-status { top:8cqmin; }
+#liveDevice[data-shape="landscape"] .live-status { top:10.5cqmin; }
 #liveDevice:not([data-shape="round"]) .live-status { font-size:5cqmin; }
 #liveDevice:not([data-shape="round"]) .live-icons { height:5cqmin; }
 #livePill:not(:empty) {
@@ -84,12 +84,17 @@
 .live-track.scrolling::after { content:"   "; }
 .live-track.scrolling::before { content:attr(data-copy); position:absolute; left:100%; }
 @keyframes live-scroll { to { transform:translateX(-100%); } }
-.live-cross, .live-cross::after {
-  position:absolute; left:50%; transform:translateX(-50%); top:51%;
-  width:3.4cqmin; height:20cqmin; border-radius:1cqmin;
-  background:#329bff; box-shadow:0 0 5cqmin #147dffb8, inset 0 0 1cqmin #73c6ff;
+/* Allow for the larger Peace beads and two lines in reduced-motion mode. */
+#liveDevice[data-shape="round"] .live-status { top:12.4cqmin; }
+#liveDevice[data-shape="round"] #livePill:not(:empty) { top:30.5%; }
+#liveDevice[data-shape="landscape"] #livePill:not(:empty) { top:29%; }
+#liveDevice:is([data-shape="round"],[data-shape="landscape"]) .live-line { top:42.5%; }
+
+.live-cross {
+  position:absolute; left:50%; top:51%; transform:translateX(-50%);
+  width:calc(100cqmin * 34 / 240); height:20cqmin; overflow:visible;
+  fill:#329bff; filter:drop-shadow(0 0 2.5cqmin #147dffb8);
 }
-.live-cross::after { content:""; width:14cqmin; height:3.4cqmin; top:24%; }
 @media (prefers-reduced-motion:reduce) {
   .live-track.scrolling { animation:none; white-space:normal; font-size:4.7cqmin; line-height:1.2; max-height:17cqmin; }
   .live-track.scrolling::before, .live-track.scrolling::after { content:none; }
