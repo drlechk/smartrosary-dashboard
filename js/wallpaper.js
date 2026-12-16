@@ -633,9 +633,14 @@ function _resizeViewCanvas() {
 }
 
 function _applyCanvasProfile(profile) {
+  const shape = profile.round ? 'round' : profile.width < profile.height ? 'portrait' : 'landscape';
+  if (ui.filesPanel) {
+    ui.filesPanel.dataset.shape = shape;
+    ui.filesPanel.style.setProperty('--wp-ratio', String(profile.width / profile.height));
+  }
   if (!ui.canvas) return;
   const stage = ui.canvas.closest('.rosary-stage');
-  stage.dataset.shape = profile.round ? 'round' : profile.width < profile.height ? 'portrait' : 'landscape';
+  stage.dataset.shape = shape;
   if (!viewCtx) return;
   _resizeViewCanvas();
   if (workCanvas && workCtx) {
