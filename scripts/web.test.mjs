@@ -290,7 +290,7 @@ test('each bundled intention preset fits the device and preview supports all six
   assert.equal(previewShape('esp32-01'), 'round');
 });
 
-import { liveModel } from '../dist/js/live-view.js';
+import { liveModel, liveWallpaper } from '../dist/js/live-view.js';
 import { BleClient } from '../dist/js/ble.js';
 
 test('live view uses the connected board and supports compact settings without UI events', () => {
@@ -562,4 +562,20 @@ test('live clock advances from the device sample across midnight and rejects upt
   assert.equal(liveTime(epoch, 2040), '00:00:01');
   assert.equal(liveTime(Date.parse('2026-06-01T10:00:00Z') / 1000, 0), '12:00:00');
   for(const time of [undefined, null, 0, 3600, 4102444801, NaN]) assert.equal(liveTime(time, 0), '');
+});
+
+test('live backgrounds use device order, exact catalog matches and current brightness', () => {
+  const settings = {wallpaper:{imageIndex:0, brightness:64}};
+  const catalog = {
+    deviceFiles:['/01_fatima.bin','/kolbe-g.bin','/photo.bin','../fatima.bin'].map(name=>({name})),
+    presets:[{id:'fatima',fullUrl:'a'}, {id:'kolbe-graphic',fullUrl:'b'}]
+  };
+  const lookup = (index, brightness) => liveWallpaper(settings, {flags:{
+    wallpaper_index:index,wallpaper_brightness:brightness
+  }}, catalog);
+  assert.deepEqual(lookup(), {url:'a',opacity:.64});
+  assert.deepEqual(lookup(1,48), {url:'b',opacity:.48});
+  for (const i of [-1,2,3,4]) assert.equal(lookup(i),null);
+  assert.equal(lookup(0,0),null);
+  assert.equal(liveWallpaper({},null,catalog),null);
 });

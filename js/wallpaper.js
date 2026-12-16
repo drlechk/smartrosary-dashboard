@@ -67,7 +67,7 @@ export function setWallpaperMaxImages(max) {
     MAX_IMAGES = max;
     _applyStaticTexts();
     if (typeof files !== 'undefined' && Array.isArray(files)) {
-      _renderList({ files });
+      _renderList({ files: deviceFiles });
     }
   }
 }
@@ -158,6 +158,12 @@ let consent = false;
 let connected = false;
 
 let files = [];
+// Keep the device order for imageIndex even when the table uses locale sorting.
+let deviceFiles = [];
+export const liveWallpaperCatalog = () => ({ deviceFiles, presets: loadedPresets });
+function wallpaperChanged() {
+  document.dispatchEvent(new Event('sr-wallpaper'));
+}
 export const wallpaperFiles = () => files;
 let lastShownName = null; // normalized "/name.bin" last "show" sent to device
 
@@ -355,6 +361,8 @@ export function resetWallpaperFS() {
   listChunks = [];
   lastShownName = null;
   files = [];
+  deviceFiles = [];
+  wallpaperChanged();
   ui.filesBody?.replaceChildren();
   _clearStaged();
   fsBindPromise = null;
@@ -1084,7 +1092,9 @@ async function _deleteWithSwitch(name){
 }
 
 async function _renderList(j) {
-  files = (j.files || [])
+  deviceFiles = j.files || [];
+  wallpaperChanged();
+  files = deviceFiles
     .filter(f => /\.(bin|rgb565|565|raw)$/i.test(f.name))
     .sort((a,b)=> a.name.localeCompare(b.name));
 
@@ -1219,6 +1229,7 @@ function _clearStaged(){ staged = { type:null, name:null, bytes:null, w:0, h:0, 
 
 // ---------- PRESETS (optional UI) ----------
 let loadedPresets = [];
+let presetCategories = [];
 let currentHwId = null;
 
 export async function setWallpaperHardwareId(hwId) {
@@ -1229,18 +1240,21 @@ export async function setWallpaperHardwareId(hwId) {
   TARGET_W = profile.width;
   TARGET_H = profile.height;
   loadedPresets = [];
+  wallpaperChanged();
   _applyCanvasProfile(profile);
 
   const baseUrl = 'https://raw.githubusercontent.com/drlechk/smartrosary-wallpaper/main/';
   try {
     const res = await fetch(baseUrl + 'manifest.json?t=' + Date.now(), {cache: 'no-store'});
     if (res.ok) {
-      const manifest = await res.json();
+      const [manifest,categories] = await Promise.all([res.json(),wallpaperGallery.loadCategories()]);
       if (currentHwId !== hwId) return;
+      presetCategories = categories;
       loadedPresets = manifest[profile.manifestKey] || [];
       wallpaperGallery.setCatalog(loadedPresets);
       // attach base url to avoid logic in change listener
       loadedPresets.forEach(p => p.fullUrl = baseUrl + p.url);
+      wallpaperChanged();
     }
   } catch(e) {
     console.warn('Failed to fetch wallpaper manifest', e);
@@ -1279,7 +1293,7 @@ ui.gallery?.addEventListener('click',async()=>{
   const requested = new URLSearchParams(location.search).get('wallpaper');
   const initial = ui.presetSelect.value || loadedPresets.find(item=>item.id===requested)?.id;
   wallpaperGallery.show({
-    items:loadedPresets,round:TARGET_W===TARGET_H,
+    items:loadedPresets,categories:presetCategories,round:TARGET_W===TARGET_H,
     initial:initial?[initial]:[],
     error:WP().presetLoadFailed,
     apply:async ([item])=>{

@@ -23,9 +23,13 @@
 #liveView dd { margin:3px 0 0; font-size:17px; font-weight:750; font-variant-numeric:tabular-nums; }
 
 #liveView .rosary-glass { font-family:Montserrat, sans-serif; color:white; text-align:center; }
+#liveWallpaper { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#liveWallpaper[hidden] { display:none; }
 #liveBeads { position:absolute; inset:0; width:100%; height:100%; }
-#liveBeads circle { color:#298fff; fill:currentColor; opacity:.34; }
-#liveBeads .red { color:#ff3845; }
+#liveBeads circle { color:#144070; fill:currentColor; }
+#liveBeads .red { color:#651d24; }
+#liveBeads .on { color:#298fff; }
+#liveBeads .red.on { color:#ff3845; }
 #liveBeads .on { opacity:1; filter:drop-shadow(0 0 3px currentColor); }
 #liveBeads .active { stroke:#fff; stroke-width:2.5; filter:drop-shadow(0 0 5px currentColor); }
 .live-status {

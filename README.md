@@ -38,7 +38,7 @@ The dashboard bundles a copy of `smartrosary-intentions/intentions-data.json` in
 
 ## Live view
 
-After approving the Bluetooth connection, open **Overview** to follow the current prayer. The preview draws the reported beads, mystery and Peace group on a neutral display in the connected model's case. The screen name identifies other pages on the device. The dashboard renders the prayer locally and does not request the wallpaper or stream screenshots.
+After approving the Bluetooth connection, open **Overview** to follow the current prayer. The preview draws the reported beads, mystery and Peace group in the connected model's case. The screen name identifies other pages on the device. The dashboard looks up known device filenames in the wallpaper catalog. It never requests personal photos or streams screenshots. Firmware 1.79 reports the slot and brightness live. Earlier versions use the last settings reading.
 
 While Overview is visible, the dashboard uses the firmware UI channel (`trace.set` and `state.get`). After each connection the preview waits for initial synchronization and a new UI snapshot. Devices without that channel wait for the next settings reading with a bead position. Disconnecting hides the panel. Unknown hardware IDs are omitted. Keep the display strings in `js/live-text.js` aligned with the `mysteries` entries in `smartrosary-language/fixtures/*.js`.
 

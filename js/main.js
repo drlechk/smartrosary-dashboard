@@ -10,7 +10,7 @@ import { doBackup } from './backup.js';
 import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
-import { wallpaperFiles, wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
+import { liveWallpaperCatalog, wallpaperFiles, wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
 import { initHistory, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
@@ -932,7 +932,7 @@ function applySettingsPayload(textPayload, contextLabel) {
 
 const liveView = initLiveView(client, getLang, () =>
   wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
-  progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'));
+  progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), liveWallpaperCatalog);
 
 function applyRemoteHardwareId(settings) {
   if (deviceStorage) liveView.settings(settings);

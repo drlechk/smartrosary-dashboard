@@ -158,7 +158,22 @@ export function liveTime(epoch, elapsedMs) {
   return deviceClock.format(date);
 }
 
-export function initLiveView(client, getLang, busy) {
+export function liveWallpaper(settings, state, { deviceFiles, presets }) {
+  const index = state?.flags?.wallpaper_index ?? settings?.wallpaper?.imageIndex;
+  const brightness = state?.flags?.wallpaper_brightness ?? settings?.wallpaper?.brightness ?? 100;
+  if (!Number.isInteger(index) || index < 0 || !Number.isFinite(brightness) ||
+      brightness <= 0 || brightness > 100) return null;
+  const name = deviceFiles[index]?.name;
+  if (typeof name !== 'string') return null;
+  const match = /^\/?(?:[0-9]+[_ -])?([a-z0-9-]+)\.bin$/i.exec(name);
+  if (!match) return null;
+  const id = match[1].toLowerCase().replace(/-g$/, '-graphic');
+  // Never load a URL supplied by the device.
+  const preset = presets.find(p => p.id === id);
+  return preset?.fullUrl ? { url: preset.fullUrl, opacity: brightness / 100 } : null;
+}
+
+export function initLiveView(client, getLang, busy, catalog) {
   const root = document.getElementById('liveView');
   const prayer = root.querySelector('#livePrayer');
   const track = prayer.parentElement;
@@ -176,6 +191,22 @@ export function initLiveView(client, getLang, busy) {
   });
   observer.observe(prayer);
   observer.observe(glass);
+  const background = root.querySelector('#liveWallpaper');
+  let currentUrl;
+  function showWallpaper(value) {
+    if (currentUrl !== value?.url) {
+      currentUrl = value?.url;
+      background.hidden = true;
+      if (currentUrl) {
+        background.onload = () => { background.hidden = false; };
+        background.src = currentUrl;
+      } else {
+        background.onload = null;
+        background.removeAttribute('src');
+      }
+    }
+    if (value) background.style.opacity = String(value.opacity);
+  }
   const clock = root.querySelector('#liveClock');
   let sample, sampledAt, lastEpoch, clockTimer;
   function tick() {
@@ -213,6 +244,7 @@ export function initLiveView(client, getLang, busy) {
     const lang = getLang();
     const model = visible && (!stop || state) && liveModel(settings, state, lang);
     root.hidden = !model;
+    showWallpaper(model && catalog ? liveWallpaper(settings, state, catalog()) : null);
     updateClock(Boolean(model));
     if (model) {
       const soc = sample?.soc ?? sample?.batteryPercent ?? sample?.battery;
@@ -224,6 +256,7 @@ export function initLiveView(client, getLang, busy) {
       render(root, model, lang);
     }
   }
+  document.addEventListener('sr-wallpaper', refresh);
   document.addEventListener('sr-section', refresh);
   document.addEventListener('visibilitychange', refresh);
   document.addEventListener('sr-hardware', event => {

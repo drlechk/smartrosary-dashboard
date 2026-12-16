@@ -1,13 +1,13 @@
 // Shared visual vocabulary for the USB and single-image pickers.
 const wallpaperGallery = (() => {
   const words = {
-"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Gemeinde|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder|Heilige|Hl. Carlo Acutis|Hl. Johannes Paul II.|Hl. Faustina Kowalska|Hl. Bernadette Soubirous|Hl. Thérèse von Lisieux|Hl. Don Bosco|Hl. Pater Pio|Hl. Mutter Teresa|Hl. Maximilian Kolbe|Hl. Maximilian Kolbe · Auschwitz|Hl. Josef von Nazaret|Hl. Petrus|Hl. Paulus|Hl. Maria Magdalena|Hl. Augustinus von Hippo|Hl. Nikolaus von Myra|Hl. Benedikt von Nursia|Hl. Franz von Assisi|Hl. Antonius von Padua|Hl. Klara von Assisi|Hl. Katharina von Siena|Hl. Teresa von Ávila|Hl. Adalbert von Prag|Hl. Hedwig von Polen|Hl. Stanislaus von Krakau|Keine Bilder für diesen Stil.",
-"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Wspólnota|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy|Święci|św. Carlo Acutis|św. Jan Paweł II|św. Faustyna Kowalska|św. Bernadetta Soubirous|św. Teresa z Lisieux|św. Jan Bosko|św. Ojciec Pio|św. Matka Teresa|św. Maksymilian Kolbe|św. Maksymilian Kolbe · Auschwitz|św. Józef z Nazaretu|św. Piotr Apostoł|św. Paweł Apostoł|św. Maria Magdalena|św. Augustyn z Hippony|św. Mikołaj z Miry|św. Benedykt z Nursji|św. Franciszek z Asyżu|św. Antoni z Padwy|św. Klara z Asyżu|św. Katarzyna ze Sieny|św. Teresa z Ávili|św. Wojciech|św. Jadwiga Królowa|św. Stanisław ze Szczepanowa|Brak obrazów w tym stylu.",
-"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Community|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images|Saints|St. Carlo Acutis|St. John Paul II|St. Faustina Kowalska|St. Bernadette Soubirous|St. Thérèse of Lisieux|St. John Bosco|St. Padre Pio|St. Mother Teresa|St. Maximilian Kolbe|St. Maximilian Kolbe · Auschwitz|St. Joseph of Nazareth|St. Peter the Apostle|St. Paul the Apostle|St. Mary Magdalene|St. Augustine of Hippo|St. Nicholas of Myra|St. Benedict of Nursia|St. Francis of Assisi|St. Anthony of Padua|St. Clare of Assisi|St. Catherine of Siena|St. Teresa of Ávila|St. Adalbert of Prague|St. Jadwiga of Poland|St. Stanislaus of Kraków|No pictures match the selected style.",
-"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Communauté|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images|Saints|St Carlo Acutis|St Jean-Paul II|Ste Faustine Kowalska|Ste Bernadette Soubirous|Ste Thérèse de Lisieux|St Jean Bosco|St Padre Pio|Ste Mère Teresa|St Maximilien Kolbe|St Maximilien Kolbe · Auschwitz|St Joseph de Nazareth|St Pierre apôtre|St Paul apôtre|Ste Marie Madeleine|St Augustin d’Hippone|St Nicolas de Myre|St Benoît de Nursie|St François d’Assise|St Antoine de Padoue|Ste Claire d’Assise|Ste Catherine de Sienne|Ste Thérèse d’Avila|St Adalbert de Prague|Ste Hedwige de Pologne|St Stanislas de Cracovie|Aucune image dans ce style.",
-"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Comunità|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini|Santi|S. Carlo Acutis|S. Giovanni Paolo II|S. Faustina Kowalska|S. Bernadette Soubirous|S. Teresa di Lisieux|S. Don Bosco|S. Padre Pio|S. Madre Teresa|S. Massimiliano Kolbe|S. Massimiliano Kolbe · Auschwitz|S. Giuseppe di Nazaret|S. Pietro apostolo|S. Paolo apostolo|S. Maria Maddalena|S. Agostino d’Ippona|S. Nicola di Mira|S. Benedetto da Norcia|S. Francesco d’Assisi|S. Antonio di Padova|S. Chiara d’Assisi|S. Caterina da Siena|S. Teresa d’Avila|S. Adalberto di Praga|S. Edvige di Polonia|S. Stanislao di Cracovia|Nessuna immagine in questo stile.",
-"es":"Galería de fondos|Todos|María|Jesús|Misterios|Comunidad|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes|Santos|S. Carlo Acutis|S. Juan Pablo II|Sta. Faustina Kowalska|Sta. Bernadette Soubirous|Sta. Teresa de Lisieux|S. Juan Bosco|S. Padre Pío|Sta. Madre Teresa|S. Maximiliano Kolbe|S. Maximiliano Kolbe · Auschwitz|S. José de Nazaret|S. Pedro apóstol|S. Pablo apóstol|Sta. María Magdalena|S. Agustín de Hipona|S. Nicolás de Mira|S. Benito de Nursia|S. Francisco de Asís|S. Antonio de Padua|Sta. Clara de Asís|Sta. Catalina de Siena|Sta. Teresa de Ávila|S. Adalberto de Praga|Sta. Eduviges de Polonia|S. Estanislao de Cracovia|No hay imágenes de este estilo.",
-"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Comunidade|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens|Santos|S. Carlo Acutis|S. João Paulo II|Sta. Faustina Kowalska|Sta. Bernadette Soubirous|Sta. Teresa de Lisieux|S. João Bosco|S. Padre Pio|Sta. Madre Teresa|S. Maximiliano Kolbe|S. Maximiliano Kolbe · Auschwitz|S. José de Nazaré|S. Pedro Apóstolo|S. Paulo Apóstolo|Sta. Maria Madalena|S. Agostinho de Hipona|S. Nicolau de Mira|S. Bento de Núrsia|S. Francisco de Assis|S. António de Pádua|Sta. Clara de Assis|Sta. Catarina de Sena|Sta. Teresa de Ávila|S. Adalberto de Praga|Sta. Jadwiga da Polónia|S. Estanislau de Cracóvia|Não há imagens neste estilo."
+"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Pfarrei|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder|Heilige|Hl. Carlo Acutis|Hl. Johannes Paul II.|Hl. Faustina Kowalska|Hl. Bernadette Soubirous|Hl. Thérèse von Lisieux|Hl. Don Bosco|Hl. Pater Pio|Hl. Mutter Teresa|Hl. Maximilian Kolbe|Hl. Maximilian Kolbe · Auschwitz|Hl. Josef von Nazaret|Hl. Petrus|Hl. Paulus|Hl. Maria Magdalena|Hl. Augustinus von Hippo|Hl. Nikolaus von Myra|Hl. Benedikt von Nursia|Hl. Franz von Assisi|Hl. Antonius von Padua|Hl. Klara von Assisi|Hl. Katharina von Siena|Hl. Teresa von Ávila|Hl. Adalbert von Prag|Hl. Hedwig von Polen|Hl. Stanislaus von Krakau|Keine Bilder für diesen Stil.",
+"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Parafia|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy|Święci|św. Carlo Acutis|św. Jan Paweł II|św. Faustyna Kowalska|św. Bernadetta Soubirous|św. Teresa z Lisieux|św. Jan Bosko|św. Ojciec Pio|św. Matka Teresa|św. Maksymilian Kolbe|św. Maksymilian Kolbe · Auschwitz|św. Józef z Nazaretu|św. Piotr Apostoł|św. Paweł Apostoł|św. Maria Magdalena|św. Augustyn z Hippony|św. Mikołaj z Miry|św. Benedykt z Nursji|św. Franciszek z Asyżu|św. Antoni z Padwy|św. Klara z Asyżu|św. Katarzyna ze Sieny|św. Teresa z Ávili|św. Wojciech|św. Jadwiga Królowa|św. Stanisław ze Szczepanowa|Brak obrazów w tym stylu.",
+"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Parish|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images|Saints|St. Carlo Acutis|St. John Paul II|St. Faustina Kowalska|St. Bernadette Soubirous|St. Thérèse of Lisieux|St. John Bosco|St. Padre Pio|St. Mother Teresa|St. Maximilian Kolbe|St. Maximilian Kolbe · Auschwitz|St. Joseph of Nazareth|St. Peter the Apostle|St. Paul the Apostle|St. Mary Magdalene|St. Augustine of Hippo|St. Nicholas of Myra|St. Benedict of Nursia|St. Francis of Assisi|St. Anthony of Padua|St. Clare of Assisi|St. Catherine of Siena|St. Teresa of Ávila|St. Adalbert of Prague|St. Jadwiga of Poland|St. Stanislaus of Kraków|No pictures match the selected style.",
+"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Paroisse|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images|Saints|St Carlo Acutis|St Jean-Paul II|Ste Faustine Kowalska|Ste Bernadette Soubirous|Ste Thérèse de Lisieux|St Jean Bosco|St Padre Pio|Ste Mère Teresa|St Maximilien Kolbe|St Maximilien Kolbe · Auschwitz|St Joseph de Nazareth|St Pierre apôtre|St Paul apôtre|Ste Marie Madeleine|St Augustin d’Hippone|St Nicolas de Myre|St Benoît de Nursie|St François d’Assise|St Antoine de Padoue|Ste Claire d’Assise|Ste Catherine de Sienne|Ste Thérèse d’Avila|St Adalbert de Prague|Ste Hedwige de Pologne|St Stanislas de Cracovie|Aucune image dans ce style.",
+"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Parrocchia|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini|Santi|S. Carlo Acutis|S. Giovanni Paolo II|S. Faustina Kowalska|S. Bernadette Soubirous|S. Teresa di Lisieux|S. Don Bosco|S. Padre Pio|S. Madre Teresa|S. Massimiliano Kolbe|S. Massimiliano Kolbe · Auschwitz|S. Giuseppe di Nazaret|S. Pietro apostolo|S. Paolo apostolo|S. Maria Maddalena|S. Agostino d’Ippona|S. Nicola di Mira|S. Benedetto da Norcia|S. Francesco d’Assisi|S. Antonio di Padova|S. Chiara d’Assisi|S. Caterina da Siena|S. Teresa d’Avila|S. Adalberto di Praga|S. Edvige di Polonia|S. Stanislao di Cracovia|Nessuna immagine in questo stile.",
+"es":"Galería de fondos|Todos|María|Jesús|Misterios|Parroquia|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes|Santos|S. Carlo Acutis|S. Juan Pablo II|Sta. Faustina Kowalska|Sta. Bernadette Soubirous|Sta. Teresa de Lisieux|S. Juan Bosco|S. Padre Pío|Sta. Madre Teresa|S. Maximiliano Kolbe|S. Maximiliano Kolbe · Auschwitz|S. José de Nazaret|S. Pedro apóstol|S. Pablo apóstol|Sta. María Magdalena|S. Agustín de Hipona|S. Nicolás de Mira|S. Benito de Nursia|S. Francisco de Asís|S. Antonio de Padua|Sta. Clara de Asís|Sta. Catalina de Siena|Sta. Teresa de Ávila|S. Adalberto de Praga|Sta. Eduviges de Polonia|S. Estanislao de Cracovia|No hay imágenes de este estilo.",
+"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Paróquia|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens|Santos|S. Carlo Acutis|S. João Paulo II|Sta. Faustina Kowalska|Sta. Bernadette Soubirous|Sta. Teresa de Lisieux|S. João Bosco|S. Padre Pio|Sta. Madre Teresa|S. Maximiliano Kolbe|S. Maximiliano Kolbe · Auschwitz|S. José de Nazaré|S. Pedro Apóstolo|S. Paulo Apóstolo|Sta. Maria Madalena|S. Agostinho de Hipona|S. Nicolau de Mira|S. Bento de Núrsia|S. Francisco de Assis|S. António de Pádua|Sta. Clara de Assis|Sta. Catarina de Sena|Sta. Teresa de Ávila|S. Adalberto de Praga|Sta. Jadwiga da Polónia|S. Estanislau de Cracóvia|Não há imagens neste estilo."
 };
   const labels = () => (words[document.documentElement.lang] || words.en).split('|');
   const saints = ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe', 'kolbe41',
@@ -32,7 +32,28 @@ const wallpaperGallery = (() => {
     const name = i>=0 ? t[i+11] : id==='jezus' ? t[15] : names[id] || item.names?.[document.documentElement.lang] || item.name || item.label;
     return {name,category,style:id===item.id ? 6 : 7};
   }
-  function show({items,round,initial=[],defaults=[],limit=1,apply,error}) {
+  async function loadCategories() {
+    try {
+      const response = await fetch('https://raw.githubusercontent.com/drlechk/smartrosary-wallpaper/main/categories.json',
+        {cache:'no-cache',signal:AbortSignal.timeout(4200)});
+      if (response.ok) {
+        const groups = categoryRows(await response.json());
+        if (groups.length) return groups;
+      }
+    } catch { /* Continue with the offline labels. */ }
+    return [];
+  }
+  function categoryRows(data) {
+    if (data?.version!==1 || !Array.isArray(data.categories)) return [];
+    const seen=new Set(['all']);
+    return data.categories.filter(row=>{
+      if(!/^[a-z][a-z0-9_-]*$/.test(row?.id||'') || seen.has(row.id) ||
+        typeof row.names?.en!=='string' || (row.include && !Array.isArray(row.include)))return false;
+      seen.add(row.id);
+      return true;
+    });
+  }
+  function show({items,categories=[],round,initial=[],defaults=[],limit=1,apply,error}) {
     const t=labels(), multi=limit>1;
     const selected=new Set(initial);
     const dialog=document.createElement('dialog');
@@ -53,9 +74,12 @@ const wallpaperGallery = (() => {
     close.onclick=()=>dialog.close();
     const filters=make(dialog,'div','','wg-filters');
     const tabs=[];
-    let category=1;
-    for(const i of [1,2,3,4,20,5]){
-      const b=make(filters,'button',t[i]);
+    const groups = categories.length ? categories :
+      ['mary','jesus','mysteries','saints','community'].map((id,i)=>({id,names:{en:t[[2,3,4,20,5][i]]}}));
+    const language=document.documentElement.lang.split('-')[0];
+    let category='all';
+    for(const {id:i,names} of [{id:'all',names:{en:t[1]}},...groups]){
+      const b=make(filters,'button',names[language] || names.en);
       const badge=make(b,'b','','wg-count');
       badge.setAttribute('aria-hidden','true');
       tabs.push({button:b,id:i,badge});
@@ -110,8 +134,7 @@ const wallpaperGallery = (() => {
       const counts=new Map();
       for(const {info} of cards) {
         if(!checks.get(info.style).checked)continue;
-        counts.set(1,(counts.get(1)||0)+1);
-        counts.set(info.category,(counts.get(info.category)||0)+1);
+        for(const id of info.groups)counts.set(id,(counts.get(id)||0)+1);
       }
       for(const {button,id,badge} of tabs){
         button.setAttribute('aria-pressed',String(id===category));
@@ -121,7 +144,7 @@ const wallpaperGallery = (() => {
       // At least one style stays visible. Filtering never removes a USB selection.
       for (const [id,box] of checks) box.disabled=!checks.get(id===6?7:6).checked;
       for(const {card,info} of cards) {
-        card.hidden=(category!==1 && category!==info.category) || !checks.get(info.style).checked;
+        card.hidden=!info.groups.has(category) || !checks.get(info.style).checked;
       }
       const visible=cards.filter(({card})=>!card.hidden);
       empty.hidden=visible.length>0;
@@ -151,6 +174,10 @@ const wallpaperGallery = (() => {
     if(round)dialog.classList.add('wg-round');
     for(const item of items){
       const info=describe(item);
+      const base = item.id.replace(/(-graphic|-g)$/, '');
+      const primary = item.category || ({2:'mary',3:'jesus',4:'mysteries',20:'saints',5:'community'})[info.category];
+      info.groups = new Set(['all', primary]);
+      for(const row of groups)if(row.include?.includes(base))info.groups.add(row.id);
       const card=make(grid,'button','','wg-card');
       const img=make(card,'img');
       img.alt='';img.loading='lazy';img.src=item.fullUrl||item.url;
@@ -179,7 +206,7 @@ const wallpaperGallery = (() => {
     document.body.append(dialog);
     filter();dialog.showModal();
   }
-  return {labels,describe,show,setCatalog};
+  return {labels,describe,loadCategories,show,setCatalog};
 })();
 
 export {wallpaperGallery};
