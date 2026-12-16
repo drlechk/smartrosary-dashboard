@@ -466,6 +466,7 @@ test('the connection screen only releases the dashboard for the current session'
   const elements = {
     dashboardSplash: {open:true, dataset:{}, querySelector:()=>bar, close(){this.open=false;}},
     splashTools: {children:[], append(){}, contains:()=>false},
+    splashConsent: {hidden:true}, consentScreen: {},
     splashStatus: {dataset:{}}, splashConnect: {focus(){}}, connectBtn: {focus(){}},
     langSelect: {addEventListener(){}}
   };
@@ -477,7 +478,23 @@ test('the connection screen only releases the dashboard for the current session'
   await ctx.view.initConnectionScreen(()=>{});
   assert.equal(splashConnect.textContent, 'Verbinden');
   assert.equal(bar.hidden, true);
+  for (const [lang, label] of Object.entries({en:'Allow', de:'Erlauben', pl:'Zezwól', fr:'Autoriser', es:'Permitir', pt:'Permitir'})) {
+    ctx.document.documentElement.lang = lang;
+    ctx.view.showConnection();
+    ctx.view.reportConnection(0, 'statusRequestingDevice');
+    assert.equal(elements.splashConsent.hidden, true);
+    ctx.view.reportConnection(10, 'statusAwaitingConsent');
+    assert.equal(elements.splashConsent.hidden, false);
+    assert.ok(splashStatus.textContent.includes(label));
+    assert.equal(elements.consentScreen.src, 'design/consent/' + lang + '.webp');
+    ctx.view.showConnection('Cancelled');
+    assert.equal(elements.splashConsent.hidden, true);
+  }
+  ctx.document.documentElement.lang = 'de';
+  ctx.view.showConnection();
+  ctx.view.reportConnection(10, 'statusAwaitingConsent');
   ctx.view.reportConnection(75, 'statusLoadingHistory');
+  assert.equal(elements.splashConsent.hidden, true);
   ctx.view.reportConnection(88);
   ctx.view.reportConnection(78);
   assert.match(splashStatus.textContent, /Gebetsverlauf.*88 %/);

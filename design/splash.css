@@ -110,3 +110,14 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   #dashboardSplash:has(#browserAccess:not([hidden])) .splash-mark {width:58px; margin-bottom:26px}
   #dashboardSplash:has(#browserAccess:not([hidden])) .splash-center {padding:90px 0 16px}
 }
+
+#dashboardSplash:has(#splashConsent:not([hidden])) {align-items:safe center}
+#dashboardSplash:has(#splashConsent:not([hidden])) .splash-center {padding:24px 0}
+#dashboardSplash:has(#splashConsent:not([hidden])) .splash-mark {width:clamp(46px,10vmin,92px);margin-bottom:4vmin}
+#dashboardSplash:has(#splashConsent:not([hidden])) #splashName {font-size:clamp(28px,5vmin,46px)}
+#splashConsent {padding-top:20px;pointer-events:none}
+#splashConsent img {display:block;width:100%;height:100%}
+@media (max-height:600px) {
+  #splashConsent .rosary-case {width:clamp(176px,35vh,220px)}
+  #dashboardSplash:has(#splashConsent:not([hidden])) .splash-mark {display:none}
+}

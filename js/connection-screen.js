@@ -6,6 +6,8 @@ const tools = document.getElementById('splashTools');
 const button = document.getElementById('splashConnect');
 const bar = splash.querySelector('progress');
 const status = document.getElementById('splashStatus');
+const consent = document.getElementById('splashConsent');
+const screenImage = document.getElementById('consentScreen');
 const labels = () => i18n[document.documentElement.lang] || i18n.en;
 let phase;
 let lastPercent = 0;
@@ -28,6 +30,9 @@ export function showConnection(message = '') {
   tools.append(document.getElementById('sr-mode'), document.getElementById('langSelect'));
   tools.hidden = false;
   bar.hidden = true;
+  consent.hidden = true;
+  const lang = document.documentElement.lang;
+  screenImage.src = 'design/consent/' + (Object.hasOwn(i18n, lang) ? lang : 'en') + '.webp';
   const supported = typeof navigator.bluetooth?.requestDevice === 'function' && window.isSecureContext;
   button.textContent = labels().connect;
   button.hidden = !supported;
@@ -48,6 +53,7 @@ export function reportConnection(percent, key) {
   bar.hidden = false;
   bar.max = 100;
   phase = key || phase;
+  consent.hidden = phase !== 'statusAwaitingConsent';
   lastPercent = Math.max(lastPercent, Math.round(percent));
   if (status.dataset.key === phase && lastPercent === bar.value) return;
   bar.value = lastPercent;
