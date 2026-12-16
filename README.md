@@ -119,4 +119,4 @@ A manual selection on the device or in Wallpaper updates the current assignment.
 
 ## Wallpaper gallery
 
-After connecting, open Wallpapers to see the images installed on this rosary. The Wallpaper gallery offers additional images by category and style. Select one image, review the device preview and choose Upload. After a successful upload, wait for the rosary to restart and reconnect to the dashboard. A device with prayer wallpaper settings can use the uploaded picture for a group or an individual mystery. Complete packages are available only in the USB installer.
+After connecting, open Wallpapers to see the images installed on this rosary. The Wallpaper gallery offers additional images by category and style. Check Painted, Graphic or both. The Saints category includes the original Maximilian Kolbe portrait and a separate Auschwitz memorial. Select one image, review the device preview and choose Upload. After a successful upload, wait for the rosary to restart and reconnect to the dashboard. A device with prayer wallpaper settings can use the uploaded picture for a group or an individual mystery. Complete packages are available only in the USB installer.

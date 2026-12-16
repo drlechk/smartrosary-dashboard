@@ -1,16 +1,16 @@
 // Shared visual vocabulary for the USB and single-image pickers.
 const wallpaperGallery = (() => {
   const words = {
-"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Gemeinde|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder|Heilige|Carlo Acutis|Johannes Paul II.|Faustina Kowalska|Bernadette Soubirous|Thérèse von Lisieux|Don Bosco|Pater Pio|Mutter Teresa|Maximilian Kolbe",
-"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Wspólnota|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy|Święci|Carlo Acutis|Jan Paweł II|Faustyna Kowalska|Bernadetta Soubirous|Teresa z Lisieux|Jan Bosko|Ojciec Pio|Matka Teresa|Maksymilian Kolbe",
-"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Community|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images|Saints|Carlo Acutis|John Paul II|Faustina Kowalska|Bernadette Soubirous|Thérèse of Lisieux|John Bosco|Padre Pio|Mother Teresa|Maximilian Kolbe",
-"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Communauté|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images|Saints|Carlo Acutis|Jean-Paul II|Faustine Kowalska|Bernadette Soubirous|Thérèse de Lisieux|Jean Bosco|Padre Pio|Mère Teresa|Maximilien Kolbe",
-"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Comunità|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini|Santi|Carlo Acutis|Giovanni Paolo II|Faustina Kowalska|Bernadette Soubirous|Teresa di Lisieux|Don Bosco|Padre Pio|Madre Teresa|Massimiliano Kolbe",
-"es":"Galería de fondos|Todos|María|Jesús|Misterios|Comunidad|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes|Santos|Carlo Acutis|Juan Pablo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|Juan Bosco|Padre Pío|Madre Teresa|Maximiliano Kolbe",
-"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Comunidade|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens|Santos|Carlo Acutis|João Paulo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|João Bosco|Padre Pio|Madre Teresa|Maximiliano Kolbe"
+"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Gemeinde|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder|Heilige|Carlo Acutis|Johannes Paul II.|Faustina Kowalska|Bernadette Soubirous|Thérèse von Lisieux|Don Bosco|Pater Pio|Mutter Teresa|Maximilian Kolbe|Maximilian Kolbe · Auschwitz|Keine Bilder für diesen Stil.",
+"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Wspólnota|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy|Święci|Carlo Acutis|Jan Paweł II|Faustyna Kowalska|Bernadetta Soubirous|Teresa z Lisieux|Jan Bosko|Ojciec Pio|Matka Teresa|Maksymilian Kolbe|Maksymilian Kolbe · Auschwitz|Brak obrazów w tym stylu.",
+"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Community|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images|Saints|Carlo Acutis|John Paul II|Faustina Kowalska|Bernadette Soubirous|Thérèse of Lisieux|John Bosco|Padre Pio|Mother Teresa|Maximilian Kolbe|Maximilian Kolbe · Auschwitz|No pictures match the selected style.",
+"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Communauté|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images|Saints|Carlo Acutis|Jean-Paul II|Faustine Kowalska|Bernadette Soubirous|Thérèse de Lisieux|Jean Bosco|Padre Pio|Mère Teresa|Maximilien Kolbe|Maximilien Kolbe · Auschwitz|Aucune image dans ce style.",
+"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Comunità|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini|Santi|Carlo Acutis|Giovanni Paolo II|Faustina Kowalska|Bernadette Soubirous|Teresa di Lisieux|Don Bosco|Padre Pio|Madre Teresa|Massimiliano Kolbe|Massimiliano Kolbe · Auschwitz|Nessuna immagine in questo stile.",
+"es":"Galería de fondos|Todos|María|Jesús|Misterios|Comunidad|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes|Santos|Carlo Acutis|Juan Pablo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|Juan Bosco|Padre Pío|Madre Teresa|Maximiliano Kolbe|Maximiliano Kolbe · Auschwitz|No hay imágenes de este estilo.",
+"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Comunidade|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens|Santos|Carlo Acutis|João Paulo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|João Bosco|Padre Pio|Madre Teresa|Maximiliano Kolbe|Maximiliano Kolbe · Auschwitz|Não há imagens neste estilo."
 };
   const labels = () => (words[document.documentElement.lang] || words.en).split('|');
-  const saints = ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe'];
+  const saints = ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe', 'kolbe41'];
   const mysteries = ['joyful','luminous','sorrowful','glorious'];
   const names = {fatima:'Fátima', guadalupe:'Guadalupe', czestochowa:'Częstochowa',
     medjugorje:'Međugorje', neviges:'Neviges', lasalette:'La Salette',
@@ -52,10 +52,19 @@ const wallpaperGallery = (() => {
       tabs.push({button:b,id:i});
       b.onclick=()=>{category=i;filter()};
     }
-    const style=make(filters,'select');
-    style.setAttribute('aria-label',t[6]+' / '+t[7]);
-    for(const i of [1,6,7])style.add(new Option(t[i],String(i)));
-    style.onchange=()=>filter();
+    const styles=make(filters,'div','','wg-styles');
+    styles.setAttribute('role','group');
+    styles.setAttribute('aria-label',t[6]+' / '+t[7]);
+    const checks=new Map();
+    for (const id of [6,7]) {
+      const label=make(styles,'label');
+      const box=make(label,'input');
+      box.type='checkbox';
+      box.checked=true;
+      label.append(t[id]);
+      checks.set(id,box);
+      box.onchange=filter;
+    }
     const content=make(dialog,'div','','wg-content');
     const grid=make(content,'div','','wg-grid');
     const side=make(content,'aside');
@@ -79,20 +88,28 @@ const wallpaperGallery = (() => {
     }
     const submit=make(actions,'button',multi?t[8]:t[16],'wg-primary');
     const cards=[];
+    const empty=make(grid,'p',t[31],'wg-empty');
+    empty.setAttribute('role','status');
     function preview(item){
+      hero.hidden=title.hidden=!item;
       if(!item)return;
       hero.src=item.fullUrl||item.url;
-      title.textContent=describe(item).name;
+      const info=describe(item);
+      title.textContent=info.name+' · '+t[info.style];
     }
     function filter(){
       tabs.forEach(({button,id})=>button.setAttribute('aria-pressed',String(id===category)));
-      for(const {card,info} of cards)card.hidden=(category!==1 && category!==info.category) ||
-        (style.value!=='1' && +style.value!==info.style);
-      if(cards.every(({card})=>card.hidden)){
-        style.value='1';
-        for(const {card,info} of cards)card.hidden=category!==1&&category!==info.category;
+      // At least one style stays visible. Filtering never removes a USB selection.
+      for (const [id,box] of checks) box.disabled=!checks.get(id===6?7:6).checked;
+      for(const {card,info} of cards) {
+        card.hidden=(category!==1 && category!==info.category) || !checks.get(info.style).checked;
       }
-      style.disabled=category===5;
+      const visible=cards.filter(({card})=>!card.hidden);
+      empty.hidden=visible.length>0;
+      const active=visible.find(({item})=>selected.has(item.id));
+      if(!multi && !active) selected.clear();
+      preview((active || visible[0])?.item);
+      update();
       grid.scrollTop=0;
     }
     function update(){
@@ -141,8 +158,7 @@ const wallpaperGallery = (() => {
     dialog.oncancel=e=>{if(dialog.inert)e.preventDefault()};
     dialog.onclose=()=>dialog.remove();
     document.body.append(dialog);
-    preview(items.find(item=>selected.has(item.id))||items[0]);
-    filter();update();dialog.showModal();
+    filter();dialog.showModal();
   }
   return {labels,describe,show};
 })();
