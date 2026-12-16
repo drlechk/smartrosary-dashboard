@@ -37,8 +37,6 @@
 .live-icons [hidden] { display:none; }
 .live-icons #liveBattery { height:95%; }
 .live-icons #livePlay { color:#b5c1ce; }
-#liveDevice[data-shape="portrait"] .live-status { top:8cqmin; }
-#liveDevice[data-shape="portrait"] #livePill { top:25%; }
 #liveDevice[data-shape="landscape"] .live-status { top:8cqmin; }
 #liveDevice:not([data-shape="round"]) .live-status { font-size:5cqmin; }
 #liveDevice:not([data-shape="round"]) .live-icons { height:5cqmin; }
@@ -50,6 +48,34 @@
 .live-line {
   position:absolute; top:40%; left:15%; width:70%; overflow:hidden; transform:translateY(-50%);
   font-size:6.3cqmin; line-height:1.4; white-space:nowrap;
+}
+/* LVGL portrait coordinates on the 368 × 448 glass. Scale with the short side. */
+#liveDevice[data-shape="portrait"] .live-status {
+  top:calc(100cqmin * 42 / 368);
+  grid-template-rows:calc(100cqmin * 22 / 368) auto;
+  gap:0;
+  font-size:calc(100cqmin * 18 / 368);
+  line-height:1.2;
+}
+#liveDevice[data-shape="portrait"] .live-icons {
+  align-self:center;
+  height:calc(100cqmin * 19 / 368);
+  gap:calc(100cqmin * 8 / 368);
+}
+#liveDevice[data-shape="portrait"] #liveBattery { height:calc(100cqmin * 14 / 368); }
+#liveDevice[data-shape="portrait"] #livePill:not(:empty) {
+  top:calc(100cqmin * 98 / 368);
+  transform:translateX(-50%);
+  font-size:calc(100cqmin * 25 / 368);
+  font-weight:500;
+  padding:2.45cqmin 5.7cqmin;
+}
+#liveDevice[data-shape="portrait"] .live-line {
+  top:calc(100cqmin * 150 / 368);
+  transform:none;
+  font-size:calc(100cqmin * 25 / 368);
+  line-height:1.2;
+  font-weight:500;
 }
 .live-track { display:inline-block; position:relative; white-space:pre; }
 #livePrayer { display:inline-block; }

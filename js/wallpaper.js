@@ -19,6 +19,7 @@ export function setWallpaperLang(code) {
 const WP = () => (i18n?.[wpLang]?.wp || i18n.en.wp);
 
 function _applyStaticTexts() {
+  if (ui.installed) ui.installed.textContent = WP().installed;
   if (ui.title)      ui.title.textContent      = WP().title || 'Wallpaper';
   if (ui.selectBtn)  ui.selectBtn.textContent  = WP().select || 'Select file…';
   if (ui.uploadBtn)  ui.uploadBtn.textContent  = WP().upload || 'Upload';
@@ -48,32 +49,7 @@ function _applyStaticTexts() {
 
 // Small helpers for localized strings
 export function applyWallpaperI18n() {
-  const w = WP();
-  if (ui.title)      ui.title.textContent      = w.title;
-  if (ui.selectBtn)  ui.selectBtn.textContent  = w.select;
-  if (ui.uploadBtn)  ui.uploadBtn.textContent  = w.upload;
-  if (ui.saveBinBtn) ui.saveBinBtn.textContent = w.saveBin;
-  if (ui.savePngBtn) ui.savePngBtn.textContent = w.savePng;
-  if (ui.fullMsg) {
-    const rawMsg = w.fullBanner || '🚫 Storage full (5/5) — delete one on the device first.';
-    ui.fullMsg.textContent = rawMsg.replace('5/5', `${MAX_IMAGES}/${MAX_IMAGES}`);
-  }
-
-  // Table headers
-  const thFile    = document.querySelector('#wpFilesPanel thead th.name');
-  const thSize    = document.querySelector('#wpFilesPanel thead th.size');
-  const thActions = document.querySelector('#wpFilesPanel thead th.actions');
-  if (thFile)    thFile.textContent    = w.thFile;
-  if (thSize)    thSize.textContent    = w.thSize;
-  if (thActions) thActions.textContent = w.thActions;
-
-  // Preset select placeholder
-  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
-  if (ui.presetSelect) {
-    ui.presetSelect.title = w.presetTitle;
-    const ph = ui.presetSelect.querySelector('option[data-placeholder], option[value=""]');
-    if (ph) ph.textContent = w.presetPlaceholder;
-  }
+  _applyStaticTexts();
 }
 
 // ==== SPIFFS UUIDs (do not clash with existing OTA UUIDs) ====
@@ -140,6 +116,7 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   // header + state
   title: $('wpTitle'),
+  installed: $('wpInstalled'),
   listBtn: $('wpListBtn'),
   conn: $('wpConn'),
 

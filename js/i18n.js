@@ -217,6 +217,7 @@ export const i18n = {
       savePng: "Save .png",
 
       // Table headers
+      installed: "Wallpapers installed on this rosary",
       thFile: "File",
       thSize: "Size",
       thActions: "Actions",
@@ -531,6 +532,7 @@ export const i18n = {
       savePng: "Zapisz .png",
 
       // Nagłówki tabeli
+      installed: "Tapety zainstalowane na tym różańcu",
       thFile: "Plik",
       thSize: "Rozmiar",
       thActions: "Akcje",
@@ -844,6 +846,7 @@ export const i18n = {
       savePng: "Als .png speichern",
 
       // Tabellenspalten
+      installed: "Auf diesem Rosenkranz installierte Hintergrundbilder",
       thFile: "Datei",
       thSize: "Größe",
       thActions: "Aktionen",
@@ -1158,6 +1161,7 @@ i18n.fr = {
     upload: "Téléverser",
     saveBin: "Enregistrer .bin",
     savePng: "Enregistrer .png",
+    installed: "Fonds d’écran installés sur ce chapelet",
     thFile: "Fichier",
     thSize: "Taille",
     thActions: "Actions",
@@ -1455,6 +1459,7 @@ i18n.es = {
     upload: "Subir",
     saveBin: "Guardar .bin",
     savePng: "Guardar .png",
+    installed: "Fondos instalados en este rosario",
     thFile: "Archivo",
     thSize: "Tamaño",
     thActions: "Acciones",
@@ -1752,6 +1757,7 @@ i18n.pt = {
     upload: "Enviar",
     saveBin: "Salvar .bin",
     savePng: "Salvar .png",
+    installed: "Fundos instalados neste rosário",
     thFile: "Arquivo",
     thSize: "Tamanho",
     thActions: "Ações",
