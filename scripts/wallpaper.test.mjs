@@ -220,7 +220,7 @@ test('gallery preserves mystery categories and graphic file labels',async()=>{
   const previous=globalThis.document;
   try {
     globalThis.document={documentElement:{lang:'de'}};
-    for(const id of ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe', 'kolbe41']){
+    for(const id of ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe', 'kolbe41', 'joseph', 'peter', 'paul', 'magdalene', 'augustine', 'nicholas', 'benedict', 'francis', 'anthony', 'clare', 'catherine', 'avila', 'adalbert', 'jadwiga', 'stanislaus']){
       for(const suffix of ['','-graphic','-g']){
         const entry=wallpaperGallery.describe({id:id+suffix});
         assert.equal(wallpaperGallery.labels()[entry.category],'Heilige');
@@ -228,6 +228,8 @@ test('gallery preserves mystery categories and graphic file labels',async()=>{
         assert.ok(entry.name);
       }
     }
+    assert.equal(wallpaperGallery.describe({id:'magdalene-g'}).name,'Maria Magdalena');
+    assert.equal(wallpaperGallery.describe({id:'stanislaus-graphic'}).name,'Stanislaus von Krakau');
     assert.equal(wallpaperGallery.describe({id:'kolbe41-graphic'}).name,'Maximilian Kolbe · Auschwitz');
     assert.equal(wallpaperGallery.describe({id:'kolbe'}).name,'Maximilian Kolbe');
     for (const id of ['joyful','luminous','sorrowful','glorious']) {
