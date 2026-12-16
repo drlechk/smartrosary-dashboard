@@ -72,6 +72,7 @@
         <progress value="0" max="100" aria-label="Smart Rosary Dashboard"></progress>
         <div id="splashStatus" role="status" aria-atomic="true"></div>
         <div id="browserAccess" hidden>
+          <span class="browser-samsung" hidden></span>
           <a class="browser-open"></a>
           <a class="browser-store" target="_blank" rel="noopener noreferrer"></a>
           <small></small>
@@ -180,6 +181,7 @@
         <section id="liveView" aria-labelledby="liveTitle" hidden>
           <div id="liveDevice" class="rosary-stage" aria-hidden="true">
             <div class="rosary-case">
+              <span class="case-key aux" aria-hidden="true"></span><span class="case-port" aria-hidden="true"></span><span class="case-key" aria-hidden="true"></span>
               <div class="rosary-glass">
                 <svg id="liveBeads"></svg>
                 <div class="live-status">
@@ -588,6 +590,7 @@
         </div>
         <div class="rosary-stage" data-shape="round">
           <div class="rosary-case">
+              <span class="case-key aux" aria-hidden="true"></span><span class="case-port" aria-hidden="true"></span><span class="case-key" aria-hidden="true"></span>
             <div class="rosary-glass">
               <canvas id="wpCanvas" width="240" height="240"></canvas>
             </div>
@@ -697,6 +700,7 @@
             <label data-ie="preview">Preview</label>
             <div id="ieScreen" class="rosary-stage" data-shape="round" aria-hidden="true">
               <div class="rosary-case">
+              <span class="case-key aux" aria-hidden="true"></span><span class="case-port" aria-hidden="true"></span><span class="case-key" aria-hidden="true"></span>
                 <div class="rosary-glass">
                   <div data-ie="intention">Intention</div>
                   <div id="ieScreenTitle"></div>

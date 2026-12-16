@@ -91,6 +91,7 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   background:#0b213ced; color:#eef6ff;
 }
 #browserAccess {display:grid; justify-items:center; margin-top:16px}
+#browserAccess .browser-samsung {margin-bottom:14px; text-wrap:balance}
 #browserAccess .browser-open {
   display:inline-flex; align-items:center; justify-content:center;
   font-weight:700; color:#fff; background:#155993; border-radius:26px;

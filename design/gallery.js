@@ -1,21 +1,24 @@
 // Shared visual vocabulary for the USB and single-image pickers.
 const wallpaperGallery = (() => {
   const words = {
-"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Gemeinde|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder",
-"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Wspólnota|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy",
-"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Community|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images",
-"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Communauté|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images",
-"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Comunità|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini",
-"es":"Galería de fondos|Todos|María|Jesús|Misterios|Comunidad|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes",
-"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Comunidade|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens"
+"de":"Bildergalerie|Alle|Maria|Jesus|Geheimnisse|Gemeinde|Malerisch|Grafisch|Übernehmen|Leeren|Schließen|Freudenreiche|Lichtreiche|Schmerzhafte|Glorreiche|Barmherziger Jesus|Bild auswählen|Eigenes Paket|Auswahl|Bilder|Heilige|Carlo Acutis|Johannes Paul II.|Faustina Kowalska|Bernadette Soubirous|Thérèse von Lisieux|Don Bosco|Pater Pio|Mutter Teresa|Maximilian Kolbe",
+"pl":"Galeria tapet|Wszystkie|Maryja|Jezus|Tajemnice|Wspólnota|Malarskie|Graficzne|Zastosuj|Wyczyść|Zamknij|Radosne|Światła|Bolesne|Chwalebne|Jezus Miłosierny|Wybierz tapetę|Własny zestaw|Wybrane|Obrazy|Święci|Carlo Acutis|Jan Paweł II|Faustyna Kowalska|Bernadetta Soubirous|Teresa z Lisieux|Jan Bosko|Ojciec Pio|Matka Teresa|Maksymilian Kolbe",
+"en":"Wallpaper gallery|All|Mary|Jesus|Mysteries|Community|Painted|Graphic|Apply|Clear|Close|Joyful|Luminous|Sorrowful|Glorious|Divine Mercy|Select wallpaper|Custom package|Selected|Images|Saints|Carlo Acutis|John Paul II|Faustina Kowalska|Bernadette Soubirous|Thérèse of Lisieux|John Bosco|Padre Pio|Mother Teresa|Maximilian Kolbe",
+"fr":"Galerie de fonds|Tous|Marie|Jésus|Mystères|Communauté|Peinture|Graphique|Appliquer|Effacer|Fermer|Joyeux|Lumineux|Douloureux|Glorieux|Jésus miséricordieux|Choisir une image|Lot personnalisé|Sélection|Images|Saints|Carlo Acutis|Jean-Paul II|Faustine Kowalska|Bernadette Soubirous|Thérèse de Lisieux|Jean Bosco|Padre Pio|Mère Teresa|Maximilien Kolbe",
+"it":"Galleria sfondi|Tutti|Maria|Gesù|Misteri|Comunità|Pittorico|Grafico|Applica|Svuota|Chiudi|Gaudiosi|Luminosi|Dolorosi|Gloriosi|Gesù misericordioso|Scegli sfondo|Pacchetto personalizzato|Selezione|Immagini|Santi|Carlo Acutis|Giovanni Paolo II|Faustina Kowalska|Bernadette Soubirous|Teresa di Lisieux|Don Bosco|Padre Pio|Madre Teresa|Massimiliano Kolbe",
+"es":"Galería de fondos|Todos|María|Jesús|Misterios|Comunidad|Pictórico|Gráfico|Aplicar|Vaciar|Cerrar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesús misericordioso|Elegir fondo|Paquete personalizado|Selección|Imágenes|Santos|Carlo Acutis|Juan Pablo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|Juan Bosco|Padre Pío|Madre Teresa|Maximiliano Kolbe",
+"pt":"Galeria de fundos|Todos|Maria|Jesus|Mistérios|Comunidade|Pintura|Gráfico|Aplicar|Limpar|Fechar|Gozosos|Luminosos|Dolorosos|Gloriosos|Jesus misericordioso|Escolher fundo|Pacote personalizado|Seleção|Imagens|Santos|Carlo Acutis|João Paulo II|Faustina Kowalska|Bernadette Soubirous|Teresa de Lisieux|João Bosco|Padre Pio|Madre Teresa|Maximiliano Kolbe"
 };
   const labels = () => (words[document.documentElement.lang] || words.en).split('|');
+  const saints = ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe'];
   const mysteries = ['joyful','luminous','sorrowful','glorious'];
   const names = {fatima:'Fátima', guadalupe:'Guadalupe', czestochowa:'Częstochowa',
     medjugorje:'Međugorje', neviges:'Neviges', lasalette:'La Salette',
     gietrzwald:'Gietrzwałd', lourdes:'Lourdes', pmkdus:'PMK Düsseldorf'};
   function describe(item) {
     const id = item.id.replace(/(-graphic|-g)$/, '');
+    const saint = saints.indexOf(id);
+    if (saint >= 0) return {name:labels()[21+saint], category:20, style:id===item.id ? 6 : 7};
     const i = mysteries.indexOf(id);
     const category = i>=0 ? 4 : id==='jezus' ? 3 : names[id] && id!=='pmkdus' ? 2 : 5;
     const t = labels();
@@ -44,9 +47,9 @@ const wallpaperGallery = (() => {
     const filters=make(dialog,'div','','wg-filters');
     const tabs=[];
     let category=1;
-    for(let i=1;i<=5;i++){
+    for(const i of [1,2,3,4,20,5]){
       const b=make(filters,'button',t[i]);
-      tabs.push(b);
+      tabs.push({button:b,id:i});
       b.onclick=()=>{category=i;filter()};
     }
     const style=make(filters,'select');
@@ -82,7 +85,7 @@ const wallpaperGallery = (() => {
       title.textContent=describe(item).name;
     }
     function filter(){
-      tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===category)));
+      tabs.forEach(({button,id})=>button.setAttribute('aria-pressed',String(id===category)));
       for(const {card,info} of cards)card.hidden=(category!==1 && category!==info.category) ||
         (style.value!=='1' && +style.value!==info.style);
       if(cards.every(({card})=>card.hidden)){

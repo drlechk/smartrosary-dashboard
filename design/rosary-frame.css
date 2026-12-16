@@ -18,27 +18,67 @@
   background:linear-gradient(145deg, #454b51, #131619 33%, #030608 72%, #222729);
   box-shadow:inset 0 0 0 2px #03070b, inset 0 0 0 3px #ffffff24, 0 1px 2px #fff8;
 }
-.rosary-stage:is([data-shape="portrait"],[data-shape="landscape"]) .rosary-case {
-  width:min(96%, 240px); aspect-ratio:368 / 448; border-radius:13% / 11%;
-  background:linear-gradient(125deg,#aeb6bd,#41464b 14%,#15191d 47%,#555c62 80%,#24282c);
-  box-shadow:inset 1px 2px 2px #fffa, inset -1px -3px 3px #0008, 0 2px 1px #090e14,
-             0 8px 11px -5px #061b3d66, 0 22px 26px -13px #08264263;
-}
-.rosary-stage:is([data-shape="portrait"],[data-shape="landscape"]) .rosary-case::before {
-  inset:19% -2% 19% auto; width:5%; height:auto; border-radius:5px;
-  background:linear-gradient(#89939b, #393f43 6%, #12171b 21%, transparent 21% 79%, #89939b 79%, #393f43 85%, #12171b);
-  box-shadow:none;
-}
-.rosary-stage[data-shape="landscape"] .rosary-case {
-  width:min(100%, 304px); aspect-ratio:448 / 368; border-radius:11% / 13%;
-}
-.rosary-stage[data-shape="landscape"] .rosary-case::before {
-  inset:-2% 19% auto; height:5%; width:auto;
-  background:linear-gradient(90deg,#89939b, #393f43 6%, #12171b 21%, transparent 21% 79%, #89939b 79%, #393f43 85%, #12171b);
-}
+
 .rosary-glass {
   position:absolute; inset:11%; border-radius:50%; overflow:hidden; z-index:1;
   container-type:size; background:radial-gradient(circle at 42% 34%,#181b20,#070809 76%);
   box-shadow:0 0 0 2px #030506, 0 1px 2px 2px #ffffff18;
 }
-.rosary-stage:is([data-shape="portrait"],[data-shape="landscape"]) .rosary-glass { inset:8%; border-radius:9%; }
+.rosary-case > .case-key,.rosary-case > .case-port {display:none}
+.rosary-stage {container-type:inline-size}
+.rosary-stage[data-shape=portrait] {--d:min(114cqw,287px)}
+.rosary-stage[data-shape=landscape] {--d:min(100cqw,304px)}
+.rosary-stage[data-shape=landscape] .rosary-case {--axis:to right;--across:to top}
+
+/* ESP32-S3 1.8. The long edge drives the same radii, wall, sockets
+   and inset highlights as the interactive Quick Start shell. */
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case {
+  --wall:calc(var(--d)*.052); --axis:to bottom; --across:to right;
+  width:calc(var(--d)*.836); height:var(--d); aspect-ratio:auto;
+  border-radius:calc(var(--d)*.144);
+  background:linear-gradient(var(--axis),#24262b 0%,#757b84 6%,#474c54 17%,#2f3238 48%,#43464b 80%,#17181d 96%,#090a0d);
+  box-shadow:
+    inset 0 0 0 1px #12151a99,
+    inset 0 0 calc(var(--d)*.009) calc(var(--d)*.002) #06070bb0,
+    inset 0 0 calc(var(--d)*.008) calc(var(--d)*.014) #e8f3ff18,
+    inset 0 0 calc(var(--d)*.018) calc(var(--d)*.032) #090a0d38,
+    0 1px 3px #02061745,0 calc(var(--d)*.035) calc(var(--d)*.06) #0f172a30;
+}
+.rosary-stage[data-shape=landscape] .rosary-case {width:var(--d);height:calc(var(--d)*.836)}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case::before {content:none}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case::after {
+  position:absolute; inset:0 var(--wall) 0 0; border-radius:inherit; z-index:0;pointer-events:none;
+  background:linear-gradient(145deg,#676b72,#292c31 14%,#101115 52%,#282a30 75%,#111316);
+  box-shadow:inset 0 1px 2px #ffffff61,inset 0 -2px 3px #050608ac,
+    0 0 calc(var(--d)*.005) #000b,
+    0 0 calc(var(--d)*.012) calc(var(--d)*.003) #07090c88;
+}
+.rosary-stage[data-shape=landscape] .rosary-case::after {inset:var(--wall) 0 0}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-glass {
+  inset:6.17% 10.05% 6.17% 3.83%; border-radius:calc(var(--d)*.104);
+  box-shadow:0 0 0 calc(var(--d)*.008) #060709,0 1px 1px calc(var(--d)*.011) #ffffff32,
+    0 -1px 2px calc(var(--d)*.014) #08090ac9;
+}
+.rosary-stage[data-shape=landscape] .rosary-glass {inset:10.05% 6.17% 3.83%}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case :is(.case-key,.case-port) {
+  display:block;z-index:1;
+  --offset:75%; --depth:.024; --length:.097;
+  position:absolute; border-radius:calc(var(--d)*.012);
+  top:var(--offset); left:calc(100% - var(--wall)*.49); transform:translate(-50%,-50%);
+  width:calc(var(--d)*var(--depth)); height:calc(var(--d)*var(--length));
+}
+.rosary-stage[data-shape=landscape] .rosary-case :is(.case-key,.case-port) {
+  left:var(--offset); top:calc(var(--wall)*.49);
+  height:calc(var(--d)*var(--depth)); width:calc(var(--d)*var(--length));
+}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case .case-key {
+  background:linear-gradient(var(--across),#1a1b20,#53565d 38%,#36383e 87%,#15161b);
+  box-shadow:inset 0 1px 1px #ffffff47,0 0 0 1px #0e1013,0 1px 2px 1px #0009;
+  z-index:1;
+}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case .case-key.aux {--offset:25%}
+:is([data-shape=portrait],[data-shape=landscape]) .rosary-case .case-port {
+  --offset:50%; --depth:.024; --length:.146;
+  background:linear-gradient(var(--across),#030405 42%,#655f56 44%,#242221 56%,#020204 60%);
+  box-shadow:inset 0 0 0 1px #040508,0 0 0 1px #a1a1a169,0 -1px 2px 1px #090a0bc9;
+}

@@ -1270,9 +1270,13 @@ ui.gallery?.addEventListener('click',async()=>{
   const hw=currentHwId;
   if (!loadedPresets.length) await setWallpaperHardwareId(hw);
   if (!loadedPresets.length) return alert(WP().presetLoadFailed);
+  // Landing-page selections are suggestions. Only accept IDs in this
+  // hardware's catalog and keep the normal preview and upload confirmations.
+  const requested = new URLSearchParams(location.search).get('wallpaper');
+  const initial = ui.presetSelect.value || loadedPresets.find(item=>item.id===requested)?.id;
   wallpaperGallery.show({
     items:loadedPresets,round:TARGET_W===TARGET_H,
-    initial:ui.presetSelect.value?[ui.presetSelect.value]:[],
+    initial:initial?[initial]:[],
     error:WP().presetLoadFailed,
     apply:async ([item])=>{
       if(!connected || !consent || currentHwId!==hw || wallpaperBusy())throw Error('Session changed');

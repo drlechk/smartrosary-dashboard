@@ -525,7 +525,13 @@ test('mobile browser handoff preserves language and section without passing extr
     write:false,format:'iife',globalName:'access'}).outputFiles[0].text;
   const ctx = {URL};
   new Script(code).runInNewContext(ctx);
-  const {mobileBrowser, destinations} = ctx.access;
+  const {mobileBrowser, destinations, handoffBrowser} = ctx.access;
+  for (const supported of [true,false]) {
+    assert.equal(handoffBrowser({userAgent:'Android SamsungBrowser/29.0'},supported),'Chrome');
+    assert.equal(handoffBrowser({userAgentData:{brands:[{brand:'Samsung Internet'}]}},supported),'Chrome');
+  }
+  assert.equal(handoffBrowser({userAgent:'Android SAMSUNG SM-S921B Chrome/140'},true),null);
+  assert.equal(handoffBrowser({userAgent:'iPhone Bluefy'},true),null);
   for (const userAgent of ['Android Firefox','HUAWEI HarmonyOS','MiuiBrowser','Android wv'])
     assert.equal(mobileBrowser({userAgent}), 'Chrome');
   assert.equal(mobileBrowser({platform:'MacIntel',maxTouchPoints:5}), 'Bluefy');
@@ -540,6 +546,10 @@ test('mobile browser handoff preserves language and section without passing extr
   assert.match(android.open,/^intent:\/\/example.org\/dashboard\/\?lang=pl#Intent;scheme=https;package=com.android.chrome;/);
   assert.ok(android.open.includes(encodeURIComponent(android.download)));
   assert.doesNotMatch(android.open,/unrelated|private/);
+  const selected = new URL('https://example.org/?wallpaper=jp2-graphic&private=1#wpTitle');
+  assert.equal(destinations('Chrome',selected,'pl').url,'https://example.org/?lang=pl&wallpaper=jp2-graphic#wpTitle');
+  selected.searchParams.set('wallpaper',';end');
+  assert.doesNotMatch(destinations('Chrome',selected,'pl').url,/wallpaper/);
 });
 
 test('live clock advances from the device sample across midnight and rejects uptime', async () => {

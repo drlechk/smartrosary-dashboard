@@ -42,6 +42,8 @@ export function showConnection(message = '') {
 
 export function reportConnection(percent, key) {
   splash.dataset.phase = 'reading';
+  const access = document.getElementById('browserAccess');
+  if (access) access.hidden = true;
   tools.hidden = button.hidden = true;
   bar.hidden = false;
   bar.max = 100;

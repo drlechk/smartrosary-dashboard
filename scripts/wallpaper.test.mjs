@@ -220,6 +220,14 @@ test('gallery preserves mystery categories and graphic file labels',async()=>{
   const previous=globalThis.document;
   try {
     globalThis.document={documentElement:{lang:'de'}};
+    for(const id of ['acutis', 'jp2', 'faustina', 'bernadette', 'therese', 'bosco', 'pio', 'teresa', 'kolbe']){
+      for(const suffix of ['','-graphic','-g']){
+        const entry=wallpaperGallery.describe({id:id+suffix});
+        assert.equal(wallpaperGallery.labels()[entry.category],'Heilige');
+        assert.equal(entry.style,suffix ? 7 : 6);
+        assert.ok(entry.name);
+      }
+    }
     for (const id of ['joyful','luminous','sorrowful','glorious']) {
       const base=wallpaperGallery.describe({id});
       assert.equal(base.category,4);
