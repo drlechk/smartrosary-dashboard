@@ -53,6 +53,22 @@ const wallpaperGallery = (() => {
       return true;
     });
   }
+  const articleLabels = {
+    de: ["Mehr erfahren", "Über diese Gruppe"],
+    en: ["Learn more", "About this group"],
+    pl: ["Dowiedz się więcej", "O tej grupie"],
+    fr: ["En savoir plus", "À propos de ce groupe"],
+    es: ["Más información", "Sobre este grupo"],
+    pt: ["Saber mais", "Sobre este grupo"],
+    it: ["Scopri di più", "Su questo gruppo"],
+  };
+  function officialArticle(url) {
+    if (typeof url !== 'string' || !/^https:\/\/(?:www\.causesanti\.va\/it\/santi-e-beati\/[a-z0-9-]+|www\.vaticannews\.va\/(?:it|en|de|es|fr|pt|pl)\/[a-z0-9\/-]+|www\.vatican\.va\/news_services\/liturgy\/saints\/[a-z0-9_-]+)\.html$/.test(url)) return;
+    const source = url.startsWith('https://www.vaticannews.va/') ? 'Vatican News' :
+      url.startsWith('https://www.causesanti.va/') ? 'causesanti.va' : 'vatican.va';
+    const lang = source === 'vatican.va' ? 'es' : url.split('/')[3];
+    return {url, source, lang};
+  }
   function show({items,categories=[],round,initial=[],defaults=[],limit=1,apply,error}) {
     const t=labels(), multi=limit>1;
     const selected=new Set(initial);
@@ -104,6 +120,9 @@ const wallpaperGallery = (() => {
     const hero=make(side,'img');
     hero.alt='';
     const title=make(side,'strong');
+    const article=make(side,'a','','wg-article');
+    article.target='_blank';
+    article.rel='noopener noreferrer';
     const meter=make(side,'progress');
     meter.max=limit;
     meter.hidden=!multi;
@@ -124,11 +143,25 @@ const wallpaperGallery = (() => {
     const empty=make(grid,'p',t[21+saints.length],'wg-empty');
     empty.setAttribute('role','status');
     function preview(item){
+      const page=officialArticle(item?.infoUrl);
+      article.hidden=!page;
+      article.removeAttribute('href');
+      article.textContent='';
+      hero.onclick=null;
+      hero.classList.toggle('wg-linked',!!page);
       hero.hidden=title.hidden=!item;
       if(!item)return;
       hero.src=item.fullUrl||item.url;
       const info=describe(item);
       title.textContent=info.name+' · '+t[info.style];
+      if(page){
+        const text=(articleLabels[language] || articleLabels.en)[item.infoGroup?1:0];
+        article.href=page.url;
+        article.hreflang=page.lang;
+        article.textContent=text+' · '+page.source+' ('+page.lang.toUpperCase()+') ↗';
+        article.setAttribute('aria-label',info.name+' · '+article.textContent);
+        hero.onclick=()=>article.click();
+      }
     }
     function filter(){
       const counts=new Map();
