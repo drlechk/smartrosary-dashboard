@@ -20,10 +20,10 @@
   </script>
   <link rel="stylesheet" href="design/splash.css">
   <script defer src="design/site.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/patternomaly@1.3.2/dist/patternomaly.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
+  <script defer src="vendor/chart.js"></script>
+  <script defer src="vendor/patternomaly.js"></script>
+  <script defer src="vendor/jszip.js"></script>
+  <script defer src="vendor/nosleep.js"></script>
   <script type="module" src="./js/main.js"></script>
 </head>
 
@@ -86,6 +86,7 @@
         </div>
       </div>
     </div>
+    <span class="sr-project-links"><a href="https://drlechk.github.io/smartrosary/en.html">Smart Rosary</a><a href="https://drlechk.github.io/smartrosary/privacy-en.html">Privacy</a><a href="https://drlechk.github.io/smartrosary/about-en.html">About us</a></span>
     <div id="splashTools" hidden></div>
   </dialog>
   <script src="js/splash.js"></script>
@@ -583,8 +584,13 @@
 
         <!-- Files table -->
         <div id="wpFilesPanel" class="wp-files-panel" style="display:none">
-          <table class="files">
-            <caption id="wpInstalled">Wallpapers installed on this rosary</caption>
+          <div id="wpInstalled">Wallpapers installed on this rosary</div>
+          <div id="wpCapacity"></div>
+          <div id="wpSlots"></div>
+          <small id="wpUnknown" hidden></small>
+          <details id="wpDetails">
+            <summary>Details</summary>
+            <table class="files" aria-labelledby="wpInstalled">
             <thead>
               <tr>
                 <th class="name">File</th>
@@ -593,7 +599,8 @@
               </tr>
             </thead>
             <tbody id="wpFiles"></tbody>
-          </table>
+            </table>
+          </details>
         </div>
         <div class="rosary-stage" data-shape="round">
           <div class="rosary-case">
@@ -789,7 +796,8 @@
   </section>
 
   <footer class="footer" aria-label="Footer">
-    <div id="deployInfo" class="deploy-info" aria-label="Last deploy"></div>
+    <span class="sr-project-links"><a href="https://drlechk.github.io/smartrosary/en.html">Smart Rosary</a><a href="https://drlechk.github.io/smartrosary/privacy-en.html">Privacy</a><a href="https://drlechk.github.io/smartrosary/about-en.html">About us</a></span>
+      <div id="deployInfo" class="deploy-info" aria-label="Last deploy"></div>
   </footer>
 
   <dialog id="selectionDialog"

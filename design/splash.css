@@ -121,3 +121,8 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   #splashConsent .rosary-case {width:clamp(176px,35vh,220px)}
   #dashboardSplash:has(#splashConsent:not([hidden])) .splash-mark {display:none}
 }
+
+#dashboardSplash .sr-project-links {position:absolute;inset:auto 0 max(6px,env(safe-area-inset-bottom));z-index:2;margin:auto;width:fit-content;max-width:95%;gap:3px 12px;padding:6px 12px;border-radius:14px;background:var(--sr-page,#fff);box-sizing:border-box}
+#dashboardSplash .sr-project-links a {font-size:12px}
+#dashboardSplash[data-phase="boot"] .sr-project-links {display:none}
+@media(max-height:560px){#dashboardSplash[open] {overflow:auto;padding-bottom:58px;box-sizing:border-box}#dashboardSplash .sr-project-links {position:static;align-self:end}}

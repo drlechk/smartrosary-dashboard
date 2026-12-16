@@ -1,6 +1,62 @@
 // Generated from src/main.ts. Run npm run compile after editing.
 "use strict";
 (() => {
+  // src/project-links.ts
+  var projectLabels = {
+    "en": [
+      "Privacy",
+      "About us"
+    ],
+    "de": [
+      "Datenschutz",
+      "\xDCber uns"
+    ],
+    "pl": [
+      "Prywatno\u015B\u0107",
+      "O nas"
+    ],
+    "fr": [
+      "Confidentialit\xE9",
+      "\xC0 propos"
+    ],
+    "es": [
+      "Privacidad",
+      "Sobre nosotros"
+    ],
+    "pt": [
+      "Privacidade",
+      "Sobre n\xF3s"
+    ],
+    "it": [
+      "Privacy",
+      "Chi siamo"
+    ],
+    "la": [
+      "De notitiis privatis",
+      "De nobis"
+    ]
+  };
+  function projectLinks() {
+    const language = document.documentElement.lang.toLowerCase().split("-")[0] || "en";
+    const page = ["en", "pl", "de", "fr", "pt", "es"].includes(language) ? language : "en";
+    const labels = projectLabels[language] ?? projectLabels.en;
+    const base = "https://drlechk.github.io/smartrosary/";
+    for (const group of document.querySelectorAll(".sr-project-links")) {
+      const links = group.querySelectorAll("a");
+      for (const [i, prefix] of ["", "privacy-", "about-"].entries()) {
+        const link = links[i];
+        if (!link) continue;
+        link.textContent = ["Smart Rosary", ...labels][i];
+        link.href = base + prefix + page + ".html";
+        link.hreflang = page;
+      }
+    }
+  }
+  addEventListener("DOMContentLoaded", () => {
+    projectLinks();
+    new MutationObserver(projectLinks).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  });
+
   // src/theme.ts
   var modes = {
     en: ["Light mode", "Dark mode"],

@@ -2010,3 +2010,17 @@
   body.theme-light #wpCard.wp-muted {
     opacity: 0.55;
   }
+
+/* Installed device images. The separate table keeps all file actions. */
+#wpSlots {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#wpCapacity,#wpUnknown {color:var(--sr-muted);font-size:14px}
+#wpSlots button,#wpSlots .wp-free,.wp-thumb {box-sizing:border-box;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;width:52px;height:52px;min-width:0;padding:0;overflow:hidden}
+#wpSlots button {background:none;border:0;cursor:pointer}
+#wpSlots button:hover,#wpSlots button:focus-visible {outline:2px solid var(--sr-blue);outline-offset:2px}
+#wpSlots .wp-free {border:1.5px dashed var(--sr-muted);opacity:.65}
+.wp-thumb {color:var(--sr-blue);background:color-mix(in srgb,var(--sr-blue) 10%,transparent);font-size:22px}
+.wp-thumb img {display:block;width:100%;height:100%;object-fit:cover}
+#wpDetails summary {cursor:pointer;color:var(--sr-blue);font-weight:600;padding:12px 0}
+#wpFiles .wp-thumb {width:30px;height:30px;font-size:16px;margin-right:8px}
+#wpFiles .wp-selected {background:color-mix(in srgb,var(--sr-blue) 10%,transparent)}
+#wpFiles .name {overflow-wrap:anywhere}

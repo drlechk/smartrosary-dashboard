@@ -1,3 +1,4 @@
+import { installedPreset } from './live-view.js';
 import {wallpaperGallery} from '../design/gallery.js';
 // wallpaper.js — SPIFFS image explorer for SmartRosary (Wallpaper card)
 
@@ -51,6 +52,7 @@ function _applyStaticTexts() {
 // Small helpers for localized strings
 export function applyWallpaperI18n() {
   _applyStaticTexts();
+  if (haveListing) renderInventory();
 }
 
 // ==== SPIFFS UUIDs (do not clash with existing OTA UUIDs) ====
@@ -67,7 +69,7 @@ export function setWallpaperMaxImages(max) {
     MAX_IMAGES = max;
     _applyStaticTexts();
     if (typeof files !== 'undefined' && Array.isArray(files)) {
-      _renderList({ files: deviceFiles });
+      if (haveListing) _renderList({ files: deviceFiles });
     }
   }
 }
@@ -160,6 +162,7 @@ let connected = false;
 let files = [];
 // Keep the device order for imageIndex even when the table uses locale sorting.
 let deviceFiles = [];
+let haveListing = false;
 export const liveWallpaperCatalog = () => ({ deviceFiles, presets: loadedPresets });
 function wallpaperChanged() {
   document.dispatchEvent(new Event('sr-wallpaper'));
@@ -363,7 +366,12 @@ export function resetWallpaperFS() {
   files = [];
   deviceFiles = [];
   wallpaperChanged();
+  haveListing = false;
   ui.filesBody?.replaceChildren();
+  $('wpSlots')?.replaceChildren();
+  $('wpCapacity')?.replaceChildren();
+  $('wpUnknown').hidden = $('wpDetails').hidden = true;
+  $('wpDetails').open = false;
   _clearStaged();
   fsBindPromise = null;
   _resetUrls();
@@ -1091,34 +1099,29 @@ async function _deleteWithSwitch(name){
   await _listAfter(300);
 }
 
-async function _renderList(j) {
-  deviceFiles = j.files || [];
-  wallpaperChanged();
-  files = deviceFiles
-    .filter(f => /\.(bin|rgb565|565|raw)$/i.test(f.name))
-    .sort((a,b)=> a.name.localeCompare(b.name));
-
-  const isFull = Array.isArray(files) && files.length >= MAX_IMAGES;
-
-  // Toggle the 🚫 Full banner
-  if (ui.fullMsg) ui.fullMsg.style.display = isFull ? 'block' : 'none';
-
-  // Hard-disable picking/uploading when full
-  if (ui.selectBtn)  ui.selectBtn.disabled  = isFull || !(connected && consent);
-  if (ui.uploadBtn)  ui.uploadBtn.disabled  = isFull || !staged.type || !(connected && consent);
-  if (ui.fileInput)  ui.fileInput.disabled  = isFull;
-
-  // Optional: lock presets if present
-  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
-  if (ui.presetSelect) {
-    ui.presetSelect.disabled = isFull || !(connected && consent);
-    if (ui.gallery) ui.gallery.disabled = !(connected && consent);
-    ui.presetSelect.title = isFull ? (WP().fullShort || 'Storage full — delete one on the device first.') : (WP().presetTitle || '');
-  }
-
+const inventoryLabels={
+  en:['Free','Details','Custom or unknown image'],
+  de:['Frei','Details','Eigenes oder unbekanntes Bild'],
+  pl:['Wolne','Szczegóły','Własny lub nierozpoznany obraz'],
+  es:['Libres','Detalles','Imagen propia o desconocida'],
+  pt:['Livres','Detalhes','Imagem pessoal ou desconhecida'],
+  fr:['Libres','Détails','Image personnelle ou inconnue'],
+  it:['Liberi','Dettagli','Immagine personale o sconosciuta']
+};
+function renderInventory() {
   const tb = ui.filesBody;
   if (!tb) return;
-  tb.innerHTML = '';
+  tb.replaceChildren();
+  const [free,details,unknown] = inventoryLabels[wpLang] || inventoryLabels.en;
+  $('wpCapacity').textContent = files.length+' / '+MAX_IMAGES+' · '+free+' '+Math.max(0,MAX_IMAGES-files.length);
+  const slots=$('wpSlots');
+  slots.replaceChildren();
+  const legend=$('wpUnknown');
+  legend.textContent='↓ '+unknown+' · '+WP().actDownload;
+  legend.hidden=true;
+  const panel=$('wpDetails');
+  panel.hidden=!files.length;
+  panel.querySelector('summary').textContent=details;
 
   for (const f of files) {
     const tr  = document.createElement('tr');
@@ -1127,7 +1130,43 @@ async function _renderList(j) {
     const tdN = document.createElement('td');
     tdN.className = 'name';
     const dispName = f.name.startsWith('/') ? f.name.slice(1) : f.name;
-    tdN.textContent = dispName;
+    const known=installedPreset(f.name,loadedPresets);
+    const slot=document.createElement('button');
+    slot.type='button';
+    const label=known ? wallpaperGallery.describe(known).name : unknown;
+    slot.title=label+' · '+dispName;
+    slot.setAttribute('aria-label',slot.title+' · '+details);
+    slot.setAttribute('aria-controls','wpDetails');
+    const icon=document.createElement('span');
+    icon.className='wp-thumb';
+    icon.textContent='↓';
+    icon.setAttribute('aria-hidden','true');
+    const mini=icon.cloneNode(true);
+    function unknownThumbnail(){
+      legend.hidden=false;
+      slot.title=unknown+' · '+dispName;
+      slot.setAttribute('aria-label',slot.title+' · '+details);
+      icon.replaceChildren('↓');
+      mini.replaceChildren('↓');
+    }
+    if(known?.fullUrl) {
+      const img=document.createElement('img');
+      img.alt='';
+      img.referrerPolicy='no-referrer';
+      img.onerror=unknownThumbnail;
+      img.src=known.fullUrl;
+      icon.replaceChildren(img);
+      mini.replaceChildren(img.cloneNode());
+    } else unknownThumbnail();
+    slot.append(icon);
+    slots.append(slot);
+    slot.onclick=()=>{
+      panel.open=true;
+      for(const row of tb.rows)row.classList.toggle('wp-selected',row===tr);
+      tr.scrollIntoView({block:'nearest'});
+      bDown.focus({preventScroll:true});
+    };
+    tdN.append(mini,dispName);
     tdN.title = dispName;
 
     // Size
@@ -1173,6 +1212,43 @@ async function _renderList(j) {
     tr.append(tdN, tdS, tdA);
     tb.append(tr);
   }
+
+  for(let n=files.length;n<MAX_IMAGES;n++){
+    const space=document.createElement('span');
+    space.className='wp-free';
+    space.setAttribute('aria-hidden','true');
+    space.title=free;
+    slots.append(space);
+  }
+}
+
+async function _renderList(j) {
+  haveListing = true;
+  deviceFiles = j.files || [];
+  wallpaperChanged();
+  files = deviceFiles
+    .filter(f => /\.(bin|rgb565|565|raw)$/i.test(f.name))
+    .sort((a,b)=> a.name.localeCompare(b.name));
+
+  const isFull = Array.isArray(files) && files.length >= MAX_IMAGES;
+
+  // Toggle the 🚫 Full banner
+  if (ui.fullMsg) ui.fullMsg.style.display = isFull ? 'block' : 'none';
+
+  // Hard-disable picking/uploading when full
+  if (ui.selectBtn)  ui.selectBtn.disabled  = isFull || !(connected && consent);
+  if (ui.uploadBtn)  ui.uploadBtn.disabled  = isFull || !staged.type || !(connected && consent);
+  if (ui.fileInput)  ui.fileInput.disabled  = isFull;
+
+  // Optional: lock presets if present
+  if (ui.gallery) ui.gallery.textContent = wallpaperGallery.labels()[0];
+  if (ui.presetSelect) {
+    ui.presetSelect.disabled = isFull || !(connected && consent);
+    if (ui.gallery) ui.gallery.disabled = !(connected && consent);
+    ui.presetSelect.title = isFull ? (WP().fullShort || 'Storage full — delete one on the device first.') : (WP().presetTitle || '');
+  }
+
+  renderInventory();
 
   // Safety net: if the currently shown image disappeared, show the next
   if (lastShownName && !files.some(f => _norm(f.name) === _norm(lastShownName))) {
@@ -1260,6 +1336,7 @@ export async function setWallpaperHardwareId(hwId) {
     console.warn('Failed to fetch wallpaper manifest', e);
   }
   _initPresetsUI();
+  if(haveListing)renderInventory();
 }
 
 function _initPresetsUI() {

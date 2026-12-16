@@ -164,13 +164,17 @@ export function liveWallpaper(settings, state, { deviceFiles, presets }) {
   if (!Number.isInteger(index) || index < 0 || !Number.isFinite(brightness) ||
       brightness <= 0 || brightness > 100) return null;
   const name = deviceFiles[index]?.name;
+  const preset = installedPreset(name,presets);
+  return preset?.fullUrl ? { url: preset.fullUrl, opacity: brightness / 100 } : null;
+}
+
+export function installedPreset(name, presets) {
   if (typeof name !== 'string') return null;
   const match = /^\/?(?:[0-9]+[_ -])?([a-z0-9-]+)\.bin$/i.exec(name);
   if (!match) return null;
   const id = match[1].toLowerCase().replace(/-g$/, '-graphic');
   // Never load a URL supplied by the device.
-  const preset = presets.find(p => p.id === id);
-  return preset?.fullUrl ? { url: preset.fullUrl, opacity: brightness / 100 } : null;
+  return presets.find(p => p.id === id);
 }
 
 export function initLiveView(client, getLang, busy, catalog) {
