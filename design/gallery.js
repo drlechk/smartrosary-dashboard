@@ -21,9 +21,9 @@ const wallpaperGallery = (() => {
     const saint = saints.indexOf(id);
     if (saint >= 0) return {name:labels()[21+saint], category:20, style:id===item.id ? 6 : 7};
     const i = mysteries.indexOf(id);
-    const category = i>=0 ? 4 : id==='jezus' ? 3 : names[id] && id!=='pmkdus' ? 2 : 5;
+    const category = i>=0 ? 4 : id==='jezus' ? 3 : item.category==='mary' || (names[id] && id!=='pmkdus') ? 2 : 5;
     const t = labels();
-    const name = i>=0 ? t[i+11] : id==='jezus' ? t[15] : names[id] || item.label;
+    const name = i>=0 ? t[i+11] : id==='jezus' ? t[15] : names[id] || item.name || item.label;
     return {name,category,style:id===item.id ? 6 : 7};
   }
   function show({items,round,initial=[],defaults=[],limit=1,apply,error}) {
