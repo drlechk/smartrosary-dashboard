@@ -470,7 +470,7 @@ test('the connection screen only releases the dashboard for the current session'
     langSelect: {addEventListener(){}}
   };
   const bar = {};
-  const ctx = { navigator:{bluetooth:{}}, window:{isSecureContext:true},
+  const ctx = { navigator:{bluetooth:{requestDevice(){}}}, window:{isSecureContext:true},
     document:{documentElement:{lang:'de'}, getElementById:id=>elements[id], querySelector:()=>({append(){}})} };
   new Script(code).runInNewContext(ctx);
   const {dashboardSplash, splashConnect, splashStatus} = elements;
@@ -517,4 +517,27 @@ test('prayer wallpaper settings distinguish seven groups and five individual mys
   assert.throws(()=>checkedPage({...group,ok:false},0));
   const parts={...group,page:1,files:['','','/own.bin','','']};
   assert.equal(checkedPage(parts,1).files[2],'/own.bin');
+});
+
+test('mobile browser handoff preserves language and section without passing extra intent data', async () => {
+  const { buildSync } = await import('esbuild');
+  const code = buildSync({entryPoints:['js/browser-access.js'],bundle:true,
+    write:false,format:'iife',globalName:'access'}).outputFiles[0].text;
+  const ctx = {URL};
+  new Script(code).runInNewContext(ctx);
+  const {mobileBrowser, destinations} = ctx.access;
+  for (const userAgent of ['Android Firefox','HUAWEI HarmonyOS','MiuiBrowser','Android wv'])
+    assert.equal(mobileBrowser({userAgent}), 'Chrome');
+  assert.equal(mobileBrowser({platform:'MacIntel',maxTouchPoints:5}), 'Bluefy');
+  assert.equal(mobileBrowser({userAgent:'iPhone Safari'}), 'Bluefy');
+  assert.equal(mobileBrowser({platform:'MacIntel',maxTouchPoints:0}), null);
+  const page = new URL('https://example.org/dashboard/?unused=private#settingsTitle');
+  const ios = destinations('Bluefy',page,'de');
+  assert.equal(new URL(ios.open).searchParams.get('url'),'https://example.org/dashboard/?lang=de#settingsTitle');
+  assert.match(ios.download,/apps.apple.com\/app\/id1492822055/);
+  page.hash = '#Intent;package=unrelated;end';
+  const android = destinations('Chrome',page,'pl');
+  assert.match(android.open,/^intent:\/\/example.org\/dashboard\/\?lang=pl#Intent;scheme=https;package=com.android.chrome;/);
+  assert.ok(android.open.includes(encodeURIComponent(android.download)));
+  assert.doesNotMatch(android.open,/unrelated|private/);
 });

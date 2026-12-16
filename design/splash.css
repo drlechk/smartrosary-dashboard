@@ -79,3 +79,33 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   #dashboardSplash .splash-mark {width:14vmin; margin-bottom:5vmin}
   #dashboardSplash .splash-action {min-height:70px}
 }
+
+#dashboardSplash:has(#browserAccess:not([hidden])) {
+  align-items:safe center;
+}
+#dashboardSplash:has(#browserAccess:not([hidden])) .splash-action {
+  padding:20px; border-radius:22px; background:#ffffffec; color:#12395d;
+  box-shadow:0 12px 40px #05275214;
+}
+[data-sr-theme="dark"] #dashboardSplash:has(#browserAccess:not([hidden])) .splash-action {
+  background:#0b213ced; color:#eef6ff;
+}
+#browserAccess {display:grid; justify-items:center; margin-top:16px}
+#browserAccess .browser-open {
+  display:inline-flex; align-items:center; justify-content:center;
+  font-weight:700; color:#fff; background:#155993; border-radius:26px;
+  min-height:46px; padding:10px 24px; text-decoration:none;
+}
+[data-sr-theme="dark"] #browserAccess .browser-open {background:#bbdeff;color:#092949}
+#browserAccess .browser-store, #browserAccess button {
+  display:inline-flex; align-items:center; min-height:44px;
+  color:inherit; font:inherit; font-weight:650; text-decoration:underline;
+  text-underline-offset:3px; cursor:pointer; padding:0 4px; background:none; border:0;
+}
+#browserAccess small {border-top:1px solid #7994af55; padding-top:12px; font-size:13px; text-wrap:balance}
+#browserAccess input {width:100%; min-width:0; color:inherit; background:none; font-size:16px}
+#browserAccess :focus-visible {outline:3px solid var(--gold); outline-offset:3px}
+@media (max-height:740px) {
+  #dashboardSplash:has(#browserAccess:not([hidden])) .splash-mark {width:58px; margin-bottom:26px}
+  #dashboardSplash:has(#browserAccess:not([hidden])) .splash-center {padding:90px 0 16px}
+}

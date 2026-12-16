@@ -1,3 +1,4 @@
+import { showBrowserAccess } from './browser-access.js';
 import { i18n } from './i18n.js';
 
 const splash = document.getElementById('dashboardSplash');
@@ -27,11 +28,12 @@ export function showConnection(message = '') {
   tools.append(document.getElementById('sr-mode'), document.getElementById('langSelect'));
   tools.hidden = false;
   bar.hidden = true;
-  const supported = !!navigator.bluetooth && window.isSecureContext;
+  const supported = typeof navigator.bluetooth?.requestDevice === 'function' && window.isSecureContext;
   button.textContent = labels().connect;
   button.hidden = !supported;
   status.textContent = supported ? message :
     document.querySelector('.sr-browser-hint')?.textContent || labels().errWB;
+  showBrowserAccess(status, supported);
   if (supported && !tools.contains(document.activeElement)) button.focus({preventScroll:true});
   delete status.dataset.key;
   lastPercent = 0;

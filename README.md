@@ -8,6 +8,8 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 <a href="https://buymeacoffee.com/drlechk"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="180"></a>
 
+If Web Bluetooth is unavailable on a phone, the welcome screen offers [Chrome for Android](https://play.google.com/store/apps/details?id=com.android.chrome) or [Bluefy for iPhone and iPad](https://apps.apple.com/app/id1492822055). Tap the browser button to open the dashboard there. If the device blocks the handoff or has no Play Store, copy the link into a compatible browser. Browsers exposing Web Bluetooth can connect directly.
+
 Choose **Connect** on the Marian welcome screen, select the rosary and confirm access on the device. Language and theme are available before pairing. The initial resource loader changes to a separate Bluetooth progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
 
 The question mark opens the [dashboard guide](https://drlechk.github.io/smartrosary-howto/howto/dashboard.html) in a separate tab at the current section, with the selected language and recognized device model.
