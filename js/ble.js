@@ -388,6 +388,7 @@ export class BleClient extends EventTarget {
         ).split('\0')[0];
         const parsed = JSON.parse(text);
         if (parsed?.cmd !== command) return null;
+        if (command === 'ui.get' && parsed.ok && parsed.widget?.id !== args.id) return null;
         // A delayed notification or long read can belong to the previous page.
         if (parsed.ok && args.page !== undefined && parsed.page !== args.page) return null;
         return parsed;

@@ -2,6 +2,7 @@ import { initPrayerWallpapers } from './prayer-wallpapers.js';
 import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
 import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
+import { completeBrightness } from './brightness.js';
 import { BleClient } from './ble.js';
 import { initLiveView } from './live-view.js';
 import { initCharts } from './charts.js';
@@ -225,6 +226,7 @@ const intentions = initIntentions({ client, setStatus: status });
 
 const unifiedBackup = initUnifiedBackup({
   getStatsData: async () => getBackupData({
+    client,
     chSettings: client.chSettings,
     chParts: client.chParts,
     chStats: client.chStats,
@@ -629,6 +631,9 @@ async function refreshOnce(initial = false) {
       }
     }
     if (initial && (!jsSettings || typeof jsSettings !== 'object' || Array.isArray(jsSettings) || !Object.keys(jsSettings).length)) return false;
+    const session = deviceStorage;
+    await completeBrightness(jsSettings, client, lastSuccessfulSettings);
+    if (session !== deviceStorage) return false;
     if (jsSettings) lastSuccessfulSettings = jsSettings;
 
     // Firmware update info (non-blocking UI banner)
@@ -938,12 +943,20 @@ let updatingFromDevice = false;
 const settingsRealtime = { timer: null, inFlight: false };
 let settingsFailCount = 0;
 
-function applySettingsPayload(textPayload, contextLabel) {
+async function applySettingsPayload(textPayload, contextLabel) {
   if (!textPayload) return;
   const trimmed = textPayload.split('\0')[0];
   if (!trimmed.trim() || trimmed.trim() === '{}') return;
   try {
     const js = parseJsonWithFallback(trimmed, contextLabel, { dropEntries: true });
+    if (!js || js.requireConsent) return;
+    const session = deviceStorage;
+    const prior = lastSuccessfulSettings;
+    // Polling repeats the same compact packet. Query sliders on explicit
+    // refresh and actual notifications, not on every keepalive read.
+    await completeBrightness(js, contextLabel === 'Settings-poll' ? null : client, prior);
+    if (session !== deviceStorage || (contextLabel === 'Settings-poll' && prior !== lastSuccessfulSettings)) return;
+    lastSuccessfulSettings = js;
     updatingFromDevice = true;
     applyRemoteSettingsOnly(js);
     refreshPairedAppsCard(js).catch((err) => console.warn('Paired-app refresh failed:', err?.message || err));
@@ -994,7 +1007,7 @@ function startSettingsPolling(reason = 'fallback') {
       const v = await client.robustRead(client.chSettings);
       const raw = u8ToStr(v);
       if (session !== deviceStorage) return;
-      applySettingsPayload(raw, 'Settings-poll');
+      await applySettingsPayload(raw, 'Settings-poll');
       settingsFailCount = 0;
     } catch (err) {
       if (session !== deviceStorage) return;

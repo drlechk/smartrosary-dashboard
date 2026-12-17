@@ -1,6 +1,8 @@
 import { u8ToStr, sleep, downloadBlob } from './utils.js';
 
-export async function getBackupData({ chSettings, chParts, chStats, robustRead }) {
+import { completeBrightness } from './brightness.js';
+
+export async function getBackupData({ client, chSettings, chParts, chStats, robustRead }) {
   if (!chStats || !chSettings) throw new Error('Characteristics missing');
 
   await sleep(150);
@@ -106,6 +108,7 @@ export async function getBackupData({ chSettings, chParts, chStats, robustRead }
     totalPeaceRosaryMs: String(peaceSum)
   };
 
+  await completeBrightness(jsSettings, client);
   const out = {
     device: jsStats.device || '',
     fwVersion: jsSettings.fwVersion || '',

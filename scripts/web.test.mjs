@@ -604,3 +604,28 @@ test('wall.get skips only confirmed inherited pages and supports legacy devices'
   assert.deepEqual(pages.filter(i=>inheritsPage(9,i)), [2,3]);
   for (const mask of [undefined, null, '0', 16, -1, 15]) assert.ok(!pages.some(i=>inheritsPage(mask,i)));
 });
+
+test('recover brightness from compact BLE packets without guessing or mixing devices', async () => {
+  const { completeBrightness } = await import('../dist/js/brightness.js');
+  const ids = [];
+  const client = {chUi:{}, chCtrl:{}, requestUiCommand:async (cmd,{id})=>{
+    assert.equal(cmd,'ui.get');
+    ids.push(id);
+    return {ok:true, widget:{id,value:id.includes('display')?72:0}};
+  }};
+  const data = {device:'a',compact:true,wallpaper:{imageIndex:4}};
+  await completeBrightness(data,client);
+  assert.deepEqual(data.display,{brightness:72});
+  assert.deepEqual(data.wallpaper,{imageIndex:4,brightness:0});
+  await completeBrightness(data,client);
+  await completeBrightness({requireConsent:true},client);
+  assert.deepEqual(ids,['settings.display.brightness','settings.wallpaper.brightness']);
+  const poll = {device:'a',display:{brightness:0}};
+  await completeBrightness(poll,null,data);
+  assert.equal(poll.display.brightness,0);
+  assert.equal(poll.wallpaper.brightness,0);
+  const other = {device:'b'};
+  await completeBrightness(other,{...client,requestUiCommand:async()=>({ok:true,widget:{id:'wrong',value:88}})},data);
+  assert.equal(other.display,undefined);
+  assert.equal(other.wallpaper,undefined);
+});

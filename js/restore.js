@@ -1,3 +1,4 @@
+import { isPercent } from './brightness.js';
 import { enc, le16, le32, le64Big, packKV, encSize } from './utils.js';
 
 const OP_SET_PREF = 0x50;
@@ -19,7 +20,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   const setMap = { None:0, Joyful:1, Luminous:2, Sorrowful:3, Glorious:4, Chaplet:5 };
   const order = ['none','joyful','luminous','sorrowful','glorious'];
 
-  const totalSteps = 18 + 5 + 3 + 2 + 30 + 5 + (5*5) + 8 + (supportsPeace ? 3 : 0);
+  const totalSteps = 16 + Number(isPercent(prefs.display?.brightness)) + Number(isPercent(prefs.wallpaper?.brightness)) + 5 + 3 + 2 + 30 + 5 + (5*5) + 8 + (supportsPeace ? 3 : 0);
   let step=0; const tick = ()=>onProgress?.(++step, totalSteps);
 
   // PREPASS: compute totalBytes for RESTORE_BEGIN
@@ -40,9 +41,9 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   sumKV("i-en",          0x01, !!(prefs.intentions?.enabled));
 
   // prefs ints
-  sumKV("disp-bright",   0x21, prefs.display?.brightness ?? 0);
+  if (isPercent(prefs.display?.brightness)) { sumKV("disp-bright",   0x21, prefs.display.brightness); }
   sumKV("disp-rot",      0x21, prefs.display?.rotation ?? 0);
-  sumKV("wall-bright",   0x21, prefs.wallpaper?.brightness ?? 0);
+  if (isPercent(prefs.wallpaper?.brightness)) { sumKV("wall-bright",   0x21, prefs.wallpaper.brightness); }
   sumKV("ImageIndex",    0x14, prefs.wallpaper?.imageIndex ?? 0);
   sumKV("beadIndex",     0x21, prefs.mystery?.beadIndex ?? -1);
   sumKV("m-pos",         0x21, prefs.mystery?.pos ?? 0);
@@ -115,9 +116,9 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   await writePrefKey("m-intention",   0x01, !!mysteryIntentSel);                   tick();
   await writePrefKey("i-en",          0x01, !!(prefs.intentions?.enabled));      tick();
 
-  await writePrefKey("disp-bright",   0x21, prefs.display?.brightness ?? 0);     tick();
+  if (isPercent(prefs.display?.brightness)) { await writePrefKey("disp-bright",   0x21, prefs.display.brightness);     tick(); }
   await writePrefKey("disp-rot",      0x21, prefs.display?.rotation ?? 0);       tick();
-  await writePrefKey("wall-bright",   0x21, prefs.wallpaper?.brightness ?? 0);   tick();
+  if (isPercent(prefs.wallpaper?.brightness)) { await writePrefKey("wall-bright",   0x21, prefs.wallpaper.brightness);   tick(); }
   await writePrefKey("ImageIndex",    0x14, prefs.wallpaper?.imageIndex ?? 0);   tick();
   await writePrefKey("beadIndex",     0x21, prefs.mystery?.beadIndex ?? -1);     tick();
   await writePrefKey("m-pos",         0x21, prefs.mystery?.pos ?? 0);            tick();

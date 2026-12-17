@@ -1,3 +1,4 @@
+import { isPercent } from './brightness.js';
 import { lastMysteryColor } from '../design/history-colors.js';
 import { $, u8ToStr, safeNum, supportsAudioSettings } from './utils.js';
 import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme, mysterySetBreakdown } from './charts.js';
@@ -681,15 +682,18 @@ function applySettingsUi(settings) {
     swP.disabled = autosaveOn;
   }
 
-  const db = Math.max(0, Math.min(100, Number(settings.display?.brightness ?? 0)));
-  const sl = document.getElementById('slDispBright');
-  const sv = document.getElementById('slDispBrightVal');
-  if (sl && sv) { sl.value = db; sv.textContent = db + '%'; }
-
-  const wb = Math.max(0, Math.min(100, Number(settings.wallpaper?.brightness ?? 0)));
-  const slw = document.getElementById('slWallBright');
-  const wv = document.getElementById('wallBrightVal');
-  if (slw && wv) { slw.value = wb; wv.textContent = wb + '%'; }
+  for (const [section, slider, label] of [
+    ['display', 'slDispBright', 'slDispBrightVal'],
+    ['wallpaper', 'slWallBright', 'wallBrightVal'],
+  ]) {
+    const value = settings[section]?.brightness;
+    const control = document.getElementById(slider);
+    const output = document.getElementById(label);
+    if (control && output) {
+      control.value = isPercent(value) ? value : 0;
+      output.textContent = isPercent(value) ? value + '%' : '—';
+    }
+  }
 
   const fwEl = document.getElementById('valFW');
   if (fwEl) {
