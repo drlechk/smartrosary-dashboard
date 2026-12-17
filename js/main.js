@@ -99,7 +99,7 @@ function onDeviceStatus(event) {
     const packet = JSON.parse(new TextDecoder().decode(event.target.value).split('\0')[0]);
     if (packet.ok && packet.cmd === 'device.status.get') {
       showMute(packet.muted);
-      if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme, packet.soundMask ?? 63);
+      if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme, packet.soundMask ?? themeMask);
       reportOta(packet);
     }
   } catch { /* Other UI messages may span several packets. */ }
@@ -762,7 +762,7 @@ async function refreshOnce(initial = false) {
           }
           if (session === deviceStorage) {
             reportOta(statusResponse);
-            if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? 63);
+            if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
           }
           showMute(statusResponse.muted);
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });

@@ -641,6 +641,7 @@ function _applyCanvasProfile(profile) {
   if (!ui.canvas) return;
   const stage = ui.canvas.closest('.rosary-stage');
   stage.dataset.shape = shape;
+  stage.toggleAttribute('data-amoled-round', profile.round && profile.width === 466);
   if (!viewCtx) return;
   _resizeViewCanvas();
   if (workCanvas && workCtx) {
@@ -1174,9 +1175,9 @@ function renderInventory() {
     };
     tdN.append(mini,dispName);
     tdN.title = dispName;
-    const assignments = document.createElement('div');
+    const assignments = document.createElement('td');
     assignments.dataset.prayerFile = _norm(f.name);
-    tdN.append(assignments);
+
 
     // Size
     const tdS = document.createElement('td');
@@ -1218,7 +1219,7 @@ function renderInventory() {
     wrap.append(bDown, bShow, bDel, bRen);
 
     tdA.append(wrap);
-    tr.append(tdN, tdS, tdA);
+    tr.append(tdN, tdS, assignments, tdA);
     tb.append(tr);
   }
 

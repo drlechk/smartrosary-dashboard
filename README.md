@@ -123,10 +123,18 @@ After connecting, open Wallpapers to see the images installed on this rosary. Pr
 
 The Wallpaper gallery offers additional images by category and style. Check Painted, Graphic or both. Under Mary, choose from 55 pilgrimage sites including Aparecida, Kibeho, La Vang, Licheń and Sydney. Under Saints, look for St. Thomas Aquinas, St. Edith Stein or St. Pier Giorgio Frassati. The catalog supplies translated names and categories. The Saints category includes the original Maximilian Kolbe portrait and a separate Auschwitz memorial. Select one image, review the device preview and choose Upload. After a successful upload, wait for the rosary to restart and reconnect to the dashboard. A device with prayer wallpaper settings can use the uploaded picture for a group or an individual mystery. Complete packages are available only in the USB installer.
 
+## Sound and prayer settings
+
+On AMOLED models with firmware 1.82 and an updated audio package, the
+Sound theme selector displays the active theme and only installed alternatives.
+The three presets are Chapel bell, Olive wood and Evening light. The prayer
+wallpaper card follows the general settings. Desktop file details have a
+separate prayer column. A narrow screen places the control below the file.
+
 ## Prayer wallpapers and speaker status
 
 Open **Settings → Prayer wallpapers** or **Wallpaper → Details**. Select a prayer
-under a file name to assign that image. The file list shows group assignments
+in the file row to assign that image. The file list shows group assignments
 and individual overrides. Use Settings to restore the default or inherit the
 group image. Switching off automatic backgrounds keeps one image in use.
 

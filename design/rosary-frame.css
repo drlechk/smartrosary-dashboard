@@ -42,3 +42,9 @@
   box-shadow:0 0 0 2px #030506, 0 1px 2px 2px #ffffff18;
 }
 .rosary-stage:is([data-shape="portrait"],[data-shape="landscape"]) .rosary-glass { inset:8%; border-radius:9%; }
+
+/* The 466 px AMOLED glass meets the blue case. The C3 keeps its bezel. */
+.rosary-stage[data-amoled-round] .rosary-case::after {content:none}
+.rosary-stage[data-amoled-round] .rosary-glass {
+  inset:3.3%;box-shadow:0 1px 1px #ffffff66,0 -1px 1px #13324b80
+}

@@ -196,6 +196,8 @@ export function initPrayerWallpapers(client, catalog) {
   function fileControls() {
     const messageBox = document.getElementById('wpAssignments');
     const words = labels();
+    const column = document.getElementById('wpPrayerColumn');
+    if (column) column.textContent = words[0].replace(/\s*…$/, '');
     message(messageBox, unavailable ? words[6] : incomplete ? words[2] :
       pages[0] && !pages[0].enabled ? words[3] : '', incomplete && !unavailable);
     const names = groups();

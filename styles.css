@@ -1150,6 +1150,7 @@
     #wpFiles tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--sr-line); }
     #wpFiles td { width: auto; padding: 6px 0; border: 0; }
     #wpFiles td.size { padding-left: 8px; }
+    #wpFiles td[data-prayer-file] { grid-column: 1 / -1; }
     #wpFiles td.actions { grid-column: 1 / -1; padding-bottom: 12px; }
   }
 

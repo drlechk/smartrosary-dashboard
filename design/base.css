@@ -618,3 +618,7 @@ footer:has(.sr-project-links) {flex-wrap:wrap;gap:6px 18px;align-items:center}
 #wpAssignments:not(:empty) {padding:10px 0;overflow-wrap:anywhere}
 #wpAssignments button {margin:6px}
 #prayerWallpapers[aria-busy=true] {opacity:.65}
+
+#wpPrayerColumn {width:29%;min-width:155px}
+#wpFiles td.name {white-space:normal;overflow-wrap:anywhere}
+#wpFiles td[data-prayer-file] {vertical-align:middle}

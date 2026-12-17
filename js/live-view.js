@@ -106,6 +106,7 @@ function render(root, model, lang) {
   const [heading, bead, display, rosary, mystery, mysteriesLabel, intentions, settings] = labels[lang] || labels.en;
   const $ = id => root.querySelector('#live' + id);
   const shape = width === height ? 'round' : width < height ? 'portrait' : 'landscape';
+  $('Device').toggleAttribute('data-amoled-round', width === 466 && height === 466);
   if (shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count) {
     $('Device').dataset.shape = shape;
     drawBeads($('Beads'), model);

@@ -148,7 +148,10 @@ export function initIntentionsEditor({ getLang, upload }) {
   el('Down').onclick = () => move(1);
   el('Revert').onclick = () => load(device, false);
 
-  document.addEventListener('sr-hardware', event => { screen.dataset.shape = previewShape(event.detail); });
+  document.addEventListener('sr-hardware', event => {
+    screen.dataset.shape = previewShape(event.detail);
+    screen.toggleAttribute('data-amoled-round', event.detail === 'esp32-s3-touch-amoled-1-75');
+  });
   el('Suggest').onclick = async () => {
     const row = rows[index];
     const font = '400 16px Montserrat';
