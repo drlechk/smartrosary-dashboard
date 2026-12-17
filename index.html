@@ -28,6 +28,14 @@
 </head>
 
 <body>
+  <dialog id="otaNotice" aria-labelledby="otaNoticeTitle" aria-describedby="otaNoticeBody">
+    <h2 id="otaNoticeTitle"></h2>
+    <p id="otaNoticeBody"></p>
+    <form method="dialog">
+      <a id="otaRetry" target="_blank" rel="noopener noreferrer"></a>
+      <button autofocus>OK</button>
+    </form>
+  </dialog>
   <dialog id="dashboardSplash" data-phase="boot" aria-labelledby="splashName">
     <svg class="splash-hills" viewBox="0 0 1600 480" preserveAspectRatio="none" aria-hidden="true">
       <path fill="var(--far)" d="M0 16Q70 34 134 99L226 127 278 116 340 142 395 136 470 182 560 186 670 224 756 211 870 243 989 207 1040 211 1200 150 1286 158 1426 67 1470 76 1600 22V480H0Z"/>
@@ -297,6 +305,10 @@
               <input type="checkbox" id="swHaptic" disabled>
               <span class="slider"></span>
             </label>
+          </div>
+          <div class="setting" id="rowSoundTheme" style="display:none;justify-content:space-between;align-items:center;flex-wrap:wrap">
+            <label for="soundTheme" id="soundThemeLabel"></label>
+            <select id="soundTheme" disabled></select>
           </div>
           <div class="setting" id="rowAudioFeedbackVolume" style="display:none; justify-content:space-between; align-items:center;">
             <div class="meta">

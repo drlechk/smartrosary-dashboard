@@ -24,6 +24,38 @@ const muteLabels = {
   de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
   pt:'Altifalante silenciado', es:'Altavoz silenciado', fr:'Haut-parleur en sourdine'
 };
+let currentTheme = null;
+let savingTheme = false;
+function showSoundTheme(id) {
+  const [label, ...themes] = (i18n[getLang()] || i18n.en).soundThemes;
+  const select = $('soundTheme');
+  currentTheme = Number.isInteger(id) && themes[id] ? id : null;
+  $('rowSoundTheme').style.display = currentTheme === null ? 'none' : 'flex';
+  select.disabled = savingTheme || currentTheme === null;
+  if (currentTheme === null) return;
+  $('soundThemeLabel').textContent = label;
+  if (select.dataset.lang !== getLang()) {
+    select.replaceChildren(...themes.map((name,i) => new Option(name, String(i))));
+    select.dataset.lang = getLang();
+  }
+  select.value = String(currentTheme);
+}
+$('soundTheme').addEventListener('change', async event => {
+  const session = deviceStorage;
+  const id = Number(event.target.value);
+  if (!session || savingTheme || currentTheme === null || id === currentTheme) return;
+  savingTheme = true;
+  event.target.disabled = true;
+  try {
+    await writePrefKey('afeed-theme', 0x21, id);
+    if (deviceStorage === session) currentTheme = id;
+  } catch (error) {
+    if (deviceStorage === session) setStatusText((i18n[getLang()] || i18n.en).statusWriteFailed(error.message));
+  } finally {
+    savingTheme = false;
+    showSoundTheme(currentTheme);
+  }
+});
 function showMute(muted) {
   if (typeof muted !== 'boolean') return;
   const badge = $('speakerMuted');
@@ -31,13 +63,41 @@ function showMute(muted) {
   $('liveMuted').toggleAttribute('hidden', !muted);
   badge.title = badge.lastElementChild.textContent = muted ? (muteLabels[getLang()] || muteLabels.en) : '';
 }
-new MutationObserver(() => showMute(!$('speakerMuted').hidden))
+new MutationObserver(() => { showMute(!$('speakerMuted').hidden); showSoundTheme(currentTheme); })
   .observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+// Only a live device report is authoritative. A disconnect can also be
+// the expected reboot at the end of a successful OTA transfer.
+const seenOta = new Map();
+let pendingOta = null;
+function reportOta(status) {
+  const id = client.device?.id;
+  if (!id || !Number.isSafeInteger(status?.otaFailed) || status.otaFailed <= 0 ||
+      seenOta.get(id) === status.otaFailed) return;
+  pendingOta = {id, event:status.otaFailed};
+  showPendingOta();
+}
+function showPendingOta() {
+  const dialog = $('otaNotice');
+  if (!pendingOta || pendingOta.id !== client.device?.id || !client.device?.gatt?.connected ||
+      $('dashboardSplash').open || dialog.open) return;
+  const labels = i18n[getLang()] || i18n.en;
+  $('otaNoticeTitle').textContent = labels.otaNoticeTitle;
+  $('otaNoticeBody').textContent = labels.otaNoticeBody;
+  $('otaRetry').textContent = labels.fwUpdateOpenInstaller;
+  $('otaRetry').href = getInstallerUrl() + '#ota';
+  dialog.showModal();
+  seenOta.set(pendingOta.id, pendingOta.event);
+  pendingOta = null;
+}
 function onDeviceStatus(event) {
   if (!deviceStorage || event.target !== client.chUi) return;
   try {
     const packet = JSON.parse(new TextDecoder().decode(event.target.value).split('\0')[0]);
-    if (packet.ok && packet.cmd === 'device.status.get') showMute(packet.muted);
+    if (packet.ok && packet.cmd === 'device.status.get') {
+      showMute(packet.muted);
+      if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme);
+      reportOta(packet);
+    }
   } catch { /* Other UI messages may span several packets. */ }
 }
 document.addEventListener('sr-wall-manual', () => void backgrounds.load());
@@ -696,6 +756,10 @@ async function refreshOnce(initial = false) {
           for (const key of ['soc', 'rtc', 'charging', 'powered', 'externalPower']) {
             if (statusResponse[key] !== undefined) jsStats[key] = statusResponse[key];
           }
+          if (session === deviceStorage) {
+            reportOta(statusResponse);
+            if (!savingTheme) showSoundTheme(statusResponse.soundTheme);
+          }
           showMute(statusResponse.muted);
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
@@ -886,6 +950,7 @@ async function handleConnect() {
     liveView.ready();
     setStatusKey('statusReady', L.statusReady);
     await revealDashboard(connected);
+    if (connected()) showPendingOta();
   } catch (error) {
     const cancelled = choosing && error.name === 'NotFoundError';
     if (!cancelled) console.warn('Initial sync failed', error);
@@ -898,6 +963,9 @@ async function handleConnect() {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  pendingOta = null;
+  $('otaNotice').close();
+  showSoundTheme(null);
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
   showMute(false);
   backgrounds.reset();

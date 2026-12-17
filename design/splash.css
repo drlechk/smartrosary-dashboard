@@ -126,3 +126,13 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
 #dashboardSplash .sr-project-links a {font-size:12px}
 #dashboardSplash[data-phase="boot"] .sr-project-links {display:none}
 @media(max-height:560px){#dashboardSplash[open] {overflow:auto;padding-bottom:58px;box-sizing:border-box}#dashboardSplash .sr-project-links {position:static;align-self:end}}
+
+#otaNotice {
+  width:min(27rem, 92vw); border:1px solid var(--sr-line); border-radius:1.2rem;
+  padding:1.4rem; color:var(--sr-ink); background:var(--sr-card);
+}
+#otaNotice::backdrop { background:rgb(2 10 24 / 60%); }
+#otaNotice h2 { margin:0; font-size:1.25rem; }
+#otaNotice p { line-height:1.55; }
+#otaNotice form { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; }
+#otaNotice a { color:var(--sr-blue); }
