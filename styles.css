@@ -2044,6 +2044,7 @@
 #wpPicturePrayer small,#wpPictureStatus:not(:empty) {display:block;margin:10px 0;color:var(--sr-blue);overflow-wrap:anywhere}
 #wpPictureActions {display:grid;gap:8px;margin-top:16px}
 #wpPicture #wpPictureActions button {width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;padding:9px}
+#wpPictureActions button[hidden] {display:none!important}
 #wpPicture #wpPictureActions button:last-child {color:light-dark(#a32a32,#ffafaf);background:var(--sr-card);
   border:1px solid currentColor}
 #wpPicture #wpPictureActions button:disabled {opacity:.55;cursor:not-allowed}

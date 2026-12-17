@@ -1129,11 +1129,15 @@ function openPicture(file, title, thumbnail, actions) {
   $('wpPictureStatus').replaceChildren();
   const buttons = $('wpPictureActions');
   buttons.replaceChildren();
-  for (const [action, label, handler] of actions) {
+  for (const [action, label, handler, id] of actions) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
     button.disabled = action.disabled;
+    if (id) {
+      button.id = id;
+      button.hidden = !action.isConnected;
+    }
     button.title = action.title;
     button.onclick = () => {
       if (!connected || !consent || wallpaperBusy()) return;
@@ -1184,12 +1188,20 @@ function renderInventory() {
     icon.textContent='↓';
     icon.setAttribute('aria-hidden','true');
     const mini=icon.cloneNode(true);
+    const bDown = _mkIconBtn('download', (WP().actDownload || 'Download (preview here)'), async () => { await _read(f.name); });
+    const wrap = document.createElement('div');
     function unknownThumbnail(){
       legend.hidden=false;
       slot.title=unknown+' · '+dispName;
       slot.setAttribute('aria-label',slot.title);
       icon.replaceChildren('↓');
       mini.replaceChildren('↓');
+      wrap.prepend(bDown);
+      if (dialog.open && $('wpPicturePrayer').dataset.prayerFile === _norm(f.name)) {
+        $('wpPicturePreview').replaceChildren(icon.cloneNode(true));
+        $('wpPictureTitle').textContent = dispName;
+        $('wpPictureDownload').hidden = false;
+      }
     }
     if(known?.fullUrl) {
       const img=document.createElement('img');
@@ -1224,7 +1236,6 @@ function renderInventory() {
     const tdA = document.createElement('td');
     tdA.className = 'actions';
 
-    const bDown = _mkIconBtn('download', (WP().actDownload || 'Download (preview here)'), async () => { await _read(f.name); });
     const bShow = _mkIconBtn('slideshow', (WP().actShow || 'Show on device'), async () => { await _show(f.name); });
     const remove = async () => {
       // click-time guard (UI might be stale)
@@ -1252,11 +1263,10 @@ function renderInventory() {
       await _listAfter(300);
     });
 
-    const wrap = document.createElement('div');
     wrap.className = 'actions-wrap';
-    wrap.append(bDown, bShow, bDel, bRen);
+    wrap.append(bShow, bDel, bRen);
     slot.onclick = () => openPicture(f.name, icon.querySelector('img') ? label : dispName, icon, [
-      [bShow, bShow.title], [bDown, bDown.title], [bDel, WP().actDelete || 'Delete', remove]
+      [bShow, bShow.title], [bDown, bDown.title, null, 'wpPictureDownload'], [bDel, WP().actDelete || 'Delete', remove]
     ]);
 
     tdA.append(wrap);
