@@ -2027,6 +2027,24 @@
 .wp-thumb {color:var(--sr-blue);background:color-mix(in srgb,var(--sr-blue) 10%,transparent);font-size:22px}
 .wp-thumb img {display:block;width:100%;height:100%;object-fit:contain}
 #wpDetails summary {cursor:pointer;color:var(--sr-blue);font-weight:600;padding:12px 0}
-#wpFiles .wp-thumb {--wp-edge:30px;font-size:16px;margin-right:8px}
-#wpFiles .wp-selected {background:color-mix(in srgb,var(--sr-blue) 10%,transparent)}
+#wpFiles .wp-thumb {--wp-edge:30px;font-size:16px}
+#wpFiles button.wp-mini {padding:0;margin:0 8px 0 0;background:none;border:0;min-width:0;min-height:0;
+  width:auto;vertical-align:middle;cursor:pointer}
+#wpPicture {
+  box-sizing:border-box;width:min(410px,94vw);max-height:90dvh;padding:22px;border:1px solid var(--sr-line);
+  background:var(--sr-card);color:var(--sr-ink);border-radius:20px;text-align:center;overflow:auto;
+  box-shadow:0 20px 70px #0004;
+}
+#wpPicture::backdrop {background:#06142499}
+#wpPictureTitle {margin:0 30px 16px;overflow-wrap:anywhere;line-height:1.25}
+#wpPicture #wpPictureClose {position:absolute;right:9px;top:9px;width:36px;height:36px;min-height:0;
+  border:0;background:transparent;color:inherit;font:24px/1 system-ui;cursor:pointer;padding:0}
+#wpPicturePreview {--wp-edge:min(176px,50vw,28dvh);margin:0 auto 16px}
+#wpPicturePrayer select {box-sizing:border-box;width:100%;padding:10px;font:inherit}
+#wpPicturePrayer small,#wpPictureStatus:not(:empty) {display:block;margin:10px 0;color:var(--sr-blue);overflow-wrap:anywhere}
+#wpPictureActions {display:grid;gap:8px;margin-top:16px}
+#wpPicture #wpPictureActions button {width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;padding:9px}
+#wpPicture #wpPictureActions button:last-child {color:light-dark(#a32a32,#ffafaf);background:var(--sr-card);
+  border:1px solid currentColor}
+#wpPicture #wpPictureActions button:disabled {opacity:.55;cursor:not-allowed}
 #wpFiles .name {overflow-wrap:anywhere}

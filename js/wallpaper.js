@@ -371,6 +371,7 @@ export function resetWallpaperFS() {
   $('wpSlots')?.replaceChildren();
   $('wpCapacity')?.replaceChildren();
   $('wpUnknown').hidden = $('wpDetails').hidden = true;
+  $('wpPicture').close();
   $('wpDetails').open = false;
   _clearStaged();
   fsBindPromise = null;
@@ -1115,6 +1116,37 @@ const inventoryLabels={
   fr:['Libres','Détails','Image personnelle ou inconnue'],
   it:['Liberi','Dettagli','Immagine personale o sconosciuta']
 };
+function openPicture(file, title, thumbnail, actions) {
+  const dialog = $('wpPicture');
+  const close = $('wpPictureClose');
+  close.setAttribute('aria-label', wallpaperGallery.labels()[10]);
+  close.onclick = () => dialog.close();
+  $('wpPictureTitle').textContent = title;
+  $('wpPicturePreview').replaceChildren(thumbnail.cloneNode(true));
+  const prayer = $('wpPicturePrayer');
+  prayer.dataset.prayerFile = _norm(file);
+  prayer.replaceChildren();
+  $('wpPictureStatus').replaceChildren();
+  const buttons = $('wpPictureActions');
+  buttons.replaceChildren();
+  for (const [action, label, handler] of actions) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.disabled = action.disabled;
+    button.title = action.title;
+    button.onclick = () => {
+      if (!connected || !consent || wallpaperBusy()) return;
+      if (handler) return handler();
+      dialog.close();
+      action.click();
+    };
+    buttons.append(button);
+  }
+  dialog.showModal();
+  document.dispatchEvent(new Event('sr-wallpaper-dialog'));
+}
+
 function renderInventory() {
   const tb = ui.filesBody;
   if (!tb) return;
@@ -1127,6 +1159,8 @@ function renderInventory() {
   legend.textContent='↓ '+unknown+' · '+WP().actDownload;
   legend.hidden=true;
   const panel=$('wpDetails');
+  const dialog=$('wpPicture');
+  if (dialog.open && !files.some(f=>_norm(f.name)===$('wpPicturePrayer').dataset.prayerFile)) dialog.close();
   panel.hidden=!files.length;
   panel.querySelector('summary').textContent=details;
 
@@ -1142,8 +1176,9 @@ function renderInventory() {
     slot.type='button';
     const label=known ? wallpaperGallery.describe(known).name : unknown;
     slot.title=label+' · '+dispName;
-    slot.setAttribute('aria-label',slot.title+' · '+details);
-    slot.setAttribute('aria-controls','wpDetails');
+    slot.setAttribute('aria-label',slot.title);
+    slot.setAttribute('aria-controls','wpPicture');
+    slot.setAttribute('aria-haspopup','dialog');
     const icon=document.createElement('span');
     icon.className='wp-thumb';
     icon.textContent='↓';
@@ -1152,7 +1187,7 @@ function renderInventory() {
     function unknownThumbnail(){
       legend.hidden=false;
       slot.title=unknown+' · '+dispName;
-      slot.setAttribute('aria-label',slot.title+' · '+details);
+      slot.setAttribute('aria-label',slot.title);
       icon.replaceChildren('↓');
       mini.replaceChildren('↓');
     }
@@ -1167,13 +1202,14 @@ function renderInventory() {
     } else unknownThumbnail();
     slot.append(icon);
     slots.append(slot);
-    slot.onclick=()=>{
-      panel.open=true;
-      for(const row of tb.rows)row.classList.toggle('wp-selected',row===tr);
-      tr.scrollIntoView({block:'nearest'});
-      bDown.focus({preventScroll:true});
-    };
-    tdN.append(mini,dispName);
+    const miniButton = document.createElement('button');
+    miniButton.type = 'button';
+    miniButton.className = 'wp-mini';
+    miniButton.setAttribute('aria-label',slot.title);
+    miniButton.setAttribute('aria-haspopup','dialog');
+    miniButton.onclick = () => slot.click();
+    miniButton.append(mini);
+    tdN.append(miniButton,dispName);
     tdN.title = dispName;
     const assignments = document.createElement('td');
     assignments.dataset.prayerFile = _norm(f.name);
@@ -1190,7 +1226,7 @@ function renderInventory() {
 
     const bDown = _mkIconBtn('download', (WP().actDownload || 'Download (preview here)'), async () => { await _read(f.name); });
     const bShow = _mkIconBtn('slideshow', (WP().actShow || 'Show on device'), async () => { await _show(f.name); });
-    const bDel  = _mkIconBtn('delete', (WP().actDelete || 'Delete'), async () => {
+    const remove = async () => {
       // click-time guard (UI might be stale)
       if (!_canDelete()) {
         alert(WP().mustKeepOne || 'At least one image must remain on the device.');
@@ -1198,8 +1234,10 @@ function renderInventory() {
       }
       const msg = (WP().confirmDelete ? WP().confirmDelete(dispName) : ('Delete ' + dispName + '?'));
       if (!confirm(msg)) return;
+      dialog.close();
       await _deleteWithSwitch(f.name);
-    });
+    };
+    const bDel = _mkIconBtn('delete', WP().actDelete || 'Delete', remove);
     // If only one image is present, disable Delete button and adjust tooltip
     if (!_canDelete()) {
       bDel.disabled = true;
@@ -1217,6 +1255,9 @@ function renderInventory() {
     const wrap = document.createElement('div');
     wrap.className = 'actions-wrap';
     wrap.append(bDown, bShow, bDel, bRen);
+    slot.onclick = () => openPicture(f.name, icon.querySelector('img') ? label : dispName, icon, [
+      [bShow, bShow.title], [bDown, bDown.title], [bDel, WP().actDelete || 'Delete', remove]
+    ]);
 
     tdA.append(wrap);
     tr.append(tdN, tdS, assignments, tdA);

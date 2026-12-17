@@ -157,7 +157,7 @@ export function initPrayerWallpapers(client, catalog) {
   function lock(value) {
     root.inert = value;
     root.setAttribute('aria-busy', String(value));
-    document.querySelectorAll('#wpFiles [data-prayer-file], #wpAssignments').forEach(el => el.inert = value);
+    document.querySelectorAll('#wpFiles [data-prayer-file], #wpAssignments, #wpPicturePrayer, #wpPictureStatus, #wpPictureActions').forEach(el => el.inert = value);
   }
 
   async function load() {
@@ -194,14 +194,16 @@ export function initPrayerWallpapers(client, catalog) {
   }
 
   function fileControls() {
-    const messageBox = document.getElementById('wpAssignments');
+    const dialog = document.getElementById('wpPicture');
     const words = labels();
     const column = document.getElementById('wpPrayerColumn');
     if (column) column.textContent = words[0].replace(/\s*…$/, '');
-    message(messageBox, unavailable ? words[6] : incomplete ? words[2] :
-      pages[0] && !pages[0].enabled ? words[3] : '', incomplete && !unavailable);
+    const status = unavailable ? words[6] : incomplete ? words[2] :
+      !pages[0] ? words[4] : !pages[0].enabled ? words[3] : '';
+    message(document.getElementById('wpAssignments'), status, incomplete && !unavailable);
+    if (dialog.open) message(document.getElementById('wpPictureStatus'), status, incomplete && !unavailable);
     const names = groups();
-    for (const cell of document.querySelectorAll('#wpFiles [data-prayer-file]')) {
+    for (const cell of document.querySelectorAll('#wpFiles [data-prayer-file], #wpPicture[open] [data-prayer-file]')) {
       cell.replaceChildren();
       if (!pages[0]) continue;
       const file = cell.dataset.prayerFile;
@@ -233,7 +235,7 @@ export function initPrayerWallpapers(client, catalog) {
       select.onchange = () => {
         if (!select.value) return;
         const [page,index] = select.value.split('-').map(Number);
-        void save({page,index,file}, select);
+        void save({page,index,file}, cell);
       };
       cell.append(select);
     }
@@ -259,9 +261,10 @@ export function initPrayerWallpapers(client, catalog) {
         if (typeof focus === 'string') {
           root.querySelector('[data-slot="'+focus+'"]')?.focus({preventScroll:true});
         } else {
-          const cell = [...document.querySelectorAll('[data-prayer-file]')].find(el=>el.dataset.prayerFile===change.file);
-          cell?.querySelector('select')?.focus({preventScroll:true});
-          if (!incomplete) message(document.getElementById('wpAssignments'), failed ? text()[9] : labels()[5]);
+          const modal = focus.id === 'wpPicturePrayer';
+          if (focus.dataset.prayerFile !== change.file || (modal && !document.getElementById('wpPicture').open)) return;
+          focus.querySelector('select')?.focus({preventScroll:true});
+          if (!incomplete) message(document.getElementById(modal ? 'wpPictureStatus' : 'wpAssignments'), failed ? text()[9] : labels()[5]);
         }
       }
     }
@@ -325,6 +328,7 @@ export function initPrayerWallpapers(client, catalog) {
     };
     group.onchange();
   }
+  document.addEventListener('sr-wallpaper-dialog', fileControls);
   document.addEventListener('sr-files-rendered', () => {
     if (pages.length) render();
   });
