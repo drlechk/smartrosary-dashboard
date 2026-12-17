@@ -88,7 +88,7 @@ function showPendingOta() {
   $('otaNoticeTitle').textContent = labels.otaNoticeTitle;
   $('otaNoticeBody').textContent = labels.otaNoticeBody;
   $('otaRetry').textContent = labels.fwUpdateOpenInstaller;
-  $('otaRetry').href = getInstallerUrl() + '#ota';
+  $('otaRetry').href = getInstallerUrl(document.documentElement.lang);
   dialog.showModal();
   seenOta.set(pendingOta.id, pendingOta.event);
   pendingOta = null;
@@ -234,7 +234,7 @@ async function refreshPairedAppsCard(settings = null) {
 }
 
 async function runFwUpdateCheck(deviceFwVersionRaw) {
-  const installerUrl = getInstallerUrl();
+  const installerUrl = getInstallerUrl(document.documentElement.lang);
   const current = normalizeVersionString(deviceFwVersionRaw);
   if (!current) {
     try { clearFwUpdateBanner(); } catch { }

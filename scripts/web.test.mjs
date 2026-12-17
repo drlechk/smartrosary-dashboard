@@ -629,3 +629,11 @@ test('recover brightness from compact BLE packets without guessing or mixing dev
   assert.equal(other.display,undefined);
   assert.equal(other.wallpaper,undefined);
 });
+
+test('update links open an existing Rosary on the Bluetooth firmware tab', async () => {
+  const { getInstallerUrl } = await import('../js/firmware-update.js');
+  const url = new URL(getInstallerUrl('pl'));
+  assert.equal(url.searchParams.get('setup'), 'existing');
+  assert.equal(url.searchParams.get('lang'), 'pl');
+  assert.equal(url.hash, '#otaFwBox');
+});

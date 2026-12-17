@@ -13,8 +13,12 @@ const CANDIDATE_SOURCES = [
 let latestCache = null; // { atMs, value: { version, releaseMessage, breakingChanges, sourceUrl } }
 let latestInFlight = null;
 
-export function getInstallerUrl() {
-  return INSTALLER_URL;
+export function getInstallerUrl(lang) {
+  const url = new URL(INSTALLER_URL);
+  url.searchParams.set('setup', 'existing');
+  if (lang) url.searchParams.set('lang', lang);
+  url.hash = 'otaFwBox';
+  return url.href;
 }
 
 export function normalizeVersionString(input) {
