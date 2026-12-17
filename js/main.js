@@ -26,16 +26,20 @@ const muteLabels = {
 };
 let currentTheme = null;
 let savingTheme = false;
-function showSoundTheme(id) {
+let themeMask = 0;
+function showSoundTheme(id, mask = themeMask) {
+  themeMask = Number.isInteger(mask) ? mask : 0;
   const [label, ...themes] = (i18n[getLang()] || i18n.en).soundThemes;
   const select = $('soundTheme');
-  currentTheme = Number.isInteger(id) && themes[id] ? id : null;
+  currentTheme = Number.isInteger(id) && themes[id] && (themeMask & (1 << id)) ? id : null;
   $('rowSoundTheme').style.display = currentTheme === null ? 'none' : 'flex';
   select.disabled = savingTheme || currentTheme === null;
   if (currentTheme === null) return;
   $('soundThemeLabel').textContent = label;
-  if (select.dataset.lang !== getLang()) {
-    select.replaceChildren(...themes.map((name,i) => new Option(name, String(i))));
+  if (select.dataset.lang !== getLang() || select.dataset.mask !== String(themeMask)) {
+    select.replaceChildren(...themes.flatMap((name,i) =>
+      themeMask & (1 << i) ? [new Option(name, String(i))] : []));
+    select.dataset.mask = String(themeMask);
     select.dataset.lang = getLang();
   }
   select.value = String(currentTheme);
@@ -95,7 +99,7 @@ function onDeviceStatus(event) {
     const packet = JSON.parse(new TextDecoder().decode(event.target.value).split('\0')[0]);
     if (packet.ok && packet.cmd === 'device.status.get') {
       showMute(packet.muted);
-      if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme);
+      if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme, packet.soundMask ?? 63);
       reportOta(packet);
     }
   } catch { /* Other UI messages may span several packets. */ }
@@ -758,7 +762,7 @@ async function refreshOnce(initial = false) {
           }
           if (session === deviceStorage) {
             reportOta(statusResponse);
-            if (!savingTheme) showSoundTheme(statusResponse.soundTheme);
+            if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? 63);
           }
           showMute(statusResponse.muted);
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
@@ -965,7 +969,7 @@ async function handleConnect() {
 async function handleDisconnect(closeGatt = true, message = '') {
   pendingOta = null;
   $('otaNotice').close();
-  showSoundTheme(null);
+  showSoundTheme(null, 0);
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
   showMute(false);
   backgrounds.reset();
