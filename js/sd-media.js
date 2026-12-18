@@ -1,0 +1,226 @@
+import {wallpaperGallery} from '../design/gallery.js';
+import {catalog, archive} from './sd-package.js';
+
+const labels={
+  de:'SD-Karte|Bereit|Nicht bereit · Interner Speicher aktiv|Einige Dateien sind nicht lesbar|Auswahl begrenzt|Stimmen|Hintergründe|Hinweistöne|Aktualisieren|Interne Stimme|Gebetszuordnung verwenden|SD-Paket erstellen|ZIP herunterladen|ZIP entpacken und den Ordner Rosary mit einem Kartenleser auf die FAT32-Karte kopieren. Zum Ergänzen die Ordner zusammenführen. Zum Entfernen einzelne Mediendateien auf der Karte löschen. Karte sicher auswerfen, einlegen und aktualisieren.|Nicht möglich. Bitte Verbindung und Dateien prüfen.|Auswahl laden|Ein gewähltes SD-Bild bleibt bis zum manuellen Wechsel aktiv.|Wird geladen…',
+  en:'SD card|Ready|Not ready · Using internal storage|Some files are unreadable|List limited|Voices|Wallpapers|Sound themes|Refresh|Internal voice|Use prayer assignments|Create SD package|Download ZIP|Unzip and copy the Rosary folder to a FAT32 card using a card reader. Merge folders to add files. Remove individual media files on the card to delete them. Eject safely, insert and refresh.|Check the connection and files, then retry.|Load choices|A selected SD picture stays active until you switch manually.|Loading…',
+  pl:'Karta SD|Gotowa|Niegotowa · Pamięć wewnętrzna|Nie można odczytać niektórych plików|Lista ograniczona|Głosy|Tapety|Motywy dźwiękowe|Odśwież|Głos wewnętrzny|Użyj przypisań do modlitw|Utwórz pakiet SD|Pobierz ZIP|Rozpakuj ZIP i skopiuj folder Rosary na kartę FAT32 za pomocą czytnika. Scal foldery, aby dodać pliki. Poszczególne pliki możesz usunąć z karty. Wysuń ją bezpiecznie, włóż do urządzenia i odśwież.|Sprawdź połączenie i pliki. Spróbuj ponownie.|Wczytaj listę|Wybrana tapeta SD pozostaje aktywna do ręcznej zmiany.|Wczytywanie…',
+  es:'Tarjeta SD|Lista|No disponible · Memoria interna|Algunos archivos no se pueden leer|Lista limitada|Voces|Fondos|Temas de sonido|Actualizar|Voz interna|Usar asignaciones de oración|Crear paquete SD|Descargar ZIP|Descomprime el ZIP y copia la carpeta Rosary a la tarjeta FAT32 con un lector. Combina las carpetas para añadir archivos. Puedes borrar archivos individuales de la tarjeta. Expúlsala de forma segura, insértala y actualiza.|Comprueba la conexión y los archivos.|Cargar opciones|El fondo SD se mantiene hasta que lo cambies manualmente.|Cargando…',
+  fr:'Carte SD|Prête|Indisponible · Mémoire interne|Certains fichiers sont illisibles|Liste limitée|Voix|Fonds|Thèmes sonores|Actualiser|Voix interne|Utiliser les associations de prière|Créer un paquet SD|Télécharger le ZIP|Décompressez le ZIP et copiez le dossier Rosary sur la carte FAT32 avec un lecteur. Fusionnez les dossiers pour ajouter des fichiers. Supprimez les fichiers individuellement sur la carte. Éjectez-la, insérez-la et actualisez.|Vérifiez la connexion et les fichiers.|Charger les options|Le fond SD reste actif jusqu’au prochain changement manuel.|Chargement…',
+  pt:'Cartão SD|Pronto|Indisponível · Memória interna|Alguns ficheiros estão ilegíveis|Lista limitada|Vozes|Fundos|Temas sonoros|Atualizar|Voz interna|Usar associações de oração|Criar pacote SD|Descarregar ZIP|Extraia o ZIP e copie a pasta Rosary para o cartão FAT32 com um leitor. Una as pastas para adicionar ficheiros. Elimine os ficheiros individualmente no cartão. Ejete em segurança, insira e atualize.|Verifique a ligação e os ficheiros.|Carregar opções|O fundo SD permanece ativo até ser alterado manualmente.|A carregar…'
+};
+function voiceName(id, locale) {
+  const [code, speaker, backend] = id.split('-');
+  if(!/^[a-z]{2}$/.test(code) || !speaker) return id;
+  const language = new Intl.DisplayNames([locale], {type:'language'}).of(code);
+  const title = speaker[0].toUpperCase()+speaker.slice(1);
+  return [language,title,backend==='omnivoice'?'OmniVoice':'Chatterbox'].join(' · ');
+}
+
+export async function listIds(request, type, count) {
+  if (!Number.isInteger(count) || count<0 || count>(type==='voices'?64:640)) throw Error('Count');
+  const ids=[];
+  for(let page=0; ids.length<count; page++){
+    const reply=await request('sd.'+type,{page});
+    if(!reply?.ok || reply.page!==page || !Array.isArray(reply.ids) ||
+        reply.ids.length!==Math.min(10,count-ids.length) ||
+        !reply.ids.every(id=>/^[a-z0-9_-]{1,32}$/.test(id))) throw Error('Invalid SD page');
+    ids.push(...reply.ids);
+  }
+  return ids;
+}
+
+export function sdPanel(client, lang, library, updateTheme) {
+  const panel=document.getElementById('sdMedia');
+  const icon=document.getElementById('liveSD');
+  let session, state, selection, assets, busy=false, revision=0;
+  let pictures=[], voices=new Set(), themes=new Set(), expanded=false;
+  const words=()=>(labels[lang()]||labels.en).split('|');
+  function add(parent,tag,text) {
+    const node=document.createElement(tag);
+    if(text!==undefined) node.textContent=text;
+    parent.append(node);
+    return node;
+  }
+  function button(parent,title,action){
+    const b=add(parent,'button',title);
+    b.type='button';
+    b.onclick=()=>run(action);
+    return b;
+  }
+  function reset(){
+    revision++;
+    panel.removeAttribute("aria-busy");
+    session=state=selection=null;
+    pictures=[]; voices.clear(); themes.clear(); expanded=busy=false;
+    panel.replaceChildren();
+    panel.hidden=true;
+    icon.setAttribute('hidden','');
+    document.dispatchEvent(new Event('sr-wallpaper'));
+  }
+  async function run(action) {
+    if(busy || !session) return;
+    const token=revision;
+    busy=true;
+    panel.setAttribute('aria-busy','true');
+    panel.querySelectorAll('input,button,select').forEach(el=>{el.disabled=true;});
+    const status=panel.querySelector('[role=status]');
+    if(status) status.textContent=words()[17];
+    try{
+      await action(token);
+      if(token===revision) render();
+    }catch{
+      if(token===revision) {
+        render();
+        panel.querySelector('[role=status]').textContent=words()[14];
+      }
+    }finally{
+      if(token===revision) { busy=false; panel.removeAttribute('aria-busy'); }
+    }
+  }
+  async function request(cmd,args) {
+    const token=revision;
+    const reply=await client.requestUiCommand(cmd,args);
+    if(token!==revision || !reply?.ok) throw Error(cmd);
+    return reply;
+  }
+  async function refresh() {
+    const reply=await request('sd.get');
+    if(![368,448].includes(reply.width)) throw Error('Width');
+    state=reply;
+    updateTheme(reply.soundTheme,reply.soundMask);
+    selection=null;
+    if(reply.ready && reply.voices + reply.pictures <= 20) await readList();
+  }
+  async function readList(){
+    const available=await listIds(request,'voices',state.voices);
+    const images=await listIds(request,'pictures',state.pictures);
+    selection={voice:available,picture:images};
+  }
+  function picker(kind,label,internal) {
+    const row=add(panel,'label',label);
+    const s=add(row,'select');
+    s.add(new Option(internal,''));
+    const items=library().presets;
+    const ids=selection?.[kind] || (state[kind]?[state[kind]]:[]);
+    for(const id of ids){
+      const item=items?.find(i=>i.id===id);
+      const name=kind==='voice'?voiceName(id,lang()):item?wallpaperGallery.describe(item).name:id;
+      s.add(new Option(name.replaceAll('-',' '),id));
+    }
+    s.value=state[kind];
+    if(kind==='picture' && s.value) {
+      const current=items.find(item=>item.id===s.value);
+      if(current?.fullUrl) {
+        const image=add(row,'img');
+        image.className='sdPreview';
+        image.src=current.fullUrl;
+        image.alt='';
+      }
+    }
+    s.disabled=!selection;
+    s.onchange=()=>run(async()=>{
+      const reply=await request('sd.select',{kind,id:s.value});
+      if(reply[kind]!==s.value) throw Error('Selection');
+      state=reply;
+    });
+  }
+  function checks(parent,title,items,chosen,name){
+    const group=add(parent,'details');
+    const summary=add(group,'summary');
+    function update(){summary.textContent=title+' ('+chosen.size+' / '+items.length+')';}
+    update();
+    const grid=add(group,'div');
+    grid.className='sdOptions';
+    for (const item of items) {
+      const row=add(grid,'label'), c=add(row,'input');
+      c.type='checkbox'; c.checked=chosen.has(item.id);
+      c.onchange=()=>{ if(c.checked)chosen.add(item.id); else chosen.delete(item.id); update(); };
+      add(row,'span',name(item));
+    }
+  }
+  async function download(token) {
+    const chosen={voices:assets.voices.filter(x=>voices.has(x.id)),themes:assets.themes.filter(x=>themes.has(x.id)),pictures,width:state.width};
+    if (!voices.size&&!themes.size&&!pictures.length) return;
+    const bar=add(panel,'progress');
+    const blob=await archive(chosen,n=>{if(token!==revision) throw Error('Disconnected');bar.value=n;});
+    if(token!==revision)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='SmartRosary-SD-'+state.width+'.zip';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+  function render(){
+    if(!session)return;
+    panel.replaceChildren();
+    panel.hidden=false;
+    const t=words();
+    const head=add(panel,'div');
+    head.className='sdHead';
+    add(head,'h3',t[0]);
+    button(head,t[8],refresh);
+    const note=add(panel,'span','');
+    note.setAttribute('role','status');
+    if(!state)return;
+    icon.toggleAttribute('hidden',!state.ready||!!state.error);
+    document.dispatchEvent(new Event('sr-wallpaper'));
+    const summary=[state.ready?t[1]:t[2]];
+    if(state.bytes)summary.push((state.bytes/1e9).toLocaleString(lang(),{maximumFractionDigits:1})+' GB');
+    if(state.error)summary.push(t[3]);
+    if(state.limited)summary.push(t[4]);
+    add(panel,'p',summary.join(' · '));
+    if(state.ready){
+      const count=[state.voices,state.pictures,state.tones.toString(2).split('1').length-1];
+      add(panel,'p',count.map((n,i)=>t[i+5]+' ('+n+')').join(' · '));
+      if(state.voices)picker('voice',t[5],t[9]);
+      if(state.pictures)picker('picture',t[6],t[10]);
+      if(state.pictures)add(panel,'small',t[16]);
+      if(!selection && (state.voices||state.pictures)) button(panel,t[15],readList);
+    }
+    const build=add(panel,'details');
+    build.open=expanded;
+    add(build,'summary',t[11]);
+    build.ontoggle=()=>{
+      if(!build.isConnected)return;
+      expanded=build.open;
+      if(expanded&&!assets) run(async()=>{assets=await catalog();});
+    };
+    if(!assets) {
+      button(build,t[15],async()=>{assets=await catalog();});
+      return;
+    }
+    add(build,'p',t[13]);
+    checks(build,t[5],assets.voices,voices,x=>voiceName(x.id,lang()));
+    checks(build,t[7],assets.themes,themes,x=>x.names[lang()]||x.names.en);
+    const choose=button(build,t[6]+' ('+pictures.length+')',async token=>{
+      const items=library().presets;
+      if(!items.length)throw Error('Missing gallery');
+      const categories=await wallpaperGallery.loadCategories();
+      if(token!==revision)return;
+      wallpaperGallery.show({items,categories,round:false,limit:Math.min(100,items.length),
+        initial:pictures.map(x=>x.id),error:t[14],apply:async list=>{
+          if(token!==revision)throw Error('Disconnected');
+          pictures=list; render();
+        }});
+    });
+    if(pictures.length) {
+      const clear=add(build,'button',wallpaperGallery.labels()[9]+' ×');
+      clear.type='button';
+      clear.onclick=()=>{pictures=[];render();};
+    }
+    const save=button(build,t[12],download);
+    function canSave(){ save.disabled=!voices.size&&!themes.size&&!pictures.length; }
+    build.onchange=canSave;
+    canSave();
+  }
+  return {reset, render, picture:()=>state?.picture,
+    changed(version) {
+      if(state && version!==undefined && state.version!==version) void run(refresh);
+    },
+    async load(current,enabled){
+    if(!enabled || !current){ if(session)reset();return;}
+    if(session!==current){ reset(); session=current; render(); }
+    return run(refresh);
+  }};
+}

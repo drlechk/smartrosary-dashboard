@@ -159,13 +159,13 @@ export function liveTime(epoch, elapsedMs) {
   return deviceClock.format(date);
 }
 
-export function liveWallpaper(settings, state, { deviceFiles, presets }) {
+export function liveWallpaper(settings, state, { deviceFiles, presets, sdPicture }) {
   const index = state?.flags?.wallpaper_index ?? settings?.wallpaper?.imageIndex;
   const brightness = state?.flags?.wallpaper_brightness ?? settings?.wallpaper?.brightness ?? 100;
   if (!Number.isInteger(index) || index < 0 || !Number.isFinite(brightness) ||
       brightness <= 0 || brightness > 100) return null;
   const name = deviceFiles[index]?.name;
-  const preset = installedPreset(name,presets);
+  const preset = sdPicture ? presets.find(item=>item.id===sdPicture) : installedPreset(name,presets);
   return preset?.fullUrl ? { url: preset.fullUrl, opacity: brightness / 100 } : null;
 }
 

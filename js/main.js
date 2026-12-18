@@ -1,3 +1,4 @@
+import {sdPanel} from './sd-media.js';
 import { initPrayerWallpapers } from './prayer-wallpapers.js';
 import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
 import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags, supportsAudioSettings } from './utils.js';
@@ -19,6 +20,7 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
+const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); });
 const backgrounds = initPrayerWallpapers(client, wallpaperFiles, liveWallpaperCatalog);
 const muteLabels = {
   de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
@@ -147,6 +149,7 @@ function onDeviceStatus(event) {
     const packet = JSON.parse(new TextDecoder().decode(event.target.value).split('\0')[0]);
     if (packet.ok && packet.cmd === 'device.status.get') {
       showMute(packet.muted);
+      cardMedia.changed(packet.sdRev);
       if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme, packet.soundMask ?? themeMask);
       reportOta(packet);
       showUsbOff(packet.usbOff);
@@ -814,6 +817,7 @@ async function refreshOnce(initial = false) {
             showUsbOff(statusResponse.usbOff);
             if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
             showMute(statusResponse.muted);
+            await cardMedia.load(session,statusResponse.sd===1);
           }
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
@@ -1026,6 +1030,7 @@ async function handleDisconnect(closeGatt = true, message = '') {
   showUsbOff();
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
   showMute(null);
+  cardMedia.reset();
   backgrounds.reset();
   stopStorage();
   try { resetWallpaperFS(); } catch { }
@@ -1096,7 +1101,7 @@ async function applySettingsPayload(textPayload, contextLabel) {
 
 const liveView = initLiveView(client, getLang, () =>
   wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
-  progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), liveWallpaperCatalog);
+  progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), () => ({...liveWallpaperCatalog(),sdPicture:cardMedia.picture()}));
 
 function applyRemoteHardwareId(settings) {
   if (deviceStorage) { liveView.settings(settings); showMute(supportsAudioSettings(settings) ? settings?.audio?.muted : null); }
@@ -1552,6 +1557,7 @@ function wireControls() {
   wireLangSelector(() => {
     // refresh labels + charts when language changes
     deviceStorage?.setLanguage(getLang());
+    cardMedia.render();
     liveView.refresh();
     try { intentions.onLangChange(); } catch { }
   });

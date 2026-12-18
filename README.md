@@ -144,3 +144,37 @@ of `wall.get`. Bit zero denotes Joyful and bit three Glorious. An absent mask
 requires reading all four pages. Retry incomplete reads without writing
 defaults to the device. A red speaker indicates master mute, independently of
 speech and bell preferences.
+
+## Optional SD card (rectangular SD firmware)
+
+After connection open **Settings → SD card**. The panel only appears if
+the firmware advertises SD support. It shows card capacity and the counts
+of voices, pictures and sound themes. Refresh after changing cards.
+For larger libraries choose **Load choices**. Select **Internal voice**
+or **Use prayer assignments** to restore normal device behavior. A selected
+card wallpaper overrides automatic switching until a manual change.
+The usual sound theme control lists the combined internal and SD themes.
+
+1. Choose **Create SD package** and select voices, sounds and gallery pictures.
+   Up to 100 images can be added per ZIP. Choose the correct screen orientation
+   by connecting the corresponding rosary before creating a package.
+2. Download the ZIP. Use a card reader to merge its Rosary folder into the
+   root of a FAT32 card. To remove an item, delete its individual file on the
+   computer. Voice files end in `.srv`, themes in `.srt`, portrait pictures
+   in `.srp` and landscape pictures in `.srl`. Keep `SR1.TXT`.
+3. Eject safely, insert the card and refresh. Bluetooth controls selections.
+   Card files are separate from regular flash uploads and device backups.
+
+On an unprepared FAT card, **Set up** keeps existing files. **Format** erases
+all card data and requires confirmation on the physical device. Do not remove
+the card until setup finishes. If the card cannot be read, internal media
+remain available.
+
+Panel previews use simulated device responses. Both orientations use the
+same controls.
+- de · [Light](docs/sd/sd-de-light.png) · [Dark](docs/sd/sd-de-dark.png)
+- en · [Light](docs/sd/sd-en-light.png) · [Dark](docs/sd/sd-en-dark.png)
+- es · [Light](docs/sd/sd-es-light.png) · [Dark](docs/sd/sd-es-dark.png)
+- fr · [Light](docs/sd/sd-fr-light.png) · [Dark](docs/sd/sd-fr-dark.png)
+- pl · [Light](docs/sd/sd-pl-light.png) · [Dark](docs/sd/sd-pl-dark.png)
+- pt · [Light](docs/sd/sd-pt-light.png) · [Dark](docs/sd/sd-pt-dark.png)

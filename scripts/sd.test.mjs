@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checked,slug,duration,packVoice,packTheme,pixels} from '../js/sd-package.js';
+import {listIds} from '../js/sd-media.js';
+
+test('card files use CRC32 little-endian and bounded IDs',()=>{
+  assert.deepEqual([...checked(new TextEncoder().encode('123456789')).slice(-4)],[38,57,244,203]);
+  for(const name of ['../foo','a/b','a.b','', 'a'.repeat(33)])assert.throws(()=>slug(name));
+  assert.equal(slug('pl-seraphina-omnivoice'),'pl-seraphina-omnivoice');
+});
+test('incomplete media never enter the package',async()=>{
+  await assert.rejects(packVoice({clips:[]}));
+  await assert.rejects(packTheme({id:0,path:'audio/themes/tone00.bin',sha256:'bad'},async()=>new Uint8Array(8)));
+  const frame=new Uint8Array(96);
+  frame.set([255,243,68,0]);
+  assert.equal(duration(frame),24);
+  assert.throws(()=>duration(frame.slice(0,95)));
+  assert.throws(()=>duration(new Uint8Array(125)));
+});
+test('portrait and landscape encode LVGL header, RGB565 and CRC',()=>{
+  for (const w of [368,448]) {
+    const h=816-w;
+    const rgba=new Uint8Array(w*h*4);
+    rgba[0]=255;
+    const image=pixels(rgba,w,h);
+    assert.equal(image.length,8+w*h*2);
+    assert.equal(new DataView(image.buffer).getUint32(0,true),4|(w<<10)|(h<<21));
+    assert.deepEqual([...image.slice(4,6)],[248,0]);
+  }
+});
+test('paged SD lists reject stale pages and never loop on incomplete replies',async()=>{
+  const read=async(cmd,{page})=>({ok:true,page,ids:Array.from({length:page===1?2:10},(_,i)=>'id-'+(page*10+i))});
+  assert.equal((await listIds(read,'voices',12)).at(-1),'id-11');
+  await assert.rejects(listIds(read,'pictures',641));
+  await assert.rejects(listIds(async()=>({ok:true,page:1,ids:['ok']}),'voices',1));
+  await assert.rejects(listIds(async()=>({ok:true,page:0,ids:[]}),'pictures',10));
+});

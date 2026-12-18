@@ -2054,3 +2054,26 @@
   border:1px solid currentColor}
 #wpPicture #wpPictureActions button:disabled {opacity:.55;cursor:not-allowed}
 #wpFiles .name {overflow-wrap:anywhere}
+
+/* SD storage is only shown by a capable firmware. */
+#sdMedia[hidden] {display:none!important}
+#sdMedia {min-width:0;overflow-wrap:anywhere}
+#sdMedia :is(.sdHead,label) {display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#sdMedia label {padding:.6rem 0}
+#sdMedia select {min-width:0;max-width:100%;flex:0 1 19rem}
+#sdMedia small {display:block;margin-bottom:.75rem}
+#sdMedia summary {cursor:pointer;font-weight:600;padding:.75rem 0}
+#sdMedia details {margin-top:.7rem;border-top:1px solid #8794ab55}
+#sdMedia .sdOptions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.15rem .8rem}
+#sdMedia .sdOptions label {justify-content:start;flex-wrap:nowrap;cursor:pointer;font-size:.88rem}
+#sdMedia progress {width:100%;margin-top:.8rem}
+#sdMedia button {margin:.3rem .6rem .3rem 0}
+#sdMedia[aria-busy] :is(button,input,select,summary) {pointer-events:none;opacity:.65}
+#sdMedia [role=status] {display:block;font-size:.9rem}
+.live-icons:has(#liveSD:not([hidden])) #livePower {left:calc(50% - 3.2cqmin)}
+#sdMedia .sdPreview {width:48px;max-height:62px;border-radius:8px;object-fit:contain}
+#sdMedia label:has(.sdPreview) select {margin-left:auto}
+#sdMedia label:has(.sdPreview) {flex-wrap:wrap}
+@media (max-width:560px) {
+  #sdMedia label:has(.sdPreview) select {order:3;flex:1 0 100%;max-width:100%}
+}
