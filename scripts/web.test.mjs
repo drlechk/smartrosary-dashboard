@@ -649,6 +649,6 @@ test('wallpaper search ignores accents, case and device filename separators', as
 test('audio status precedes the battery and Bluetooth in the live view', () => {
   const html = readFileSync('dist/index.html','utf8');
   const icons = html.split('class="live-icons">')[1].split('</div>')[0];
-  assert.match(icons,/id="liveMuted"[\s\S]*id="liveBattery"[\s\S]*id="liveBluetooth"/);
+  assert.match(icons,/id="liveMuted"[\s\S]*id="liveBattery"[\s\S]*id="liveSD"[\s\S]*id="liveBluetooth"/);
   assert.match(html,/id="speakerMuted".*volume-on.*volume-off.*\n\s*<span class="overview-status-sep"/);
 });

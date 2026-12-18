@@ -178,3 +178,8 @@ same controls.
 - fr · [Light](docs/sd/sd-fr-light.png) · [Dark](docs/sd/sd-fr-dark.png)
 - pl · [Light](docs/sd/sd-pl-light.png) · [Dark](docs/sd/sd-pl-dark.png)
 - pt · [Light](docs/sd/sd-pt-light.png) · [Dark](docs/sd/sd-pt-dark.png)
+
+The local SD branch shows the speaker, battery, card and Bluetooth in that
+order on a ready rectangular device. The card icon disappears on removal.
+The separate Smart Rosary File Manager can transfer individual media over
+USB with compatible SD firmware. Formatting stays on the device.

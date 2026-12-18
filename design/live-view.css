@@ -112,3 +112,12 @@
   #liveSet { margin-top:14px; }
   #liveView dl { gap:10px 20px; }
 }
+
+/* Rectangular USB/SD branch. Equal gaps between the glyphs keep the status row centered. */
+#liveDevice:is([data-shape="portrait"],[data-shape="landscape"]) #liveBluetooth { transform:translateY(-.54cqmin); }
+#liveDevice[data-shape] .live-icons:has(#liveSD:not([hidden])) {
+  display:grid; grid-template-columns:5.71cqmin 7.34cqmin 3.26cqmin 3.8cqmin; gap:2.45cqmin; justify-items:center;
+}
+#liveDevice .live-icons:has(#liveSD:not([hidden])) #liveBattery {width:7.34cqmin}
+#liveDevice .live-icons:has(#liveSD:not([hidden])) #livePower {left:43%}
+#liveDevice .live-icons #liveSD {height:3.81cqmin;width:3.26cqmin}
