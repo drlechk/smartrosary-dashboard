@@ -94,11 +94,18 @@ const wallpaperGallery = (() => {
       ['mary','jesus','mysteries','saints','community'].map((id,i)=>({id,names:{en:t[[2,3,4,20,5][i]]}}));
     const language=document.documentElement.lang.split('-')[0];
     let category='all';
+    const picker=make(filters,'select','','wg-category');
+    const categoryLabels={en:'Category',de:'Kategorie',pl:'Kategoria',fr:'Catégorie',es:'Categoría',it:'Categoria',pt:'Categoria',la:'Genus'};
+    picker.setAttribute('aria-label',categoryLabels[language] || categoryLabels.en);
+    picker.onchange=()=>{category=picker.value;filter()};
     for(const {id:i,names} of [{id:'all',names:{en:t[1]}},...groups]){
-      const b=make(filters,'button',names[language] || names.en);
+      const label=names[language] || names.en;
+      const option=make(picker,'option',label);
+      option.value=i;
+      const b=make(filters,'button',label);
       const badge=make(b,'b','','wg-count');
       badge.setAttribute('aria-hidden','true');
-      tabs.push({button:b,id:i,badge});
+      tabs.push({button:b,id:i,badge,label,option});
       b.onclick=()=>{category=i;filter()};
     }
     const styles=make(filters,'div','','wg-styles');
@@ -169,9 +176,11 @@ const wallpaperGallery = (() => {
         if(!checks.get(info.style).checked)continue;
         for(const id of info.groups)counts.set(id,(counts.get(id)||0)+1);
       }
-      for(const {button,id,badge} of tabs){
+      picker.value=category;
+      for(const {button,id,badge,label,option} of tabs){
         button.setAttribute('aria-pressed',String(id===category));
         badge.textContent='('+(counts.get(id)||0)+')';
+        option.textContent=label+' '+badge.textContent;
         button.setAttribute('aria-description',badge.textContent+' '+t[19]);
       }
       // At least one style stays visible. Filtering never removes a USB selection.

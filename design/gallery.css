@@ -58,3 +58,15 @@ html[data-site] .wall-gallery .wg-filters button[aria-pressed=true]:is(:hover,:f
 .wall-gallery .wg-linked {cursor:pointer}
 .wall-gallery .wg-article {font-size:0.9em;color:var(--sr-blue);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .wall-gallery .wg-article[hidden] {display:none}
+
+html[data-site] .wall-gallery .wg-category {display:none}
+@media (max-width:760px), (max-width:1024px) and (pointer:coarse) {
+  html[data-site] .wall-gallery .wg-filters button {display:none}
+  html[data-site] .wall-gallery .wg-category {
+    display:block;flex:1 1 200px;min-width:0;max-width:100%;min-height:44px;
+    padding:8px 12px;border:1px solid var(--sr-line);border-radius:11px;
+    background:var(--sr-card);color:var(--sr-ink);font:500 16px/1.35 Manrope,system-ui,sans-serif;
+    appearance:auto
+  }
+  html[data-site] .wall-gallery .wg-styles {width:auto;margin-inline:auto}
+}
