@@ -607,11 +607,14 @@ html[data-site] .sr-project-links a {color:var(--sr-blue);text-decoration:underl
 footer:has(.sr-project-links) {flex-wrap:wrap;gap:6px 18px;align-items:center}
 
 .overview-status #speakerMuted:not([hidden]) {display:inline-flex; align-items:center; gap:5px}
-.overview-status #speakerMuted svg {height:17px;width:20px;color:#ed6464}
-#liveDevice #liveMuted {color:#ff6868}
-@media (max-width:1050px) {
-  #speakerMuted span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-}
+#speakerMuted[hidden] + .overview-status-sep {display:none}
+.overview-status #speakerMuted svg {color:inherit;height:17px;width:20px}
+#speakerMuted,#liveDevice #liveMuted {color:white}
+html:not([data-sr-theme="dark"]) #speakerMuted {background:#19395c;border-radius:6px;padding:3px}
+#speakerMuted.is-muted,#liveDevice #liveMuted.is-muted {color:#ff7373}
+:is(#speakerMuted,#liveMuted).is-muted .volume-on,
+:is(#speakerMuted,#liveMuted):not(.is-muted) .volume-off {display:none}
+#speakerMuted span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #wpFiles [data-prayer-file] {white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 #wpFiles [data-prayer-file] small {display:block;margin:6px 0;color:var(--sr-blue)}
 #wpFiles [data-prayer-file] select {width:min(100%,260px);font:inherit;font-size:.88rem;text-overflow:ellipsis;padding:7px;margin:6px 0}
@@ -622,3 +625,32 @@ footer:has(.sr-project-links) {flex-wrap:wrap;gap:6px 18px;align-items:center}
 #wpPrayerColumn {width:29%;min-width:155px}
 #wpFiles td.name {white-space:normal;overflow-wrap:anywhere}
 #wpFiles td[data-prayer-file] {vertical-align:middle}
+
+.prayer-choice {display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;overflow-wrap:anywhere}
+html[data-site] button.prayer-tile {
+  display:flex;align-items:center;gap:10px;justify-content:flex-start;min-width:0;
+  width:min(55%,230px);min-height:56px;padding:6px 10px;text-align:left;white-space:normal;
+  border:1px solid var(--sr-line);border-radius:12px;color:var(--sr-ink);background:var(--sr-card);
+  font:600 14px/1.35 Manrope,system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.prayer-tile img {height:44px;width:auto;max-width:45%;border-radius:7px;object-fit:contain}
+.prayer-tile[data-shape=round] img {border-radius:50%}
+.prayer-tile span[aria-hidden] {font-size:24px;color:var(--sr-blue)}
+html[data-site] dialog.prayer-gallery {
+  box-sizing:border-box;width:min(92vw,650px);max-height:85dvh;overflow:auto;
+  color:var(--sr-ink);background:var(--sr-card);border:1px solid var(--sr-line);border-radius:18px;padding:0 16px 16px;
+}
+.prayer-gallery::backdrop {background:#06182f99}
+.prayer-gallery > div:first-child {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sr-card);padding:10px 0}
+.prayer-gallery h3 {margin:0}
+html[data-site] .prayer-gallery > div:first-child button {width:44px;height:44px;font-size:22px;padding:0}
+.prayer-gallery > div:last-child {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr));gap:10px}
+html[data-site] .prayer-gallery button.prayer-tile {
+  position:relative;width:100%;padding:10px 5px;text-align:center;flex-direction:column;justify-content:center;scroll-margin-top:80px;
+}
+.prayer-gallery .prayer-tile img {height:72px;max-width:100%}
+html[data-site] button.prayer-tile:is(:hover,:focus-visible,[aria-pressed=true]) {border-color:var(--sr-blue);background:var(--sr-soft)}
+.prayer-tile[aria-pressed=true]::after {
+  content:'✓';position:absolute;top:4px;right:4px;width:22px;line-height:22px;text-align:center;
+  border-radius:50%;background:var(--sr-blue);color:var(--sr-on);
+}

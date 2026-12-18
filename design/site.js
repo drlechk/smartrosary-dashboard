@@ -306,6 +306,8 @@
     }
     function fromLocation() {
       const target = document.getElementById(location.hash.slice(1));
+      const editor = target?.closest("#historyEditor");
+      if (editor && document.getElementById("connectBtn")?.dataset.connected === "true") editor.open = true;
       const section = target?.closest("[data-section]")?.dataset.section;
       showSection(sections.find((id) => id === section) ?? sections[0]);
     }

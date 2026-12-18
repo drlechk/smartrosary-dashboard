@@ -131,7 +131,8 @@
           <div class="sr-mini" aria-hidden="true"><svg class="halo ring3" id="marianHalo" viewBox="-260 -260 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(0)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(90)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(180)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="rotate(270)"><path d="M32.57 -231.72 A234 234 0 0 1 231.72 -32.57" stroke="currentColor" stroke-width="1.05" fill="none"/><circle transform="translate(68.41 -223.78)" r="2.85" fill="currentColor" /><circle transform="translate(120.52 -200.58)" r="2.85" fill="currentColor" /><circle transform="translate(165.46 -165.46)" r="2.85" fill="currentColor" /><circle transform="translate(200.58 -120.52)" r="2.85" fill="currentColor" /><circle transform="translate(223.78 -68.41)" r="2.85" fill="currentColor" /><circle transform="translate(32.57 -231.72)" r="1.45" fill="currentColor" /><circle transform="translate(231.72 -32.57)" r="1.45" fill="currentColor" /></g><g transform="translate(0 -234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -21 L2.1 -4.5 10 -10 4.5 -2.1 17 0 4.5 2.1 10 10 2.1 4.5 0 21 -2.1 4.5 -10 10 -4.5 2.1 -17 0 -4.5 -2.1 -10 -10 -2.1 -4.5Z" fill="currentColor"/></g></g><g transform="translate(234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle r="8" cy="-11"/><path d="M0 -15v8m-3 -5h6M-11 0H11C10 13 -10 13 -11 0ZM0 10V16L-7 19H7L0 16"/></g></g><g transform="translate(0 234)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -18V20M-12 -7H12" stroke-width="3"/></g></g><g transform="translate(-234 0)"><g transform="scale(0.88)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -6L-11 11H11L15 -6 6 1 0 -9 -6 1ZM-10 15H10M0 -20v10m-4 -6h8"/></g></g></svg><img class="sr-marian" src="favicon.svg" alt=""></div>
           <h2 id="sectionTitle">Overview</h2>
           <div class="overview-status" role="group" aria-label="Battery, device time and BLE signal">
-            <span id="speakerMuted" role="status" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M1 7h4l7-6v18l-7-6H1Z"/><path d="m15 6 8 8m0-8-8 8" stroke="currentColor" stroke-width="2.5"/></svg><span></span></span>
+            <span id="speakerMuted" role="status" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M1 7h4l7-6v18l-7-6H1Z"/><path class="volume-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 6q4 4 0 8M19 3q7 7 0 14"/><path class="volume-off" d="m15 6 8 8m0-8-8 8" stroke="currentColor" stroke-width="2.5"/></svg><span></span></span>
+            <span class="overview-status-sep" aria-hidden="true">|</span>
             <span class="sr-reading">
               <svg width="20" height="16" viewBox="0 0 24 16" aria-hidden="true">
                 <rect x="1" y="2" width="19" height="12" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/>
@@ -201,15 +202,15 @@
                 <svg id="liveBeads"></svg>
                 <div class="live-status">
                   <div class="live-icons">
+                    <svg id="liveMuted" hidden viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M1 7h4l7-6v18l-7-6H1Z"/><path class="volume-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 6q4 4 0 8M19 3q7 7 0 14"/><path class="volume-off" d="m15 6 8 8m0-8-8 8" stroke="currentColor" stroke-width="2.5"/></svg>
                     <svg id="liveBattery" viewBox="0 0 24 12" hidden>
                       <rect x="1" y="1" width="19" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
                       <path d="M22 4h2v4h-2Z"/>
                       <rect id="liveCharge" x="3" y="3" width="0" height="6" rx=".7"/>
                     </svg>
                     <svg id="livePower" viewBox="0 0 10 16" hidden><path d="M6 0 0 9h4l-1 7 7-10H6Z"/></svg>
-                    <svg id="liveMuted" hidden viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M1 7h4l7-6v18l-7-6H1Z"/><path d="m15 6 8 8m0-8-8 8" stroke="currentColor" stroke-width="2.5"/></svg>
                     <svg id="livePlay" viewBox="0 0 12 14" hidden><path d="M1 0v14l11-7Z"/></svg>
-                    <svg viewBox="0 0 12 16"><path d="M1 3.5 10 12 5.5 15V1L10 4 1 12.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                    <svg id="liveBluetooth" viewBox="0 0 12 16"><path d="M1 3.5 10 12 5.5 15V1L10 4 1 12.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
                   </div>
                   <time id="liveClock"></time>
                 </div>
@@ -352,6 +353,17 @@
                 <option value="-1" id="optShutNever" selected>Never</option>
               </select>
             </div>
+          </div>
+          <div class="setting" id="rowUsbOff" hidden>
+            <div class="meta">
+              <label class="title" for="swUsbOff" id="lblUsbOff">Power off when USB is unplugged</label>
+              <span class="desc" id="descUsbOff"></span>
+              <span class="desc" id="usbOffError" role="alert"></span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="swUsbOff" aria-labelledby="lblUsbOff" aria-describedby="descUsbOff" disabled>
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
       </div>

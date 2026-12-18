@@ -89,6 +89,8 @@ function navigation() {
   function fromLocation() {
     // Keep existing bookmarks to individual cards and controls working.
     const target = document.getElementById(location.hash.slice(1));
+    const editor = target?.closest<HTMLDetailsElement>('#historyEditor');
+    if (editor && document.getElementById('connectBtn')?.dataset.connected === 'true') editor.open = true;
     const section = target?.closest<HTMLElement>('[data-section]')?.dataset.section;
     showSection(sections.find(id => id === section) ?? sections[0]);
   }

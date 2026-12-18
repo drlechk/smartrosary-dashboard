@@ -36,11 +36,15 @@
   position:absolute; inset:7cqmin 0 auto; display:grid; justify-items:center; gap:1cqmin;
   font:500 4.5cqmin/1.1 Montserrat,sans-serif; font-variant-numeric:tabular-nums;
 }
-.live-icons { height:4.8cqmin; display:flex; align-items:center; gap:1.6cqmin; }
+.live-icons { position:relative; height:4.8cqmin; display:flex; align-items:center; gap:1.6cqmin; }
 .live-icons svg { height:100%; width:auto; fill:currentColor; }
 .live-icons [hidden] { display:none; }
 .live-icons #liveBattery { height:95%; }
-.live-icons #livePlay { color:#b5c1ce; }
+.live-icons #liveMuted,.live-icons #liveBluetooth { width:5.5cqmin }
+.live-icons #livePlay { position:absolute; left:calc(100% + 1cqmin); color:#b5c1ce; }
+.live-icons:has(#livePower:not([hidden])) #liveCharge { visibility:hidden }
+.live-icons #livePower { position:absolute; height:68%; left:50%; transform:translateX(-55%) }
+.live-icons:has(#liveMuted[hidden]) #livePower { left:calc(50% - 3.55cqmin) }
 #liveDevice[data-shape="landscape"] .live-status { top:10.5cqmin; }
 #liveDevice:not([data-shape="round"]) .live-status { font-size:5cqmin; }
 #liveDevice:not([data-shape="round"]) .live-icons { height:5cqmin; }

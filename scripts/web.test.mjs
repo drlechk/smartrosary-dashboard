@@ -637,3 +637,18 @@ test('update links open an existing Rosary on the Bluetooth firmware tab', async
   assert.equal(url.searchParams.get('lang'), 'pl');
   assert.equal(url.hash, '#otaFwBox');
 });
+
+test('wallpaper search ignores accents, case and device filename separators', async () => {
+  const { normalizeSearch } = await import('../design/gallery.js');
+  assert.equal(normalizeSearch('FÁTIMA'), 'fatima');
+  assert.equal(normalizeSearch('Częstochowa'), 'czestochowa');
+  assert.equal(normalizeSearch('Jan-Paweł_II'), 'jan pawel ii');
+  assert.equal(normalizeSearch('Međugorje'), 'medugorje');
+});
+
+test('audio status precedes the battery and Bluetooth in the live view', () => {
+  const html = readFileSync('dist/index.html','utf8');
+  const icons = html.split('class="live-icons">')[1].split('</div>')[0];
+  assert.match(icons,/id="liveMuted"[\s\S]*id="liveBattery"[\s\S]*id="liveBluetooth"/);
+  assert.match(html,/id="speakerMuted".*volume-on.*volume-off.*\n\s*<span class="overview-status-sep"/);
+});

@@ -70,3 +70,8 @@ html[data-site] .wall-gallery .wg-category {display:none}
   }
   html[data-site] .wall-gallery .wg-styles {width:auto;margin-inline:auto}
 }
+
+html[data-site] .wall-gallery .wg-search {
+  flex:1 1 100%;min-width:0;width:100%;padding:8px 12px;min-height:42px;font-size:16px;
+  color:var(--sr-ink);background:var(--sr-card);border:1px solid var(--sr-line);border-radius:10px;
+}

@@ -254,6 +254,8 @@ export function applyI18n() {
   setTxt('descAutosave', L.descAutosave);
   setTxt('lblShutdownTimer', L.lblShutdownTimer);
   setTxt('descShutdownTimer', L.descShutdownTimer);
+  setTxt('lblUsbOff', L.lblUsbOff);
+  setTxt('descUsbOff', L.descUsbOff);
   setTxt('optShut60', L.optShut60);
   setTxt('optShut180', L.optShut180);
   setTxt('optShut300', L.optShut300);

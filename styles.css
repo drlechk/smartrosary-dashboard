@@ -596,6 +596,11 @@
     padding: 10px 12px;
   }
 
+  #rowUsbOff[hidden] { display: none; }
+  #rowUsbOff { gap: 12px; }
+  #rowUsbOff .switch { flex-shrink: 0; }
+  #rowUsbOff .desc:empty { display: none; }
+
   .setting .meta {
     display: flex;
     flex-direction: column;

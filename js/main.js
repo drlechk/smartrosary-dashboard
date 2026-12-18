@@ -1,6 +1,6 @@
 import { initPrayerWallpapers } from './prayer-wallpapers.js';
 import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
-import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags } from './utils.js';
+import { $, u8ToStr, sleep, packKV, le32, setGlobalStatus, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateStart, progAggregateSet, progAggregateEnter, progAggregateLeave, progAggregateDone, progAggregateActive, platformFlags, supportsAudioSettings } from './utils.js';
 import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
 import { completeBrightness } from './brightness.js';
 import { BleClient } from './ble.js';
@@ -19,12 +19,51 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
-const backgrounds = initPrayerWallpapers(client, wallpaperFiles);
+const backgrounds = initPrayerWallpapers(client, wallpaperFiles, liveWallpaperCatalog);
 const muteLabels = {
   de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
   pt:'Altifalante silenciado', es:'Altavoz silenciado', fr:'Haut-parleur en sourdine'
 };
 let currentTheme = null;
+// Older firmware and round devices do not offer this preference.
+let usbOff = null;
+let pendingUsbOff = null;
+function showUsbOff(value) {
+  if (pendingUsbOff) return;
+  if (typeof value === 'boolean') {
+    usbOff = value;
+    $('usbOffError').textContent = '';
+  }
+  const supported = usbOff !== null &&
+    /^esp32-s3-touch-amoled-1-8-(portrait|landscape)$/.test(deviceStorage?.hardware);
+  $('rowUsbOff').hidden = !supported;
+  $('swUsbOff').checked = usbOff === true;
+  $('swUsbOff').disabled = !supported;
+}
+$('swUsbOff').addEventListener('change', async event => {
+  const session = deviceStorage;
+  const toggle = event.target;
+  const wanted = toggle.checked;
+  if (!session || pendingUsbOff || toggle.disabled || usbOff === wanted) return;
+  pendingUsbOff = session;
+  toggle.disabled = true;
+  $('usbOffError').textContent = '';
+  try {
+    await writePrefKey('usb-off', 0x01, wanted);
+    if (deviceStorage !== session) return;
+    const reply = await client.requestUiCommand('device.status.get');
+    if (!reply?.ok || reply.usbOff !== wanted) throw new Error('USB setting not confirmed');
+    if (deviceStorage === session) usbOff = wanted;
+  } catch {
+    if (deviceStorage === session) $('usbOffError').textContent = (i18n[getLang()] || i18n.en).usbOffFailed;
+  } finally {
+    if (pendingUsbOff === session) {
+      pendingUsbOff = null;
+      showUsbOff();
+    }
+  }
+});
+
 let savingTheme = false;
 let themeMask = 0;
 function showSoundTheme(id, mask = themeMask) {
@@ -60,14 +99,23 @@ $('soundTheme').addEventListener('change', async event => {
     showSoundTheme(currentTheme);
   }
 });
+const soundOnLabels = {
+  de:'Ton an', pl:'Dźwięk włączony', en:'Sound on',
+  pt:'Som ligado', es:'Sonido activado', fr:'Son activé'
+};
+let currentMute = null;
 function showMute(muted) {
-  if (typeof muted !== 'boolean') return;
+  if (muted !== null && typeof muted !== 'boolean') return;
+  currentMute = muted;
   const badge = $('speakerMuted');
-  badge.hidden = !muted;
-  $('liveMuted').toggleAttribute('hidden', !muted);
-  badge.title = badge.lastElementChild.textContent = muted ? (muteLabels[getLang()] || muteLabels.en) : '';
+  for (const el of [badge, $('liveMuted')]) {
+    el.toggleAttribute('hidden', muted === null);
+    el.classList.toggle('is-muted', muted === true);
+  }
+  const labels = muted ? muteLabels : soundOnLabels;
+  badge.title = badge.lastElementChild.textContent = muted === null ? '' : labels[getLang()] || labels.en;
 }
-new MutationObserver(() => { showMute(!$('speakerMuted').hidden); showSoundTheme(currentTheme); })
+new MutationObserver(() => { showMute(currentMute); showSoundTheme(currentTheme); })
   .observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 // Only a live device report is authoritative. A disconnect can also be
 // the expected reboot at the end of a successful OTA transfer.
@@ -101,6 +149,7 @@ function onDeviceStatus(event) {
       showMute(packet.muted);
       if (!savingTheme && 'soundTheme' in packet) showSoundTheme(packet.soundTheme, packet.soundMask ?? themeMask);
       reportOta(packet);
+      showUsbOff(packet.usbOff);
     }
   } catch { /* Other UI messages may span several packets. */ }
 }
@@ -762,9 +811,10 @@ async function refreshOnce(initial = false) {
           }
           if (session === deviceStorage) {
             reportOta(statusResponse);
+            showUsbOff(statusResponse.usbOff);
             if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
+            showMute(statusResponse.muted);
           }
-          showMute(statusResponse.muted);
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
       }
@@ -970,8 +1020,12 @@ async function handleDisconnect(closeGatt = true, message = '') {
   pendingOta = null;
   $('otaNotice').close();
   showSoundTheme(null, 0);
+  pendingUsbOff = null;
+  usbOff = null;
+  $('usbOffError').textContent = '';
+  showUsbOff();
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
-  showMute(false);
+  showMute(null);
   backgrounds.reset();
   stopStorage();
   try { resetWallpaperFS(); } catch { }
@@ -1045,11 +1099,12 @@ const liveView = initLiveView(client, getLang, () =>
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), liveWallpaperCatalog);
 
 function applyRemoteHardwareId(settings) {
-  if (deviceStorage) { liveView.settings(settings); showMute(settings?.audio?.muted); }
+  if (deviceStorage) { liveView.settings(settings); showMute(supportsAudioSettings(settings) ? settings?.audio?.muted : null); }
   const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
   if (!hw) return;
   if (deviceStorage) document.dispatchEvent(new CustomEvent('sr-hardware', { detail: hw }));
   deviceStorage?.setHardware(hw);
+  showUsbOff();
   remoteAPI.setHardwareId(hw);
 }
 
@@ -1106,7 +1161,7 @@ function updateConnectionAction() {
   const labels = i18n[getLang()] || i18n.en;
   // Keep manual choices until the Bluetooth session actually changes.
   if ((button.dataset.connected === 'true') !== connected) {
-    $('historyEditor').open = connected;
+    $('historyEditor').open = connected && !!document.getElementById(location.hash.slice(1))?.closest('#historyEditor');
     $('intentionsEditor').open = connected;
   }
   button.dataset.connected = String(connected);

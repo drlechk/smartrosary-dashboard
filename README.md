@@ -16,7 +16,7 @@ The question mark opens the [dashboard guide](https://drlechk.github.io/smartros
 
 Open one section at a time using the navigation or mobile menu. The pinned header offers refresh and one Bluetooth button for connection and disconnection. A supported `?lang=` value preselects the interface language. The thin lower edge shows transfer progress. Status messages and notices appear in a separate panel below the active section, before the footer. Section URLs support bookmarks and browser history.
 
-The two editors expand after connection. Select their headings to collapse or expand them. For local editing without pairing, use the [standalone history editor](https://drlechk.github.io/smartrosary-history-editor/) or [standalone intentions editor](https://drlechk.github.io/smartrosary-intentions-editor/).
+History editing starts collapsed. The intentions editor opens after connection. Select their headings to collapse or expand them. For local editing without pairing, use the [standalone history editor](https://drlechk.github.io/smartrosary-history-editor/) or [standalone intentions editor](https://drlechk.github.io/smartrosary-intentions-editor/).
 
 ## History Editor
 
@@ -118,6 +118,8 @@ Open **Settings → Prayer wallpapers** on compatible firmware. Assign an instal
 A manual selection on the device or in Wallpaper updates the current assignment. With switching disabled, the last selected wallpaper stays visible across prayers. Settings are stored on the device. Older firmware hides these controls. Fresh audio devices start with speech off and bell volume at 25%. Stored preferences take priority.
 
 ## Wallpaper gallery
+
+In Settings, select the preview beside a prayer or individual mystery to choose from the installed images. The speaker icon shows sound on in white or mute in red. Search the Wallpapers gallery by name and combine the query with the style and category filters.
 
 After connecting, open Wallpapers to see the images installed on this rosary. Previews and free slots match the connected screen, including portrait and landscape orientation. Select a thumbnail to preview the picture, assign a prayer or individual mystery, show it on the device or confirm deletion. Download is available only for images without a usable catalog preview. The file list opens only when you expand **Details**. Renaming stays in the list. A down arrow marks an image that needs to be downloaded for preview.
 

@@ -1,3 +1,6 @@
+export const normalizeSearch=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+  .replace(/ł/g,'l').replace(/đ/g,'d').replace(/ß/g,'ss').replace(/[-_]/g,' ');
+
 // Shared visual vocabulary for the USB and single-image pickers.
 const wallpaperGallery = (() => {
   const words = {
@@ -94,6 +97,18 @@ const wallpaperGallery = (() => {
       ['mary','jesus','mysteries','saints','community'].map((id,i)=>({id,names:{en:t[[2,3,4,20,5][i]]}}));
     const language=document.documentElement.lang.split('-')[0];
     let category='all';
+    const searchLabels={
+      de:['Motiv suchen','Keine passenden Bilder'],en:['Search wallpapers','No matching wallpapers'],
+      pl:['Szukaj motywu','Brak pasujących obrazów'],fr:['Rechercher un motif','Aucune image correspondante'],
+      es:['Buscar imágenes','No hay imágenes coincidentes'],pt:['Pesquisar imagens','Nenhuma imagem encontrada'],
+      it:['Cerca immagini','Nessuna immagine trovata']
+    };
+    const [prompt,noResults]=searchLabels[language] || searchLabels.en;
+    const search=make(filters,'input','','wg-search');
+    search.type='search';
+    search.placeholder=prompt;
+    search.setAttribute('aria-label',prompt);
+    search.oninput=filter;
     const picker=make(filters,'select','','wg-category');
     const categoryLabels={en:'Category',de:'Kategorie',pl:'Kategoria',fr:'Catégorie',es:'Categoría',it:'Categoria',pt:'Categoria',la:'Genus'};
     picker.setAttribute('aria-label',categoryLabels[language] || categoryLabels.en);
@@ -172,8 +187,12 @@ const wallpaperGallery = (() => {
     }
     function filter(){
       const counts=new Map();
-      for(const {info} of cards) {
-        if(!checks.get(info.style).checked)continue;
+      const terms=normalizeSearch(search.value).split(/\s+/).filter(Boolean);
+      empty.textContent=terms.length ? noResults : t[21+saints.length];
+      for(const row of cards) {
+        const {info,keywords}=row;
+        row.matches=checks.get(info.style).checked && terms.every(word=>keywords.includes(word));
+        if(!row.matches)continue;
         for(const id of info.groups)counts.set(id,(counts.get(id)||0)+1);
       }
       picker.value=category;
@@ -185,8 +204,8 @@ const wallpaperGallery = (() => {
       }
       // At least one style stays visible. Filtering never removes a USB selection.
       for (const [id,box] of checks) box.disabled=!checks.get(id===6?7:6).checked;
-      for(const {card,info} of cards) {
-        card.hidden=!info.groups.has(category) || !checks.get(info.style).checked;
+      for(const {card,info,matches} of cards) {
+        card.hidden=!info.groups.has(category) || !matches;
       }
       const visible=cards.filter(({card})=>!card.hidden);
       empty.hidden=visible.length>0;
@@ -232,7 +251,9 @@ const wallpaperGallery = (() => {
         else selected.add(item.id);
         update();
       };
-      cards.push({item,card,info});
+      const keywords=normalizeSearch([info.name,item.label,item.id,...Object.values(item.names || {}),
+        ...tabs.filter(tab=>tab.id!=='all' && info.groups.has(tab.id)).map(tab=>tab.label)].join(' '));
+      cards.push({item,card,info,keywords});
     }
     submit.onclick=async()=>{
       message.textContent='';submit.disabled=true;

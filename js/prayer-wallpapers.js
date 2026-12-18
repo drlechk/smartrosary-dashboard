@@ -1,3 +1,4 @@
+import { installedPreset } from './live-view.js';
 import {wallpaperGallery} from '../design/gallery.js';
 import { i18n } from './i18n.js';
 
@@ -96,7 +97,7 @@ export function inheritsPage(mask, page) {
   return Number.isInteger(mask) && mask >= 0 && mask <= 15 && !(mask & (1 << (page - 1)));
 }
 
-export function initPrayerWallpapers(client, catalog) {
+export function initPrayerWallpapers(client, catalog, liveCatalog) {
   const root = document.getElementById('prayerWallpapers');
   let pages = [], epoch = 0, pending = false;
   const lang = () => document.documentElement.lang;
@@ -106,7 +107,15 @@ export function initPrayerWallpapers(client, catalog) {
     return [text()[6],sets[1],sets[4],sets[2],sets[3],text()[7],text()[8]];
   };
 
+  let dialog;
+  function dismiss() {
+    dialog?.close();
+    dialog?.remove();
+    dialog = null;
+  }
+
   function reset() {
+    dismiss();
     incomplete = unavailable = false;
     lock(false);
     epoch++;
@@ -272,6 +281,7 @@ export function initPrayerWallpapers(client, catalog) {
 
   function render(failed = false) {
     if (!pages.length && !incomplete) return;
+    dismiss();
     const [heading,toggle,hint,individual,inherit,factory] = text();
     const open = root.querySelector('details')?.open;
     const selected = Number(root.querySelector('#prayerGroup')?.value || 1);
@@ -297,15 +307,61 @@ export function initPrayerWallpapers(client, catalog) {
     if (failed) add(root, 'p', text()[9]).role = 'alert';
     if (!enabled.checked) return;
     const files = catalog().map(f => pathOf(f.name));
+    const {presets} = liveCatalog();
+    const shape = document.getElementById('wpFilesPanel').dataset.shape || 'round';
+    function tile(parent, file, fallback) {
+      const button = add(parent, 'button');
+      button.type = 'button';
+      button.className = 'prayer-tile';
+      button.dataset.shape = shape;
+      const preset = installedPreset(file, presets);
+      if (preset?.fullUrl) {
+        const image = add(button, 'img');
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.src = preset.fullUrl;
+        image.onerror = () => image.remove();
+      } else {
+        add(button, 'span', file ? '▧' : '↺').setAttribute('aria-hidden', 'true');
+      }
+      add(button, 'span', !file ? fallback : preset ? title(file) : file.slice(1));
+      return button;
+    }
     function choice(parent, page, index, caption) {
-      const picker = add(add(parent, 'label', caption), 'select');
+      const row = add(parent, 'div');
+      row.className = 'prayer-choice';
+      add(row, 'span', caption);
       const current = pages[page].files[page ? index-1 : index];
+      const selectedFile = current ? pathOf(current) : '';
+      const fallback = page ? inherit : factory;
+      const picker = tile(row, selectedFile, fallback);
       picker.dataset.slot = page + '-' + index;
-      picker.add(new Option(page ? inherit : factory, ''));
-      for (const file of files) picker.add(new Option(title(file),file));
-      if (current && !files.includes(pathOf(current))) picker.add(new Option(title(pathOf(current)),pathOf(current)));
-      picker.value = current ? pathOf(current) : '';
-      picker.onchange = () => save({page,index,file:picker.value}, picker.dataset.slot);
+      picker.setAttribute('aria-haspopup', 'dialog');
+      const prayer = page ? names[page] + ' · ' + caption : caption;
+      picker.setAttribute('aria-label', prayer + ' · ' + picker.lastChild.textContent);
+      picker.onclick = () => {
+        if (pending) return;
+        const modal = dialog = add(document.body, 'dialog');
+        modal.className = 'prayer-gallery';
+        modal.setAttribute('aria-labelledby', 'prayer-gallery-title');
+        const head = add(modal, 'div');
+        add(head, 'h3', prayer).id = 'prayer-gallery-title';
+        const close = add(head, 'button', '×');
+        close.setAttribute('aria-label', wallpaperGallery.labels()[10]);
+        close.onclick = dismiss;
+        modal.onclose = () => { if (dialog === modal) dismiss(); };
+        const items = add(modal, 'div');
+        for (const file of new Set(['', ...files, selectedFile])) {
+          const option = tile(items, file, fallback);
+          option.setAttribute('aria-pressed', String(file === selectedFile));
+          option.onclick = () => {
+            dismiss();
+            if (file !== selectedFile) void save({page,index,file}, picker.dataset.slot);
+          };
+        }
+        modal.showModal();
+        items.querySelector('[aria-pressed=true]').focus();
+      };
     }
     const names = groups();
     const grid = add(root,'div');
