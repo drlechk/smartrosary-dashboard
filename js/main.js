@@ -27,7 +27,7 @@ const muteLabels = {
   pt:'Altifalante silenciado', es:'Altavoz silenciado', fr:'Haut-parleur en sourdine'
 };
 let currentTheme = null;
-// Older firmware and round devices do not offer this preference.
+// Only expose the switch when this firmware reports the preference.
 let usbOff = null;
 let pendingUsbOff = null;
 function showUsbOff(value) {
@@ -36,8 +36,7 @@ function showUsbOff(value) {
     usbOff = value;
     $('usbOffError').textContent = '';
   }
-  const supported = usbOff !== null &&
-    /^esp32-s3-touch-amoled-1-8-(portrait|landscape)$/.test(deviceStorage?.hardware);
+  const supported = typeof usbOff === 'boolean';
   $('rowUsbOff').hidden = !supported;
   $('swUsbOff').checked = usbOff === true;
   $('swUsbOff').disabled = !supported;
