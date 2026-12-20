@@ -1,3 +1,4 @@
+import {browserLabels, cardFiles, showFiles, openManager} from './sd-browser.js';
 import {wallpaperGallery} from '../design/gallery.js';
 import {catalog, archive} from './sd-package.js';
 
@@ -30,9 +31,10 @@ export async function listIds(request, type, count) {
   return ids;
 }
 
-export function sdPanel(client, lang, library, updateTheme) {
+export function sdPanel(client, lang, library, updateTheme, saveTheme) {
   const panel=document.getElementById('sdMedia');
   const icon=document.getElementById('liveSD');
+  let browsing=false, query="", manager=null;
   let session, state, selection, assets, busy=false, revision=0;
   let pictures=[], voices=new Set(), themes=new Set(), expanded=false;
   const words=()=>(labels[lang()]||labels.en).split('|');
@@ -50,6 +52,10 @@ export function sdPanel(client, lang, library, updateTheme) {
   }
   function reset(){
     revision++;
+    browsing=false;
+    query='';
+    manager?.close();
+    manager=null;
     panel.removeAttribute("aria-busy");
     session=state=selection=null;
     pictures=[]; voices.clear(); themes.clear(); expanded=busy=false;
@@ -87,10 +93,12 @@ export function sdPanel(client, lang, library, updateTheme) {
   async function refresh() {
     const reply=await request('sd.get');
     if(![368,448].includes(reply.width)) throw Error('Width');
+    if (!reply.ready || !reply.usbFiles || state?.card !== reply.card) manager?.close();
+    if (!reply.ready || state?.card !== reply.card) { browsing=false; query=''; }
     state=reply;
     updateTheme(reply.soundTheme,reply.soundMask);
     selection=null;
-    if(reply.ready && reply.voices + reply.pictures <= 20) await readList();
+    if(reply.ready && (browsing || reply.voices + reply.pictures <= 20)) await readList();
   }
   async function readList(){
     const available=await listIds(request,'voices',state.voices);
@@ -122,7 +130,7 @@ export function sdPanel(client, lang, library, updateTheme) {
     s.onchange=()=>run(async()=>{
       const reply=await request('sd.select',{kind,id:s.value});
       if(reply[kind]!==s.value) throw Error('Selection');
-      state=reply;
+      Object.assign(state,reply);
     });
   }
   function checks(parent,title,items,chosen,name){
@@ -151,6 +159,43 @@ export function sdPanel(client, lang, library, updateTheme) {
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
+  function browser(t){
+    const labels=browserLabels(lang());
+    const section=add(panel,'section');
+    section.className='sdBrowser';
+    const toggle=button(section,labels[0],async token=>{
+      if(!browsing && !selection)await readList();
+      if(token===revision)browsing=!browsing;
+    });
+    toggle.setAttribute('aria-expanded',String(browsing));
+    if(state.usbFiles){
+      const usb=add(section,'button',labels[4]);
+      usb.type='button';
+      usb.onclick=()=>{
+        if(manager||!state?.ready||!state.usbFiles||busy)return;
+        const token=revision;
+        manager=openManager(lang(),add,()=>{
+          if(token!==revision)return;
+          manager=null;
+          void run(refresh);
+        });
+      };
+      add(section,'small',labels[5]);
+    }
+    if(!browsing || !selection)return;
+    const items=cardFiles(state,selection,lang(),(kind,id,item)=>
+      kind==='voice'?voiceName(id,lang()):item?wallpaperGallery.describe(item).name:id,library().presets||[]);
+    showFiles(section,add,labels,t,items,query,value=>{query=value;},(kind,id)=>run(async token=>{
+      if(kind==='tone'){
+        if(!await saveTheme(id))throw Error('Theme');
+        if(token===revision)await refresh();
+      }else{
+        const reply=await request('sd.select',{kind,id});
+        if(reply[kind]!==id)throw Error('Selection');
+        Object.assign(state,reply);
+      }
+    }),state.width===448);
+  }
   function render(){
     if(!session)return;
     panel.replaceChildren();
@@ -173,6 +218,7 @@ export function sdPanel(client, lang, library, updateTheme) {
     if(state.ready){
       const count=[state.voices,state.pictures,state.tones.toString(2).split('1').length-1];
       add(panel,'p',count.map((n,i)=>t[i+5]+' ('+n+')').join(' · '));
+      browser(t);
       if(state.voices)picker('voice',t[5],t[9]);
       if(state.pictures)picker('picture',t[6],t[10]);
       if(state.pictures)add(panel,'small',t[16]);
@@ -215,6 +261,11 @@ export function sdPanel(client, lang, library, updateTheme) {
     canSave();
   }
   return {reset, render, picture:()=>state?.picture,
+    themeChanged(id) {
+      if(!state || !Number.isInteger(id) || state.soundTheme===id)return;
+      state.soundTheme=id;
+      if(browsing && !busy)render();
+    },
     changed(version) {
       if(state && version!==undefined && state.version!==version) void run(refresh);
     },

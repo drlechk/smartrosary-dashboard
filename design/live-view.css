@@ -39,6 +39,7 @@
 .live-icons { position:relative; height:4.8cqmin; display:flex; align-items:center; gap:1.6cqmin; }
 .live-icons svg { height:100%; width:auto; fill:currentColor; }
 .live-icons [hidden] { display:none; }
+.live-icons #liveBluetooth { color:#77b7ef }
 .live-icons #liveBattery { height:95%; }
 .live-icons #liveMuted,.live-icons #liveBluetooth { width:5.5cqmin }
 .live-icons #livePlay { position:absolute; left:calc(100% + 1cqmin); color:#b5c1ce; }

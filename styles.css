@@ -2077,3 +2077,21 @@
 @media (max-width:560px) {
   #sdMedia label:has(.sdPreview) select {order:3;flex:1 0 100%;max-width:100%}
 }
+
+.sdBrowser { margin:.8rem 0 }
+.sdBrowser > button { margin:0 .5rem .5rem 0 }
+.sdBrowser [aria-expanded]::after { content:' +'; }
+.sdBrowser [aria-expanded=true]::after { content:' −'; }
+.sdFilter { box-sizing:border-box; width:100%; min-width:0; padding:.75rem; border:1px solid var(--border); border-radius:.8rem; color:inherit; background:var(--card) }
+.sdFiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.55rem }
+.sdFiles button { display:flex; text-align:left; align-items:center; gap:.7rem; width:100%; min-width:0; color:var(--text); background:var(--card); padding:.65rem; border:1px solid var(--border); white-space:normal; overflow-wrap:anywhere }
+.sdFiles button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
+.sdFiles button img { width:3rem; aspect-ratio:368/448; object-fit:cover; border-radius:.6rem }
+.sdFiles button img.wide { aspect-ratio:448/368 }
+#sdMedia .sdFiles small { margin:.22rem 0 0 }
+.sdManager { width:96vw; height:94dvh; max-width:96vw; max-height:96dvh; background:var(--card); color:var(--text); padding:.75rem; border:1px solid var(--border); border-radius:1rem }
+.sdManager::backdrop { background:#011631aa }
+.sdManager[open] { display:flex; flex-direction:column; gap:.6rem }
+.sdManager > div { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap }
+.sdManager a { color:inherit }
+.sdManager iframe { border:0; width:100%; flex:1; min-height:0; border-radius:.6rem }

@@ -20,7 +20,7 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
-const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); });
+const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); }, saveSoundTheme);
 const backgrounds = initPrayerWallpapers(client, wallpaperFiles, liveWallpaperCatalog);
 const muteLabels = {
   de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
@@ -75,6 +75,7 @@ function showSoundTheme(id, mask = themeMask) {
   $('rowSoundTheme').style.display = currentTheme === null ? 'none' : 'flex';
   select.disabled = savingTheme || currentTheme === null;
   if (currentTheme === null) return;
+  cardMedia.themeChanged(currentTheme);
   $('soundThemeLabel').textContent = label;
   if (select.dataset.lang !== getLang() || select.dataset.mask !== String(themeMask)) {
     select.replaceChildren(...themes.flatMap((name,i) =>
@@ -84,22 +85,22 @@ function showSoundTheme(id, mask = themeMask) {
   }
   select.value = String(currentTheme);
 }
-$('soundTheme').addEventListener('change', async event => {
+$('soundTheme').addEventListener('change', event => saveSoundTheme(Number(event.target.value)));
+async function saveSoundTheme(id) {
   const session = deviceStorage;
-  const id = Number(event.target.value);
   if (!session || savingTheme || currentTheme === null || id === currentTheme) return;
   savingTheme = true;
-  event.target.disabled = true;
+  $('soundTheme').disabled = true;
   try {
     await writePrefKey('afeed-theme', 0x21, id);
-    if (deviceStorage === session) currentTheme = id;
+    if (deviceStorage === session) { currentTheme = id; return true; }
   } catch (error) {
     if (deviceStorage === session) setStatusText((i18n[getLang()] || i18n.en).statusWriteFailed(error.message));
   } finally {
     savingTheme = false;
     showSoundTheme(currentTheme);
   }
-});
+}
 const soundOnLabels = {
   de:'Ton an', pl:'Dźwięk włączony', en:'Sound on',
   pt:'Som ligado', es:'Sonido activado', fr:'Son activé'

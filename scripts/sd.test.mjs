@@ -35,3 +35,14 @@ test('paged SD lists reject stale pages and never loop on incomplete replies',as
   await assert.rejects(listIds(async()=>({ok:true,page:1,ids:['ok']}),'voices',1));
   await assert.rejects(listIds(async()=>({ok:true,page:0,ids:[]}),'pictures',10));
 });
+
+import {cardFiles, browserLabels} from '../js/sd-browser.js';
+test('the card browser shows only active SD themes and respects the selected device files',()=>{
+  const files=cardFiles({tones:5,soundMask:15,soundTheme:2,picture:'fatima',voice:''},
+    {picture:['fatima','custom'],voice:['pl-anna']},'de',(_,id)=>id,[{id:'fatima',fullUrl:'/example.webp'}]);
+  assert.deepEqual(files.map(f=>f.id),['fatima','custom','pl-anna',0,2]);
+  assert.deepEqual(files.filter(f=>f.current).map(f=>f.id),['fatima',2]);
+  assert.equal(files[0].image,'/example.webp');
+  assert.equal(files[1].image,undefined);
+  for(const lang of ['de','en','fr','pl','es','pt']) assert.equal(browserLabels(lang).length,8);
+});
