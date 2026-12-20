@@ -15,6 +15,7 @@ export function initIntentionsEditor({ getLang, upload }) {
   let rows = [];
   let index = 0;
   let auto;
+  let hardwareId;
   let device = null;
   let local = false;
   let dirty = false;
@@ -149,7 +150,8 @@ export function initIntentionsEditor({ getLang, upload }) {
   el('Revert').onclick = () => load(device, false);
 
   document.addEventListener('sr-hardware', event => {
-    screen.dataset.shape = previewShape(event.detail);
+    hardwareId = event.detail;
+    screen.dataset.shape = previewShape(hardwareId);
     screen.toggleAttribute('data-amoled-round', event.detail === 'esp32-s3-touch-amoled-1-75');
   });
   el('Suggest').onclick = async () => {
@@ -180,7 +182,10 @@ export function initIntentionsEditor({ getLang, upload }) {
     preset.onchange = () => {
       const item = items.find(entry => entry.id === preset.value);
       preset.value = '';
-      if (item) load({ rows: readIntentions(item) }, true);
+      if (item) {
+        const entries=item.entries.map((entry,i)=>({...entry,desc:item.layouts?.[hardwareId]?.[i]??entry.desc}));
+        load({ rows: readIntentions({...item,entries}) }, true);
+      }
     };
     controls();
   }).catch(() => { preset.hidden = true; });

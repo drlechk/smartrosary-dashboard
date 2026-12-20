@@ -18,6 +18,72 @@ function voiceName(id, locale) {
   return [language,title,backend==='omnivoice'?'OmniVoice':'Chatterbox'].join(' · ');
 }
 
+const packLabels = {
+  "en": [
+    "20 Rosary mysteries",
+    "Wi-Fi transfers are much faster than Bluetooth.",
+    "Turn pack off",
+    "Pack active",
+    "Install in Companion over Wi-Fi or in File Manager via USB. Once all 20 pictures are active, select the style here.",
+    "Painted",
+    "Graphic"
+  ],
+  "de": [
+    "20 Rosenkranzgeheimnisse",
+    "Über WLAN geht die Übertragung deutlich schneller als über Bluetooth.",
+    "Paket ausschalten",
+    "Paket aktiv",
+    "Installiere die Bilder in der App per WLAN oder im File Manager per USB. Sobald alle 20 Bilder aktiv sind, kannst du den Stil hier auswählen.",
+    "Malerisch",
+    "Grafisch"
+  ],
+  "pl": [
+    "20 tajemnic różańca",
+    "Przesyłanie przez Wi-Fi jest znacznie szybsze niż przez Bluetooth.",
+    "Wyłącz pakiet",
+    "Pakiet aktywny",
+    "Zainstaluj obrazy w aplikacji przez Wi-Fi lub w menedżerze plików przez USB. Gdy wszystkie 20 obrazów będzie aktywnych, możesz tutaj wybrać styl.",
+    "Malarskie",
+    "Graficzne"
+  ],
+  "fr": [
+    "20 mystères du rosaire",
+    "Le transfert est bien plus rapide en Wi-Fi qu’en Bluetooth.",
+    "Désactiver le pack",
+    "Pack actif",
+    "Installez les images dans l’application en Wi-Fi ou dans le gestionnaire de fichiers en USB. Une fois les 20 images actives, choisissez le style ici.",
+    "Peinture",
+    "Graphique"
+  ],
+  "es": [
+    "20 misterios del rosario",
+    "La transferencia por Wi-Fi es mucho más rápida que por Bluetooth.",
+    "Desactivar paquete",
+    "Paquete activo",
+    "Instala las imágenes en la app por Wi-Fi o en el gestor de archivos por USB. Cuando las 20 imágenes estén activas, elige el estilo aquí.",
+    "Pictórico",
+    "Gráfico"
+  ],
+  "pt": [
+    "20 mistérios do rosário",
+    "A transferência por Wi-Fi é muito mais rápida do que por Bluetooth.",
+    "Desativar pacote",
+    "Pacote ativo",
+    "Instala as imagens na aplicação por Wi-Fi ou no gestor de ficheiros por USB. Quando as 20 imagens estiverem ativas, escolhe aqui o estilo.",
+    "Pintura",
+    "Gráfico"
+  ]
+};
+
+export function availablePacks(state, pictures=[]) {
+  if (!state?.ready || state.error || state.limited || !Number.isInteger(state.card) ||
+      ![368,448].includes(state.width) || ![0,1,2].includes(state.pack)) return null;
+  const ids=new Set(pictures);
+  return ['painted','graphic'].filter(style =>
+    ['joy','lum','sor','glo'].every(prefix=>[1,2,3,4,5].every(part=>
+      ids.has(prefix+part+(style==='graphic'?'-graphic':'')))));
+}
+
 export async function listIds(request, type, count) {
   if (!Number.isInteger(count) || count<0 || count>(type==='voices'?64:640)) throw Error('Count');
   const ids=[];
@@ -182,6 +248,32 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
       };
       add(section,'small',labels[5]);
     }
+    const styles=availablePacks(state,selection?.picture);
+    if(styles){
+      const [title,speed,off,active,help,painted,graphic]=packLabels[lang()] || packLabels.en;
+      const area=add(section,'div');
+      area.className='sdPack';
+      add(area,'strong',title);
+      add(area,'p',help+' '+speed);
+      const link=add(area,'a','Smart Rosary Companion ↗');
+      link.href=new URL('../smartrosary/app.html?lang='+lang(),document.baseURI).href;
+      link.target='_blank';
+      link.rel='noopener';
+      if(state.pack) add(area,'p',active+' · '+(state.pack===1?painted:graphic));
+      const ids=['off','painted','graphic'];
+      const options=add(area,'div');
+      for(const id of [...styles,...(state.pack?['off']:[])]){
+        const index=ids.indexOf(id);
+        const choice=button(options,[off,painted,graphic][index],async token=>{
+          const card=state.card;
+          await request('sd.select',{kind:'pack',id,card:String(card)});
+          if(token!==revision)return;
+          await refresh();
+          if(state.card!==card || state.pack!==index)throw Error('SD pack');
+        });
+        if(index)choice.setAttribute('aria-pressed',String(index===state.pack));
+      }
+    }
     if(!browsing || !selection)return;
     const items=cardFiles(state,selection,lang(),(kind,id,item)=>
       kind==='voice'?voiceName(id,lang()):item?wallpaperGallery.describe(item).name:id,library().presets||[]);
@@ -221,7 +313,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
       browser(t);
       if(state.voices)picker('voice',t[5],t[9]);
       if(state.pictures)picker('picture',t[6],t[10]);
-      if(state.pictures)add(panel,'small',t[16]);
+      if(state.pictures && !state.pack)add(panel,'small',t[16]);
       if(!selection && (state.voices||state.pictures)) button(panel,t[15],readList);
     }
     const build=add(panel,'details');

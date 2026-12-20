@@ -2095,3 +2095,9 @@
 .sdManager > div { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap }
 .sdManager a { color:inherit }
 .sdManager iframe { border:0; width:100%; flex:1; min-height:0; border-radius:.6rem }
+
+.sdPack {margin:1rem 0;padding-top:.85rem;border-top:1px solid var(--sr-line)}
+.sdPack p {line-height:1.55;margin:.4rem 0}
+.sdPack a {color:var(--sr-blue);display:inline-block;margin:.3rem 0}
+.sdPack button {margin:.3rem .5rem .3rem 0}
+.sdPack button[aria-pressed="true"] {outline:2px solid currentColor}

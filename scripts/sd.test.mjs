@@ -46,3 +46,18 @@ test('the card browser shows only active SD themes and respects the selected dev
   assert.equal(files[1].image,undefined);
   for(const lang of ['de','en','fr','pl','es','pt']) assert.equal(browserLabels(lang).length,8);
 });
+
+import {availablePacks} from '../js/sd-media.js';
+import {compareVersions} from '../js/firmware-update.js';
+test('only active, complete sets on a supported SD card can be assigned',()=>{
+  const ready={ready:1,card:5,width:368,pack:0};
+  const items=['joy','lum','sor','glo'].flatMap(id=>[1,2,3,4,5].map(i=>id+i));
+  assert.deepEqual(availablePacks(ready,items),['painted']);
+  assert.deepEqual(availablePacks({...ready,width:448},items.map(id=>id+'-graphic')),['graphic']);
+  assert.deepEqual(availablePacks(ready,items.slice(1)),[]);
+  for(const field of [{ready:0},{card:undefined},{width:466},{error:1},{limited:1},{pack:undefined}]){
+    assert.equal(availablePacks({...ready,...field},items),null);
+  }
+  for(const [a,b] of [['2.0','2.01'],['2.09','2.10'],['2.99','3.00']])
+    assert.equal(compareVersions(a,b),-1);
+});
