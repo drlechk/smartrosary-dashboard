@@ -308,3 +308,12 @@ test('editor colors match companion completion and part shades', async () => {
   }
   for (const kind of [5,6]) assert.equal(entryColor(kind,0),entryColor(kind,5));
 });
+
+test('missed prayer expands into five dated records and never duplicates chaplets', async()=>{
+  const {newPrayer, encodeHistory, decodeHistory}=await import('../dist/design/history-editor.js');
+  const row={ts:1750000000,pk:2,dec:3,intent:true,noDate:false};
+  const added=decodeHistory(encodeHistory(newPrayer(row,true)));
+  assert.deepEqual(added,[1,2,3,4,5].map(dec=>({...row,dec})));
+  assert.deepEqual(newPrayer(row,false),[row]);
+  assert.deepEqual(newPrayer({...row,pk:5},true),[{...row,pk:5,dec:0}]);
+});

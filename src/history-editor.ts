@@ -5,7 +5,7 @@ export { allHistory, filteredIndices } from './history-filters';
 import { entryColor } from './history-colors';
 import { translated } from './theme';
 import { translate } from './history-messages';
-import { dated, decodeHistory, encodeHistory, localTime, sortedIndices, withTime, type Entry, type SortField } from './history-records';
+import { newPrayer, dated, decodeHistory, encodeHistory, localTime, sortedIndices, withTime, type Entry, type SortField } from './history-records';
 
 export { HistoryTransport } from './history-transport';
 export * from './history-records';
@@ -65,6 +65,7 @@ export function initHistoryEditor(actions: Actions) {
     const offline = !ready || locked;
     el('Connected').hidden = !ready;
     el('Open').disabled = locked;
+    el('Add').disabled = locked || !original;
     el('Raw').disabled = !original;
     el('Save').disabled = !rows.length;
     el('Revert').hidden = !device || !(dirty || local);
@@ -105,12 +106,15 @@ export function initHistoryEditor(actions: Actions) {
       edit.setAttribute('aria-label', tr('Edit entry') + ' ' + (index + 1));
       edit.onclick = () => {
         selected = index;
+        el('EditTitle').textContent=tr('Edit entry');
+        el('Delete').hidden=false;
         time.value = localTime(row);
         time.required = !!time.value;
         kind.selectedIndex = row.pk;
         part.selectedIndex = row.dec;
         intent.checked = row.intent;
         el('Error').textContent = '';
+        newOptions();
         dialog.showModal();
       };
       line.insertCell().append(edit);
@@ -158,17 +162,46 @@ export function initHistoryEditor(actions: Actions) {
     render();
   }
 
+  const full=el<HTMLInputElement>('Full');
+  function newOptions() {
+    const adding=selected<0;
+    const k=kind.selectedIndex;
+    el('FullLabel').hidden=!adding || k<1 || k>4;
+    const hide=adding && ((!el('FullLabel').hidden && full.checked) || k===5 || k===6);
+    part.parentElement!.hidden=hide;
+    for(const option of part.options) option.hidden=adding && (option.index===0 || option.index>5);
+  }
+  full.onchange=kind.onchange=newOptions;
+  el('Add').onclick=()=>{
+    if(!original || busy || pending)return;
+    selected=-1;
+    el('EditTitle').textContent=tr('Add prayer');
+    el('Delete').hidden=true;
+    time.required=true;
+    time.value=localTime({ts:Math.floor(Date.now()/1000),pk:1,dec:1,intent:false,noDate:false});
+    kind.selectedIndex=part.selectedIndex=1;
+    full.checked=true;
+    intent.checked=false;
+    el('Error').textContent='';
+    newOptions();
+    dialog.showModal();
+  };
   el('Cancel').onclick = () => dialog.close();
   el('Delete').onclick = () => {
-    if (!confirm(tr('Delete this entry?'))) return;
+    if (selected<0 || !confirm(tr('Delete this entry?'))) return;
     rows.splice(selected, 1);
     commitEdit();
   };
   el('Form').onsubmit = event => {
     event.preventDefault();
     try {
-      const row = withTime(rows[selected]!, time.value);
-      rows[selected] = {...row, pk: kind.selectedIndex, dec: part.selectedIndex, intent: intent.checked};
+      const pk=kind.selectedIndex;
+      const row = withTime(selected<0?{ts:0,pk,dec:1,intent:false,noDate:true}:rows[selected]!, time.value);
+      const entry={...row,pk,dec:part.selectedIndex,intent:intent.checked};
+      if(selected<0){
+        rows.push(...newPrayer(entry,full.checked));
+        page=0;
+      }else rows[selected]=entry;
       commitEdit();
     } catch (e) {
       el('Error').textContent = tr((e as Error).message);

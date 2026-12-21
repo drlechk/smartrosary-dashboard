@@ -54,16 +54,16 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   font:500 clamp(14px,1.8vmin,17px)/1.45 Manrope,system-ui,sans-serif;
 }
 #dashboardSplash progress {margin:0 auto 16px; height:7px; width:min(100%,324px)}
-#dashboardSplash #splashConnect {
+#dashboardSplash :is(#splashConnect,#splashUSB) {
   display:inline-flex; justify-content:center; align-items:center;
   gap:10px; min-height:50px; padding:12px 30px; border:0; border-radius:28px;
   background:#155993; color:white; box-shadow:0 6px 20px #12385b29;
   font:650 16px/1.4 Manrope,system-ui,sans-serif; cursor:pointer;
 }
-[data-sr-theme="dark"] #dashboardSplash #splashConnect {background:#bbdeff;color:#092949}
-#dashboardSplash #splashConnect:hover {filter:brightness(1.07)}
-#dashboardSplash #splashConnect:focus-visible {outline:3px solid var(--gold); outline-offset:4px}
-#dashboardSplash #splashConnect:not([hidden]) + progress + #splashStatus:not(:empty) {margin-top:14px}
+[data-sr-theme="dark"] #dashboardSplash :is(#splashConnect,#splashUSB) {background:#bbdeff;color:#092949}
+#dashboardSplash :is(#splashConnect,#splashUSB):hover {filter:brightness(1.07)}
+#dashboardSplash :is(#splashConnect,#splashUSB):focus-visible {outline:3px solid var(--gold); outline-offset:4px}
+#dashboardSplash :is(#splashConnect,#splashUSB):not([hidden]) + progress + #splashStatus:not(:empty) {margin-top:14px}
 #splashStatus {font-variant-numeric:tabular-nums; text-wrap:balance}
 #splashTools {position:absolute; top:max(16px,env(safe-area-inset-top)); right:5vw; display:flex; gap:10px}
 #dashboardSplash #splashTools :is(button,select) {
@@ -136,3 +136,6 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
 #otaNotice p { line-height:1.55; }
 #otaNotice form { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; }
 #otaNotice a { color:var(--sr-blue); }
+
+#splashUSB {margin:0 6px 6px}
+#dashboardSplash #splashUSB:not([hidden]) ~ #splashStatus {margin-top:12px;font-size:14px}

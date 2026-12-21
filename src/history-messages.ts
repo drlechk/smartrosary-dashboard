@@ -1,6 +1,7 @@
 // Shared wording from the SmartRosary history editor. English is the key.
 const languages = ['de','pl','fr','es','pt'];
 const messages: Record<string, [string,string,string,string,string]> = {
+"Add prayer": ["Gebet nachtragen", "Dodaj modlitwę", "Ajouter une prière", "Añadir oración", "Adicionar oração"], "All five parts (I–V)": ["Alle fünf Teile (I–V)", "Wszystkie pięć części (I–V)", "Les cinq dizaines (I–V)", "Las cinco decenas (I–V)", "As cinco dezenas (I–V)"],
   "Legend": ["Legende", "Legenda", "Légende", "Leyenda", "Legenda"],
   "Parts": ["Teile", "Części", "Parties", "Partes", "Partes"],
   "With intention": ["Mit Anliegen", "Z intencją", "Avec intention", "Con intención", "Com intenção"],

@@ -108,9 +108,9 @@
     justify-content: center;
     padding: 8px 10px;
     border-radius: 10px;
-    background: rgba(13, 32, 48, 0.85);
-    border: 1px solid rgba(29, 53, 81, 0.95);
-    color: #cde3ff;
+    background: #fff5e3;
+    border: 1px solid #eac58b;
+    color: #794006;
     font-size: 12px;
     line-height: 1.25;
   }
@@ -120,7 +120,7 @@
   }
 
   .fw-update-banner a {
-    color: #cfe4ff;
+    color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
     font-weight: 600;
@@ -2046,7 +2046,7 @@
   border:0;background:transparent;color:inherit;font:24px/1 system-ui;cursor:pointer;padding:0}
 #wpPicturePreview {--wp-edge:min(176px,50vw,28dvh);margin:0 auto 16px}
 #wpPicturePrayer select {box-sizing:border-box;width:100%;padding:10px;font:inherit}
-#wpPicturePrayer small,#wpPictureStatus:not(:empty) {display:block;margin:10px 0;color:var(--sr-blue);overflow-wrap:anywhere}
+#wpPictureStatus:not(:empty) {display:block;margin:10px 0;color:var(--sr-blue);overflow-wrap:anywhere}
 #wpPictureActions {display:grid;gap:8px;margin-top:16px}
 #wpPicture #wpPictureActions button {width:100%;margin:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;padding:9px}
 #wpPictureActions button[hidden] {display:none!important}
@@ -2101,3 +2101,36 @@
 .sdPack a {color:var(--sr-blue);display:inline-block;margin:.3rem 0}
 .sdPack button {margin:.3rem .5rem .3rem 0}
 .sdPack button[aria-pressed="true"] {outline:2px solid currentColor}
+
+#sdMedia .sdImages {margin-block:.75rem}
+#sdMedia .sdThumbs {display:flex;gap:.45rem;overflow-x:auto;padding:.4rem .1rem}
+#sdMedia .sdThumbs button {position:relative;flex:none;width:auto;padding:0;margin:0;border:0;border-radius:8px;overflow:hidden}
+#sdMedia .sdThumbs img {display:block;height:74px;width:auto}
+#sdMedia .sdThumbs span {position:absolute;top:2px;right:2px;border-radius:50%;background:#102336e6;color:#fff;width:21px;line-height:21px}
+
+/* The file browser has its own tab and storage rail, like File Manager. */
+#fileBrowser:not([hidden]):not(.sr-inactive) {display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);gap:1.35rem;grid-column:1/-1}
+#fileBrowser[hidden],#mysteryMedia[hidden] {display:none!important}
+.fileRail,.fileKinds {display:flex;flex-direction:column;align-items:stretch;gap:.45rem;min-width:0}
+.fileRail {background:var(--sr-soft);padding:1rem;border-radius:1rem}
+.fileRail h3,.sdBrowser h3,.sdPack h3 {margin:.3rem 0 .65rem}
+.fileKinds {border-block:1px solid var(--sr-line);padding-block:.65rem;margin-block:.3rem}
+.fileRail small {color:var(--sr-muted);line-height:1.5}
+html[data-site] #fileBrowser .fileRail button {text-align:left;color:var(--sr-ink);background:var(--sr-card);border:1px solid var(--sr-line);padding:.65rem;overflow-wrap:anywhere;white-space:normal}
+html[data-site] #fileBrowser .fileRail button[aria-pressed=true] {background:var(--sr-blue);color:var(--sr-card);border-color:transparent}
+#fileBrowser .sdBrowser {min-width:0;margin:0}
+#fileBrowser .sdBrowser h3 {display:inline-block;margin-right:1rem}
+#fileBrowser .sdFilter {width:100%;max-width:none;box-sizing:border-box}
+#fileBrowser .sdFiles button {align-items:center;margin:0}
+#fileBrowser .sdFiles small {display:block;color:var(--sr-muted)}
+#mysteryMedia .sdPack {margin:0;border:0;padding:0}
+html[data-site] #globalProg:not([hidden]):not(.idle) {position:absolute;display:flex;align-items:center;justify-content:space-between;gap:.8rem;top:calc(100% + .35rem);bottom:auto;left:50%;transform:translateX(-50%);width:min(94vw,32rem);box-sizing:border-box;height:auto;padding:.75rem 1rem .95rem;border-radius:.9rem;box-shadow:0 .4rem 1.6rem #031c4033;background:var(--sr-card);border:1px solid var(--sr-line);color:var(--sr-ink);overflow:hidden;pointer-events:none;z-index:30}
+html[data-site] #globalProg .transferLabel {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-site] #globalProg .bar {height:5px;position:absolute;left:0;bottom:0}
+@media(max-width:720px){
+ #fileBrowser:not([hidden]):not(.sr-inactive){grid-template-columns:minmax(0,1fr);gap:.8rem}
+ .fileRail,.fileKinds{flex-direction:row;flex-wrap:wrap}
+ .fileRail h3,.fileKinds,.fileRail small{flex-basis:100%}
+}
+
+#fileBrowser [data-shape="round"] .sdFiles button img {aspect-ratio:1;border-radius:50%}

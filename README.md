@@ -2,7 +2,7 @@
 
 The Smart Rosary logo opens the [product home page](https://drlechk.github.io/smartrosary/). The connection button switches between Connect and Disconnect according to the Bluetooth session. Refresh remains a separate action.
 
-Browser-based dashboard for connecting to a SmartRosary device over Web Bluetooth, inspecting device state, managing settings, and linking into update flows.
+Browser-based dashboard for connecting to a SmartRosary device over Web Bluetooth or Web Serial, inspecting device state, managing settings, and linking into update flows.
 
 [Open website](https://drlechk.github.io/smartrosary-dashboard/)
 
@@ -10,7 +10,7 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 If Web Bluetooth is unavailable on a phone, the welcome screen offers [Chrome for Android](https://play.google.com/store/apps/details?id=com.android.chrome) or [Bluefy for iPhone and iPad](https://apps.apple.com/app/id1492822055). Tap the browser button to open the dashboard there. If the device blocks the handoff or has no Play Store, copy the link into a compatible browser. Browsers exposing Web Bluetooth can connect directly.
 
-Choose **Connect** on the Marian welcome screen, select the rosary and tap the green **Allow** button on the device. While awaiting consent, the dashboard shows the portrait LVGL prompt as a visual guide. Language and theme are available before pairing. The initial resource loader changes to a separate Bluetooth progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
+Choose **USB** in a Web Serial desktop browser with supported firmware 2.03 or later and approve on the device. Close serial monitors before connecting. ESP32-C3 uses Bluetooth only. For wireless access choose **Bluetooth** or **Connect** on the Marian welcome screen, select the rosary and tap the green **Allow** button on the device. While awaiting consent, the dashboard shows the portrait LVGL prompt as a visual guide. Language and theme are available before pairing. The initial resource loader changes to a separate Bluetooth progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
 
 The question mark opens the [dashboard guide](https://drlechk.github.io/smartrosary-howto/howto/dashboard.html) in a separate tab at the current section, with the selected language and recognized device model.
 
@@ -20,7 +20,9 @@ History editing starts collapsed. The intentions editor opens after connection. 
 
 ## History Editor
 
-Select **History** in the dashboard menu. The [History Editor](https://drlechk.github.io/smartrosary-dashboard/#historyEditorTitle) appears directly below the activity chart. The editor uses the same Bluetooth session, consent, refresh and clock as History. It can also open a local `history.bin` without Bluetooth. The list starts at 20 entries per page. Use the selector below the list to show 10, 20, 50 or 100 entries. Sort the list by date, prayer, part or intention. Edit or delete individual records locally and download the original or edited file. The compact legend above the filters shows prayer colors and part shades. Toggle multiple prayer types, parts and intention states directly in the dropdowns. Each All switch selects or clears just its own group. Limit the view to today, the last 7 or 30 local calendar days, an inclusive custom date range, dated records or undated records. Reset clears all criteria. Filters affect only the list. Downloads and transfers retain all entries in file order, including hidden ones. The first row shows storage, the total number of entries and the selected period. Only the second row breaks down the selected day, week, month or year by mystery set in device time (CET/CEST). The second row and chart exclude undated records. An intention counts alongside its prayer. Both the chart and unified backups use the device copy.
+Select **History** in the dashboard menu. The [History Editor](https://drlechk.github.io/smartrosary-dashboard/#historyEditorTitle) appears directly below the activity chart. The editor uses the same dashboard session, consent, refresh and clock as History. It can also open a local `history.bin` without Bluetooth. The list starts at 20 entries per page. Use the selector below the list to show 10, 20, 50 or 100 entries. Sort the list by date, prayer, part or intention. Edit or delete individual records locally and download the original or edited file. The compact legend above the filters shows prayer colors and part shades. Toggle multiple prayer types, parts and intention states directly in the dropdowns. Each All switch selects or clears just its own group. Limit the view to today, the last 7 or 30 local calendar days, an inclusive custom date range, dated records or undated records. Reset clears all criteria. Filters affect only the list. Downloads and transfers retain all entries in file order, including hidden ones. The first row shows storage, the total number of entries and the selected period. Only the second row breaks down the selected day, week, month or year by mystery set in device time (CET/CEST). The second row and chart exclude undated records. An intention counts alongside its prayer. Both the chart and unified backups use the device copy.
+
+**Add prayer** records a missed prayer. Choose all five parts to create five records in the draft. Review the draft, then download or transfer it.
 
 **Refresh history** reads only the device history and its file size. The progress pill shows bytes received and the percentage of the announced file size. A local file or edited draft stays open. Use **Show device history** to switch to the refreshed copy.
 
@@ -155,7 +157,20 @@ or **Use prayer assignments** to restore normal device behavior. A selected
 card wallpaper overrides automatic switching until a manual change.
 The usual sound theme control lists the combined internal and SD themes.
 
-1. Choose **Create SD package** and select voices, sounds and gallery pictures.
+Open **File browser** from the main menu. The left column offers internal
+wallpapers even without a card. On a ready card, filter by picture, voice or
+sound theme. Choose **Settings → Prayer wallpapers** for automatic assignment.
+The SD controls and the 20-mystery package follow directly under that section.
+To edit archives, release a dashboard USB connection before opening File Manager.
+Select a thumbnail for the same actions and prayer assignments as in the
+wallpaper list. The selector shows the current prayer and a count for additional
+assignments. Open it to see every checked prayer. The USB File Manager opens
+internal storage when the firmware advertises a flash token without a card.
+
+1. Choose **Create SD package → Wallpaper gallery**. Select and apply
+   pictures, then remove individual previews with × if needed. A ZIP with
+   just pictures needs no audio catalog. Load voices and sound themes separately
+   if you also want audio.
    Up to 100 images can be added per ZIP. Choose the correct screen orientation
    by connecting the corresponding rosary before creating a package.
 2. Download the ZIP. Use a card reader to merge its Rosary folder into the
@@ -179,7 +194,7 @@ same controls.
 - pl · [Light](docs/sd/sd-pl-light.png) · [Dark](docs/sd/sd-pl-dark.png)
 - pt · [Light](docs/sd/sd-pt-light.png) · [Dark](docs/sd/sd-pt-dark.png)
 
-The local SD branch shows the speaker, battery, card and Bluetooth in that
+The rectangular Rosary shows the speaker, battery, card and Bluetooth in that
 order on a ready rectangular device. The card icon disappears on removal.
 The separate Smart Rosary File Manager can transfer individual media over
 USB with compatible SD firmware. Formatting stays on the device.

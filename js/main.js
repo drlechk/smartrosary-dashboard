@@ -158,7 +158,7 @@ function onDeviceStatus(event) {
 }
 document.addEventListener('sr-wall-manual', () => void backgrounds.load());
 document.addEventListener('sr-section', event => {
-  if (['wpTitle','settingsTitle'].includes(event.detail) && !changingConnection && client.device?.gatt?.connected) {
+  if (['wpTitle','settingsTitle','filesTitle'].includes(event.detail) && !changingConnection && client.device?.gatt?.connected) {
     void backgrounds.load();
   }
 });
@@ -806,6 +806,8 @@ async function refreshOnce(initial = false) {
     }
 
     try {
+      // A file listing is useful even on older firmware without sd.get.
+      if (initial && session === deviceStorage) await cardMedia.load(session,false);
       if (client.chUi) {
         const statusResponse = await client.requestUiCommand('device.status.get');
         if (statusResponse?.ok === true) {
@@ -919,7 +921,7 @@ async function writeStatKey(key, type, value) {
   await client.waitReady();
 }
 
-async function handleConnect() {
+async function handleConnect(transport='bluetooth') {
   const L = i18n[getLang()];
   const step = (key, percent) => {
     setStatusKey(key, L[key]);
@@ -934,7 +936,7 @@ async function handleConnect() {
     await client.connect((key, percent) => {
       choosing = false;
       step(key, percent);
-    });
+    },transport);
     startStorage(getLang());
     const session = deviceStorage;
     const connected = () => session === deviceStorage && client.consentOk && client.device?.gatt?.connected;
@@ -1170,7 +1172,7 @@ function updateConnectionAction() {
     $('intentionsEditor').open = connected;
   }
   button.dataset.connected = String(connected);
-  button.textContent = connected ? labels.disconnect : labels.connect;
+  button.textContent = connected ? labels.disconnect + (client.device?.transport==='usb' ? ' · USB' : '') : labels.connect;
   button.disabled = changingConnection;
 }
 
@@ -1589,5 +1591,5 @@ const remoteAPI = (function () {
   remoteAPI.setHardwareId = r.setHardwareId;
 
   wireControls();
-  void initConnectionScreen(() => changeConnection(handleConnect));
+  void initConnectionScreen(() => changeConnection(handleConnect), () => changeConnection(() => handleConnect('usb')));
 })();

@@ -5,15 +5,15 @@ import { mobileMenu, labelActions } from './mobile-menu';
 import { enableTheme, translated, type Locale } from './theme';
 
 const menu = {
-  pl: ['Przegląd','Historia','Statystyki','Intencje','Tapeta','Sterowanie','Ustawienia'],
-  en: ['Overview','History','Statistics','Intentions','Wallpaper','Remote','Settings'],
-  de: ['Übersicht','Verlauf','Statistik','Anliegen','Hintergrund','Fernsteuerung','Einstellungen'],
-  fr: ['Aperçu','Historique','Statistiques','Intentions','Fond d’écran','Télécommande','Réglages'],
-  es: ['Resumen','Historial','Estadísticas','Intenciones','Fondo','Control remoto','Ajustes'],
-  pt: ['Resumo','Histórico','Estatísticas','Intenções','Fundo','Controle remoto','Configurações'],
-  it: ['Panoramica','Cronologia','Statistiche','Intenzioni','Sfondo','Telecomando','Impostazioni'],
-  la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Moderamen','Optiones']
-} satisfies Record<Locale, [string,string,string,string,string,string,string]>;
+  pl: ['Przegląd','Historia','Statystyki','Intencje','Tapeta','Pliki','Sterowanie','Ustawienia'],
+  en: ['Overview','History','Statistics','Intentions','Wallpaper','File browser','Remote','Settings'],
+  de: ['Übersicht','Verlauf','Statistik','Anliegen','Hintergrund','Dateibrowser','Fernsteuerung','Einstellungen'],
+  fr: ['Aperçu','Historique','Statistiques','Intentions','Fond d’écran','Fichiers','Télécommande','Réglages'],
+  es: ['Resumen','Historial','Estadísticas','Intenciones','Fondo','Archivos','Control remoto','Ajustes'],
+  pt: ['Resumo','Histórico','Estatísticas','Intenções','Fundo','Ficheiros','Controle remoto','Configurações'],
+  it: ['Panoramica','Cronologia','Statistiche','Intenzioni','Sfondo','File','Telecomando','Impostazioni'],
+  la: ['Conspectus','Historia','Numeri','Intentiones','Imago','Fasciculi','Moderamen','Optiones']
+} satisfies Record<Locale, [string,string,string,string,string,string,string,string]>;
 
 const readings: Partial<Record<Locale,string>> = {
   de: 'Akku, Gerätezeit und Signalstärke', en: 'Battery, device time and signal strength',
@@ -21,7 +21,7 @@ const readings: Partial<Record<Locale,string>> = {
   es: 'Batería, hora del dispositivo e intensidad de la señal', pt: 'Bateria, hora do dispositivo e intensidade do sinal'
 };
 
-const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','rcTitle','settingsTitle'] as const;
+const sections = ['overviewTitle','historyTitle','avgTitle','intentionsTitle','wpTitle','filesTitle','rcTitle','settingsTitle'] as const;
 type Section = typeof sections[number];
 
 function navigation() {

@@ -47,7 +47,8 @@ export function showFiles(panel, add, labels, t, files, query, onSearch, choose,
       for (const file of matches) {
         const card = add(grid,'button');
         card.type = 'button';
-        card.setAttribute('aria-pressed',String(file.current));
+        if(file.current!==undefined)card.setAttribute('aria-pressed',String(file.current));
+        else card.setAttribute('aria-haspopup','dialog');
         if (file.image) {
           const preview = add(card,'img');
           preview.alt = '';
@@ -78,7 +79,6 @@ export function openManager(lang, add, onClose) {
   dialog.setAttribute('aria-label', labels[4]);
   const tools = add(dialog,'div');
   const link = add(tools,'a',labels[6]);
-  link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   const close = add(tools,'button',labels[7]);
@@ -86,6 +86,8 @@ export function openManager(lang, add, onClose) {
   close.onclick = () => dialog.close();
   const frame = add(dialog,'iframe');
   frame.title = labels[4];
+  url.searchParams.set('transport','usb');
+  link.href = url.href;
   frame.allow = 'serial';
   frame.src = url.href;
   dialog.onclose = () => { dialog.remove(); onClose(); };

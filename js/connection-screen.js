@@ -12,7 +12,16 @@ const labels = () => i18n[document.documentElement.lang] || i18n.en;
 let phase;
 let lastPercent = 0;
 
-export async function initConnectionScreen(connect) {
+const usb = document.getElementById('splashUSB');
+const usbNotes = {
+  de:'USB ab Firmware 2.03. ESP32-C3 nur über Bluetooth. Bestätige den Zugriff am Rosary.',
+  en:'USB requires firmware 2.03 or later. ESP32-C3 uses Bluetooth only. Confirm access on the Rosary.',
+  pl:'USB od wersji 2.03. ESP32-C3 tylko przez Bluetooth. Potwierdź dostęp na różańcu.',
+  fr:'USB dès la version 2.03. ESP32-C3 uniquement en Bluetooth. Confirmez sur le rosaire.',
+  es:'USB desde la versión 2.03. ESP32-C3 solo por Bluetooth. Confirma el acceso en el rosario.',
+  pt:'USB a partir da versão 2.03. ESP32-C3 apenas por Bluetooth. Confirme o acesso no rosário.'
+};
+export async function initConnectionScreen(connect, connectUsb) {
   splash.initialized = true;
   await splash.assetsReady;
   // Share the actual header controls so the theme and locale survive the handoff.
@@ -20,7 +29,8 @@ export async function initConnectionScreen(connect) {
   language.addEventListener('change', () => {
     if (splash.open) queueMicrotask(() => showConnection());
   });
-  button.onclick = connect;
+  button.onclick = () => { splash.dataset.transport='bluetooth'; connect(); };
+  if (usb) usb.onclick = () => { splash.dataset.transport='usb'; connectUsb(); };
   showConnection();
 }
 
@@ -34,11 +44,13 @@ export function showConnection(message = '') {
   const lang = document.documentElement.lang;
   screenImage.src = 'design/consent/' + (Object.hasOwn(i18n, lang) ? lang : 'en') + '.webp';
   const supported = typeof navigator.bluetooth?.requestDevice === 'function' && window.isSecureContext;
-  button.textContent = labels().connect;
+  const wired = !!usb && typeof navigator.serial?.requestPort==='function' && window.isSecureContext;
+  if (usb) usb.hidden = !wired;
+  button.textContent = wired ? 'Bluetooth' : labels().connect;
   button.hidden = !supported;
-  status.textContent = supported ? message :
+  status.textContent = wired ? [message,usbNotes[lang] || usbNotes.en].filter(Boolean).join(' ') : supported ? message :
     document.querySelector('.sr-browser-hint')?.textContent || labels().errWB;
-  showBrowserAccess(status, supported);
+  showBrowserAccess(status, supported || wired);
   if (supported && !tools.contains(document.activeElement)) button.focus({preventScroll:true});
   delete status.dataset.key;
   lastPercent = 0;
@@ -50,10 +62,11 @@ export function reportConnection(percent, key) {
   const access = document.getElementById('browserAccess');
   if (access) access.hidden = true;
   tools.hidden = button.hidden = true;
+  if (usb) usb.hidden = true;
   bar.hidden = false;
   bar.max = 100;
   phase = key || phase;
-  consent.hidden = phase !== 'statusAwaitingConsent';
+  consent.hidden = splash.dataset.transport==='usb' || phase !== 'statusAwaitingConsent';
   lastPercent = Math.max(lastPercent, Math.round(percent));
   if (status.dataset.key === phase && lastPercent === bar.value) return;
   bar.value = lastPercent;

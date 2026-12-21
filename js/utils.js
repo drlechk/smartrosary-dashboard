@@ -331,6 +331,16 @@ const __gProg = {
   lockUntil: 0,         // do not apply "done" until after this time (ms since epoch)
 };
 
+function paintTransfer(el, value, label) {
+  const title = el.querySelector('.transferLabel');
+  const number = el.querySelector('.transferValue');
+  if (!title || !number) return;
+  if (label) title.textContent = label;
+  number.textContent = Math.floor(value) + '%';
+  el.setAttribute('aria-valuenow', String(Math.floor(value)));
+  el.setAttribute('aria-label',title.textContent || 'Smart Rosary');
+}
+
 export function globalProgressStart(label, max = 100) {
   try {
     // When the aggregator is active, the global bar is already managed
@@ -357,6 +367,7 @@ export function globalProgressStart(label, max = 100) {
       let fill = el.querySelector('.bar');
       if (!fill) { fill = document.createElement('div'); fill.className = 'bar'; el.appendChild(fill); }
       fill.style.width = '0%';
+      paintTransfer(el, 0, label || 'Smart Rosary');
       el.hidden = false;
       el.classList.remove('idle');
     }
@@ -387,6 +398,7 @@ export function globalProgressSet(value, label) {
       let fill = el.querySelector('.bar');
       if (!fill) { fill = document.createElement('div'); fill.className = 'bar'; el.appendChild(fill); }
       fill.style.width = pct + '%';
+      paintTransfer(el, pct, label);
       el.hidden = false;
       el.classList.remove('idle');
     }
@@ -421,6 +433,7 @@ export function globalProgressDone(delayMs = 600) {
       let fill = el.querySelector('.bar');
       if (!fill) { fill = document.createElement('div'); fill.className = 'bar'; el.appendChild(fill); }
       fill.style.width = '100%';
+      paintTransfer(el, 100);
       el.hidden = false;
       el.classList.add('idle');
       __gProg.lastUpdate = now;
@@ -468,6 +481,7 @@ const __gAgg = {
     const rawOverall = Math.max(0, Math.min(100, Math.floor((acc * 100) / this.totalWeight)));
     const overall = (this.lastOverall == null) ? rawOverall : Math.max(this.lastOverall, rawOverall);
     fill.style.width = overall + '%';
+      paintTransfer(el, overall);
     if (this.lastLogPct === null || Math.abs(overall - this.lastLogPct) >= 3 || overall === 100) {
       try { console.log('[progress][aggregate]', overall); } catch {}
       this.lastLogPct = overall;
@@ -500,6 +514,7 @@ const __gAgg = {
     const { el, fill } = this._ensureBar();
     if (el && fill) {
       fill.style.width = '0%';
+      paintTransfer(el, 0, 'Smart Rosary');
       el.dataset.max = '100';
     }
     const now = Date.now();

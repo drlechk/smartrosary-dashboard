@@ -155,7 +155,7 @@ const wallpaperGallery = (() => {
     const message=make(actions,'span');
     message.setAttribute('role','alert');
     if(multi){
-      make(actions,'button','Quick Start · 5').onclick=()=>{
+      if(defaults.length) make(actions,'button','Quick Start · '+defaults.length).onclick=()=>{
         selected.clear();defaults.forEach(id=>selected.add(id));preview(items.find(i=>i.id===defaults[0]));update();
       };
       make(actions,'button',t[9]).onclick=()=>{selected.clear();update()};

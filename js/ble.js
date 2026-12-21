@@ -1,3 +1,4 @@
+import {openUsbDevice} from './dashboard-usb.js';
 import { withRetry, readWithRetry, sleep } from './utils.js';
 import { makeLogger } from './debug-log.js';
 
@@ -68,28 +69,32 @@ export class BleClient extends EventTarget {
     this.consentOk = false;
   }
 
-  async connect(onPhase = () => {}) {
+  async connect(onPhase = () => {}, transport='bluetooth') {
     this.consentOk = false;
-    if (!navigator.bluetooth) throw new Error('Web Bluetooth not available');
-
     let dev;
-    try {
-      log('requestDevice with services filter', { service: UUID.OTA_SVC });
-      dbg.log('requestDevice', { mode: 'filter', service: UUID.OTA_SVC });
-      dev = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [UUID.OTA_SVC] }],
-        optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
-      });
-    } catch (error) {
-      if (error?.name === 'NotFoundError') throw error;
-      log('requestDevice fallback acceptAllDevices');
-      dbg.log('requestDevice', { mode: 'acceptAllDevices' });
-      dev = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
-      });
-      if (!dev.name || !dev.name.toLowerCase().startsWith('rosary')) {
-        throw new Error('Please pick your Rosary device.');
+    if (transport==='usb') {
+      dev=await openUsbDevice(UUID);
+    } else {
+      if (!navigator.bluetooth) throw new Error('Web Bluetooth not available');
+
+      try {
+        log('requestDevice with services filter', { service: UUID.OTA_SVC });
+        dbg.log('requestDevice', { mode: 'filter', service: UUID.OTA_SVC });
+        dev = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [UUID.OTA_SVC] }],
+          optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
+        });
+      } catch (error) {
+        if (error?.name === 'NotFoundError') throw error;
+        log('requestDevice fallback acceptAllDevices');
+        dbg.log('requestDevice', { mode: 'acceptAllDevices' });
+        dev = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
+        });
+        if (!dev.name || !dev.name.toLowerCase().startsWith('rosary')) {
+          throw new Error('Please pick your Rosary device.');
+        }
       }
     }
 
@@ -258,6 +263,7 @@ export class BleClient extends EventTarget {
     try { return await readWithRetry(ch); }
     catch (e1) {
       dbg.error('robustRead:read1', e1);
+      if (this.device?.transport==='usb') throw e1;
       await this.reacquire();
       try { return await readWithRetry(ch); }
       catch (e2) {

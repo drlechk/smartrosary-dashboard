@@ -223,14 +223,14 @@
 
   // src/main.ts
   var menu = {
-    pl: ["Przegl\u0105d", "Historia", "Statystyki", "Intencje", "Tapeta", "Sterowanie", "Ustawienia"],
-    en: ["Overview", "History", "Statistics", "Intentions", "Wallpaper", "Remote", "Settings"],
-    de: ["\xDCbersicht", "Verlauf", "Statistik", "Anliegen", "Hintergrund", "Fernsteuerung", "Einstellungen"],
-    fr: ["Aper\xE7u", "Historique", "Statistiques", "Intentions", "Fond d\u2019\xE9cran", "T\xE9l\xE9commande", "R\xE9glages"],
-    es: ["Resumen", "Historial", "Estad\xEDsticas", "Intenciones", "Fondo", "Control remoto", "Ajustes"],
-    pt: ["Resumo", "Hist\xF3rico", "Estat\xEDsticas", "Inten\xE7\xF5es", "Fundo", "Controle remoto", "Configura\xE7\xF5es"],
-    it: ["Panoramica", "Cronologia", "Statistiche", "Intenzioni", "Sfondo", "Telecomando", "Impostazioni"],
-    la: ["Conspectus", "Historia", "Numeri", "Intentiones", "Imago", "Moderamen", "Optiones"]
+    pl: ["Przegl\u0105d", "Historia", "Statystyki", "Intencje", "Tapeta", "Pliki", "Sterowanie", "Ustawienia"],
+    en: ["Overview", "History", "Statistics", "Intentions", "Wallpaper", "File browser", "Remote", "Settings"],
+    de: ["\xDCbersicht", "Verlauf", "Statistik", "Anliegen", "Hintergrund", "Dateibrowser", "Fernsteuerung", "Einstellungen"],
+    fr: ["Aper\xE7u", "Historique", "Statistiques", "Intentions", "Fond d\u2019\xE9cran", "Fichiers", "T\xE9l\xE9commande", "R\xE9glages"],
+    es: ["Resumen", "Historial", "Estad\xEDsticas", "Intenciones", "Fondo", "Archivos", "Control remoto", "Ajustes"],
+    pt: ["Resumo", "Hist\xF3rico", "Estat\xEDsticas", "Inten\xE7\xF5es", "Fundo", "Ficheiros", "Controle remoto", "Configura\xE7\xF5es"],
+    it: ["Panoramica", "Cronologia", "Statistiche", "Intenzioni", "Sfondo", "File", "Telecomando", "Impostazioni"],
+    la: ["Conspectus", "Historia", "Numeri", "Intentiones", "Imago", "Fasciculi", "Moderamen", "Optiones"]
   };
   var readings = {
     de: "Akku, Ger\xE4tezeit und Signalst\xE4rke",
@@ -240,7 +240,7 @@
     es: "Bater\xEDa, hora del dispositivo e intensidad de la se\xF1al",
     pt: "Bateria, hora do dispositivo e intensidade do sinal"
   };
-  var sections = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "rcTitle", "settingsTitle"];
+  var sections = ["overviewTitle", "historyTitle", "avgTitle", "intentionsTitle", "wpTitle", "filesTitle", "rcTitle", "settingsTitle"];
   function navigation() {
     const wrapper = document.querySelector(".wrap");
     if (!wrapper) return;

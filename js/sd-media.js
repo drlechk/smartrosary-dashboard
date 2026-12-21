@@ -1,3 +1,4 @@
+import {globalProgressStart, globalProgressSet, globalProgressDone} from './utils.js';
 import {browserLabels, cardFiles, showFiles, openManager} from './sd-browser.js';
 import {wallpaperGallery} from '../design/gallery.js';
 import {catalog, archive} from './sd-package.js';
@@ -97,8 +98,19 @@ export async function listIds(request, type, count) {
   return ids;
 }
 
+// The flash token is available even when the slot is empty. The card
+// token and usbFiles are only present after a successful card mount.
+export function canManageFiles(state) {
+  return !!(state?.ready && state.usbFiles) ||
+    (Number.isSafeInteger(state?.flashToken) && state.flashToken>=0);
+}
+
 export function sdPanel(client, lang, library, updateTheme, saveTheme) {
   const panel=document.getElementById('sdMedia');
+  const filesPanel=document.getElementById('fileBrowser');
+  const packPanel=document.getElementById('mysteryMedia');
+  const panels=[panel,filesPanel,packPanel];
+  let category='', supportsCard=false;
   const icon=document.getElementById('liveSD');
   let browsing=false, query="", manager=null;
   let session, state, selection, assets, busy=false, revision=0;
@@ -125,8 +137,13 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     panel.removeAttribute("aria-busy");
     session=state=selection=null;
     pictures=[]; voices.clear(); themes.clear(); expanded=busy=false;
-    panel.replaceChildren();
-    panel.hidden=true;
+    for(const node of panels){
+      node.replaceChildren();
+      node.hidden=true;
+      node.removeAttribute('aria-busy');
+    }
+    supportsCard=false;
+    category='';
     icon.setAttribute('hidden','');
     document.dispatchEvent(new Event('sr-wallpaper'));
   }
@@ -134,20 +151,22 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     if(busy || !session) return;
     const token=revision;
     busy=true;
+    for (const panel of panels) {
     panel.setAttribute('aria-busy','true');
     panel.querySelectorAll('input,button,select').forEach(el=>{el.disabled=true;});
     const status=panel.querySelector('[role=status]');
     if(status) status.textContent=words()[17];
+    }
     try{
       await action(token);
       if(token===revision) render();
     }catch{
       if(token===revision) {
         render();
-        panel.querySelector('[role=status]').textContent=words()[14];
+        for(const message of panels.flatMap(x=>[...x.querySelectorAll('[role=status]')]))message.textContent=words()[14];
       }
     }finally{
-      if(token===revision) { busy=false; panel.removeAttribute('aria-busy'); }
+      if(token===revision) { busy=false; for(const node of panels)node.removeAttribute('aria-busy'); }
     }
   }
   async function request(cmd,args) {
@@ -158,9 +177,10 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
   }
   async function refresh() {
     const reply=await request('sd.get');
+    if(!reply.ready && browsing) await library().refresh?.();
     if(![368,448].includes(reply.width)) throw Error('Width');
-    if (!reply.ready || !reply.usbFiles || state?.card !== reply.card) manager?.close();
-    if (!reply.ready || state?.card !== reply.card) { browsing=false; query=''; }
+    if (!canManageFiles(reply) || state?.card !== reply.card || state?.flashToken!==reply.flashToken) manager?.close();
+    if (!!state?.ready !== !!reply.ready || state?.card !== reply.card) { browsing=false; query=''; category=''; }
     state=reply;
     updateTheme(reply.soundTheme,reply.soundMask);
     selection=null;
@@ -214,10 +234,22 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     }
   }
   async function download(token) {
-    const chosen={voices:assets.voices.filter(x=>voices.has(x.id)),themes:assets.themes.filter(x=>themes.has(x.id)),pictures,width:state.width};
+    const chosen={
+      voices:(assets?.voices || []).filter(x=>voices.has(x.id)),
+      themes:(assets?.themes || []).filter(x=>themes.has(x.id)),
+      pictures,width:state.width
+    };
     if (!voices.size&&!themes.size&&!pictures.length) return;
     const bar=add(panel,'progress');
-    const blob=await archive(chosen,n=>{if(token!==revision) throw Error('Disconnected');bar.value=n;});
+    let blob;
+    globalProgressStart('microSD · ZIP',1);
+    try {
+      blob=await archive(chosen,n=>{
+        if(token!==revision) throw Error('Disconnected');
+        bar.value=n;
+        globalProgressSet(n);
+      });
+    } finally { globalProgressDone(); }
     if(token!==revision)return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
@@ -225,20 +257,47 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
+  document.addEventListener('sr-files-rendered',()=>{
+    if(session && !browsing && !busy) browser(words());
+  });
   function browser(t){
     const labels=browserLabels(lang());
-    const section=add(panel,'section');
+    filesPanel.replaceChildren();
+    filesPanel.hidden=false;
+    const sidebar=add(filesPanel,'aside');
+    sidebar.className='fileRail';
+    add(sidebar,'h3',labels[0]);
+    const section=add(filesPanel,'div');
     section.className='sdBrowser';
-    const toggle=button(section,labels[0],async token=>{
-      if(!browsing && !selection)await readList();
-      if(token===revision)browsing=!browsing;
-    });
-    toggle.setAttribute('aria-expanded',String(browsing));
-    if(state.usbFiles){
-      const usb=add(section,'button',labels[4]);
+    section.dataset.shape=library().shape || (state?.width===448?'landscape':'portrait');
+    add(section,'span').setAttribute('role','status');
+    const storage=({en:'Internal storage',de:'Interner Speicher',pl:'Pamięć wewnętrzna',fr:'Mémoire interne',es:'Memoria interna',pt:'Memória interna',it:'Memoria interna',la:'Memoria interna'})[lang()] || 'Internal storage';
+    for (const card of state?.ready ? [false,true] : [false]) {
+      const btn=button(sidebar,card?t[0]:storage,async token=>{
+        if(card && !selection)await readList();
+        if(!card && !library().internal)await library().refresh?.();
+        if(token===revision){browsing=card;query='';category='';}
+      });
+      btn.setAttribute('aria-pressed',String(card===browsing));
+    }
+    const items=browsing && state?.ready && selection ? cardFiles(state,selection,lang(),(kind,id,item)=>
+      kind==='voice'?voiceName(id,lang()):item?wallpaperGallery.describe(item).name:id,library().presets||[]) : library().internal;
+    const filters=add(sidebar,'div');
+    filters.className='fileKinds';
+    for(const [kind,index] of [['picture',6],['voice',5],['tone',7]]){
+      const count=items?.filter(file=>file.kind===kind).length;
+      if(!count)continue;
+      const btn=button(filters,t[index]+' ('+count+')',()=>{category=category===kind?'':kind;});
+      btn.setAttribute('aria-pressed',String(category===kind));
+    }
+    const list=category?items?.filter(item=>item.kind===category):items;
+    add(section,'h3',browsing?t[0]:storage);
+    button(section,t[8],browsing?refresh:async()=>library().refresh?.());
+    if(canManageFiles(state) && client.device?.transport!=='usb'){
+      const usb=add(sidebar,'button',labels[4]);
       usb.type='button';
       usb.onclick=()=>{
-        if(manager||!state?.ready||!state.usbFiles||busy)return;
+        if(manager||!canManageFiles(state)||busy)return;
         const token=revision;
         manager=openManager(lang(),add,()=>{
           if(token!==revision)return;
@@ -246,14 +305,35 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
           void run(refresh);
         });
       };
-      add(section,'small',labels[5]);
+      add(sidebar,'small',labels[5]);
     }
+    if(!browsing || !selection){
+      if(!list) add(section,'p',t[17]);
+      else showFiles(section,add,labels,t,list,query,value=>{query=value;},
+        (_,name)=>library().open(name),section.dataset.shape==='landscape');
+      return;
+    }
+    showFiles(section,add,labels,t,list,query,value=>{query=value;},(kind,id)=>run(async token=>{
+      if(kind==='tone'){
+        if(!await saveTheme(id))throw Error('Theme');
+        if(token===revision)await refresh();
+      }else{
+        const reply=await request('sd.select',{kind,id});
+        if(reply[kind]!==id)throw Error('Selection');
+        Object.assign(state,reply);
+      }
+    }),state.width===448);
+  }
+  function mysteryPack(t){
     const styles=availablePacks(state,selection?.picture);
     if(styles){
       const [title,speed,off,active,help,painted,graphic]=packLabels[lang()] || packLabels.en;
-      const area=add(section,'div');
+      packPanel.hidden=false;
+      const area=add(packPanel,'div');
       area.className='sdPack';
-      add(area,'strong',title);
+      add(area,'h3',title);
+      add(area,'span').setAttribute('role','status');
+      if(!selection && state.pictures)button(area,t[15],readList);
       add(area,'p',help+' '+speed);
       const link=add(area,'a','Smart Rosary Companion ↗');
       link.href=new URL('../smartrosary/app.html?lang='+lang(),document.baseURI).href;
@@ -274,25 +354,17 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
         if(index)choice.setAttribute('aria-pressed',String(index===state.pack));
       }
     }
-    if(!browsing || !selection)return;
-    const items=cardFiles(state,selection,lang(),(kind,id,item)=>
-      kind==='voice'?voiceName(id,lang()):item?wallpaperGallery.describe(item).name:id,library().presets||[]);
-    showFiles(section,add,labels,t,items,query,value=>{query=value;},(kind,id)=>run(async token=>{
-      if(kind==='tone'){
-        if(!await saveTheme(id))throw Error('Theme');
-        if(token===revision)await refresh();
-      }else{
-        const reply=await request('sd.select',{kind,id});
-        if(reply[kind]!==id)throw Error('Selection');
-        Object.assign(state,reply);
-      }
-    }),state.width===448);
   }
   function render(){
     if(!session)return;
     panel.replaceChildren();
-    panel.hidden=false;
+    packPanel.replaceChildren();
+    packPanel.hidden=true;
     const t=words();
+    browser(t);
+    panel.hidden=!supportsCard;
+    if(!supportsCard)return;
+    mysteryPack(t);
     const head=add(panel,'div');
     head.className='sdHead';
     add(head,'h3',t[0]);
@@ -303,14 +375,14 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     icon.toggleAttribute('hidden',!state.ready||!!state.error);
     document.dispatchEvent(new Event('sr-wallpaper'));
     const summary=[state.ready?t[1]:t[2]];
-    if(state.bytes)summary.push((state.bytes/1e9).toLocaleString(lang(),{maximumFractionDigits:1})+' GB');
+    if(state.ready && state.bytes)summary.push((state.bytes/1e9).toLocaleString(lang(),{maximumFractionDigits:1})+' GB');
     if(state.error)summary.push(t[3]);
     if(state.limited)summary.push(t[4]);
     add(panel,'p',summary.join(' · '));
+
     if(state.ready){
       const count=[state.voices,state.pictures,state.tones.toString(2).split('1').length-1];
       add(panel,'p',count.map((n,i)=>t[i+5]+' ('+n+')').join(' · '));
-      browser(t);
       if(state.voices)picker('voice',t[5],t[9]);
       if(state.pictures)picker('picture',t[6],t[10]);
       if(state.pictures && !state.pack)add(panel,'small',t[16]);
@@ -322,30 +394,52 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     build.ontoggle=()=>{
       if(!build.isConnected)return;
       expanded=build.open;
-      if(expanded&&!assets) run(async()=>{assets=await catalog();});
     };
-    if(!assets) {
-      button(build,t[15],async()=>{assets=await catalog();});
-      return;
-    }
     add(build,'p',t[13]);
-    checks(build,t[5],assets.voices,voices,x=>voiceName(x.id,lang()));
-    checks(build,t[7],assets.themes,themes,x=>x.names[lang()]||x.names.en);
-    const choose=button(build,t[6]+' ('+pictures.length+')',async token=>{
-      const items=library().presets;
-      if(!items.length)throw Error('Missing gallery');
-      const categories=await wallpaperGallery.loadCategories();
+    const gallery=wallpaperGallery.labels();
+    const images=add(build,'div');
+    images.className='sdImages';
+    const choose=button(images,gallery[0]+' · '+t[6]+' ('+pictures.length+')',async token=>{
+      if(!library().presets?.length) await library().reload();
       if(token!==revision)return;
+      const {presets:items,categories}=library();
+      if(!items?.length)throw Error('Missing gallery');
       wallpaperGallery.show({items,categories,round:false,limit:Math.min(100,items.length),
         initial:pictures.map(x=>x.id),error:t[14],apply:async list=>{
           if(token!==revision)throw Error('Disconnected');
           pictures=list; render();
+          panel.querySelector('.sdImages button')?.focus({preventScroll:true});
         }});
     });
+    choose.setAttribute('aria-haspopup','dialog');
     if(pictures.length) {
-      const clear=add(build,'button',wallpaperGallery.labels()[9]+' ×');
+      const clear=add(images,'button',gallery[9]+' ×');
       clear.type='button';
       clear.onclick=()=>{pictures=[];render();};
+      const tray=add(images,'div');
+      tray.className='sdThumbs';
+      for(const item of pictures){
+        const name=wallpaperGallery.describe(item).name;
+        const remove=add(tray,'button');
+        remove.type='button';
+        remove.title=name+' ×';
+        remove.setAttribute('aria-label',remove.title);
+        const image=add(remove,'img');
+        image.src=item.fullUrl;
+        image.alt=name;
+        add(remove,'span','×');
+        remove.onclick=()=>{pictures=pictures.filter(pic=>pic.id!==item.id);render();};
+      }
+    }
+    // A picture-only ZIP works independently of both audio servers.
+    if(assets){
+      checks(build,t[5],assets.voices,voices,x=>voiceName(x.id,lang()));
+      checks(build,t[7],assets.themes,themes,x=>x.names[lang()]||x.names.en);
+    }else{
+      button(build,t[5]+' + '+t[7]+' · '+t[15],async token=>{
+        const loaded=await catalog();
+        if(token===revision)assets=loaded;
+      });
     }
     const save=button(build,t[12],download);
     function canSave(){ save.disabled=!voices.size&&!themes.size&&!pictures.length; }
@@ -362,8 +456,11 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
       if(state && version!==undefined && state.version!==version) void run(refresh);
     },
     async load(current,enabled){
-    if(!enabled || !current){ if(session)reset();return;}
-    if(session!==current){ reset(); session=current; render(); }
+    if(!current){ if(session)reset();return;}
+    if(session!==current || supportsCard!==enabled){
+      reset(); session=current; supportsCard=enabled; render();
+    }
+    if(!enabled)return;
     return run(refresh);
   }};
 }

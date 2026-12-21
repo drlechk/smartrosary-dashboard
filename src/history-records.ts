@@ -58,3 +58,10 @@ export function sortedIndices(rows: readonly Entry[], field: SortField, descendi
   return order.sort((a, b) =>
     (value(rows[a]!) - value(rows[b]!)) * (descending ? -1 : 1));
 }
+
+export function newPrayer(row: Entry, full: boolean): Entry[] {
+  if (row.pk===5 || row.pk===6) return [{...row,dec:0}];
+  if (full && row.pk>=1 && row.pk<=4) return [1,2,3,4,5].map(dec=>({...row,dec}));
+  if (row.dec<1 || row.dec>5) throw Error('Invalid part');
+  return [row];
+}

@@ -5,7 +5,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <title>Dashboard</title>
+  <title>Smart Rosary Dashboard – Manage your electronic rosary</title>
+  <meta name="description" content="Connect your Smart Rosary via Bluetooth to review prayer history, set intentions, assign wallpapers and manage device settings in your browser.">
+  <link rel="canonical" href="https://drlechk.github.io/smartrosary-dashboard/">
   <script>
     (function () {
       const isHosted = location.protocol === 'https:' &&
@@ -76,6 +78,7 @@
       <div id="splashName">Smart Rosary</div>
       <div class="splash-subtitle">Dashboard</div>
       <div class="splash-action">
+        <button type="button" id="splashUSB" hidden>USB</button>
         <button type="button" id="splashConnect" hidden></button>
         <progress value="0" max="100" aria-label="Smart Rosary Dashboard"></progress>
         <div id="splashStatus" role="status" aria-atomic="true"></div>
@@ -123,7 +126,7 @@
 	        <option value="pt">PT</option>
 	      </select>
 	    </div>
-    <div id="globalProg" hidden class="toolbar-progress"><div class="bar"></div></div>
+    <div id="globalProg" hidden class="toolbar-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="transferLabel"></span><strong class="transferValue"></strong><div class="bar"></div></div>
   </header>
 
   <section class="wrap">
@@ -370,8 +373,10 @@
       </div>
 
 
-      <section class="card" id="sdMedia" data-section="settingsTitle" aria-label="microSD" hidden></section>
       <section class="card" id="prayerWallpapers" data-section="settingsTitle" hidden></section>
+      <section class="card" id="sdMedia" data-section="settingsTitle" aria-label="microSD" hidden></section>
+      <section class="card" id="mysteryMedia" data-section="settingsTitle" hidden></section>
+      <section class="card" id="fileBrowser" data-section="filesTitle" hidden></section>
       <div class="card" data-section="avgTitle">
         <span id="avgTitle" hidden></span>
         <h3 id="averagesHeading">Durations & Averages</h3>
@@ -511,6 +516,7 @@
           <strong data-he="Entries"></strong>
           <span class="pill" id="heCount" aria-live="polite"></span>
           <span id="heSource"></span>
+          <button type="button" id="heAdd" data-he="Add prayer" disabled></button>
           <button type="button" id="heSave" data-he="Download Edited" disabled></button>
           <button type="button" class="primary" id="heUpload" data-he="Upload Edited" disabled></button>
         </div>
@@ -594,6 +600,7 @@
               <input type="datetime-local" id="heTime" step="1" min="2020-01-01T00:00" max="2099-12-31T23:59:59">
             </label>
             <label><span data-he="Prayer"></span><select id="heKind"></select></label>
+            <label id="heFullLabel" hidden><input type="checkbox" id="heFull"><span data-he="All five parts (I–V)"></span></label>
             <label><span data-he="Part"></span><select id="hePart"></select></label>
             <label><input id="heIntent" type="checkbox"> <span data-he="Intention"></span></label>
             <span id="heError" role="alert"></span>
@@ -825,10 +832,10 @@
       <div id="fileOriginWarning" class="file-origin-warning" hidden>
         This dashboard must be opened via http://localhost or HTTPS. Do not open index.html directly as file://.
       </div>
-      <div id="fwUpdateBanner" class="fw-update-banner" hidden>
+      <div id="fwUpdateBanner" role="status" class="fw-update-banner" hidden>
         <span id="fwUpdateText"></span>
         <a id="fwUpdateLink" href="https://drlechk.github.io/smartrosary-web-installer/?setup=existing#otaFwBox" target="_blank" rel="noreferrer"></a>
-        <div id="fwUpdateMessage" style="display:none; margin-top:6px; text-align:center; background-color: #d32f2f; color: white; padding: 12px; border-radius: 12px; white-space: pre-wrap;"></div>
+        <div id="fwUpdateMessage" style="display:none"></div>
       </div>
     </div>
   </section>

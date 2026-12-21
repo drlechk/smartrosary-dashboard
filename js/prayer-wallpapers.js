@@ -218,8 +218,10 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       const file = cell.dataset.prayerFile;
       const select = document.createElement('select');
       select.setAttribute('aria-label', words[0] + ' ' + file.slice(1));
-      select.add(new Option(words[0], ''));
-      const assigned = [];
+      const prompt = new Option(words[0], '');
+      prompt.disabled = true;
+      select.add(prompt);
+      const current = [];
       pages.forEach((value, page) => {
         if (!value) return;
         const group = document.createElement('optgroup');
@@ -228,19 +230,25 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
           const index = page ? i+1 : i;
           const name = page ? names[page]+' '+['I','II','III','IV','V'][i] : names[i];
           const match = path && pathOf(path) === file;
-          if (match) assigned.push(name);
           const option = new Option((match ? '✓ ' : '') + name, page+'-'+index);
-          option.disabled = !!match;
+          if (match) {
+            option.disabled = true;
+            current.push(option);
+          }
           group.append(option);
         });
         select.append(group);
       });
-      if (assigned.length) {
-        const summary = document.createElement('small');
-        summary.textContent = assigned.join(' · ');
-        cell.append(summary);
+      // Each existing slot stays checked in the list. Never remove other
+      // assignments when adding one more prayer to the same picture.
+      if (current.length) {
+        current[0].selected = true;
+        select.title = current.map(option => option.text.slice(2)).join(' · ');
+        if (current.length > 1) current[0].text += ' (+' + (current.length - 1) + ')';
+      } else {
+        prompt.selected = true;
       }
-      if (!pages[0].enabled) continue;
+      select.disabled = !pages[0].enabled;
       select.onchange = () => {
         if (!select.value) return;
         const [page,index] = select.value.split('-').map(Number);

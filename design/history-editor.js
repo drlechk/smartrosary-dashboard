@@ -176,6 +176,12 @@ function sortedIndices(rows, field, descending, indices) {
   const order = indices ? [...indices] : rows.map((_, i) => i);
   return order.sort((a, b) => (value(rows[a]) - value(rows[b])) * (descending ? -1 : 1));
 }
+function newPrayer(row, full) {
+  if (row.pk === 5 || row.pk === 6) return [{ ...row, dec: 0 }];
+  if (full && row.pk >= 1 && row.pk <= 4) return [1, 2, 3, 4, 5].map((dec) => ({ ...row, dec }));
+  if (row.dec < 1 || row.dec > 5) throw Error("Invalid part");
+  return [row];
+}
 
 // src/history-filters.ts
 var codes = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -354,6 +360,8 @@ function translated(render) {
 // src/history-messages.ts
 var languages = ["de", "pl", "fr", "es", "pt"];
 var messages = {
+  "Add prayer": ["Gebet nachtragen", "Dodaj modlitw\u0119", "Ajouter une pri\xE8re", "A\xF1adir oraci\xF3n", "Adicionar ora\xE7\xE3o"],
+  "All five parts (I\u2013V)": ["Alle f\xFCnf Teile (I\u2013V)", "Wszystkie pi\u0119\u0107 cz\u0119\u015Bci (I\u2013V)", "Les cinq dizaines (I\u2013V)", "Las cinco decenas (I\u2013V)", "As cinco dezenas (I\u2013V)"],
   "Legend": ["Legende", "Legenda", "L\xE9gende", "Leyenda", "Legenda"],
   "Parts": ["Teile", "Cz\u0119\u015Bci", "Parties", "Partes", "Partes"],
   "With intention": ["Mit Anliegen", "Z intencj\u0105", "Avec intention", "Con intenci\xF3n", "Com inten\xE7\xE3o"],
@@ -598,6 +606,7 @@ function initHistoryEditor(actions) {
     const offline = !ready || locked;
     el("Connected").hidden = !ready;
     el("Open").disabled = locked;
+    el("Add").disabled = locked || !original;
     el("Raw").disabled = !original;
     el("Save").disabled = !rows.length;
     el("Revert").hidden = !device || !(dirty || local);
@@ -636,12 +645,15 @@ function initHistoryEditor(actions) {
       edit.setAttribute("aria-label", tr("Edit entry") + " " + (index + 1));
       edit.onclick = () => {
         selected = index;
+        el("EditTitle").textContent = tr("Edit entry");
+        el("Delete").hidden = false;
         time.value = localTime(row);
         time.required = !!time.value;
         kind.selectedIndex = row.pk;
         part.selectedIndex = row.dec;
         intent.checked = row.intent;
         el("Error").textContent = "";
+        newOptions();
         dialog.showModal();
       };
       line.insertCell().append(edit);
@@ -683,17 +695,46 @@ function initHistoryEditor(actions) {
     report("");
     render();
   }
+  const full = el("Full");
+  function newOptions() {
+    const adding = selected < 0;
+    const k = kind.selectedIndex;
+    el("FullLabel").hidden = !adding || k < 1 || k > 4;
+    const hide = adding && (!el("FullLabel").hidden && full.checked || k === 5 || k === 6);
+    part.parentElement.hidden = hide;
+    for (const option of part.options) option.hidden = adding && (option.index === 0 || option.index > 5);
+  }
+  full.onchange = kind.onchange = newOptions;
+  el("Add").onclick = () => {
+    if (!original || busy || pending) return;
+    selected = -1;
+    el("EditTitle").textContent = tr("Add prayer");
+    el("Delete").hidden = true;
+    time.required = true;
+    time.value = localTime({ ts: Math.floor(Date.now() / 1e3), pk: 1, dec: 1, intent: false, noDate: false });
+    kind.selectedIndex = part.selectedIndex = 1;
+    full.checked = true;
+    intent.checked = false;
+    el("Error").textContent = "";
+    newOptions();
+    dialog.showModal();
+  };
   el("Cancel").onclick = () => dialog.close();
   el("Delete").onclick = () => {
-    if (!confirm(tr("Delete this entry?"))) return;
+    if (selected < 0 || !confirm(tr("Delete this entry?"))) return;
     rows.splice(selected, 1);
     commitEdit();
   };
   el("Form").onsubmit = (event) => {
     event.preventDefault();
     try {
-      const row = withTime(rows[selected], time.value);
-      rows[selected] = { ...row, pk: kind.selectedIndex, dec: part.selectedIndex, intent: intent.checked };
+      const pk = kind.selectedIndex;
+      const row = withTime(selected < 0 ? { ts: 0, pk, dec: 1, intent: false, noDate: true } : rows[selected], time.value);
+      const entry = { ...row, pk, dec: part.selectedIndex, intent: intent.checked };
+      if (selected < 0) {
+        rows.push(...newPrayer(entry, full.checked));
+        page = 0;
+      } else rows[selected] = entry;
       commitEdit();
     } catch (e) {
       el("Error").textContent = tr(e.message);
@@ -832,6 +873,7 @@ export {
   initHistoryConfirmation,
   initHistoryEditor,
   localTime,
+  newPrayer,
   sortedIndices,
   withTime
 };

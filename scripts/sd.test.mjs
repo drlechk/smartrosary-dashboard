@@ -61,3 +61,11 @@ test('only active, complete sets on a supported SD card can be assigned',()=>{
   for(const [a,b] of [['2.0','2.01'],['2.09','2.10'],['2.99','3.00']])
     assert.equal(compareVersions(a,b),-1);
 });
+
+import {canManageFiles} from '../js/sd-media.js';
+test('the internal file service does not depend on a mounted card',()=>{
+  assert.equal(canManageFiles({ready:0,flashToken:0}),true);
+  assert.equal(canManageFiles({ready:1,usbFiles:1}),true);
+  for(const entry of [{ready:0,usbFiles:1},{flashToken:-1},{flashToken:null},{}])
+    assert.equal(canManageFiles(entry),false);
+});

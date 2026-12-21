@@ -163,7 +163,21 @@ let files = [];
 // Keep the device order for imageIndex even when the table uses locale sorting.
 let deviceFiles = [];
 let haveListing = false;
-export const liveWallpaperCatalog = () => ({ deviceFiles, presets: loadedPresets });
+export const liveWallpaperCatalog = () => ({
+  shape: ui.filesPanel?.dataset.shape, deviceFiles, presets: loadedPresets, categories: presetCategories,
+  reload: () => setWallpaperHardwareId(currentHwId),
+  refresh: _list,
+  internal: haveListing ? files.map(({name})=>{
+    const item = installedPreset(name,loadedPresets);
+    return {kind:'picture',id:name,image:item?.fullUrl,
+      label:item ? wallpaperGallery.describe(item).name : name.replace(/^\//,'')};
+  }) : null,
+  open(name) {
+    if (!connected || !consent || wallpaperBusy()) return;
+    const index=files.findIndex(file=>file.name===name);
+    if(index>=0) $('wpSlots').querySelectorAll('button')[index]?.click();
+  }
+});
 function wallpaperChanged() {
   document.dispatchEvent(new Event('sr-wallpaper'));
 }
