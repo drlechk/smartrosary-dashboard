@@ -11,6 +11,7 @@ const screenImage = document.getElementById('consentScreen');
 const labels = () => i18n[document.documentElement.lang] || i18n.en;
 let phase;
 let lastPercent = 0;
+let reveal;
 
 const usb = document.getElementById('splashUSB');
 const usbNotes = {
@@ -35,6 +36,7 @@ export async function initConnectionScreen(connect, connectUsb) {
 }
 
 export function showConnection(message = '') {
+  reveal?.cancel();
   if (!splash.open) splash.showModal();
   splash.dataset.phase = 'idle';
   tools.append(document.getElementById('sr-mode'), document.getElementById('langSelect'));
@@ -78,7 +80,8 @@ export async function revealDashboard(connected) {
   if (!connected()) throw new Error('Connection lost');
   reportConnection(100, 'statusReady');
   if (splash.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    await splash.animate([{opacity:1},{opacity:0}], {delay:230, duration:260}).finished;
+    reveal = splash.animate([{opacity:1},{opacity:0}], {delay:230, duration:260});
+    try { await reveal.finished; } finally { reveal = undefined; }
   }
   if (!connected()) throw new Error('Connection lost');
   document.querySelector('.header-controls').append(...tools.children);

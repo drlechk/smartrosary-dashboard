@@ -32,14 +32,6 @@
 #intentionsEditor #ieRemove, #intentionsEditor #ieStatus[data-error] { color:#b32030; }
 [data-sr-theme="dark"] #intentionsEditor :is(#ieRemove,#ieStatus[data-error]) { color:#ffacb4; }
 #intentionsEditor .ie-preview { justify-items:center; }
-#ieScreen .rosary-glass {
-  display:grid; grid-template-columns:minmax(0,1fr); align-content:center; justify-items:center;
-  color:#eee; background:#000; font:400 16px/1.125 Montserrat,sans-serif; text-align:center;
-}
-/* Scale the editor's 240-unit layout together with the glass, including on narrow phones. */
-#ieScreen .rosary-glass > :first-child { color:#5499ff; font-size:8.333cqmin; line-height:1.4; }
-#ieScreenTitle { color:#bbb; width:83.333cqmin; white-space:pre; text-overflow:ellipsis; overflow:hidden; font-size:6.667cqmin; line-height:1.5; }
-#ieScreenDesc { font-size:6.667cqmin; width:98.333cqmin; height:60.833cqmin; white-space:pre-wrap; overflow:auto; scrollbar-width:none; }
 #intentionsEditor .ie-footer { border-top:1px solid var(--sr-line); padding-top:16px; }
 #ieUsage { margin-right:auto; }
 #intentionsEditor p { margin:12px 0 0; font-size:.92rem; }

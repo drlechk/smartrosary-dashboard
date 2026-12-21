@@ -652,3 +652,17 @@ test('audio status precedes the battery and Bluetooth in the live view', () => {
   assert.match(icons,/id="liveMuted"[\s\S]*id="liveBattery"[\s\S]*id="liveSD"[\s\S]*id="liveBluetooth"/);
   assert.match(html,/id="speakerMuted".*volume-on.*volume-off.*\n\s*<span class="overview-status-sep"/);
 });
+
+test('preview follows device orientation, language and resolved schedule', async () => {
+  const {previewShape} = await import('../dist/js/intentions-model.js');
+  assert.equal(previewShape(' ESP32-S3-Touch-AMOLED-1-8 '), 'portrait');
+  assert.equal(previewShape('esp32-s3-touch-amoled-1-8-portrait'), 'portrait');
+  assert.equal(previewShape('esp32-s3-touch-amoled-1-75'), 'round');
+  const html = readFileSync('dist/index.html','utf8');
+  assert.match(html,/design\/intention-reader\.js/);
+  assert.match(html,/id="ieReader"/);
+  const reader = readFileSync('dist/design/intention-reader.js','utf8');
+  new Script(reader);
+  assert.match(reader,/Lichtreiche/);
+  assert.match(reader,/Módl się/);
+});

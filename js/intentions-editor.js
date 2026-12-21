@@ -3,7 +3,7 @@ import { buildIntentionsBin, estimateIntentionsBytes, parseIntentionsBin } from 
 import { MAX_INTENTIONS, exportIntentions, readIntentions, previewShape } from './intentions-model.js';
 import { intentionLabel } from './intentions-messages.js';
 
-export function initIntentionsEditor({ getLang, upload }) {
+export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   const root = $('intentionsEditor');
   const el = id => $('ie' + id);
   const tr = key => intentionLabel(getLang(), key);
@@ -52,9 +52,12 @@ export function initIntentionsEditor({ getLang, upload }) {
   }
 
   function preview() {
-    el('ScreenTitle').textContent = title.value || '—';
-    el('ScreenDesc').textContent = desc.value;
-    el('ScreenDesc').scrollTop = 0;
+    const row = rows[index];
+    window.renderIntentionReader(el('Reader'), {
+      index, title: title.value, desc: desc.value, set: row?.set, part: row?.part,
+      shape: screen.hasAttribute('data-amoled-round') ? 'amoled' : screen.dataset.shape,
+      lang: String(getDeviceLanguage?.() || getLang()).toLowerCase().split(/[-_]/)[0]
+    });
   }
 
   function optionText(row, i) {
@@ -77,6 +80,7 @@ export function initIntentionsEditor({ getLang, upload }) {
       button.title = tr(id.toLowerCase());
       button.setAttribute('aria-label', button.title);
     }
+    preview();
     report(message);
     controls();
   }
@@ -150,9 +154,13 @@ export function initIntentionsEditor({ getLang, upload }) {
   el('Revert').onclick = () => load(device, false);
 
   document.addEventListener('sr-hardware', event => {
-    hardwareId = event.detail;
+    // A session reset does not identify a round device. Keep the last shape
+    // behind the closed connection screen until a new device identifies itself.
+    if (!event.detail) return;
+    hardwareId = String(event.detail).trim().toLowerCase();
     screen.dataset.shape = previewShape(hardwareId);
-    screen.toggleAttribute('data-amoled-round', event.detail === 'esp32-s3-touch-amoled-1-75');
+    screen.toggleAttribute('data-amoled-round', hardwareId === 'esp32-s3-touch-amoled-1-75');
+    preview();
   });
   el('Suggest').onclick = async () => {
     const row = rows[index];
@@ -243,6 +251,11 @@ export function initIntentionsEditor({ getLang, upload }) {
   render();
   return {
     receive,
+    schedule(slot, set, part) {
+      if (local || !rows[slot]) return;
+      Object.assign(rows[slot], { set, part });
+      if (index === slot) preview();
+    },
     setAuto(value) {
       if (device) device.auto = value;
       if (!local) auto = value;

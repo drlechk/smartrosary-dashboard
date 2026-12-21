@@ -53,7 +53,7 @@ export function mediaWire(client, alive, changed) {
   return {
     file:(token,args)=>enqueue(()=>file(token,args)),
     json:(cmd,args)=>enqueue(async()=>{
-      if(!['sd.get','sd.select','sd.voices','sd.pictures'].includes(cmd))throw Error('unsupported');
+      if(!['sd.get','sd.backup','sd.select','sd.voices','sd.pictures'].includes(cmd))throw Error('unsupported');
       const result=await json(cmd,args);
       if(cmd==='sd.select')changed();
       return result;

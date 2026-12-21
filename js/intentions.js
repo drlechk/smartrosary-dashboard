@@ -149,7 +149,7 @@ async function getIntentionsWriteChar(client) {
   }
 }
 
-export function initIntentions({ client, setStatus }) {
+export function initIntentions({ client, setStatus, getDeviceLanguage }) {
   const saveBtn = $('intentionsSaveBtn');
   const downloadBtn = $('intentionsDownloadBtn');
   const restoreBtn = $('intentionsRestoreBtn');
@@ -171,7 +171,7 @@ export function initIntentions({ client, setStatus }) {
     busy: false,
   };
 
-  const editor = initIntentionsEditor({ getLang, upload: uploadDraft });
+  const editor = initIntentionsEditor({ getLang, getDeviceLanguage, upload: uploadDraft });
   let uploadMode = null;
 
   function updateActions() {
@@ -452,12 +452,14 @@ export function initIntentions({ client, setStatus }) {
       selectSet.addEventListener('change', () => {
         entry.set = Number(selectSet.value) || 0;
         markDirty();
+        editor.schedule(state.entries.indexOf(entry), entry.set, entry.part);
         updateDisplays();
       });
 
       selectPart.addEventListener('change', () => {
         entry.part = Number(selectPart.value) || 0;
         markDirty();
+        editor.schedule(state.entries.indexOf(entry), entry.set, entry.part);
         updateDisplays();
       });
 
@@ -623,7 +625,8 @@ export function initIntentions({ client, setStatus }) {
       if (records.length === summary.count && records.every(record => record.present && !record.requireConsent)) {
         storage?.set('intentions', estimateIntentionsBytes(records));
         uploadMode = 'records';
-        editor.receive(records, summary.auto);
+        // Include the schedule fallback even when entry packets contain only title and text.
+        editor.receive(state.entries, summary.auto);
       }
       renderTable();
       clearDirty();

@@ -1,7 +1,8 @@
 export const MAX_INTENTIONS = 32;
 
 export function previewShape(id) {
-  switch (id) {
+  switch (String(id).trim().toLowerCase()) {
+    case 'esp32-s3-touch-amoled-1-8':
     case 'esp32-s3-touch-amoled-1-8-portrait': return 'portrait';
     case 'esp32-s3-touch-amoled-1-8-landscape': return 'landscape';
     default: return 'round';

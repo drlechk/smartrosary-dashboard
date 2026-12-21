@@ -356,7 +356,9 @@ function scheduleFwUpdateCheck(deviceFwVersionRaw) {
 }
 
 initHistory();
-const intentions = initIntentions({ client, setStatus: status });
+const intentions = initIntentions({
+  client, setStatus: status, getDeviceLanguage: () => lastSuccessfulSettings?.language?.id
+});
 
 const unifiedBackup = initUnifiedBackup({
   getStatsData: async () => getBackupData({
@@ -1042,6 +1044,8 @@ async function handleConnect(transport='bluetooth') {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  // Cover the last complete screen before any component drops its hardware profile.
+  showConnection(message);
   pendingOta = null;
   $('otaNotice').close();
   showSoundTheme(null, 0);
@@ -1088,7 +1092,6 @@ async function handleDisconnect(closeGatt = true, message = '') {
   remoteAPI.setHardwareId('');
   setHistoryConsent(false);
   setWallpaperConsent(false);
-  showConnection(message);
 }
 
 // UI handlers
@@ -1127,7 +1130,7 @@ const liveView = initLiveView(client, getLang, () =>
 
 function applyRemoteHardwareId(settings) {
   if (deviceStorage) { liveView.settings(settings); showMute(supportsAudioSettings(settings) ? settings?.audio?.muted : null); }
-  const hw = settings?.hardwareId || settings?.hwType || settings?.hardware || '';
+  const hw = String(settings?.hardwareId || settings?.hwType || settings?.hardware || settings?.hw || '').trim().toLowerCase();
   if (!hw) return;
   if (deviceStorage) document.dispatchEvent(new CustomEvent('sr-hardware', { detail: hw }));
   deviceStorage?.setHardware(hw);
@@ -1194,6 +1197,10 @@ function updateConnectionAction() {
   button.dataset.connected = String(connected);
   button.textContent = connected ? labels.disconnect + (client.device?.transport==='usb' ? ' · USB' : '') : labels.connect;
   button.disabled = changingConnection;
+  for (const id of ['splashConnect', 'splashUSB']) {
+    const control = $(id);
+    if (control) control.disabled = changingConnection;
+  }
 }
 
 async function changeConnection(action) {
@@ -1213,16 +1220,16 @@ function wireControls() {
   $('connectBtn').addEventListener('click', () =>
     changeConnection(client.device?.gatt?.connected ? handleDisconnect : handleConnect));
   client.addEventListener('disconnected', () => {
-    if (!client.device?.gatt?.connected) {
-      stopStorage();
-      if (changingConnection) {
-        resetWallpaperFS();
-        void resetHistoryCard();
-      }
-    }
-    if (!changingConnection && !client.device?.gatt?.connected) {
+    if (client.device?.gatt?.connected) return;
+    if (!changingConnection) {
       void changeConnection(() => handleDisconnect(false));
+      return;
     }
+    // A link may drop during the final fade into a freshly connected session.
+    if (!$('dashboardSplash').open || $('dashboardSplash').dataset.phase === 'reading') showConnection();
+    stopStorage();
+    resetWallpaperFS();
+    void resetHistoryCard();
   });
   $('refreshBtn').addEventListener('click', async () => {
     if (progAggregateActive()) {

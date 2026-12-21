@@ -21,6 +21,7 @@
     })();
   </script>
   <link rel="stylesheet" href="design/splash.css">
+  <script src="design/intention-reader.js"></script>
   <script defer src="design/site.js"></script>
   <script defer src="vendor/chart.js"></script>
   <script defer src="vendor/patternomaly.js"></script>
@@ -759,12 +760,10 @@
           </div>
           <div class="ie-preview">
             <label data-ie="preview">Preview</label>
-            <div id="ieScreen" class="rosary-stage" data-shape="round" aria-hidden="true">
+            <div id="ieScreen" class="rosary-stage" data-shape="round">
               <div class="rosary-case">
                 <div class="rosary-glass">
-                  <div data-ie="intention">Intention</div>
-                  <div id="ieScreenTitle"></div>
-                  <div id="ieScreenDesc"></div>
+                  <div id="ieReader"></div>
                 </div>
               </div>
             </div>
