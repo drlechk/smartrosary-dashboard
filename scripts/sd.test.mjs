@@ -69,3 +69,44 @@ test('the internal file service does not depend on a mounted card',()=>{
   for(const entry of [{ready:0,usbFiles:1},{flashToken:-1},{flashToken:null},{}])
     assert.equal(canManageFiles(entry),false);
 });
+
+import {mediaWire} from '../js/media-wire.js';
+import {prepare,voiceBytes} from '../js/audio-transfer.js';
+import {audioFirmware} from '../js/media-browser.js';
+
+test('2.06 media capability and exact audio file validation',async()=>{
+  for(const [v,ok] of [['v2.05',false],['v2.06',true],['v2.10',true],['unknown',false]])assert.equal(audioFirmware(v),ok);
+  await assert.rejects(prepare([],()=>{}));
+  await assert.rejects(prepare([{id:0,path:'audio/themes/tone00.bin'}],async()=>new Uint8Array(33)));
+  await assert.rejects(voiceBytes({path:'audio/omnivoice/de-florian/audio-rosary.bin',size:0x134000},async()=>new Uint8Array(4)));
+});
+test('read long media replies without repeating writes and stop on stale pages',async()=>{
+  const body=JSON.stringify({usb:0,ok:true,ids:['a'.repeat(240)]});
+  let alive=true,changes=0;
+  const seen=[];
+  const wire=mediaWire({device:{},async requestUiCommand(cmd,{page,args}){
+    seen.push(args);
+    const i=page%1000;
+    return {ok:true,page,part:body.slice(i*192,i*192+192),more:i===0};
+  }},()=>alive,()=>changes++);
+  assert.equal((await wire.file(7,'flash delete 6162')).ids[0].length,240);
+  assert.deepEqual(seen,['7 flash delete 6162',undefined]);assert.equal(changes,1);
+  alive=false;await assert.rejects(wire.file(7,'flash list'));
+  await assert.rejects(wire.json('settings.snapshot'));
+  const bad=mediaWire({device:{},async requestUiCommand(){return {ok:true,page:2,part:'{}'};}},()=>true,()=>{});
+  await assert.rejects(bad.file(1,'flash list'),/invalid_page/);
+});
+test('transfer splits SD writes and checks every acknowledged offset',async()=>{
+  for(const transport of ['usb','bluetooth']){
+    let size=0;
+    const host={device:{transport},async requestUiCommand(cmd,{page,args}){
+      const parts=args.split(' ');
+      assert.equal(Number(parts[2]),size);
+      const n=atob(parts[3]).length;
+      assert(n<=(transport==='usb'?288:96));size+=n;
+      return {ok:true,page,part:JSON.stringify({usb:0,ok:true,offset:size})};
+    }};
+    const wire=mediaWire(host,()=>true,()=>{});
+    assert.equal((await wire.file(56,'data 0 '+btoa('b'.repeat(2304)))).offset,2304);
+  }
+});

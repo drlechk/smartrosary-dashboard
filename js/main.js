@@ -1,3 +1,4 @@
+import {mediaBrowser} from './media-browser.js';
 import {sdPanel} from './sd-media.js';
 import { initPrayerWallpapers } from './prayer-wallpapers.js';
 import { initConnectionScreen, reportConnection, revealDashboard, showConnection } from './connection-screen.js';
@@ -20,6 +21,22 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
+const files = mediaBrowser(client, getLang, {
+  progress: (name,n) => {
+    if (!standaloneProgress.active) standaloneProgressBegin(name);
+    standaloneProgressUpdate(n,name);
+  },
+  done: n => standaloneProgressComplete(350,n),
+  changed: async hasFiles => {
+    const session = deviceStorage;
+    const packet=await client.requestUiCommand('device.status.get');
+    if(!session || session!==deviceStorage)return;
+    if(packet.ok && !savingTheme)showSoundTheme(packet.soundTheme,packet.soundMask ?? themeMask);
+    if(!hasFiles)return;
+    await liveWallpaperCatalog()?.refresh?.();
+    if(session===deviceStorage)await cardMedia.load(session,true);
+  },
+});
 const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); }, saveSoundTheme);
 const backgrounds = initPrayerWallpapers(client, wallpaperFiles, liveWallpaperCatalog);
 const muteLabels = {
@@ -158,7 +175,8 @@ function onDeviceStatus(event) {
 }
 document.addEventListener('sr-wall-manual', () => void backgrounds.load());
 document.addEventListener('sr-section', event => {
-  if (['wpTitle','settingsTitle','filesTitle'].includes(event.detail) && !changingConnection && client.device?.gatt?.connected) {
+  files.show(event.detail==='filesTitle');
+  if (['wpTitle','settingsTitle'].includes(event.detail) && !changingConnection && client.device?.gatt?.connected) {
     void backgrounds.load();
   }
 });
@@ -820,6 +838,7 @@ async function refreshOnce(initial = false) {
             if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
             showMute(statusResponse.muted);
             await cardMedia.load(session,statusResponse.sd===1);
+            files.connect(session,jsSettings,statusResponse);
           }
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
@@ -1032,6 +1051,7 @@ async function handleDisconnect(closeGatt = true, message = '') {
   showUsbOff();
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
   showMute(null);
+  files.reset();
   cardMedia.reset();
   backgrounds.reset();
   stopStorage();
@@ -1102,7 +1122,7 @@ async function applySettingsPayload(textPayload, contextLabel) {
 }
 
 const liveView = initLiveView(client, getLang, () =>
-  wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  files.busy() || wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), () => ({...liveWallpaperCatalog(),sdPicture:cardMedia.picture()}));
 
 function applyRemoteHardwareId(settings) {
@@ -1134,7 +1154,7 @@ function startSettingsPolling(reason = 'fallback') {
   console.log('[settings] starting poll loop', reason);
   const interval = (platformFlags?.isBluefy || platformFlags?.isLikelyIOS) ? 1200 : 2200;
   settingsRealtime.timer = setInterval(async () => {
-    if (wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
+    if (files.busy() || wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
     const session = deviceStorage;
     try {

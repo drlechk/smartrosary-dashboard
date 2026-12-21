@@ -2134,3 +2134,25 @@ html[data-site] #globalProg .bar {height:5px;position:absolute;left:0;bottom:0}
 }
 
 #fileBrowser [data-shape="round"] .sdFiles button img {aspect-ratio:1;border-radius:50%}
+
+/* The embedded library shares this dashboard's authenticated transport. */
+#fileAudio,#fileLibrary{grid-column:1/-1;min-width:0}
+#fileAudio[hidden],#fileLibrary[hidden],#fileLibrary:not([hidden]) + #fileBrowser {display:none!important}
+#fileLibrary iframe{display:block;width:100%;height:clamp(36rem,78vh,66rem);border:0;border-radius:1rem}
+.mediaGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+.mediaGrid>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--sr-line);padding:1rem;border-radius:1rem;overflow-wrap:anywhere}
+.mediaGrid h3,.mediaPicker h2 {margin:0}
+.mediaGrid p {flex:1}
+.mediaPicker {background:var(--sr-card);color:var(--sr-ink);width:min(38rem,94vw);max-height:90dvh;padding:1.2rem;border:1px solid var(--sr-line);border-radius:1rem;box-sizing:border-box}
+.mediaPicker[open]{display:flex;flex-direction:column}
+.mediaPicker::backdrop {background:#08162999}
+.mediaPicker .mediaChoices{overflow:auto;overscroll-behavior:contain}
+.mediaPicker .mediaChoices>div,.mediaPicker label,.mediaActions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.mediaPicker .mediaChoices>div{padding:.55rem .1rem;border-bottom:1px solid var(--sr-line)}
+.mediaPicker label {flex:1 1 11rem;cursor:pointer}
+.mediaPicker input[type=checkbox]{width:1.2rem;height:1.2rem;margin:0}
+.mediaPicker select{width:100%;max-width:100%}
+.mediaPicker audio{flex:1 1 15rem;height:2.2rem;min-width:0}
+.mediaPicker output {margin:.75rem 0}
+.mediaActions {justify-content:flex-end}
+.mediaActions button[hidden] {display:none!important}

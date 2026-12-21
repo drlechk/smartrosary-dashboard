@@ -65,7 +65,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     const task = queue.then(() => new Promise((resolve, reject) => {
       if (!device.gatt.connected) return reject(lost());
       const seq = ++sequence;
-      const timer = setTimeout(() => shutdown(new Error('USB_TIMEOUT')), op === 'X' ? 600 : timeout);
+      const timer = setTimeout(() => shutdown(new Error('USB_TIMEOUT')), op === 'X' ? 600 : id === 5 || (id === 14 && data?.startsWith('7102')) ? Math.max(timeout,45000) : timeout);
       pending = { id, seq, finish(err, value) {
         clearTimeout(timer);
         pending = null;
@@ -116,7 +116,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       channels.set(channel,ch);
     }
   }
-  register(uuid.OTA_SVC, [[2,uuid.STATUS],[3,uuid.INTENTIONS_BIN],[6,uuid.TOUCH_CHAR],[7,uuid.KEYS_CHAR],
+  register(uuid.OTA_SVC, [[2,uuid.STATUS],[3,uuid.INTENTIONS_BIN],[5,uuid.AUDIO],[6,uuid.TOUCH_CHAR],[7,uuid.KEYS_CHAR],
     [8,uuid.INFO_STATS],[9,uuid.INFO_SETTINGS],[10,uuid.INFO_PARTS],[11,uuid.INFO_INTENTIONS],
     [12,uuid.INFO_INTENT_ENTRY],[13,uuid.INFO_UI],[14,uuid.INFO_CTRL],[15,uuid.APP_PAIRING]]);
   for (const [base, svc] of [[19,uuid.FS_SVC],[23,uuid.FS_HIST_SVC]]) {

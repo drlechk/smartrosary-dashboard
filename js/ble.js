@@ -9,6 +9,7 @@ const dbg = makeLogger('ble');
 
 // UUIDs (unchanged; must match firmware)
 export const UUID = {
+  AUDIO: '12345678-1234-5678-1234-56789abcde30',
   OTA_SVC:          '12345678-1234-5678-1234-56789abcdef0',
   FS_SVC:           '12345678-1234-5678-1234-56789abcf000',
   FS_HIST_SVC:      '12345678-1234-5678-1234-56789abcf100',
@@ -382,7 +383,13 @@ export class BleClient extends EventTarget {
     if (!this.chUi || !this.chCtrl) throw new Error('Firmware UI command channel unavailable.');
     // A browser may refuse another subscription on an active characteristic.
     // The response is also readable directly, including long ATT replies.
-    try { await this.chUi.startNotifications(); }
+    const ui=this.chUi, control=this.chCtrl;
+    try {
+      if (this.mediaSubscription!==ui || command!=='media.file') {
+        await ui.startNotifications();
+        this.mediaSubscription=ui;
+      }
+    }
     catch (error) { dbg('Reading UI command response without notifications', error); }
     const request = uiRequest(command, args);
     const decode = (value) => {
@@ -404,26 +411,31 @@ export class BleClient extends EventTarget {
     };
 
     return await new Promise(async (resolve, reject) => {
-      let done = false;
+      let done = false, writing = true, early;
       const finish = (fn, value) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        this.chUi?.removeEventListener('characteristicvaluechanged', onValue);
+        ui.removeEventListener('characteristicvaluechanged', onValue);
         fn(value);
       };
       const onValue = (ev) => {
         const parsed = decode(ev.target.value);
-        if (parsed) finish(resolve, parsed);
+        if (parsed && writing) early = parsed;
+        else if (parsed) finish(resolve, parsed);
       };
-      const timer = setTimeout(() => finish(reject, new Error(`Timed out waiting for firmware command ${command}.`)), 3500);
-      this.chUi.addEventListener('characteristicvaluechanged', onValue);
+      const timer = setTimeout(() => finish(reject, new Error(`Timed out waiting for firmware command ${command}.`)), command === 'media.file' ? 25000 : 3500);
+      ui.addEventListener('characteristicvaluechanged', onValue);
       try {
-        await this.chCtrl.writeValue(request);
+        if (ui!==this.chUi || control!==this.chCtrl) throw Error('Disconnected');
+        await control.writeValue(request);
+        writing = false;
+        if (early) finish(resolve, early);
         for (let i = 0; i < 20 && !done; i++) {
           await sleep(120);
+          if(done || ui!==this.chUi) break;
           try {
-            const parsed = decode(await this.chUi.readValue());
+            const parsed = decode(await ui.readValue());
             if (parsed) finish(resolve, parsed);
           } catch {}
         }
