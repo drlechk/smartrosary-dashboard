@@ -1,13 +1,13 @@
 // The same consent, settings, history and file clients run on either transport.
-// Keep one request outstanding. An ambiguous timeout ends the session rather
-// than repeating a potentially destructive command.
+// Keep one request outstanding, including during recovery. Never replay a write.
+import { dbg } from './debug-log.js';
 const hex = data => Array.from(new Uint8Array(data.buffer ?? data, data.byteOffset ?? 0, data.byteLength),
   v => v.toString(16).padStart(2, '0')).join('');
 
 export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   port ??= await navigator.serial.requestPort();
   await port.open({ baudRate: 115200, bufferSize: 32768 });
-  const reader = port.readable.getReader();
+  let input = port.readable, reader = input.getReader();
   const writer = port.writable.getWriter();
   const session = crypto.getRandomValues(new Uint32Array(1))[0] % 999999999 + 1;
   const device = Object.assign(new EventTarget(), {
@@ -20,6 +20,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   function shutdown(error = lost()) {
     if (stopping) return stopping;
     clearInterval(heartbeat);
+    dbg('usb','close',{ reason:error.name, channel:pending?.id, seq:pending?.seq });
     globalThis.removeEventListener?.('pagehide', leave);
     device.gatt.connected = false;
     pending?.finish(error);
@@ -52,7 +53,24 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     const decoder = new TextDecoder();
     let buffer = '';
     for (;;) {
-      const { value, done } = await reader.read();
+      let batch;
+      try {
+        batch = await reader.read();
+      } catch (error) {
+        // After a non-fatal serial error, Web Serial can supply a new stream.
+        // Do not splice a partial line from the old stream into the new one.
+        const next = port.readable;
+        if (stopping || !next || next === input) throw error;
+        const replacement = next.getReader();
+        reader.releaseLock();
+        input = next;
+        reader = replacement;
+        buffer = '';
+        decoder.decode();
+        dbg('usb','stream-replaced',{ reason:error.name });
+        continue;
+      }
+      const { value, done } = batch;
       if (done) return;
       const lines = (buffer + decoder.decode(value, {stream:true})).split('\n');
       buffer = lines.pop();
@@ -61,19 +79,83 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     }
   }
   const encoder = new TextEncoder();
-  function send(id, op, data) {
-    const task = queue.then(() => new Promise((resolve, reject) => {
+  function writeFrame(seq, id, op, data) {
+    writer.write(encoder.encode('@DB ' + session + ' ' + seq + ' ' + id + ' ' + op +
+      (data ? ' ' + data : '') + '\n')).catch(shutdown);
+  }
+
+  function exchange(seq, id, op, data, limit) {
+    return new Promise((resolve, reject) => {
       if (!device.gatt.connected) return reject(lost());
-      const seq = ++sequence;
-      const timer = setTimeout(() => shutdown(new Error('USB_TIMEOUT')), op === 'X' ? 600 : id === 5 || (id === 14 && data?.startsWith('7102')) ? Math.max(timeout,45000) : timeout);
+      const timer = setTimeout(() => pending.finish(new Error('USB_TIMEOUT')), limit);
+      // A response ending on a full USB packet (e.g. 768 bytes) may stay
+      // buffered until the next exchange. Keep waiting for the original
+      // channel. A same-sequence ping can neither acknowledge its data nor
+      // advance past it, even when the firmware refuses the duplicate.
+      const flush = id && (op === 'R' || poll(id, op, data))
+        ? setTimeout(() => writeFrame(seq, 0, 'P'), 250)
+        : undefined;
       pending = { id, seq, finish(err, value) {
+        clearTimeout(flush);
         clearTimeout(timer);
         pending = null;
         if (err) reject(err); else resolve(value);
       }};
-      writer.write(encoder.encode('@DB ' + session + ' ' + seq + ' ' + id + ' ' + op +
-        (data ? ' ' + data : '') + '\n')).catch(shutdown);
-    }));
+      writeFrame(seq, id, op, data);
+    });
+  }
+
+  // The device accepts exactly the next sequence. Fill a missing slot with
+  // a harmless ping. A refusal may mean that only the response was lost,
+  // so require a successful ping at the next sequence in that case.
+  async function resync(seq) {
+    const probe = n => exchange(n, 0, 'P', undefined, Math.min(timeout, 2000));
+    try {
+      await probe(seq);
+    } catch (error) {
+      if (error.message !== 'USB_REFUSED') throw error;
+      await probe(++sequence);
+    }
+  }
+
+  // Background queries use the write channel too. Match only the exact
+  // read-only packets and let the next normal poll refresh their results.
+  const snapshot = '70' + hex(encoder.encode(JSON.stringify({cmd:'state.get'})));
+  function poll(id, op, data) {
+    return op === 'W' && ((id === 15 && data === '04') || (id === 14 && data === snapshot));
+  }
+
+  async function request(id, op, data) {
+    const seq = ++sequence;
+    const slow = id === 5 || (id === 14 && data?.startsWith('7102'));
+    const limit = op === 'X' ? 600 : slow ? Math.max(timeout, 45000) : timeout;
+    try {
+      return await exchange(seq, id, op, data, limit);
+    } catch (error) {
+      if (error.message !== 'USB_TIMEOUT') throw error;
+      dbg('usb','timeout',{ seq, channel:id, op });
+      const snapshotRead = op === 'R' && [2,8,9,10,13].includes(id);
+      // A file read may advance a cursor. End ambiguous transfers and
+      // mutations exactly as before, without replay or automatic consent.
+      if (op !== 'P' && !snapshotRead && !poll(id,op,data)) {
+        shutdown(error);
+        throw error;
+      }
+      try {
+        await resync(seq);
+        dbg('usb','resumed',{ seq, channel:id, op });
+        if (op === 'P') return;
+        if (snapshotRead) return await exchange(++sequence, id, op, data, limit);
+      } catch (failure) {
+        shutdown(failure);
+        throw failure;
+      }
+      throw error;
+    }
+  }
+
+  function send(id, op, data) {
+    const task = queue.then(() => request(id, op, data));
     queue = task.catch(() => {});
     return task;
   }

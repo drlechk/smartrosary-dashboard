@@ -54,3 +54,183 @@ test('busy and lost connections close without repeating commands',async()=>{
     assert.ok(port.closed);
   }
 });
+
+// Firmware accepts only the next sequence. Exercise both a lost request
+// and a lost acknowledgement with an otherwise healthy cable.
+function strictPort(fault) {
+  let rx, seq = 0, sid, damaged = false;
+  const encode = s => new TextEncoder().encode(s);
+  function fresh() { return new ReadableStream({ start(c) { rx = c; } }); }
+  const port = {
+    lines: [], async open(){}, async close(){ port.closed=true; },
+    readable:fresh(),
+    writable:new WritableStream({ write(bytes) {
+      const [,session,n,channel,verb] = new TextDecoder().decode(bytes).trim().split(' ');
+      sid ??= session;
+      assert.equal(session,sid);
+      port.lines.push([+n,+channel,verb]);
+      if (verb !== 'H' && fault === 'silent') return;
+      if (!damaged && verb === 'R' && fault === 'request') { damaged=true; return; }
+      const accepted = +n === seq+1;
+      if (accepted) seq++;
+      const line = '@DB '+session+' '+n+' '+channel+' ';
+      if (!damaged && verb === 'R' && fault === 'stream') {
+        damaged = true;
+        const old = rx;
+        old.enqueue(encode(line+'+ ff'));
+        port.readable = fresh();
+        old.error(new DOMException('Dropped bytes','BufferOverrunError'));
+        return;
+      }
+      if (!damaged && verb !== 'H' && ['response','expired','write'].includes(fault)) {
+        damaged = true;
+        if (fault === 'expired') seq = -1;
+        return;
+      }
+      if (damaged && verb === 'P' && channel==='0' && fault==='response') {
+        // Delayed replies to the timed-out read must not complete the probe.
+        rx.enqueue(encode('@DB '+session+' 2 9 + ff\n'));
+      }
+      rx.enqueue(encode(line+(accepted ? (verb==='R'?'+ 0b':'+' ) : '-')+'\n'));
+    }})
+  };
+  return port;
+}
+
+async function setupUsb(fault) {
+  const port=strictPort(fault);
+  const dev=await openUsbDevice({...uuid,INFO_SETTINGS:'settings',APP_PAIRING:'pairing'},port,40);
+  const svc=await dev.gatt.getPrimaryService('info');
+  return {port,dev,settings:await svc.getCharacteristic('settings'),ctrl:await svc.getCharacteristic('ctrl')};
+}
+
+test('USB keeps the same session through one missed settings poll, with writes queued behind it',async()=>{
+  for (const fault of ['request','response','stream']) {
+    const {port,dev,settings,ctrl}=await setupUsb(fault);
+    try {
+      const [value]=await Promise.all([settings.readValue(),ctrl.writeValue(Uint8Array.of(0x41))]);
+      assert.equal(value.getUint8(0),11);
+      assert.equal(dev.gatt.connected,true);
+      assert.deepEqual(port.lines,[[1,0,'H'],[2,9,'R'],[2,0,'P'],
+        ...(fault==='request'?[[3,9,'R'],[4,14,'W']]:[[3,0,'P'],[4,9,'R'],[5,14,'W']])]);
+    } finally { await dev.gatt.disconnect(); }
+  }
+});
+
+test('USB tolerates one missing heartbeat reply and continues past the device idle timeout',async t=>{
+  t.mock.timers.enable({apis:['setInterval','setTimeout']});
+  const {port,dev,settings}=await setupUsb('response');
+  try {
+    for(let i=0;i<6;i++) {
+      t.mock.timers.tick(10000);
+      await new Promise(resolve=>setImmediate(resolve));
+      if(!i)t.mock.timers.tick(41);
+      await new Promise(resolve=>setImmediate(resolve));
+    }
+    await settings.readValue();
+    assert.equal(dev.gatt.connected,true);
+    assert.deepEqual(port.lines.map(([seq])=>seq),[1,2,2,3,4,5,6,7,8,9]);
+  } finally { await dev.gatt.disconnect(); }
+  t.mock.timers.tick(20000);
+  assert.equal(port.lines.at(-1)[2],'X');
+});
+
+test('USB closes on expired sessions or repeated silence and never replays writes',async()=>{
+  for (const fault of ['expired','silent','write']) {
+    const {port,dev,settings,ctrl}=await setupUsb(fault);
+    let disconnects=0;
+    dev.addEventListener('gattserverdisconnected',()=>disconnects++);
+    const op=fault==='write'?ctrl.writeValue(Uint8Array.of(0x50)):settings.readValue();
+    const queued=ctrl.writeValue(Uint8Array.of(0x53));
+    await Promise.all([assert.rejects(op,/USB_REFUSED|USB_TIMEOUT/),assert.rejects(queued,/disconnected/)]);
+    await dev.gatt.disconnect();
+    assert.equal(disconnects,1);
+    assert.equal(port.closed,true);
+    assert.deepEqual(port.lines.map(x=>x[2]),fault==='write'?['H','W']:
+      fault==='expired'?['H','R','P','P']:['H','R','P']);
+  }
+});
+
+test('USB drops a missed live or pairing poll without replaying the write or closing the session',async()=>{
+  for (const [name,bytes] of [
+    ['ctrl',Uint8Array.of(0x70,...new TextEncoder().encode('{"cmd":"state.get"}'))],
+    ['pairing',Uint8Array.of(4)]
+  ]) {
+    const {port,dev,settings}=await setupUsb('response');
+    try {
+      const svc=await dev.gatt.getPrimaryService('info');
+      const ch=await svc.getCharacteristic(name);
+      await assert.rejects(ch.writeValue(bytes),/USB_TIMEOUT/);
+      assert.equal((await settings.readValue()).getUint8(0),11);
+      assert.equal(dev.gatt.connected,true);
+      assert.deepEqual(port.lines.map(x=>x[2]),['H','W','P','P','R']);
+    } finally { await dev.gatt.disconnect(); }
+  }
+});
+
+test('USB never retries file reads or commands that can change the rosary',async()=>{
+  for(const kind of ['file','control','pairing']) {
+    const {port,dev,ctrl}=await setupUsb('response');
+    const file=await (await dev.gatt.getPrimaryService('image0')).getCharacteristic('image2');
+    const pairing=await (await dev.gatt.getPrimaryService('info')).getCharacteristic('pairing');
+    const result=kind==='file'?file.readValue():kind==='pairing'?pairing.writeValue(Uint8Array.of(3,1)):
+      ctrl.writeValue(Uint8Array.of(0x70,...new TextEncoder().encode('{"cmd":"sd.select"}')));
+    await assert.rejects(result,/USB_TIMEOUT/);
+    await dev.gatt.disconnect();
+    assert.equal(port.closed,true);
+    assert.equal(port.lines.length,2);
+  }
+});
+
+test('USB drains a held full packet without re-reading settings or losing notification order',async t=>{
+  // The portrait S3 can return a 372-byte value in a 768-byte line.
+  t.mock.timers.enable({apis:['setTimeout']});
+  let rx,held,seq=0,reads=0;
+  const bytes=new TextEncoder();
+  const port={
+    async open(){},async close(){},
+    readable:new ReadableStream({start(s){rx=s;}}),
+    writable:new WritableStream({write(buf){
+      const [,session,n,channel,op]=new TextDecoder().decode(buf).trim().split(' ');
+      const line=(id,ack,payload='')=>'\n@DB '+session+' '+n+' '+id+' '+ack+' '+payload+'\n';
+      if(held) {
+        assert.equal(op,'P');
+        assert.equal(+n,seq);
+        const duplicate=line(0,'-');
+        const notify='@DB '+session+' 0 2 N a1\n';
+        rx.enqueue(bytes.encode(notify+held.slice(0,704)));
+        rx.enqueue(bytes.encode(held.slice(704)+duplicate));
+        held=null;
+        return;
+      }
+      assert.equal(+n,++seq);
+      if(op==='R' && ++reads===99) {
+        // Make the exact boundary independent of the random session width.
+        const header=line(channel,'+');
+        const length=768-header.length;
+        held=line(channel,'+','0b'.repeat(Math.floor(length/2)));
+        if(length%2)held=held.replace('\n@DB','\r\n@DB');
+        assert.equal(held.length,768);
+      } else rx.enqueue(bytes.encode(line(channel,'+',op==='R'?'0a':'')));
+    }})
+  };
+  const dev=await openUsbDevice({...uuid,INFO_SETTINGS:'settings'},port);
+  try {
+    const svc=await dev.gatt.getPrimaryService('info');
+    const status=await svc.getCharacteristic('status');
+    await status.startNotifications();
+    const settings=await svc.getCharacteristic('settings');
+    for(let i=0;i<98;i++) await settings.readValue();
+    const stalled=settings.readValue();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(seq,100);
+    t.mock.timers.tick(300);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(held,null);
+    assert.equal((await stalled).getUint8(0),11);
+    assert.equal(status.value.getUint8(0),0xa1);
+    assert.equal(reads,99);
+    assert.equal((await settings.readValue()).getUint8(0),10);
+    assert.equal(seq,101);
+  } finally { await dev.gatt.disconnect(); }
+});
