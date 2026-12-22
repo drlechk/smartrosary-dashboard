@@ -666,3 +666,27 @@ test('preview follows device orientation, language and resolved schedule', async
   assert.match(reader,/Lichtreiche/);
   assert.match(reader,/Módl się/);
 });
+
+test('intention wallpapers use bounded pages, retain slot identity and allow inheritance', async () => {
+  const { checkedPage, intentionPages } = await import('../js/prayer-wallpapers.js');
+  assert.equal(intentionPages(undefined),0);
+  assert.equal(intentionPages(0),0);
+  assert.equal(intentionPages(32),8);
+  assert.throws(()=>intentionPages(33));
+  const root = {ok:true,enabled:true,page:0,files:Array(7).fill('')};
+  assert.equal(checkedPage(root,0),root);
+  assert.throws(()=>checkedPage({...root,intentionCount:-1},0));
+  const page = {ok:true,enabled:true,page:6,titles:['Ä','B'],tokens:['ab','cd'],files:['','sd:fatima']};
+  assert.equal(checkedPage(page,6,6),page);
+  for (const bad of [{tokens:['ab']},{titles:[]},{files:['']},{tokens:['ab',null]}])
+    assert.throws(()=>checkedPage({...page,...bad},6,6));
+  assert.throws(()=>checkedPage(page,6,4));
+});
+
+test('schedule shows the inherited mystery before its group', async () => {
+  const { scheduledWallpaper } = await import('../js/prayer-wallpapers.js');
+  const pages = [{files:['/default.bin','/group.bin']},{files:['','/second.bin']}];
+  assert.equal(scheduledWallpaper(pages,1,2),'/second.bin');
+  assert.equal(scheduledWallpaper(pages,1,1),'/group.bin');
+  assert.equal(scheduledWallpaper(pages,0,0),'/default.bin');
+});

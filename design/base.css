@@ -659,3 +659,11 @@ html[data-site] button.prayer-tile:is(:hover,:focus-visible,[aria-pressed=true])
 }
 
 #heDialog [hidden] {display:none!important}
+
+#intentionsCard #intentionsTable .schedule-wallpaper:not(:empty) {margin-top:7px}
+#intentionsCard #intentionsTable button.prayer-tile {
+  width:fit-content;max-width:100%;min-height:44px;padding:4px 9px;gap:8px;
+  color:var(--sr-ink);font-size:13px;
+}
+.schedule-wallpaper img {height:36px}
+.schedule-wallpaper [role=alert] {display:block;color:var(--sr-ink)}

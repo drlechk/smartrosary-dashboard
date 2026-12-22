@@ -357,6 +357,7 @@ function scheduleFwUpdateCheck(deviceFwVersionRaw) {
 
 initHistory();
 const intentions = initIntentions({
+  backgrounds,
   client, setStatus: status, getDeviceLanguage: () => lastSuccessfulSettings?.language?.id
 });
 

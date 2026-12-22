@@ -149,7 +149,7 @@ async function getIntentionsWriteChar(client) {
   }
 }
 
-export function initIntentions({ client, setStatus, getDeviceLanguage }) {
+export function initIntentions({ client, setStatus, getDeviceLanguage, backgrounds }) {
   const saveBtn = $('intentionsSaveBtn');
   const downloadBtn = $('intentionsDownloadBtn');
   const restoreBtn = $('intentionsRestoreBtn');
@@ -363,6 +363,9 @@ export function initIntentions({ client, setStatus, getDeviceLanguage }) {
       }
 
       tdTitle.appendChild(titleWrap);
+      const wallpaper = document.createElement('div');
+      wallpaper.className = 'schedule-wallpaper';
+      tdTitle.appendChild(wallpaper);
       tr.appendChild(tdTitle);
 
       const tdDate = document.createElement('td');
@@ -441,6 +444,10 @@ export function initIntentions({ client, setStatus, getDeviceLanguage }) {
       tr.appendChild(tdPart);
 
       updateDisplays = () => {
+        wallpaper.dataset.intention = String(entry.index);
+        wallpaper.dataset.set = selectSet.value;
+        wallpaper.dataset.part = selectPart.value;
+        backgrounds?.schedule(wallpaper);
         dateDisplay.textContent = inputDate.value || '—';
         const selectedSet = selectSet.options[selectSet.selectedIndex];
         setDisplay.textContent = selectedSet ? selectedSet.textContent : '—';

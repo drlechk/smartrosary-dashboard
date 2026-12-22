@@ -200,3 +200,17 @@ The rectangular Rosary shows the speaker, battery, card and Bluetooth in that
 order on a ready rectangular device. The card icon disappears on removal.
 The separate Smart Rosary File Manager can transfer individual media over
 USB with compatible SD firmware. Formatting stays on the device.
+
+### Intention wallpapers
+
+Open Prayer wallpapers in Settings and expand Intentions. Select a visible
+installed file or an available microSD image. Automatic uses the current
+mystery and then its group or the device default. The fixed wallpaper still
+wins when switching is off. Only devices advertising `intentionCount` on
+`wall.get` page zero provide the extra pages. Reload after replacing intentions.
+
+The intention schedule also shows the selected wallpaper next to the entry.
+Choose its thumbnail to change the picture immediately. Automatic previews
+the individual mystery or group for the selected schedule. Known catalog
+images have thumbnails. Custom filenames remain visible without a thumbnail.
+Save date and mystery changes separately.
