@@ -27,6 +27,7 @@
   <script defer src="vendor/patternomaly.js"></script>
   <script defer src="vendor/jszip.js"></script>
   <script defer src="vendor/nosleep.js"></script>
+  <script src="./design/intentions-expiry.js"></script>
   <script type="module" src="./js/main.js"></script>
 </head>
 
@@ -374,6 +375,10 @@
               <option value="2">12/31/2026</option>
             </select>
           </div>
+          <div class="setting" data-expiry-control hidden>
+            <label class="title" for="swHideExpired" data-expiry-label></label>
+            <label class="switch"><input id="swHideExpired" type="checkbox" role="switch" data-hide-expired><span class="slider"></span></label>
+          </div>
           <div class="setting" id="rowUsbOff" hidden>
             <div class="meta">
               <label class="title" for="swUsbOff" id="lblUsbOff">Power off when USB is unplugged</label>
@@ -720,7 +725,12 @@
             </label>
           </div>
         </div>
-        <p class="muted intentions-hint" id="intentionsHint">The active intention is the latest entry whose start date
+        <label class="intentions-auto" data-expiry-control hidden>
+            <input type="checkbox" role="switch" data-hide-expired>
+            <span data-expiry-label></span>
+          </label>
+          <p class="muted intentions-hint" id="expiryHint" hidden></p>
+          <p class="muted intentions-hint" id="intentionsHint">The active intention is the latest entry whose start date
           is on or before today (stored at 00:00 UTC).</p>
         <div class="intentions-table-wrap">
           <table id="intentionsTable">
@@ -742,6 +752,10 @@
 
       <details class="card" data-section="intentionsTitle" id="intentionsEditor" aria-labelledby="intentionsEditorTitle">
         <summary><h3 id="intentionsEditorTitle" data-ie="heading">Intentions Editor</h3></summary>
+        <label class="intentions-auto" data-expiry-control hidden>
+            <input type="checkbox" role="switch" data-hide-expired>
+            <span data-expiry-label></span>
+          </label>
         <div class="ie-actions">
           <button type="button" class="primary" id="ieAdd" data-ie="add">Add entry</button>
           <select id="iePresets" aria-labelledby="iePresetLabel" disabled>

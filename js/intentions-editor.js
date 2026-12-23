@@ -18,6 +18,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   let hardwareId;
   let device = null;
   let local = false;
+  let hideExpired;
   let dirty = false;
   let busy = false;
   let mode = null;
@@ -43,8 +44,8 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     for (const control of [list, title, desc, el('Remove'), el('Strength'), el('Json')]) {
       control.disabled = sending || !row;
     }
-    el('Up').disabled = sending || index === 0;
-    el('Down').disabled = sending || index >= rows.length - 1;
+    el('Up').disabled = sending || index <= 0;
+    el('Down').disabled = sending || !row || index >= rows.length - 1;
     el('Suggest').disabled = sending || !row?.desc;
     el('Undo').disabled = sending || row?.source == null;
     el('Bin').disabled = sending || !row || used == null;
@@ -64,9 +65,25 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     return (i + 1) + '. ' + (row.title || '—');
   }
 
+  function filter() {
+    for (const [i, option] of Array.from(list.options).entries()) {
+      option.hidden = IntentionExpiry.expired(rows[i]?.end, hideExpired);
+    }
+    const selected = list.options[index];
+    if (!selected || selected.hidden) {
+      index = Array.from(list.options).findIndex(option => !option.hidden);
+      list.selectedIndex = index;
+      title.value = rows[index]?.title ?? '';
+      desc.value = rows[index]?.desc ?? '';
+      preview();
+      controls();
+    }
+  }
+
   function render() {
     list.replaceChildren(...rows.map((row, i) => new Option(optionText(row, i), String(i))));
     list.selectedIndex = index;
+    filter();
     title.value = rows[index]?.title ?? '';
     desc.value = rows[index]?.desc ?? '';
     preview();
@@ -90,6 +107,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     if (sending || (dirty && !confirm(tr('discard')))) return;
     rows = data.rows.map(row => ({ ...row }));
     auto = data.auto;
+    if (isLocal && data.hideExpired != null) hideExpired = data.hideExpired;
     index = 0;
     dirty = false;
     local = isLocal;
@@ -99,7 +117,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
 
   function receive(entries, scheduled) {
     device = entries && {
-      rows: entries.map(({ title, desc, start, set, part }) => ({ title, desc, start, set, part })),
+      rows: entries.map(({ title, desc, start, end, set, part }) => ({ title, desc, start, end, set, part })),
       auto: scheduled
     };
     if (!local && !sending) load(device ?? { rows: [] }, false);
@@ -209,14 +227,14 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
       if (source.size > 1024 * 1024) throw Error();
       if (/\.json$/i.test(source.name) || source.type === 'application/json') {
         const data = JSON.parse(await source.text());
-        load({ rows: readIntentions(data), auto: data.scheduler?.auto }, true);
+        load({ rows: readIntentions(data), auto: data.scheduler?.auto, hideExpired: data.scheduler?.hideExpired }, true);
       } else {
         load({ rows: parseIntentionsBin(new Uint8Array(await source.arrayBuffer())) }, true);
       }
     } catch { report('invalid'); }
   };
   el('Json').onclick = () => {
-    const text = JSON.stringify(exportIntentions(rows, auto), null, 2);
+    const text = JSON.stringify(exportIntentions(rows, auto, hideExpired), null, 2);
     downloadBlob(new Blob([text], { type: 'application/json' }), 'intentions.json');
   };
   el('Bin').onclick = () => {
@@ -231,7 +249,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     controls();
     report('sending');
     try {
-      await upload(rows, mode, tr('sending'));
+      await upload(rows, mode, tr('sending'), hideExpired);
       dirty = false;
       report('sent');
     } catch {
@@ -251,6 +269,16 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   render();
   return {
     receive,
+    filterExpired(hide, entries) {
+      hideExpired = hide;
+      if (!local) for (const [i, row] of rows.entries()) {
+        if (entries[i]) {
+          row.end = entries[i].end;
+          row.start = entries[i].start;
+        }
+      }
+      filter();
+    },
     schedule(slot, set, part) {
       if (local || !rows[slot]) return;
       Object.assign(rows[slot], { set, part });

@@ -28,16 +28,18 @@ export function readIntentions(data) {
     }
     const schedule = data.scheduler;
     if (!schedule) return { title, desc };
-    return { title, desc, start: schedule.starts?.[i], set: schedule.sets?.[i], part: schedule.parts?.[i] };
+    return { title, desc, start: schedule.starts?.[i], ...(schedule.ends ? { end: schedule.ends[i] } : {}), set: schedule.sets?.[i], part: schedule.parts?.[i] };
   });
 }
 
-export function exportIntentions(rows, auto) {
+export function exportIntentions(rows, auto, hideExpired) {
   const titles = rows.map(row => row.title);
   const data = { numIntentions: rows.length, iS: titles.join('\n'), titles, descs: rows.map(row => row.desc) };
   if (auto != null) {
     data.scheduler = {
+      ...(typeof hideExpired === 'boolean' ? {hideExpired} : {}),
       auto: !!auto, starts: rows.map(row => Number(row.start) || 0),
+      ...(rows.some(row => row.end) ? { ends: rows.map(row => row.end || 0) } : {}),
       sets: rows.map(row => Number(row.set) || 0), parts: rows.map(row => Number(row.part) || 0)
     };
   }

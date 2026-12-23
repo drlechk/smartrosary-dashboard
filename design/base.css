@@ -667,3 +667,27 @@ html[data-site] button.prayer-tile:is(:hover,:focus-visible,[aria-pressed=true])
 }
 .schedule-wallpaper img {height:36px}
 .schedule-wallpaper [role=alert] {display:block;color:var(--sr-ink)}
+
+/* Keep hidden entries out of both the desktop grid and the mobile cards. */
+#intentionsCard #intentionsTable tr.expired-hidden, [data-expiry-control][hidden] { display:none !important; }
+#intentionsTable .expiry-date { display:flex; align-items:end; gap:4px; margin-top:6px; }
+#intentionsTable .expiry-label { flex:1; min-width:0; font-size:12px; }
+#intentionsTable .expiry-label input { display:block; width:100%; min-width:0; box-sizing:border-box; }
+#intentionsTable .expiry-date button { padding:4px; min-width:28px; min-height:34px; }
+#intentionsTable .expiry-line { margin-top:3px; font-size:12px; color:var(--sr-muted); }
+#intentionsTable .expiry-line:empty { display:none; }
+
+label.intentions-auto[data-expiry-control] {
+  display:flex; align-items:center; gap:12px; justify-content:space-between;
+  padding:10px 0; margin:4px 0; font-weight:600; cursor:pointer;
+}
+html[data-site] label.intentions-auto input[data-hide-expired] {
+  appearance:none; order:1; flex:0 0 42px; width:42px; height:24px;
+  border:0; border-radius:20px; margin:0; padding:0; cursor:pointer;
+  background:radial-gradient(circle at 12px 12px,#fff 8px,transparent 9px) #8596a7;
+}
+html[data-site] label.intentions-auto input[data-hide-expired]:checked {
+  background:radial-gradient(circle at 30px 12px,#fff 8px,transparent 9px) #0868bd;
+}
+html[data-site] label.intentions-auto input[data-hide-expired]:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+html[data-site] label.intentions-auto input[data-hide-expired]:disabled { opacity:.55; cursor:default; }

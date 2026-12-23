@@ -173,8 +173,33 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
   const editor = initIntentionsEditor({ getLang, getDeviceLanguage, upload: uploadDraft });
   let uploadMode = null;
+  const expiry = IntentionExpiry.mount(getLang, async hide => {
+    const summary = state.summary;
+    if (typeof summary?.hideExpired !== 'boolean' || state.busy) return;
+    const previous = summary.hideExpired;
+    summary.hideExpired = hide;
+    setBusy(true);
+    try {
+      await writePref('i-hide', TYPE_BOOL, u8(hide ? 1 : 0));
+      if (state.summary === summary) setStatus(() => IL().statusUpdated);
+    } catch (error) {
+      if (state.summary !== summary) return;
+      summary.hideExpired = previous;
+      setStatus(() => IL().statusSaveFailed + ' ' + error.message);
+    } finally {
+      if (state.summary === summary) setBusy(false);
+    }
+  }, hide => editor.filterExpired(hide, state.entries));
+  const supportsExpiry = () => typeof state.summary?.hideExpired === 'boolean';
+  function checkDates(entries) {
+    for (const entry of entries) {
+      if (!IntentionExpiry.valid(entry.start, entry.end ?? 0)) throw Error(IntentionExpiry.text(getLang()).invalid);
+      if (entry.end && !supportsExpiry()) throw Error(IntentionExpiry.text(getLang()).upgrade);
+    }
+  }
 
   function updateActions() {
+    expiry.sync(state.summary?.hideExpired, state.busy || !state.available);
     editor.setState(state.dirty ? 'schedule' : uploadMode, state.busy);
     const hasEntries = !!state.entries.length;
     if (saveBtn) saveBtn.disabled = state.busy || !hasEntries || !state.available || !state.dirty;
@@ -250,6 +275,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     const strings = IL();
     const tableLabels = strings.table || {};
     if (!tbody) return;
+    expiry.reset();
+    expiry.sync(state.summary?.hideExpired, state.busy || !state.available);
     tbody.innerHTML = '';
     if (!state.entries.length) {
       showEmpty(strings.emptyList);
@@ -392,10 +419,17 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       inputDate.addEventListener('click', showDatePicker);
       const dateDisplay = document.createElement('div');
       dateDisplay.className = 'intentions-display';
+      const endDisplay = document.createElement('div');
+      endDisplay.className = 'intentions-display expiry-line';
+      inputDate.setAttribute('aria-label', tdDate.dataset.label);
       const dateEdit = document.createElement('div');
       dateEdit.className = 'intentions-edit';
       dateEdit.appendChild(inputDate);
-      tdDate.appendChild(dateDisplay);
+      tdDate.append(dateDisplay, endDisplay);
+      expiry.attach(entry, tr, descRow, inputDate, dateEdit, endDisplay, (end, valid) => {
+        if (end && valid) state.summary.hideExpired = true;
+        markDirty();
+      });
       tdDate.appendChild(dateEdit);
       tr.appendChild(tdDate);
 
@@ -485,6 +519,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         tbody.appendChild(descRow);
       }
     });
+    expiry.filter();
   }
 
   async function readSummary() {
@@ -607,16 +642,15 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         const scheduledSet = Number(scheduleParts[1]) || 0;
         const scheduledPart = Number(scheduleParts[2]) || 0;
 
-        let start = detail.start || scheduledStart;
-        if (!start && idx < 12) {
-          start = defaultMonthStartEpoch(idx);
-        }
+        const start = detail.start ?? (schedule[idx] ? scheduledStart : defaultMonthStartEpoch(idx));
+        if (supportsExpiry() && !Number.isInteger(detail.end)) throw Error(strings.entryMissing);
 
         state.entries.push({
           index: idx,
           title: detail.title || fallbackTitle,
           desc: detail.desc || '',
           start,
+          end: detail.end ?? 0,
           set: detail.set !== undefined ? detail.set : scheduledSet,
           part: detail.part !== undefined ? detail.part : scheduledPart,
           controls: null,
@@ -732,7 +766,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     onProgress(1);
   }
 
-  async function uploadDraft(entries, mode, label) {
+  async function uploadDraft(entries, mode, label, hideExpired) {
+    checkDates(entries);
     const storage = deviceStorage;
     if (!storage || !client.consentOk || !client.device?.gatt?.connected ||
         state.busy || state.dirty || mode !== uploadMode || progAggregateActive() ||
@@ -743,6 +778,18 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     setBusy(true);
     refreshButton.disabled = true;
     try {
+      // Record commit restarts the device. Move dates with their original text
+      // before commit, retaining all slots (including those hidden in the editor).
+      if (supportsExpiry() && entries.some(row => row.end != null)) {
+        for (const [i, row] of entries.entries()) {
+          await writePref(`i${pad2(i)}s`, TYPE_U32, le32(row.start || 0));
+          await writePref(`i${pad2(i)}e`, TYPE_U32, le32(row.end || 0));
+          await writePref(`i${pad2(i)}m`, TYPE_U8, u8(row.set || 0));
+          await writePref(`i${pad2(i)}p`, TYPE_U8, u8(row.part || 0));
+        }
+        await writePref('i-cnt', TYPE_U8, u8(entries.length));
+        await writePref('i-hide', TYPE_BOOL, u8(hideExpired ? 1 : 0));
+      }
       if (mode === 'legacy' && !client.chIntentEntry && client.chIntentionsBin) {
         await uploadIntentionsBin(buildIntentionsBin(exportIntentions(entries)), { statusLabel: label });
       } else if (mode === 'records' && client.chIntentEntry) {
@@ -780,6 +827,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       index,
       title: entry.title || '',
       desc: entry.desc || '',
+      end: entry.end || 0,
       start: entry.controls?.dateInput
         ? dateInputToEpoch(entry.controls.dateInput.value)
         : (entry.start || 0),
@@ -807,6 +855,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     if (!confirm(confirmMessage)) return;
 
     const entries = snapshotEntries();
+    try { checkDates(entries); } catch (err) { alert(err.message); return; }
     const remaining = entries
       .filter((_, index) => index !== targetIndex)
       .map((entry, index) => ({ ...entry, index }));
@@ -835,10 +884,12 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       for (let index = 0; index < remaining.length; index++) {
         const entry = remaining[index];
         await writePref(`i${pad2(index)}s`, TYPE_U32, le32(entry.start >>> 0));
+        if (supportsExpiry()) await writePref(`i${pad2(index)}e`, TYPE_U32, le32(entry.end));
         await writePref(`i${pad2(index)}m`, TYPE_U8, u8(entry.set));
         await writePref(`i${pad2(index)}p`, TYPE_U8, u8(entry.part));
         updateProgress(5 + Math.round(((index + 1) / Math.max(1, remaining.length)) * 30));
       }
+      if (supportsExpiry()) await writePref('i-hide', TYPE_BOOL, u8(state.summary.hideExpired ? 1 : 0));
       await writePref('i-pos', TYPE_I32, le32(nextSelected));
       await writePref('i-cnt', TYPE_U8, u8(remaining.length));
       await writePref('i-auto', TYPE_BOOL, u8(nextAuto ? 1 : 0));
@@ -910,6 +961,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     log('save: begin', { entries: state.entries.length });
     dbg.log('save:begin', { entries: state.entries.length, isChromeFamily, isAndroidChrome });
     try {
+      checkDates(state.entries);
       const total = state.entries.length || 1;
       let index = 0;
       for (const entry of state.entries) {
@@ -922,6 +974,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         entry.part = partVal;
 
         await writePref(`i${pad2(entry.index)}s`, TYPE_U32, le32(startEpoch >>> 0));
+        if (supportsExpiry()) await writePref(`i${pad2(entry.index)}e`, TYPE_U32, le32(entry.end || 0));
         await writePref(`i${pad2(entry.index)}m`, TYPE_U8, u8(setVal));
         await writePref(`i${pad2(entry.index)}p`, TYPE_U8, u8(partVal));
         index += 1;
@@ -933,6 +986,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         }
       }
 
+      if (supportsExpiry()) await writePref('i-hide', TYPE_BOOL, u8(state.summary.hideExpired ? 1 : 0));
       await writePref('i-cnt', TYPE_U8, u8(state.entries.length));
       await writePref('i-auto', TYPE_BOOL, u8(state.summary?.auto ? 1 : 0));
       updateStandaloneProgress(90);
@@ -972,6 +1026,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       return {
         index: idx,
         start: startEpoch,
+        end: entry.end || 0,
         set: setVal,
         part: partVal,
       };
@@ -981,6 +1036,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       version: EXPORT_VERSION,
       generatedAt: new Date().toISOString(),
       auto: !!summary.auto,
+      hideExpired: summary.hideExpired,
       selected: summary.selected != null ? Number(summary.selected) : null,
       count: entries.length,
       entries,
@@ -1003,10 +1059,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     const normalized = rawEntries.slice(0, ROW_LIMIT).map((entry, idx) => {
       const setVal = Math.max(0, Math.min(5, Number(entry?.set) || 0));
       const partVal = Math.max(0, Math.min(5, Number(entry?.part) || 0));
-      let startVal = Number(entry?.start) || 0;
-      if (!startVal && idx < 12) {
-        startVal = defaultMonthStartEpoch(idx);
-      }
+      const startVal = Number(entry?.start ?? defaultMonthStartEpoch(idx)) || 0;
       const index = Number.isFinite(entry?.index) ? Number(entry.index) : idx;
       const existing = existingByIndex.get(index);
       const title = existing?.title || strings.fallbackTitle(index + 1);
@@ -1016,6 +1069,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         title,
         desc,
         start: startVal,
+        end: entry?.end ?? 0,
         set: setVal,
         part: partVal,
         controls: null,
@@ -1024,7 +1078,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     normalized.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
     normalized.forEach((entry, idx) => { entry.index = idx; });
     const auto = data.auto;
-    return { entries: normalized, auto };
+    checkDates(normalized);
+    return { entries: normalized, auto, hideExpired: data.hideExpired ?? normalized.some(e => e.end) };
   }
 
   async function downloadIntentions() {
@@ -1079,6 +1134,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
     state.entries = parsed.entries;
     state.summary = state.summary || {};
+    if (supportsExpiry()) state.summary.hideExpired = parsed.hideExpired;
     if (parsed.auto != null) state.summary.auto = !!parsed.auto;
     renderTable();
     clearDirty();
@@ -1222,6 +1278,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     state.entries.forEach((entry, idx) => {
       const nextStart = idx < 12 ? defaultMonthStartEpoch(idx) : 0;
       entry.start = nextStart;
+      entry.end = 0;
       entry.set = 0;
       entry.part = 0;
       if (entry.controls?.dateInput) entry.controls.dateInput.value = epochToDateInput(nextStart);
@@ -1230,6 +1287,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     });
     state.summary = state.summary || {};
     state.summary.auto = false;
+    if (supportsExpiry()) state.summary.hideExpired = false;
+    renderTable();
     markDirty();
     const alreadyBusy = state.busy;
     if (!alreadyBusy) setBusy(true);
