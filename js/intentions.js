@@ -149,7 +149,7 @@ async function getIntentionsWriteChar(client) {
   }
 }
 
-export function initIntentions({ client, setStatus, getDeviceLanguage, backgrounds }) {
+export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, backgrounds }) {
   const saveBtn = $('intentionsSaveBtn');
   const downloadBtn = $('intentionsDownloadBtn');
   const restoreBtn = $('intentionsRestoreBtn');
@@ -679,20 +679,21 @@ export function initIntentions({ client, setStatus, getDeviceLanguage, backgroun
     await client.waitReady();
   }
 
-  async function writeIntentionRecord(payload) {
+  async function writeIntentionRecord(payload,send) {
+    if(send) return send(12,payload);
     if (!client.chIntentEntry) throw new Error(IL().entryMissing);
     await writeValuePaced(client.chIntentEntry, payload);
     await client.waitReady(8000);
   }
 
-  async function writeIntentionField(index, field, value) {
+  async function writeIntentionField(index, field, value, send) {
     const bytes = enc.encode(String(value ?? ''));
     const begin = new Uint8Array(8);
     begin[0] = INTENTIONS_FIELD_BEGIN;
     begin.set(le16(index), 1);
     begin[3] = field & 0xff;
     begin.set(le32(bytes.length), 4);
-    await writeIntentionRecord(begin);
+    await writeIntentionRecord(begin,send);
 
     const chunkSize = isAndroidChrome ? 150 : 240;
     let offset = 0;
@@ -704,30 +705,30 @@ export function initIntentions({ client, setStatus, getDeviceLanguage, backgroun
       packet[3] = field & 0xff;
       packet.set(le16(offset), 4);
       packet.set(bytes.slice(offset, offset + len), 6);
-      await writeIntentionRecord(packet);
+      await writeIntentionRecord(packet,send);
       offset += len;
     }
   }
 
-  async function replaceIntentionRecords(entries, onProgress = () => { }) {
+  async function replaceIntentionRecords(entries, onProgress = () => { }, send) {
     const count = Math.min(entries.length, ROW_LIMIT);
     const begin = new Uint8Array(3);
     begin[0] = INTENTIONS_WRITE_BEGIN;
     begin.set(le16(count), 1);
-    await writeIntentionRecord(begin);
+    await writeIntentionRecord(begin,send);
 
     const fieldCount = Math.max(1, count * 2);
     let completedFields = 0;
     for (let index = 0; index < count; index++) {
-      await writeIntentionField(index, INTENTIONS_FIELD_TITLE, entries[index].title);
+      await writeIntentionField(index, INTENTIONS_FIELD_TITLE, entries[index].title,send);
       completedFields += 1;
       onProgress(completedFields / fieldCount);
-      await writeIntentionField(index, INTENTIONS_FIELD_DESC, entries[index].desc);
+      await writeIntentionField(index, INTENTIONS_FIELD_DESC, entries[index].desc,send);
       completedFields += 1;
       onProgress(completedFields / fieldCount);
     }
 
-    await writeIntentionRecord(Uint8Array.of(INTENTIONS_COMMIT));
+    await writeIntentionRecord(Uint8Array.of(INTENTIONS_COMMIT),send);
     onProgress(1);
   }
 
@@ -748,7 +749,13 @@ export function initIntentions({ client, setStatus, getDeviceLanguage, backgroun
         storage.set('intentions', null);
         globalProgressStart(label, 100);
         try {
-          await replaceIntentionRecords(entries, fraction => globalProgressSet(fraction * 100, label));
+          await wifi.run(label, (send,show) => {
+            if(storage!==deviceStorage)throw Error('session');
+            return replaceIntentionRecords(entries, fraction => {
+              globalProgressSet(fraction * 100, label);
+              show?.(Math.floor(fraction*100));
+            },send);
+          });
         } finally {
           globalProgressDone(400);
         }

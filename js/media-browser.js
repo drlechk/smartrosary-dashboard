@@ -1,3 +1,4 @@
+import {transfer} from './wifi-transport.js';
 import {supportsAudioSettings} from './utils.js';
 import {i18n} from './i18n.js';
 import {mediaWire} from './media-wire.js';
@@ -11,6 +12,21 @@ const labels={
   fr:'Mémoire interne|Pack vocal|Sons de notification|Installer une voix|Installer les sons|Le pack remplace la voix et rétablit les sons par défaut. Le chapelet redémarrera. Restez connecté jusqu’à la fin du transfert.|Choisissez jusqu’à trois sons pour remplacer les sons actuels. La voix est conservée.|Envoyer|Annuler|Aucun|Installez le firmware 2.06 ou ultérieur pour afficher et installer les sons internes.|Réessayer|Transfert non confirmé. Vérifiez la connexion et les fichiers.|Installé|Explorateur de fichiers|Aperçu des fichiers indisponible.|Lecture …|Voix inconnue',
   pt:'Memória interna|Pacote de voz|Sons de aviso|Instalar voz|Instalar sons|O pacote substitui a voz e repõe os sons predefinidos. O terço vai reiniciar. Mantenha a ligação até terminar.|Escolha até três sons para substituir os atuais. A voz mantém-se.|Enviar|Cancelar|Nenhum|Instale o firmware 2.06 ou posterior para ver e instalar o áudio interno.|Tentar novamente|Transferência não confirmada. Verifique a ligação e os ficheiros.|Instalado|Explorador de ficheiros|Vista de ficheiros indisponível.|A ler …|Voz desconhecida'
 };
+const preparing={
+  de:'Herunterladen und prüfen', en:'Downloading and verifying',
+  es:'Descargando y verificando', fr:'Téléchargement et vérification',
+  pl:'Pobieranie i sprawdzanie', pt:'A transferir e a verificar',
+};
+
+export async function prepareMedia(voice,items,lang,load,report) {
+  let index=0;
+  const fetchItem=path=>{
+    report((preparing[lang]||preparing.en)+' … '+(++index)+'/'+items.length);
+    return load(path);
+  };
+  return voice ? voiceBytes(items[0],fetchItem) : prepare(items,fetchItem);
+}
+
 function el(tag,text,cls) {
   const item=document.createElement(tag);
   if(text) item.textContent=text;
@@ -110,12 +126,25 @@ export function mediaBrowser(client,lang,actions) {
       const link={device:client.device,service:client.service,chCtrl:client.chCtrl,statusChar:client.statusChar};
       const progress=n=>{if(alive()){line.textContent=n+' %';actions.progress(title,n);}};
       const load=async path=>new Uint8Array(await (await download(path)).arrayBuffer());
-      progress(0);
       try{
-        const data=voice ? await voiceBytes([...chosen][0],load) : await prepare([...chosen],load);
+        const data=await prepareMedia(voice,[...chosen],lang(),load,message=>{
+          if(!alive())throw Error('session');
+          line.textContent=message;
+          actions.progress(message,0);
+        });
         if(!alive())return;
-        if(voice) await sendVoice(link,data,progress);
-        else await transmit({device:link.device,ctrl:link.chCtrl,status:link.statusChar},data,progress);
+        progress(0);
+        await actions.wifi.run(title,async(send,show)=>{
+          if(!alive())throw Error('session');
+          const report=n=>{progress(n);show?.(n);};
+          if(voice && send) {
+            await transfer(send,{channel:5,header:new TextEncoder().encode('audio-rosary.bin'),bytes:data},report);
+          } else if(voice) await sendVoice(link,data,report);
+          else {
+            const ctrl=send ? {writeValueWithResponse:bytes=>send(14,bytes)} : link.chCtrl;
+            await transmit({device:link.device,ctrl,status:link.statusChar},data,report);
+          }
+        });
         if(!alive())return;
         actions.done(100);
         line.textContent=t[13];send.hidden=true;cancel.textContent='OK';list.hidden=true;

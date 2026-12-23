@@ -214,3 +214,27 @@ Choose its thumbnail to change the picture immediately. Automatic previews
 the individual mystery or group for the selected schedule. Known catalog
 images have thumbnails. Custom filenames remain visible without a thumbnail.
 Save date and mystery changes separately.
+
+## Wi-Fi updates
+
+Use the published Dashboard or a local server on localhost with a port.
+Connect with Web Bluetooth, confirm on the Rosary and keep the connection
+open. Overview offers **Wi-Fi updates** only for devices reporting both
+wifiApp and wifiOta with a known hardware ID. USB and older devices keep
+the installer link. The C3 has no Wi-Fi update transport.
+
+Select firmware or device language. Check the target and download the
+package while still online. Close the File Manager hotspot. Join the
+temporary network shown in the dialog and allow local network access
+when prompted. The network has no internet. Leave the tab open. Internal
+voice and sound pickers show which file is downloading and verify the
+selection before offering Wi-Fi. The intention editor also offers Wi-Fi before
+sending. The browser must permit the local WebSocket. If it blocks access,
+check the installed version and use the existing installer or Companion.
+
+The installer release ZIP must contain a matching hardware directory and
+SHA256SUMS.txt. The client checks version, image length, chip and digest.
+The access point accepts one session and one upload. There is no automatic
+retry or fallback after an unconfirmed write. Firmware uses the inactive
+slot. A failed in-place language or voice installation may need repeating.
+The SD File Manager remains a separate service.

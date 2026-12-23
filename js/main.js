@@ -1,3 +1,4 @@
+import {wifiUpdates} from './wifi-updates.js';
 import {mediaBrowser} from './media-browser.js';
 import {sdPanel} from './sd-media.js';
 import { initPrayerWallpapers } from './prayer-wallpapers.js';
@@ -22,7 +23,10 @@ import { getBackupData } from './backup.js';
 import { getInstallerUrl, getLatestFirmwareVersion, isUpdateAvailable, normalizeVersionString } from './firmware-update.js';
 
 const client = new BleClient();
+const wifi = wifiUpdates(client,getLang,()=>files.busy() || wallpaperBusy() ||
+  backgrounds.busy() || changingConnection || standaloneProgress.active || progAggregateActive());
 const files = mediaBrowser(client, getLang, {
+  wifi,
   progress: (name,n) => {
     if (!standaloneProgress.active) standaloneProgressBegin(name);
     standaloneProgressUpdate(n,name);
@@ -358,6 +362,7 @@ function scheduleFwUpdateCheck(deviceFwVersionRaw) {
 
 initHistory();
 const intentions = initIntentions({
+  wifi,
   backgrounds,
   client, setStatus: status, getDeviceLanguage: () => lastSuccessfulSettings?.language?.id
 });
@@ -843,6 +848,7 @@ async function refreshOnce(initial = false) {
             if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
             showMute(statusResponse.muted);
             await cardMedia.load(session,statusResponse.sd===1);
+            wifi.connect(jsSettings,statusResponse);
             files.connect(session,jsSettings,statusResponse);
           }
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
@@ -1058,6 +1064,7 @@ async function handleDisconnect(closeGatt = true, message = '') {
   showUsbOff();
   client.chUi?.removeEventListener('characteristicvaluechanged', onDeviceStatus);
   showMute(null);
+  wifi.reset();
   files.reset();
   cardMedia.reset();
   backgrounds.reset();
@@ -1129,7 +1136,7 @@ async function applySettingsPayload(textPayload, contextLabel) {
 }
 
 const liveView = initLiveView(client, getLang, () =>
-  files.busy() || wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), () => ({...liveWallpaperCatalog(),sdPicture:cardMedia.picture()}));
 
 function applyRemoteHardwareId(settings) {
@@ -1161,7 +1168,7 @@ function startSettingsPolling(reason = 'fallback') {
   console.log('[settings] starting poll loop', reason);
   const interval = (platformFlags?.isBluefy || platformFlags?.isLikelyIOS) ? 1200 : 2200;
   settingsRealtime.timer = setInterval(async () => {
-    if (files.busy() || wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
+    if (wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
     const session = deviceStorage;
     try {

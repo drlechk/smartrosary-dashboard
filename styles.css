@@ -2159,3 +2159,9 @@ html[data-site] #globalProg .bar {height:5px;position:absolute;left:0;bottom:0}
 
 #rowClockFormat[hidden], #rowDateFormat[hidden], #rowFeedback[hidden] {display:none!important}
 #clockFormat, #dateFormat {padding:5px 8px; border-radius:5px; width:140px; max-width:100%}
+
+#wifiUpdates[hidden] {display:none!important}
+.wifiUpdate input {font:1rem monospace;width:100%;box-sizing:border-box}
+.wifiUpdate h2 {margin-bottom:1rem}
+.wifiUpdate strong {overflow-wrap:anywhere}
+.wifiUpdate[open] {overflow:auto}
