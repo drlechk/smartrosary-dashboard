@@ -2156,3 +2156,6 @@ html[data-site] #globalProg .bar {height:5px;position:absolute;left:0;bottom:0}
 .mediaPicker output {margin:.75rem 0}
 .mediaActions {justify-content:flex-end}
 .mediaActions button[hidden] {display:none!important}
+
+#rowClockFormat[hidden], #rowDateFormat[hidden], #rowFeedback[hidden] {display:none!important}
+#clockFormat, #dateFormat {padding:5px 8px; border-radius:5px; width:140px; max-width:100%}

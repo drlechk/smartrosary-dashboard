@@ -3,8 +3,9 @@ import { lastMysteryColor } from '../design/history-colors.js';
 import { $, u8ToStr, safeNum, supportsAudioSettings } from './utils.js';
 import { setChartLabels, updateAverages, updateDonut, updateParts, applyChartTheme, mysterySetBreakdown } from './charts.js';
 import { applyWallpaperI18n, setWallpaperLang, setWallpaperHardwareId } from './wallpaper.js';
-import { applyHistoryI18n, applyHistoryTheme } from './history.js';
-import { i18n } from './i18n.js';
+import { applyHistoryI18n, applyHistoryTheme, setHistoryFormat } from './history.js';
+import { i18n, formatLabels } from './i18n.js';
+import { feedbackKind, validFormat, formatStamp } from './display-format.js';
 import { breakingChangesApply, isUpdateAvailable } from './firmware-update.js';
 
 let lang = 'pl';
@@ -60,7 +61,10 @@ function mergeSettings(base, patch) {
 
 function cacheSettings(patch) {
   if (!patch) return lastSettings;
+  if (patch.hardwareId && (patch.hardwareId !== lastSettings?.hardwareId ||
+      patch.device !== lastSettings?.device || patch.fwVersion !== lastSettings?.fwVersion)) lastSettings = null;
   lastSettings = mergeSettings(lastSettings, patch);
+  if (patch.hardwareId && !validFormat(patch.fmt)) delete lastSettings.fmt;
   const hw = lastSettings?.hardwareId || lastSettings?.hwType || lastSettings?.hardware || '';
   if (hw) void setWallpaperHardwareId(hw);
   return lastSettings;
@@ -252,6 +256,9 @@ export function applyI18n() {
   setTxt('descPreset', L.descPreset);
   setTxt('lblAutosave', L.lblAutosave);
   setTxt('descAutosave', L.descAutosave);
+  const [clock, date] = formatLabels[lang] || formatLabels.en;
+  setTxt('lblClockFormat', clock);
+  setTxt('lblDateFormat', date);
   setTxt('lblShutdownTimer', L.lblShutdownTimer);
   setTxt('descShutdownTimer', L.descShutdownTimer);
   setTxt('lblUsbOff', L.lblUsbOff);
@@ -411,6 +418,7 @@ function formatDeviceTime(epoch) {
   if (n == null || n <= 0) return '—';
   const d = new Date(n * 1000);
   if (Number.isNaN(d.getTime())) return '—';
+  if (validFormat(lastSettings?.fmt)) return formatStamp(d, lastSettings.fmt);
   try {
     return d.toLocaleString(lang, { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   } catch {
@@ -660,7 +668,22 @@ function applySettingsUi(settings) {
   }
 
   const swH = document.getElementById('swHaptic');
-  if (swH) swH.checked = !!settings.haptic;
+  const feedback = feedbackKind(settings);
+  const row = document.getElementById('rowFeedback');
+  if (row) row.hidden = !feedback;
+  if (swH) {
+    swH.checked = !!settings.haptic;
+    swH.disabled = !feedback;
+  }
+  for (const [id, mask] of [['ClockFormat',1],['DateFormat',2]]) {
+    const field = document.getElementById(id[0].toLowerCase()+id.slice(1));
+    if (!field) continue;
+    const available = validFormat(settings.fmt);
+    document.getElementById('row'+id).hidden = !available;
+    field.disabled = !available;
+    field.value = String(settings.fmt & mask);
+  }
+  setHistoryFormat(settings.fmt);
   const isAudioFeedback = supportsAudio && settings.feedbackMode === 'audio';
   const rowFeedbackVolume = document.getElementById('rowAudioFeedbackVolume');
   if (rowFeedbackVolume) rowFeedbackVolume.style.display = isAudioFeedback ? 'flex' : 'none';

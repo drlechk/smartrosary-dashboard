@@ -1,3 +1,4 @@
+import { validFormat } from './display-format.js';
 import { isPercent } from './brightness.js';
 import { enc, le16, le32, le64Big, packKV, encSize } from './utils.js';
 
@@ -6,7 +7,7 @@ const OP_SET_STAT = 0x53;
 const OP_REST_DONE = 0x55;
 const OP_REST_BEGIN = 0x54;
 
-export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, writeStatKey, onProgress, supportsPeace = false }) {
+export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, writeStatKey, onProgress, supportsFormat = false, supportsPeace = false }) {
   const prefs = js.settings || js.prefs || {};
   const stAll = js.stats || {};
 
@@ -20,13 +21,15 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   const setMap = { None:0, Joyful:1, Luminous:2, Sorrowful:3, Glorious:4, Chaplet:5 };
   const order = ['none','joyful','luminous','sorrowful','glorious'];
 
-  const totalSteps = 16 + Number(isPercent(prefs.display?.brightness)) + Number(isPercent(prefs.wallpaper?.brightness)) + 5 + 3 + 2 + 30 + 5 + (5*5) + 8 + (supportsPeace ? 3 : 0);
+  const restoreFormat = supportsFormat && validFormat(prefs.fmt);
+  const totalSteps = Number(restoreFormat) + 16 + Number(isPercent(prefs.display?.brightness)) + Number(isPercent(prefs.wallpaper?.brightness)) + 5 + 3 + 2 + 30 + 5 + (5*5) + 8 + (supportsPeace ? 3 : 0);
   let step=0; const tick = ()=>onProgress?.(++step, totalSteps);
 
   // PREPASS: compute totalBytes for RESTORE_BEGIN
   let totalBytes = 0;
   const sumKV = (key, type, value) => { totalBytes += key.length + encSize(type, value); };
 
+  if (restoreFormat) sumKV('fmt', 0x11, prefs.fmt);
   // prefs booleans
   sumKV("haptic-en",     0x01, !!prefs.haptic);
   sumKV("afeed-vol",     0x21, prefs.feedbackVolume ?? 25);
@@ -116,6 +119,7 @@ export async function restoreFromJson(js, { chCtrl, waitReady, writePrefKey, wri
   await writePrefKey("m-intention",   0x01, !!mysteryIntentSel);                   tick();
   await writePrefKey("i-en",          0x01, !!(prefs.intentions?.enabled));      tick();
 
+  if (restoreFormat) { await writePrefKey('fmt', 0x11, prefs.fmt); tick(); }
   if (isPercent(prefs.display?.brightness)) { await writePrefKey("disp-bright",   0x21, prefs.display.brightness);     tick(); }
   await writePrefKey("disp-rot",      0x21, prefs.display?.rotation ?? 0);       tick();
   if (isPercent(prefs.wallpaper?.brightness)) { await writePrefKey("wall-bright",   0x21, prefs.wallpaper.brightness);   tick(); }

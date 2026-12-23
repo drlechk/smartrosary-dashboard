@@ -10,6 +10,7 @@ import { initLiveView } from './live-view.js';
 import { initCharts } from './charts.js';
 import { applyI18n, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
 import { doBackup } from './backup.js';
+import { validFormat, feedbackKind } from './display-format.js';
 import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
@@ -375,6 +376,7 @@ const unifiedBackup = initUnifiedBackup({
       waitReady: client.waitReady.bind(client),
       writePrefKey,
       writeStatKey,
+      supportsFormat: validFormat(lastSuccessfulSettings?.fmt),
       supportsPeace: lastSuccessfulStats?.totals?.peaceRosaries !== undefined,
       onProgress: (step, total) => {
         const pct = Math.round((step / total) * 100);
@@ -1028,7 +1030,7 @@ async function handleConnect(transport='bluetooth') {
     remoteAPI.onRemoteAvailability({ touch: !!client.touchChar, keys: !!client.keysChar });
     $('refreshBtn').disabled = false;
     unifiedBackup.updateButtons(false, true);
-    for (const id of ['slDispBright','slWallBright','swHaptic','swPreset','swAutosave']) $(id).disabled = false;
+    for (const id of ['slDispBright','slWallBright','swPreset','swAutosave']) $(id).disabled = false;
     liveView.ready();
     setStatusKey('statusReady', L.statusReady);
     await revealDashboard(connected);
@@ -1085,6 +1087,7 @@ async function handleDisconnect(closeGatt = true, message = '') {
   $('refreshBtn').disabled = true;
   unifiedBackup.updateButtons(false, false);
   $('swHaptic').disabled = true;
+  for (const id of ['rowFeedback','rowClockFormat','rowDateFormat']) $(id).hidden = true;
   $('swAutosave').disabled = true;
   $('swPreset').disabled = true;
   $('slDispBright').disabled = true;
@@ -1423,6 +1426,7 @@ function wireControls() {
     }
   });
   $('swHaptic').addEventListener('change', async (e) => {
+    if (!feedbackKind(lastSuccessfulSettings)) return;
     if (updatingFromDevice) return;
     try {
       await writePrefKey("haptic-en", 0x01, e.target.checked ? 1 : 0);
@@ -1560,6 +1564,30 @@ function wireControls() {
     }, 140);
   });
 
+  let formatBusy = false;
+  for (const [id, mask] of [['clockFormat',1],['dateFormat',2]]) {
+    $(id).addEventListener('change', async (event) => {
+      const current = lastSuccessfulSettings?.fmt;
+      if (formatBusy || updatingFromDevice || !deviceStorage || !validFormat(current)) return;
+      const session = deviceStorage;
+      const fmt = (current & ~mask) | Number(event.target.value);
+      formatBusy = true;
+      $('clockFormat').disabled = $('dateFormat').disabled = true;
+      try {
+        await writePrefKey('fmt', 0x11, fmt);
+        if (session !== deviceStorage) return;
+        lastSuccessfulSettings = {...lastSuccessfulSettings,fmt};
+        applyRemoteSettingsOnly(lastSuccessfulSettings);
+        status(() => (i18n[getLang()] || i18n.en).settingsSaved);
+      } catch (err) {
+        if (session !== deviceStorage) return;
+        applyRemoteSettingsOnly(lastSuccessfulSettings);
+        status(() => (i18n[getLang()] || i18n.en).statusWriteFailed(String(err)));
+      } finally {
+        formatBusy = false;
+      }
+    });
+  }
   const selShutdown = $('selShutdown');
   if (selShutdown) {
     selShutdown.addEventListener('change', async (e) => {

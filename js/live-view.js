@@ -1,3 +1,4 @@
+import { formatStamp, validFormat } from './display-format.js';
 import { mysteries } from './live-text.js';
 
 const profiles = new Map([
@@ -152,11 +153,11 @@ const deviceClock = new Intl.DateTimeFormat('en-GB', {
 });
 
 // The device reports Unix seconds, or uptime when its clock is unset.
-export function liveTime(epoch, elapsedMs) {
+export function liveTime(epoch, elapsedMs, fmt) {
   if (!Number.isFinite(epoch) || epoch < 1577836800 || epoch > 4102444800) return '';
   const date = new Date(epoch * 1000 + elapsedMs);
   if (!Number.isFinite(date.getTime())) return '';
-  return deviceClock.format(date);
+  return validFormat(fmt) ? formatStamp(date, fmt, true) : deviceClock.format(date);
 }
 
 export function liveWallpaper(settings, state, { deviceFiles, presets, sdPicture }) {
@@ -215,7 +216,7 @@ export function initLiveView(client, getLang, busy, catalog) {
   const clock = root.querySelector('#liveClock');
   let sample, sampledAt, lastEpoch, clockTimer;
   function tick() {
-    clock.textContent = liveTime(sample?.rtc, Date.now() - sampledAt);
+    clock.textContent = liveTime(sample?.rtc, Date.now() - sampledAt, settings?.fmt);
   }
   function updateClock(visible) {
     if (!visible || !liveTime(sample?.rtc, 0)) {

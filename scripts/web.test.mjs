@@ -690,3 +690,21 @@ test('schedule shows the inherited mystery before its group', async () => {
   assert.equal(scheduledWallpaper(pages,1,1),'/group.bin');
   assert.equal(scheduledWallpaper(pages,0,0),'/default.bin');
 });
+
+test('device formats and feedback follow reported capabilities',async()=>{
+  const {validFormat, formatStamp, feedbackKind} = await import('../js/display-format.js');
+  const stamp = new Date('2026-12-30T23:05:06Z');
+  assert.equal(formatStamp(stamp,0), '31.12.2026 00:05');
+  assert.equal(formatStamp(stamp,1), '31.12.2026 12:05 AM');
+  assert.equal(formatStamp(stamp,2), '12/31/2026 00:05');
+  assert.equal(formatStamp(new Date('2026-12-31T11:05Z'),3),'12/31/2026 12:05 PM');
+  for(const fmt of [null,undefined,'1',true,4,-1])assert.equal(validFormat(fmt),false);
+  assert.equal(feedbackKind({hardwareId:'esp32-01', haptic:true}),null);
+  assert.equal(feedbackKind({hardwareId:'esp32-c3-01', haptic:false}),'motor');
+  assert.equal(feedbackKind({hardwareId:'esp32-c3-01', feedbackMode:'none'}),null);
+  for(const id of ['1-75','1-8-portrait','1-8-landscape']){
+    const hardwareId='esp32-s3-touch-amoled-'+id;
+    assert.equal(feedbackKind({hardwareId,haptic:true}),null);
+    assert.equal(feedbackKind({hardwareId,feedbackMode:'audio'}),'audio');
+  }
+});

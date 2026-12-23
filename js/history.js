@@ -540,7 +540,7 @@ function startOfMonthUTC(d) { return new Date(Date.UTC(d.getUTCFullYear(), d.get
 function startOfYearUTC(d) { return new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); }
 
 function fixedLabels(mode) {
-  if (mode === 'day') return Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+  if (mode === 'day') return Array.from({ length: 24 }, (_, h) => historyFormat & 1 ? (h%12 || 12)+(h<12?' AM':' PM') : String(h).padStart(2, '0'));
   if (mode === 'week') return WEEK_DOW.slice();
   if (mode === 'month') return Array.from({ length: 31 }, (_, d) => String(d + 1));
   if (mode === 'year') return MONTH_SHORT.slice();
@@ -596,7 +596,18 @@ function getPeriodBounds(mode) {
   return { start: startOfTodayUTC(), end: new Date() };
 }
 
+let historyFormat;
+export function setHistoryFormat(fmt) {
+  if (historyFormat === fmt) return;
+  historyFormat = fmt;
+  if (histChart) renderChart();
+}
+
 function fmtYMD(d) {
+  if (Number.isInteger(historyFormat)) {
+    const day = String(d.getUTCDate()).padStart(2,'0'), month = String(d.getUTCMonth()+1).padStart(2,'0');
+    return (historyFormat & 2 ? month+'/'+day+'/' : day+'.'+month+'.') + d.getUTCFullYear();
+  }
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 

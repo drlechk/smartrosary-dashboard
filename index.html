@@ -301,7 +301,7 @@
               <span class="slider"></span>
             </label>
           </div>
-          <div class="setting">
+          <div class="setting" id="rowFeedback" hidden>
             <div class="meta">
               <span class="title" id="lblHaptic">Haptic feedback</span>
               <span class="desc" id="descHaptic">Vibration feedback on key/bead events.</span>
@@ -358,6 +358,20 @@
                 <option value="-1" id="optShutNever" selected>Never</option>
               </select>
             </div>
+          </div>
+          <div class="setting" id="rowClockFormat" hidden>
+            <label class="title" for="clockFormat" id="lblClockFormat">Time format</label>
+            <select id="clockFormat" disabled>
+              <option value="0">24 h · 18:30</option>
+              <option value="1">12 h · 6:30 PM</option>
+            </select>
+          </div>
+          <div class="setting" id="rowDateFormat" hidden>
+            <label class="title" for="dateFormat" id="lblDateFormat">Date format</label>
+            <select id="dateFormat" disabled>
+              <option value="0">31.12.2026</option>
+              <option value="2">12/31/2026</option>
+            </select>
           </div>
           <div class="setting" id="rowUsbOff" hidden>
             <div class="meta">

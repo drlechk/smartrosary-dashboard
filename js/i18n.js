@@ -1882,3 +1882,38 @@ i18n.pt = {
   },
   lblFwWarning: "Seu firmware está desatualizado. Por favor, instale o arquivo de idioma na página de instalação!",
 };
+
+export const formatLabels = {
+  "de": [
+    "Zeitformat",
+    "Datumsformat"
+  ],
+  "en": [
+    "Time format",
+    "Date format"
+  ],
+  "es": [
+    "Formato de hora",
+    "Formato de fecha"
+  ],
+  "fr": [
+    "Format horaire",
+    "Format de date"
+  ],
+  "it": [
+    "Formato ora",
+    "Formato data"
+  ],
+  "la": [
+    "Forma horae",
+    "Forma diei"
+  ],
+  "pl": [
+    "Format czasu",
+    "Format daty"
+  ],
+  "pt": [
+    "Formato da hora",
+    "Formato da data"
+  ]
+};
