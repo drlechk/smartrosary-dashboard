@@ -708,3 +708,9 @@ test('device formats and feedback follow reported capabilities',async()=>{
     assert.equal(feedbackKind({hardwareId,feedbackMode:'audio'}),'audio');
   }
 });
+
+test('intention preview uses a black screen behind the coloured controls', () => {
+  const reader = readFileSync('dist/design/intention-reader.js', 'utf8');
+  assert.match(reader, /:host\{[^}]*background:#000\}/);
+  assert.match(reader, /footer\{[^}]*color:#09131f;background:#c4b1f5/);
+});

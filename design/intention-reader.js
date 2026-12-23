@@ -21,7 +21,7 @@
     if (!cache.has(host)) {
       const root=host.attachShadow({mode:'open'});
       root.innerHTML=`<style>
-        :host{display:block;position:absolute;inset:0;overflow:hidden;container-type:size;background:#09131f}
+        :host{display:block;position:absolute;inset:0;overflow:hidden;container-type:size;background:#000}
         *{box-sizing:border-box}main{position:absolute;transform-origin:top left;font:400 16px Montserrat,sans-serif;letter-spacing:0;text-align:center;color:#f4f7fc;overflow:hidden}
         main>*{position:absolute;left:50%;transform:translateX(-50%);margin:0}
         header{white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
