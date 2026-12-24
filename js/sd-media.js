@@ -27,7 +27,8 @@ const packLabels = {
     "Pack active",
     "Install in Companion over Wi-Fi or in File Manager via USB. Once all 20 pictures are active, select the style here.",
     "Painted",
-    "Graphic"
+    "Graphic",
+    "The four additional pictures appear on the opening beads of each group. The first decade replaces the opening automatically."
   ],
   "de": [
     "20 Rosenkranzgeheimnisse",
@@ -36,7 +37,8 @@ const packLabels = {
     "Paket aktiv",
     "Installiere die Bilder in der App per WLAN oder im File Manager per USB. Sobald alle 20 Bilder aktiv sind, kannst du den Stil hier auswählen.",
     "Malerisch",
-    "Grafisch"
+    "Grafisch",
+    "Die vier zusätzlichen Bilder erscheinen bei den ersten Perlen der jeweiligen Gruppe. Mit dem ersten Gesätz wechselt das Bild automatisch."
   ],
   "pl": [
     "20 tajemnic różańca",
@@ -45,7 +47,8 @@ const packLabels = {
     "Pakiet aktywny",
     "Zainstaluj obrazy w aplikacji przez Wi-Fi lub w menedżerze plików przez USB. Gdy wszystkie 20 obrazów będzie aktywnych, możesz tutaj wybrać styl.",
     "Malarskie",
-    "Graficzne"
+    "Graficzne",
+    "Cztery dodatkowe obrazy pojawiają się przy pierwszych paciorkach każdej części różańca. Przy pierwszej dziesiątce obraz zmienia się automatycznie."
   ],
   "fr": [
     "20 mystères du rosaire",
@@ -54,7 +57,8 @@ const packLabels = {
     "Pack actif",
     "Installez les images dans l’application en Wi-Fi ou dans le gestionnaire de fichiers en USB. Une fois les 20 images actives, choisissez le style ici.",
     "Peinture",
-    "Graphique"
+    "Graphique",
+    "Les quatre images supplémentaires apparaissent sur les premiers grains de chaque série. L’image change automatiquement à la première dizaine."
   ],
   "es": [
     "20 misterios del rosario",
@@ -63,7 +67,8 @@ const packLabels = {
     "Paquete activo",
     "Instala las imágenes en la app por Wi-Fi o en el gestor de archivos por USB. Cuando las 20 imágenes estén activas, elige el estilo aquí.",
     "Pictórico",
-    "Gráfico"
+    "Gráfico",
+    "Las cuatro imágenes adicionales aparecen en las primeras cuentas de cada grupo. La imagen cambia automáticamente al empezar la primera decena."
   ],
   "pt": [
     "20 mistérios do rosário",
@@ -72,17 +77,34 @@ const packLabels = {
     "Pacote ativo",
     "Instala as imagens na aplicação por Wi-Fi ou no gestor de ficheiros por USB. Quando as 20 imagens estiverem ativas, escolhe aqui o estilo.",
     "Pintura",
-    "Gráfico"
+    "Gráfico",
+    "As quatro imagens adicionais aparecem nas primeiras contas de cada grupo. A imagem muda automaticamente na primeira dezena."
   ]
 };
+
+// The twenty decade images work on legacy firmware. New packs include part zero.
+function mysteryIds(style, openings) {
+  const parts = openings ? [0,1,2,3,4,5] : [1,2,3,4,5];
+  return ['joy','lum','sor','glo'].flatMap(prefix =>
+    parts.map(part => prefix + part + (style === 'graphic' ? '-graphic' : '')));
+}
+
+export function mysteryPictures(items, style) {
+  if (!['painted','graphic'].includes(style)) throw Error('Unknown style');
+  const catalog = new Map(items.map(item => [item.id, item]));
+  return mysteryIds(style, true).map(id => {
+    const item = catalog.get(id);
+    if (!item?.fullUrl) throw Error('Incomplete mystery pack');
+    return item;
+  });
+}
 
 export function availablePacks(state, pictures=[]) {
   if (!state?.ready || state.error || state.limited || !Number.isInteger(state.card) ||
       ![368,448].includes(state.width) || ![0,1,2].includes(state.pack)) return null;
   const ids=new Set(pictures);
   return ['painted','graphic'].filter(style =>
-    ['joy','lum','sor','glo'].every(prefix=>[1,2,3,4,5].every(part=>
-      ids.has(prefix+part+(style==='graphic'?'-graphic':'')))));
+    mysteryIds(style, false).every(id => ids.has(id)));
 }
 
 export async function listIds(request, type, count) {
@@ -233,13 +255,17 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
       add(row,'span',name(item));
     }
   }
-  async function download(token) {
-    const chosen={
+  async function download(token, style) {
+    if (style && !library().presets?.length) await library().reload();
+    if (token !== revision) return;
+    const chosen=style ? {
+      voices:[], themes:[], pictures:mysteryPictures(library().presets || [],style), width:state.width
+    } : {
       voices:(assets?.voices || []).filter(x=>voices.has(x.id)),
       themes:(assets?.themes || []).filter(x=>themes.has(x.id)),
       pictures,width:state.width
     };
-    if (!voices.size&&!themes.size&&!pictures.length) return;
+    if (!chosen.voices.length&&!chosen.themes.length&&!chosen.pictures.length) return;
     const bar=add(panel,'progress');
     let blob;
     globalProgressStart('microSD · ZIP',1);
@@ -253,7 +279,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     if(token!==revision)return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
-    a.download='SmartRosary-SD-'+state.width+'.zip';
+    a.download='SmartRosary-SD-'+state.width+(style ? '-'+style : '')+'.zip';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
@@ -344,7 +370,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
   function mysteryPack(t){
     const styles=availablePacks(state,selection?.picture);
     if(styles){
-      const [title,speed,off,active,help,painted,graphic]=packLabels[lang()] || packLabels.en;
+      const [title,speed,off,active,help,painted,graphic,openings]=packLabels[lang()] || packLabels.en;
       packPanel.hidden=false;
       const area=add(packPanel,'div');
       area.className='sdPack';
@@ -352,6 +378,14 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
       add(area,'span').setAttribute('role','status');
       if(!selection && state.pictures)button(area,t[15],readList);
       add(area,'p',help+' '+speed);
+      if (state.packIntro === 1) {
+        add(area,'p',openings);
+        const downloads=add(area,'div');
+        for (const [style,label] of [['painted',painted],['graphic',graphic]]) {
+          button(downloads,t[12]+' · '+label+' (20 + 4)',token=>download(token,style));
+        }
+        add(area,'small',t[13]);
+      }
       const link=add(area,'a','Smart Rosary Companion ↗');
       link.href=new URL('../smartrosary/app.html?lang='+lang(),document.baseURI).href;
       link.target='_blank';

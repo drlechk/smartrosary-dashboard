@@ -739,3 +739,28 @@ test('end dates include the selected UTC day and legacy deadlines keep their cut
   assert.equal(expired(0, true, end * 1000), false);
   for (const lang of ['en','de','pl','es','fr','it','pt','la']) assert.ok(text(lang).tag && text(lang).hint.includes('23:59:59 UTC'));
 });
+
+test('duration shortcuts fill both UTC dates including short months and Sundays', () => {
+  const ctx = {};
+  new Script(readFileSync('dist/design/intentions-expiry.js', 'utf8')).runInNewContext(ctx);
+  const {periodDates, text} = ctx.IntentionExpiry;
+  for (const [period, first, last] of [
+    ['today', '2099-12-31', '2099-12-31'],
+    ['thisWeek', '2026-12-27', '2026-12-27'],
+    ['thisWeek', '2026-12-28', '2027-01-03'],
+    ['oneWeek', '2026-12-24', '2026-12-30'],
+    ['thisMonth', '2028-02-05', '2028-02-29'],
+    ['oneMonth', '2026-12-24', '2027-01-23'],
+    ['oneMonth', '2028-01-31', '2028-02-29'],
+    ['oneMonth', '2027-01-31', '2027-02-28'],
+  ]) {
+    const dates = periodDates(period, new Date(first + 'T23:59:59Z'));
+    assert.equal(dates.start, Date.parse(first));
+    assert.equal(dates.end, Date.parse(last));
+    for (const lang of ['en','de','pl','es','fr','it','pt','la']) {
+      assert.ok(text(lang).duration && text(lang)[period]);
+    }
+  }
+  assert.equal(periodDates('oneMonth', new Date('2099-12-31')), null);
+  assert.equal(periodDates('unknown'), null);
+});

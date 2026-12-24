@@ -47,7 +47,7 @@ test('the card browser shows only active SD themes and respects the selected dev
   for(const lang of ['de','en','fr','pl','es','pt']) assert.equal(browserLabels(lang).length,8);
 });
 
-import {availablePacks} from '../js/sd-media.js';
+import {availablePacks, mysteryPictures} from '../js/sd-media.js';
 import {compareVersions} from '../js/firmware-update.js';
 test('only active, complete sets on a supported SD card can be assigned',()=>{
   const ready={ready:1,card:5,width:368,pack:0};
@@ -109,4 +109,19 @@ test('transfer splits SD writes and checks every acknowledged offset',async()=>{
     const wire=mediaWire(host,()=>true,()=>{});
     assert.equal((await wire.file(56,'data 0 '+btoa('b'.repeat(2304)))).offset,2304);
   }
+});
+
+test('SD ZIPs include all four openings without mixing styles or exporting a partial set',()=>{
+  const catalog=['joy','lum','sor','glo'].flatMap(prefix=>
+    [0,1,2,3,4,5].flatMap(n=>['','-graphic'].map(suffix=>({
+      id:prefix+n+suffix,fullUrl:prefix+n+suffix+'.png'
+    }))));
+  for (const style of ['painted','graphic']) {
+    const result=mysteryPictures(catalog,style);
+    assert.equal(result.length,24);
+    assert.equal(result[0].id,style==='graphic'?'joy0-graphic':'joy0');
+    assert.equal(result[23].id,style==='graphic'?'glo5-graphic':'glo5');
+    assert.throws(()=>mysteryPictures(catalog.slice(2),style));
+  }
+  assert.throws(()=>mysteryPictures(catalog,'off'));
 });

@@ -122,10 +122,20 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   #dashboardSplash:has(#splashConsent:not([hidden])) .splash-mark {display:none}
 }
 
-#dashboardSplash .sr-project-links {position:absolute;inset:auto 0 max(6px,env(safe-area-inset-bottom));z-index:2;margin:auto;width:fit-content;max-width:95%;gap:3px 12px;padding:6px 12px;border-radius:14px;background:var(--sr-page,#fff);box-sizing:border-box}
+#dashboardSplash .splash-footer {
+  position:absolute; inset:auto 0 max(6px,env(safe-area-inset-bottom)); z-index:2;
+  margin:auto; width:fit-content; max-width:95%; padding:6px 14px; text-align:center;
+  border-radius:14px; background:var(--sr-page,#fff); box-sizing:border-box;
+}
+#dashboardSplash .sr-project-links {gap:3px 12px; padding:0}
 #dashboardSplash .sr-project-links a {font-size:12px}
-#dashboardSplash[data-phase="boot"] .sr-project-links {display:none}
-@media(max-height:560px){#dashboardSplash[open] {overflow:auto;padding-bottom:58px;box-sizing:border-box}#dashboardSplash .sr-project-links {position:static;align-self:end}}
+#splashDeployInfo {color:var(--sr-muted);font:500 11px/1.5 Manrope,system-ui,sans-serif}
+#splashDeployInfo time {white-space:nowrap;font-variant-numeric:tabular-nums}
+#dashboardSplash[data-phase="boot"] .splash-footer {display:none}
+@media(max-height:560px){
+  #dashboardSplash[open] {overflow:auto;padding-bottom:max(6px,env(safe-area-inset-bottom));box-sizing:border-box}
+  #dashboardSplash .splash-footer {position:static;align-self:end}
+}
 
 #otaNotice {
   width:min(27rem, 92vw); border:1px solid var(--sr-line); border-radius:1.2rem;

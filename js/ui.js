@@ -156,6 +156,31 @@ export function clearFwUpdateBanner() {
   renderFwUpdateBanner();
 }
 
+// Pages timestamps index.html on publication. Some browsers substitute the
+// current time for document.lastModified if the server sends no timestamp.
+let deployment;
+function showDeployment() {
+  const targets = [$('splashDeployInfo'), $('deployInfo')].filter(Boolean);
+  if (!targets.length || !/^https?:/.test(document.location?.protocol || '')) return;
+  deployment ??= fetch(document.location.href, {method:'HEAD', cache:'no-cache'})
+    .then(response => response.ok ? Date.parse(response.headers.get('Last-Modified')) : NaN)
+    .catch(() => NaN);
+  deployment.then(stamp => {
+    if (!Number.isFinite(stamp)) return;
+    const date = new Date(stamp);
+    const formatted = new Intl.DateTimeFormat(lang, {
+      dateStyle:'medium', timeStyle:'short'
+    }).format(date);
+    for (const target of targets) {
+      const time = document.createElement('time');
+      time.dateTime = date.toISOString();
+      time.textContent = formatted;
+      target.replaceChildren((i18n[lang] || i18n.en).lastDeploy + ' · ', time);
+      target.hidden = false;
+    }
+  });
+}
+
 export function applyI18n() {
   const L = i18n[lang] || i18n.en;
 
@@ -166,18 +191,7 @@ export function applyI18n() {
   setTxt('backupBtn', L.backup);
   setTxt('restoreBtn', L.restore);
 
-  // Last deploy (from document timestamp)
-  const deployEl = $('deployInfo');
-  if (deployEl) {
-    const stamp = new Date(document.lastModified);
-    let formatted = '—';
-    if (!Number.isNaN(stamp.getTime())) {
-      const date = stamp.toLocaleDateString(lang);
-      const time = stamp.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
-      formatted = `${date} ${time}`;
-    }
-    deployEl.textContent = `${L.lastDeploy || 'Last deploy:'} ${formatted}`;
-  }
+  showDeployment();
 
   // Unified Backup
   if (L.unified) {

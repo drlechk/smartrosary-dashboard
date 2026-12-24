@@ -99,7 +99,10 @@
         </div>
       </div>
     </div>
-    <span class="sr-project-links"><a href="https://drlechk.github.io/smartrosary/en.html">Smart Rosary</a><a href="https://drlechk.github.io/smartrosary/privacy-en.html">Privacy</a><a href="https://drlechk.github.io/smartrosary/about-en.html">About us</a></span>
+    <div class="splash-footer">
+      <span class="sr-project-links"><a href="https://drlechk.github.io/smartrosary/en.html">Smart Rosary</a><a href="https://drlechk.github.io/smartrosary/privacy-en.html">Privacy</a><a href="https://drlechk.github.io/smartrosary/about-en.html">About us</a></span>
+      <small id="splashDeployInfo" hidden></small>
+    </div>
     <div id="splashTools" hidden></div>
   </dialog>
   <script src="js/splash.js"></script>
@@ -708,8 +711,7 @@
         <div class="intentions-head">
           <div class="intentions-copy">
             <span class="pill" data-storage="intentions" hidden></span>
-            <p class="muted" id="intentionsIntro">Review monthly intentions stored on the rosary, adjust start dates and
-              mysteries, then push the schedule back to the device.</p>
+            <p class="muted" id="intentionsIntro">Choose a duration from today or edit the dates manually. Set the mystery and save your changes to the rosary.</p>
           </div>
           <div class="intentions-actions">
             <button id="intentionsEraseBtn" disabled>Erase partition</button>
@@ -872,7 +874,7 @@
 
   <footer class="footer" aria-label="Footer">
     <span class="sr-project-links"><a href="https://drlechk.github.io/smartrosary/en.html">Smart Rosary</a><a href="https://drlechk.github.io/smartrosary/privacy-en.html">Privacy</a><a href="https://drlechk.github.io/smartrosary/about-en.html">About us</a></span>
-      <div id="deployInfo" class="deploy-info" aria-label="Last deploy"></div>
+    <div id="deployInfo" class="deploy-info" hidden></div>
   </footer>
 
   <dialog id="selectionDialog"

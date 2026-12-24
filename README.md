@@ -34,6 +34,19 @@ Select **History** in the dashboard menu. The [History Editor](https://drlechk.g
 
 The automatic selection switch appears in **Settings** and **Intentions**. Either switch writes only the start-date selection preference immediately. Save date and mystery edits separately in the scheduler.
 
+In **Intentions**, choose **Edit** beside a scheduled entry.
+Choose **Duration from today** to fill both dates at once. **This week**
+ends on Sunday and **This month** on the last day of the current month.
+**One week** includes today and six more days. **One month** from 24 December
+runs through 23 January. If the matching date is missing, the last day of
+the shorter month is included. **Today** sets a single day. All dates use
+UTC. You can change either date manually before saving. These shortcuts
+require a device that reports end date support.
+
+A new end date is inclusive through 23:59:59 UTC and enables the filter on
+the rosary. Clear the end date to remove the deadline. The scheduler and
+editor keep expired intentions labeled **Expired** and available to edit.
+
 Select **Intentions**. The [Intentions Editor](https://drlechk.github.io/smartrosary-dashboard/#intentionsEditorTitle) sits below the scheduler and uses the same connection. Start with device entries, a preset, a local editor JSON or NVS BIN file, or **Add entry**. Edit titles and descriptions, reorder entries and preview line breaks. The preview uses the connected device shape and the interface language for hyphenation. Undo restores the text before the suggestion.
 
 Changes stay in memory across section changes, refreshes and disconnects. **Show device entries** returns to the last complete read. Save JSON to keep a local copy. BIN export and upload require a list that fits the 20,480-byte partition and the 32-entry limit. Save pending schedule changes first. Upload replaces the device list after confirmation and leaves the schedule attached to slot numbers. Check the assignments after reconnecting, especially after reordering entries. Older firmware without record writes requires an additional warning before a full partition upload.
@@ -163,6 +176,10 @@ Open **File browser** from the main menu. The left column offers internal
 wallpapers even without a card. On a ready card, filter by picture, voice or
 sound theme. Choose **Settings → Prayer wallpapers** for automatic assignment.
 The SD controls and the 20-mystery package follow directly under that section.
+On devices reporting `packIntro: 1`, download either style as a ZIP with
+20 decade pictures and four opening pictures. Extract it, merge the Rosary
+folder into the root of the microSD card and rescan the card before selecting
+the style. The opening lasts until the first decade. A set of 20 still works.
 To edit archives, release a dashboard USB connection before opening File Manager.
 Select a thumbnail for the same actions and prayer assignments as in the
 wallpaper list. The selector shows the current prayer and a count for additional
@@ -238,3 +255,8 @@ The access point accepts one session and one upload. There is no automatic
 retry or fallback after an unconfirmed write. Firmware uses the inactive
 slot. A failed in-place language or voice installation may need repeating.
 The SD File Manager remains a separate service.
+
+
+## Dashboard publication time
+
+Before connecting, check the date and time under the project links. The dashboard reads the Last-Modified header of the deployed HTML page once and displays it in the chosen language and local time zone. If the server omits the header, the line stays hidden. This check is independent of the rosary and its firmware version.

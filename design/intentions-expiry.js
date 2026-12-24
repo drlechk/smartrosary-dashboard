@@ -1,7 +1,13 @@
-// Shared by Dashboard and the standalone editor. Slot numbers never follow the filter.
+// Dashboard schedule controls. Slot numbers never follow the device filter.
 globalThis.IntentionExpiry = (() => {
   const messages = {
     "de": {
+      "duration": "Dauer ab heute",
+      "today": "Heute",
+      "thisWeek": "Diese Woche",
+      "thisMonth": "Diesen Monat",
+      "oneWeek": "Eine Woche",
+      "oneMonth": "Einen Monat",
       "hide": "Abgelaufene Anliegen auf dem Rosenkranz ausblenden",
       "end": "Enddatum",
       "clear": "Enddatum entfernen",
@@ -11,6 +17,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Abgelaufen"
     },
     "en": {
+      "duration": "Duration from today",
+      "today": "Today",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "oneWeek": "One week",
+      "oneMonth": "One month",
       "hide": "Hide expired intentions on the rosary",
       "end": "End date",
       "clear": "Clear end date",
@@ -20,6 +32,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Expired"
     },
     "pl": {
+      "duration": "Okres od dziś",
+      "today": "Dzisiaj",
+      "thisWeek": "Ten tydzień",
+      "thisMonth": "Ten miesiąc",
+      "oneWeek": "Jeden tydzień",
+      "oneMonth": "Jeden miesiąc",
       "hide": "Ukryj wygasłe intencje na różańcu",
       "end": "Data końcowa",
       "clear": "Usuń datę końcową",
@@ -29,6 +47,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Wygasła"
     },
     "es": {
+      "duration": "Desde hoy",
+      "today": "Hoy",
+      "thisWeek": "Esta semana",
+      "thisMonth": "Este mes",
+      "oneWeek": "Una semana",
+      "oneMonth": "Un mes",
       "hide": "Ocultar las intenciones vencidas en el rosario",
       "end": "Fecha de fin",
       "clear": "Quitar fecha de fin",
@@ -38,6 +62,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Vencida"
     },
     "fr": {
+      "duration": "Dès aujourd’hui",
+      "today": "Aujourd’hui",
+      "thisWeek": "Cette semaine",
+      "thisMonth": "Ce mois-ci",
+      "oneWeek": "Une semaine",
+      "oneMonth": "Un mois",
       "hide": "Masquer les intentions expirées sur le chapelet",
       "end": "Date de fin",
       "clear": "Effacer la date de fin",
@@ -47,6 +77,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Expirée"
     },
     "pt": {
+      "duration": "A partir de hoje",
+      "today": "Hoje",
+      "thisWeek": "Esta semana",
+      "thisMonth": "Este mês",
+      "oneWeek": "Uma semana",
+      "oneMonth": "Um mês",
       "hide": "Ocultar intenções expiradas no rosário",
       "end": "Data de fim",
       "clear": "Remover data de fim",
@@ -56,6 +92,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Expirada"
     },
     "it": {
+      "duration": "Durata da oggi",
+      "today": "Oggi",
+      "thisWeek": "Questa settimana",
+      "thisMonth": "Questo mese",
+      "oneWeek": "Una settimana",
+      "oneMonth": "Un mese",
       "hide": "Nascondi le intenzioni scadute sul rosario",
       "end": "Data di fine",
       "clear": "Rimuovi data di fine",
@@ -65,6 +107,12 @@ globalThis.IntentionExpiry = (() => {
       "tag": "Scaduta"
     },
     "la": {
+      "duration": "Tempus ab hodierno die",
+      "today": "Hodie",
+      "thisWeek": "Hac hebdomada",
+      "thisMonth": "Hoc mense",
+      "oneWeek": "Una hebdomada",
+      "oneMonth": "Unus mensis",
       "hide": "Intentiones exactas in rosario cela",
       "end": "Dies finis",
       "clear": "Diem finis dele",
@@ -80,6 +128,27 @@ globalThis.IntentionExpiry = (() => {
   const endOfDay = ms => Number.isFinite(ms) ? ms / 1000 + 86399 : 0;
   const cutoff = end => (end % 86400 === 86399 ? end + 1 : end) * 1000;
   const expired = (end, hide, now = Date.now()) => !!hide && end > 0 && now >= cutoff(end);
+
+  // Use UTC throughout so daylight saving cannot shift either date.
+  function periodDates(period, now = new Date()) {
+    const year = now.getUTCFullYear(), month = now.getUTCMonth(), day = now.getUTCDate();
+    const start = Date.UTC(year, month, day);
+    if (!Number.isFinite(start)) return null;
+    let until;
+    switch (period) {
+      case 'today': until = Date.UTC(year, month, day + 1); break;
+      case 'thisWeek': until = Date.UTC(year, month, day + 1 + (7 - now.getUTCDay()) % 7); break;
+      case 'thisMonth': until = Date.UTC(year, month + 1, 1); break;
+      case 'oneWeek': until = Date.UTC(year, month, day + 7); break;
+      case 'oneMonth':
+        // Include the last day if the corresponding date would overflow February etc.
+        until = Math.min(Date.UTC(year, month + 1, day), Date.UTC(year, month + 2, 1));
+        break;
+      default: return null;
+    }
+    if (year < 2020 || until > Date.UTC(2100, 0, 1)) return null;
+    return {start, end: until - 86400000};
+  }
 
   function mount(lang, change, refreshList) {
     const switches = [...document.querySelectorAll('[data-hide-expired]')];
@@ -139,7 +208,27 @@ globalThis.IntentionExpiry = (() => {
       const group = document.createElement('div');
       group.className = 'expiry-date';
       group.append(label, clear);
-      edit.append(group);
+      const duration = document.createElement('select');
+      duration.className = 'expiry-duration';
+      duration.setAttribute('aria-label', t.duration);
+      duration.add(new Option(t.duration, ''));
+      duration.options[0].disabled = true;
+      duration.value = '';
+      for (const key of ['today', 'thisWeek', 'thisMonth', 'oneWeek', 'oneMonth']) {
+        const option = new Option(t[key], key);
+        option.disabled = !periodDates(key);
+        duration.add(option);
+      }
+      duration.addEventListener('change', () => {
+        const dates = periodDates(duration.value);
+        duration.value = '';
+        if (!dates) return;
+        start.valueAsNumber = dates.start;
+        end.valueAsNumber = dates.end;
+        start.dispatchEvent(new Event('change'));
+        end.dispatchEvent(new Event('change'));
+      });
+      edit.append(group, duration);
       function update() {
         clear.hidden = !end.value;
         display.textContent = end.value ? t.end + ' · ' + end.value : '';
@@ -162,5 +251,5 @@ globalThis.IntentionExpiry = (() => {
     }
     return {sync, attach, reset() { rows.clear(); clearTimeout(timer); }, filter};
   }
-  return {mount, valid, expired, text, endOfDay};
+  return {mount, valid, expired, text, endOfDay, periodDates};
 })();
