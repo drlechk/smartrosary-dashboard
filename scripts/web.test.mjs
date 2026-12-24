@@ -469,7 +469,7 @@ test('the connection screen only releases the dashboard for the current session'
   const elements = {
     dashboardSplash: {open:true, dataset:{}, querySelector:()=>bar, close(){this.open=false;}},
     splashTools: {children:[], append(){}, contains:()=>false},
-    splashConsent: {hidden:true}, consentScreen: {},
+    splashConsent: {hidden:true}, consentScreen: {}, splashUSB: {},
     splashStatus: {dataset:{}}, splashConnect: {focus(){}}, connectBtn: {focus(){}},
     langSelect: {addEventListener(){}}
   };
@@ -478,18 +478,36 @@ test('the connection screen only releases the dashboard for the current session'
     document:{documentElement:{lang:'de'}, getElementById:id=>elements[id], querySelector:()=>({append(){}})} };
   new Script(code).runInNewContext(ctx);
   const {dashboardSplash, splashConnect, splashStatus} = elements;
-  await ctx.view.initConnectionScreen(()=>{});
+  const request = () => ctx.view.reportConnection(0, 'statusRequestingDevice');
+  await ctx.view.initConnectionScreen(request, request);
   assert.equal(splashConnect.textContent, 'Verbinden');
   assert.equal(bar.hidden, true);
   for (const [lang, label] of Object.entries({en:'Allow', de:'Erlauben', pl:'Zezwól', fr:'Autoriser', es:'Permitir', pt:'Permitir'})) {
     ctx.document.documentElement.lang = lang;
     ctx.view.showConnection();
-    ctx.view.reportConnection(0, 'statusRequestingDevice');
+    splashConnect.onclick();
     assert.equal(elements.splashConsent.hidden, true);
     ctx.view.reportConnection(10, 'statusAwaitingConsent');
     assert.equal(elements.splashConsent.hidden, false);
     assert.ok(splashStatus.textContent.includes(label));
     assert.equal(elements.consentScreen.src, 'design/consent/' + lang + '.webp');
+    assert.doesNotMatch(splashStatus.textContent, /USB/);
+    ctx.navigator.serial = {requestPort(){}};
+    ctx.view.showConnection();
+    assert.equal(elements.splashUSB.hidden, false);
+    elements.splashUSB.onclick();
+    assert.equal(elements.splashConsent.hidden, true);
+    ctx.view.reportConnection(10, 'statusAwaitingConsent');
+    assert.equal(elements.splashConsent.hidden, false);
+    assert.ok(splashStatus.textContent.includes(label));
+    assert.match(splashStatus.textContent, /USB/);
+    assert.equal(elements.consentScreen.src, 'design/consent/usb/' + lang + '.webp');
+    ctx.view.reportConnection(15, 'statusDeviceConnected');
+    assert.equal(elements.splashConsent.hidden, true);
+    ctx.view.showConnection();
+    elements.splashUSB.onclick();
+    ctx.view.reportConnection(10, 'statusAwaitingConsent');
+    delete ctx.navigator.serial;
     ctx.view.showConnection('Cancelled');
     assert.equal(elements.splashConsent.hidden, true);
   }

@@ -30,8 +30,16 @@ export async function initConnectionScreen(connect, connectUsb) {
   language.addEventListener('change', () => {
     if (splash.open) queueMicrotask(() => showConnection());
   });
-  button.onclick = () => { splash.dataset.transport='bluetooth'; connect(); };
-  if (usb) usb.onclick = () => { splash.dataset.transport='usb'; connectUsb(); };
+  // Load the matching preview while the browser is showing its device picker.
+  function begin(transport, start) {
+    splash.dataset.transport = transport;
+    const lang = document.documentElement.lang;
+    const folder = transport === 'usb' ? 'consent/usb' : 'consent';
+    screenImage.src = 'design/' + folder + '/' + (Object.hasOwn(i18n, lang) ? lang : 'en') + '.webp';
+    start();
+  }
+  button.onclick = () => begin('bluetooth', connect);
+  if (usb) usb.onclick = () => begin('usb', connectUsb);
   showConnection();
 }
 
@@ -44,7 +52,6 @@ export function showConnection(message = '') {
   bar.hidden = true;
   consent.hidden = true;
   const lang = document.documentElement.lang;
-  screenImage.src = 'design/consent/' + (Object.hasOwn(i18n, lang) ? lang : 'en') + '.webp';
   const supported = typeof navigator.bluetooth?.requestDevice === 'function' && window.isSecureContext;
   const wired = !!usb && typeof navigator.serial?.requestPort==='function' && window.isSecureContext;
   if (usb) usb.hidden = !wired;
@@ -68,12 +75,14 @@ export function reportConnection(percent, key) {
   bar.hidden = false;
   bar.max = 100;
   phase = key || phase;
-  consent.hidden = splash.dataset.transport==='usb' || phase !== 'statusAwaitingConsent';
+  consent.hidden = phase !== 'statusAwaitingConsent';
   lastPercent = Math.max(lastPercent, Math.round(percent));
   if (status.dataset.key === phase && lastPercent === bar.value) return;
   bar.value = lastPercent;
   status.dataset.key = phase;
-  status.textContent = labels()[phase] + ' · ' + lastPercent + ' %';
+  const message = phase === 'statusAwaitingConsent' && splash.dataset.transport === 'usb'
+    ? labels().statusAwaitingUsbConsent : labels()[phase];
+  status.textContent = message + ' · ' + lastPercent + ' %';
 }
 
 export async function revealDashboard(connected) {

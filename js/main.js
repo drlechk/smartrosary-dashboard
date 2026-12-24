@@ -863,7 +863,7 @@ async function refreshOnce(initial = false) {
     if (jsSettings?.requireConsent || jsStats?.requireConsent) {
       status(() => {
         const Ln = i18n[getLang()] || i18n.en;
-        return Ln.statusAwaitingConsent || 'Awaiting on-device consent…';
+        return client.device?.transport === 'usb' ? Ln.statusAwaitingUsbConsent : Ln.statusAwaitingConsent;
       });
       console.warn('Device reports consent required for info reads.');
       return false;
