@@ -669,7 +669,8 @@ html[data-site] button.prayer-tile:is(:hover,:focus-visible,[aria-pressed=true])
 .schedule-wallpaper [role=alert] {display:block;color:var(--sr-ink)}
 
 /* Keep hidden entries out of both the desktop grid and the mobile cards. */
-#intentionsCard #intentionsTable tr.expired-hidden, [data-expiry-control][hidden] { display:none !important; }
+.expiry-tag:not([hidden]) { display:inline-block; margin:4px 0; padding:2px 8px; border:1px solid currentColor; border-radius:12px; font-size:12px; font-weight:600; line-height:1.35; }
+.expiry-tag[hidden], [data-expiry-control][hidden] { display:none !important; }
 #intentionsTable .expiry-date { display:flex; align-items:end; gap:4px; margin-top:6px; }
 #intentionsTable .expiry-label { flex:1; min-width:0; font-size:12px; }
 #intentionsTable .expiry-label input { display:block; width:100%; min-width:0; box-sizing:border-box; }

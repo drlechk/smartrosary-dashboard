@@ -715,10 +715,18 @@ test('intention preview uses a black screen behind the coloured controls', () =>
   assert.match(reader, /footer\{[^}]*color:#09131f;background:#c4b1f5/);
 });
 
-test('end is exclusive and independent of slot number and clock locale', () => {
+test('end dates include the selected UTC day and legacy deadlines keep their cutoff', () => {
   const ctx = {};
   new Script(readFileSync('dist/design/intentions-expiry.js', 'utf8')).runInNewContext(ctx);
-  const {valid, expired, text} = ctx.IntentionExpiry;
+  const {valid, expired, text, endOfDay} = ctx.IntentionExpiry;
+  assert.equal(endOfDay(NaN), 0);
+  for (const day of [Date.UTC(2028,1,29), Date.UTC(2026,11,31), Date.UTC(2099,11,31)]) {
+    const last = endOfDay(day);
+    assert.equal(last, day / 1000 + 86399);
+    assert.ok(valid(day / 1000, last));
+    assert.equal(expired(last, true, day + 86399999), false);
+    assert.equal(expired(last, true, day + 86400000), true);
+  }
   const end = Date.UTC(2027, 1, 1) / 1000;
   assert.ok(valid(end, 0) && valid(0, end) && valid(end - 86400, end));
   for (const invalid of [-1, end - 1, end, 'invalid', 4102444801]) assert.equal(valid(end, invalid), false);
@@ -726,5 +734,5 @@ test('end is exclusive and independent of slot number and clock locale', () => {
   assert.equal(expired(end, true, end * 1000), true);
   assert.equal(expired(end, false, end * 1000), false);
   assert.equal(expired(0, true, end * 1000), false);
-  for (const lang of ['en','de','pl','es','fr','it','pt','la']) assert.ok(text(lang).hint.includes('UTC'));
+  for (const lang of ['en','de','pl','es','fr','it','pt','la']) assert.ok(text(lang).tag && text(lang).hint.includes('23:59:59 UTC'));
 });

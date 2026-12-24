@@ -189,7 +189,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     } finally {
       if (state.summary === summary) setBusy(false);
     }
-  }, hide => editor.filterExpired(hide, state.entries));
+  }, hide => editor.updateExpiry(hide, state.entries));
   const supportsExpiry = () => typeof state.summary?.hideExpired === 'boolean';
   function checkDates(entries) {
     for (const entry of entries) {
@@ -426,7 +426,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       dateEdit.className = 'intentions-edit';
       dateEdit.appendChild(inputDate);
       tdDate.append(dateDisplay, endDisplay);
-      expiry.attach(entry, tr, descRow, inputDate, dateEdit, endDisplay, (end, valid) => {
+      expiry.attach(entry, tr, inputDate, dateEdit, endDisplay, (end, valid) => {
         if (end && valid) state.summary.hideExpired = true;
         markDirty();
       });
@@ -546,9 +546,10 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     return parsed;
   }
 
-  async function refresh({ silent = false, ignoreBusy = false, consentRetry = false, initial = false, onProgress } = {}) {
+  async function refresh({ keepEditing = false, silent = false, ignoreBusy = false, consentRetry = false, initial = false, onProgress } = {}) {
     if (!state.available) return false;
     if (state.busy && !ignoreBusy) return false;
+    const editing = keepEditing ? state.entries.map(entry => entry.editing) : [];
     uploadMode = null;
     const alreadyBusy = state.busy;
     if (!alreadyBusy) setBusy(true);
@@ -647,6 +648,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
         state.entries.push({
           index: idx,
+          editing: !!editing[idx],
           title: detail.title || fallbackTitle,
           desc: detail.desc || '',
           start,
@@ -667,7 +669,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         storage?.set('intentions', estimateIntentionsBytes(records));
         uploadMode = 'records';
         // Include the schedule fallback even when entry packets contain only title and text.
-        editor.receive(state.entries, summary.auto);
+        editor.receive(state.entries, summary.auto, keepEditing);
       }
       renderTable();
       clearDirty();
@@ -993,7 +995,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
       clearDirty();
       setStatus(() => IL().statusSavedRefreshing);
-      await refresh({ silent: true, ignoreBusy: true });
+      await refresh({ silent: true, ignoreBusy: true, keepEditing: true });
       setStatus(() => IL().statusUpdated);
       updateStandaloneProgress(100);
       log('save: completed');

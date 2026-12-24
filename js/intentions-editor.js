@@ -62,28 +62,19 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   }
 
   function optionText(row, i) {
-    return (i + 1) + '. ' + (row.title || '—');
+    const tag = IntentionExpiry.valid(row.start || 0, row.end) && IntentionExpiry.expired(row.end, true) ? '[' + IntentionExpiry.text(getLang()).tag + '] ' : '';
+    return (i + 1) + '. ' + tag + (row.title || '—');
   }
 
-  function filter() {
+  function updateLabels() {
     for (const [i, option] of Array.from(list.options).entries()) {
-      option.hidden = IntentionExpiry.expired(rows[i]?.end, hideExpired);
-    }
-    const selected = list.options[index];
-    if (!selected || selected.hidden) {
-      index = Array.from(list.options).findIndex(option => !option.hidden);
-      list.selectedIndex = index;
-      title.value = rows[index]?.title ?? '';
-      desc.value = rows[index]?.desc ?? '';
-      preview();
-      controls();
+      option.textContent = optionText(rows[i], i);
     }
   }
 
   function render() {
     list.replaceChildren(...rows.map((row, i) => new Option(optionText(row, i), String(i))));
     list.selectedIndex = index;
-    filter();
     title.value = rows[index]?.title ?? '';
     desc.value = rows[index]?.desc ?? '';
     preview();
@@ -91,6 +82,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   }
 
   function translate() {
+    updateLabels();
     root.querySelectorAll('[data-ie]').forEach(node => node.textContent = tr(node.dataset.ie));
     for (const id of ['Up', 'Down']) {
       const button = el(id);
@@ -103,24 +95,25 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   }
 
   // Keep the last complete device read separate from a file or unsaved draft.
-  function load(data, isLocal) {
+  function load(data, isLocal, keepEditing = false) {
     if (sending || (dirty && !confirm(tr('discard')))) return;
+    const keepIndex = keepEditing && index >= 0 && index < data.rows.length;
     rows = data.rows.map(row => ({ ...row }));
     auto = data.auto;
     if (isLocal && data.hideExpired != null) hideExpired = data.hideExpired;
-    index = 0;
+    if (!keepIndex) index = 0;
     dirty = false;
     local = isLocal;
     report('');
     render();
   }
 
-  function receive(entries, scheduled) {
+  function receive(entries, scheduled, keepEditing = false) {
     device = entries && {
       rows: entries.map(({ title, desc, start, end, set, part }) => ({ title, desc, start, end, set, part })),
       auto: scheduled
     };
-    if (!local && !sending) load(device ?? { rows: [] }, false);
+    if (!local && !sending) load(device ?? { rows: [] }, false, keepEditing);
     else controls();
   }
 
@@ -269,7 +262,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   render();
   return {
     receive,
-    filterExpired(hide, entries) {
+    updateExpiry(hide, entries) {
       hideExpired = hide;
       if (!local) for (const [i, row] of rows.entries()) {
         if (entries[i]) {
@@ -277,7 +270,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
           row.start = entries[i].start;
         }
       }
-      filter();
+      updateLabels();
     },
     schedule(slot, set, part) {
       if (local || !rows[slot]) return;

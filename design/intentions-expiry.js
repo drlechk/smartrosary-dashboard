@@ -2,74 +2,84 @@
 globalThis.IntentionExpiry = (() => {
   const messages = {
     "de": {
-      "hide": "Abgelaufene Anliegen ausblenden",
+      "hide": "Abgelaufene Anliegen auf dem Rosenkranz ausblenden",
       "end": "Enddatum",
       "clear": "Enddatum entfernen",
-      "hint": "Ab diesem Tag (00:00 UTC) gilt das Anliegen als abgelaufen. Ohne Enddatum bleibt es sichtbar.",
+      "hint": "Das Anliegen bleibt am Enddatum bis 23:59:59 UTC sichtbar. Ohne Enddatum bleibt es dauerhaft sichtbar.",
       "upgrade": "Für Enddaten ist ein Firmware-Update erforderlich.",
-      "invalid": "Das Ende muss nach dem Start liegen."
+      "invalid": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+      "tag": "Abgelaufen"
     },
     "en": {
-      "hide": "Hide expired intentions",
+      "hide": "Hide expired intentions on the rosary",
       "end": "End date",
       "clear": "Clear end date",
-      "hint": "An intention expires at 00:00 UTC on this date. Leave it blank to keep it visible.",
+      "hint": "The intention remains visible through 23:59:59 UTC on the end date. Leave it blank to keep it visible indefinitely.",
       "upgrade": "Update the firmware to use end dates.",
-      "invalid": "The end must be after the start."
+      "invalid": "The end date cannot be before the start date.",
+      "tag": "Expired"
     },
     "pl": {
-      "hide": "Ukryj wygasłe intencje",
+      "hide": "Ukryj wygasłe intencje na różańcu",
       "end": "Data końcowa",
       "clear": "Usuń datę końcową",
-      "hint": "Intencja wygasa tego dnia o 00:00 UTC. Bez daty końcowej pozostaje widoczna.",
+      "hint": "Intencja jest widoczna do 23:59:59 UTC w ostatnim dniu. Bez daty końcowej pozostaje zawsze widoczna.",
       "upgrade": "Aby używać dat końcowych, zaktualizuj oprogramowanie urządzenia.",
-      "invalid": "Koniec musi przypadać po początku."
+      "invalid": "Data końcowa nie może być wcześniejsza niż początkowa.",
+      "tag": "Wygasła"
     },
     "es": {
-      "hide": "Ocultar intenciones vencidas",
+      "hide": "Ocultar las intenciones vencidas en el rosario",
       "end": "Fecha de fin",
       "clear": "Quitar fecha de fin",
-      "hint": "La intención vence ese día a las 00:00 UTC. Sin fecha de fin seguirá visible.",
+      "hint": "La intención sigue visible hasta las 23:59:59 UTC del último día. Sin fecha de fin, siempre estará visible.",
       "upgrade": "Actualiza el firmware para usar fechas de fin.",
-      "invalid": "El fin debe ser posterior al inicio."
+      "invalid": "La fecha de fin no puede ser anterior a la de inicio.",
+      "tag": "Vencida"
     },
     "fr": {
-      "hide": "Masquer les intentions expirées",
+      "hide": "Masquer les intentions expirées sur le chapelet",
       "end": "Date de fin",
       "clear": "Effacer la date de fin",
-      "hint": "L’intention expire ce jour à 00:00 UTC. Sans date de fin, elle reste visible.",
+      "hint": "L’intention reste visible jusqu’à 23:59:59 UTC le dernier jour. Sans date de fin, elle reste toujours visible.",
       "upgrade": "Mettez à jour le micrologiciel pour utiliser les dates de fin.",
-      "invalid": "La fin doit être postérieure au début."
+      "invalid": "La date de fin ne peut pas précéder la date de début.",
+      "tag": "Expirée"
     },
     "pt": {
-      "hide": "Ocultar intenções expiradas",
+      "hide": "Ocultar intenções expiradas no rosário",
       "end": "Data de fim",
       "clear": "Remover data de fim",
-      "hint": "A intenção expira nesse dia às 00:00 UTC. Sem data de fim, permanece visível.",
+      "hint": "A intenção fica visível até às 23:59:59 UTC do último dia. Sem data de fim, fica sempre visível.",
       "upgrade": "Atualiza o firmware para usar datas de fim.",
-      "invalid": "O fim deve ser posterior ao início."
+      "invalid": "A data de fim não pode ser anterior à de início.",
+      "tag": "Expirada"
     },
     "it": {
-      "hide": "Nascondi le intenzioni scadute",
+      "hide": "Nascondi le intenzioni scadute sul rosario",
       "end": "Data di fine",
       "clear": "Rimuovi data di fine",
-      "hint": "L’intenzione scade alle 00:00 UTC di questa data. Senza una data di fine rimane visibile.",
+      "hint": "L’intenzione rimane visibile fino alle 23:59:59 UTC del giorno finale. Senza data di fine rimane sempre visibile.",
       "upgrade": "Aggiorna il firmware per usare le date di fine.",
-      "invalid": "La fine deve essere successiva all’inizio."
+      "invalid": "La data di fine non può precedere quella di inizio.",
+      "tag": "Scaduta"
     },
     "la": {
-      "hide": "Intentiones exactas cela",
+      "hide": "Intentiones exactas in rosario cela",
       "end": "Dies finis",
       "clear": "Diem finis dele",
-      "hint": "Intentio eo die hora 00:00 UTC exspirat. Sine fine semper apparet.",
+      "hint": "Intentio usque ad horam 23:59:59 UTC diei ultimi apparet. Sine fine semper apparet.",
       "upgrade": "Renova firmware ut diem finis statuas.",
-      "invalid": "Finis post initium sit."
+      "invalid": "Dies finis diem initii ne antecedat.",
+      "tag": "Exacta"
     }
   };
   const text = lang => messages[lang] || messages.en;
   const valid = (start, end) => Number.isInteger(end) &&
     (end === 0 || (end >= 1577836800 && end <= 4102444800 && end > start));
-  const expired = (end, hide, now = Date.now()) => !!hide && end > 0 && now >= end * 1000;
+  const endOfDay = ms => Number.isFinite(ms) ? ms / 1000 + 86399 : 0;
+  const cutoff = end => (end % 86400 === 86399 ? end + 1 : end) * 1000;
+  const expired = (end, hide, now = Date.now()) => !!hide && end > 0 && now >= cutoff(end);
 
   function mount(lang, change, refreshList) {
     const switches = [...document.querySelectorAll('[data-hide-expired]')];
@@ -82,11 +92,10 @@ globalThis.IntentionExpiry = (() => {
       clearTimeout(timer);
       const now = Date.now();
       let next = Infinity;
-      for (const [row, {entry, detail}] of rows) {
-        const hidden = valid(entry.start || 0, entry.end) && expired(entry.end, hide, now);
-        row.classList.toggle('expired-hidden', hidden);
-        detail?.classList.toggle('expired-hidden', hidden);
-        if (hide && entry.end * 1000 > now) next = Math.min(next, entry.end * 1000);
+      for (const {entry, badge} of rows.values()) {
+        badge.textContent = text(lang()).tag;
+        badge.hidden = !valid(entry.start || 0, entry.end) || !expired(entry.end, true, now);
+        if (cutoff(entry.end) > now) next = Math.min(next, cutoff(entry.end));
       }
       refreshList?.(hide, now);
       if (Number.isFinite(next)) timer = setTimeout(filter, Math.min(next - now, 2147483647));
@@ -106,9 +115,12 @@ globalThis.IntentionExpiry = (() => {
     }
     switches.forEach(input => input.addEventListener('change', () => change(input.checked)));
     document.addEventListener('visibilitychange', filter);
-    function attach(entry, row, detail, start, edit, display, changed) {
+    function attach(entry, row, start, edit, display, changed) {
       if (!enabled) return;
-      rows.set(row, {entry, detail});
+      const badge = document.createElement('span');
+      badge.className = 'expiry-tag';
+      row.querySelector('.intentions-title-cell').append(badge);
+      rows.set(row, {entry, badge});
       const t = text(lang());
       const label = document.createElement('label');
       label.className = 'expiry-label';
@@ -116,7 +128,7 @@ globalThis.IntentionExpiry = (() => {
       const end = document.createElement('input');
       end.type = 'date';
       end.min = '2020-01-01';
-      end.max = '2100-01-01';
+      end.max = '2099-12-31';
       end.value = entry.end ? new Date(entry.end * 1000).toISOString().slice(0, 10) : '';
       const clear = document.createElement('button');
       clear.type = 'button';
@@ -131,13 +143,13 @@ globalThis.IntentionExpiry = (() => {
       function update() {
         clear.hidden = !end.value;
         display.textContent = end.value ? t.end + ' · ' + end.value : '';
-        const value = end.valueAsNumber / 1000 || 0;
+        const value = endOfDay(end.valueAsNumber);
         const invalid = !valid(start.valueAsNumber / 1000 || 0, value);
         end.setCustomValidity(invalid ? t.invalid : '');
         if (invalid) end.reportValidity();
       }
       end.addEventListener('change', () => {
-        entry.end = end.valueAsNumber / 1000 || 0;
+        entry.end = endOfDay(end.valueAsNumber);
         changed(entry.end, valid(entry.start, entry.end));
         update();
         filter();
@@ -145,8 +157,10 @@ globalThis.IntentionExpiry = (() => {
       start.addEventListener('change', update);
       clear.onclick = () => { end.value = ''; end.dispatchEvent(new Event('change')); };
       update();
+      badge.textContent = t.tag;
+      badge.hidden = !valid(entry.start || 0, entry.end) || !expired(entry.end, true);
     }
     return {sync, attach, reset() { rows.clear(); clearTimeout(timer); }, filter};
   }
-  return {mount, valid, expired, text};
+  return {mount, valid, expired, text, endOfDay};
 })();
