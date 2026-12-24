@@ -234,3 +234,28 @@ test('USB drains a held full packet without re-reading settings or losing notifi
     assert.equal(seq,101);
   } finally { await dev.gatt.disconnect(); }
 });
+
+test('USB recovers intention summaries, page selectors and page reads without replaying edits', async () => {
+  const withIntentions = {...uuid, INFO_INTENTIONS:'schedule', INFO_INTENT_ENTRY:'entry'};
+  for (const [channel, request] of [['schedule',null],['entry',null],['entry',[12,0,192,0]]]) {
+    const port=strictPort('response');
+    const device=await openUsbDevice(withIntentions, port, 55);
+    try {
+      const service=await device.gatt.getPrimaryService('info');
+      const ch=await service.getCharacteristic(channel);
+      if (request) await ch.writeValue(Uint8Array.from(request));
+      else assert.equal((await ch.readValue()).getUint8(0),11);
+      assert.equal(device.gatt.connected,true);
+      assert.deepEqual(port.lines.map(row=>row[2]), request?['H','W','P','P','W']:['H','R','P','P','R']);
+    } finally { await device.gatt.disconnect(); }
+  }
+  for(const payload of [[0x80,1,0,0],[0x82,0,0,0],[0x83],[0,1,0,0],[32,0,0,0],[0,0,0,0,0]]) {
+    const port=strictPort('response');
+    const device=await openUsbDevice(withIntentions,port,40);
+    const svc=await device.gatt.getPrimaryService('info');
+    const entry=await svc.getCharacteristic('entry');
+    await assert.rejects(entry.writeValue(Uint8Array.from(payload)),/USB_TIMEOUT/);
+    await device.gatt.disconnect();
+    assert.deepEqual(port.lines.map(row=>row[2]),['H','W']);
+  }
+});

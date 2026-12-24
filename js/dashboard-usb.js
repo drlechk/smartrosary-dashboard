@@ -1,5 +1,5 @@
 // The same consent, settings, history and file clients run on either transport.
-// Keep one request outstanding, including during recovery. Never replay a write.
+// Keep one request outstanding, including during recovery. Never replay a mutation.
 import { dbg } from './debug-log.js';
 const hex = data => Array.from(new Uint8Array(data.buffer ?? data, data.byteOffset ?? 0, data.byteLength),
   v => v.toString(16).padStart(2, '0')).join('');
@@ -84,6 +84,12 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       (data ? ' ' + data : '') + '\n')).catch(shutdown);
   }
 
+  // Channel 12 multiplexes reads and edits. Only the exact four-byte
+  // (slot 0..31, byte offset) selector is safe to repeat on the same session.
+  function intentionQuery(id, op, data) {
+    return id === 12 && op === 'W' && /^[01][0-9a-f]00[0-9a-f]{4}$/.test(data);
+  }
+
   function exchange(seq, id, op, data, limit) {
     return new Promise((resolve, reject) => {
       if (!device.gatt.connected) return reject(lost());
@@ -92,7 +98,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       // buffered until the next exchange. Keep waiting for the original
       // channel. A same-sequence ping can neither acknowledge its data nor
       // advance past it, even when the firmware refuses the duplicate.
-      const flush = id && (op === 'R' || poll(id, op, data))
+      const flush = id && (op === 'R' || poll(id, op, data) || intentionQuery(id, op, data))
         ? setTimeout(() => writeFrame(seq, 0, 'P'), 250)
         : undefined;
       pending = { id, seq, finish(err, value) {
@@ -134,7 +140,8 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     } catch (error) {
       if (error.message !== 'USB_TIMEOUT') throw error;
       dbg('usb','timeout',{ seq, channel:id, op });
-      const snapshotRead = op === 'R' && [2,8,9,10,13].includes(id);
+      const snapshotRead = (op === 'R' && [2,8,9,10,11,12,13].includes(id))
+        || intentionQuery(id, op, data);
       // A file read may advance a cursor. End ambiguous transfers and
       // mutations exactly as before, without replay or automatic consent.
       if (op !== 'P' && !snapshotRead && !poll(id,op,data)) {

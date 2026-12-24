@@ -528,7 +528,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     const value = await client.chIntentions.readValue();
     const text = dec.decode(toUint8(value));
     const parsed = safeJsonParse(text);
-    log('readSummary: response', parsed);
+    log('readSummary: response', { count: parsed.count });
     return parsed;
   }
 
@@ -538,11 +538,16 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     const parsed = await readFullIntentionEntry({
       index,
       writeRequest: (payload) => writeValuePaced(client.chIntentEntry, payload),
-      waitReady: () => client.waitReady(),
+      // USB acknowledges the selector after preparing the requested page.
+      // A separate READY event may be lost. The reader still checks slot and offset.
+      waitReady: () => {
+        if (client.device?.transport === 'usb') client.readyFlag = false;
+        else return client.waitReady();
+      },
       readValue: () => client.chIntentEntry.readValue(),
       pause: sleep,
     });
-    log('readEntry: response', { index, parsed });
+    log('readEntry: response', { index, bytes: parsed.desc_total });
     return parsed;
   }
 
