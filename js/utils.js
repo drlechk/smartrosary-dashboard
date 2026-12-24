@@ -332,13 +332,9 @@ const __gProg = {
 };
 
 function paintTransfer(el, value, label) {
-  const title = el.querySelector('.transferLabel');
-  const number = el.querySelector('.transferValue');
-  if (!title || !number) return;
-  if (label) title.textContent = label;
-  number.textContent = Math.floor(value) + '%';
+  // The header edge has no visible text. Keep the step and percentage accessible.
+  if (label) el.setAttribute('aria-label', label);
   el.setAttribute('aria-valuenow', String(Math.floor(value)));
-  el.setAttribute('aria-label',title.textContent || 'Smart Rosary');
 }
 
 export function globalProgressStart(label, max = 100) {

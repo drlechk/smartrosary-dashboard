@@ -1,8 +1,11 @@
+import assert from 'node:assert/strict';
 const elements = new Map();
 function createElement(tag){
   const el = {
     tag,
     style: {},
+    attributes: new Map(),
+    setAttribute(name, value){ this.attributes.set(name, value); },
     dataset: {},
     children: [],
     classList: {
@@ -67,6 +70,9 @@ const utils = await import('./js/utils.js');
 
 utils.globalProgressStart('Test', 100);
 utils.globalProgressSet(50);
+assert.equal(progEl.attributes.get('aria-label'), 'Test');
+assert.equal(progEl.attributes.get('aria-valuenow'), '50');
+assert.equal(progEl.querySelector('.bar').style.width, '50%');
 console.log('width after set', progEl.querySelector('.bar').style.width);
 console.log('active agg', utils.progAggregateActive());
 

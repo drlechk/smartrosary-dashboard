@@ -104,7 +104,10 @@ test('dashboard feedback follows the content grid and leaves the progress bar in
   const grid = html.indexOf('<div class="grid">');
   const panel = html.indexOf('<div class="sr-messages">');
   const footer = html.indexOf('<footer');
-  assert.match(header, /id="globalProg"/);
+  assert.match(header, /id="globalProg"[^>]*role="progressbar"/);
+  assert.doesNotMatch(header, /transferLabel|transferValue/);
+  assert.doesNotMatch(readFileSync('dist/styles.css', 'utf8'), /#globalProg/);
+  assert.match(readFileSync('dist/design/base.css', 'utf8'), /#globalProg\s*\{[^}]*bottom:-1px;[^}]*height:2px;/);
   assert.ok(grid > 0 && panel > grid && footer > panel);
   for (const id of ['status', 'fileOriginWarning', 'fwUpdateBanner', 'fwWarning', 'wpFullMsg', 'rcStatus']) {
     const marker = `id="${id}"`;
