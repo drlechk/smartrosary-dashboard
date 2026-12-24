@@ -1,6 +1,5 @@
 import {transfer} from './wifi-transport.js';
 import {supportsAudioSettings} from './utils.js';
-import {i18n} from './i18n.js';
 import {mediaWire} from './media-wire.js';
 import {installer,prepare,transmit,voiceBytes,sendVoice} from './audio-transfer.js';
 
@@ -44,8 +43,8 @@ export function audioFirmware(version) {
   return !!parts && (+parts[1]>2 || (+parts[1]===2 && +parts[2]>=6));
 }
 export function mediaBrowser(client,lang,actions) {
-  const pane=document.getElementById('fileAudio'), library=document.getElementById('fileLibrary');
-  let session, settings, visible=false, locked=false, generation=0, frame, dialog, dirty=false;
+  const pane=document.getElementById('filesTitle'), library=document.getElementById('fileLibrary');
+  let session, settings, inventory, visible=false, locked=false, generation=0, frame, dialog, dirty=false;
   const texts=()=> (labels[lang()]||labels.en).split('|');
   const paint=()=>{if(frame?.contentDocument) frame.contentDocument.documentElement.dataset.srTheme=document.documentElement.dataset.srTheme||'light';};
   new MutationObserver(changes=>{
@@ -55,19 +54,19 @@ export function mediaBrowser(client,lang,actions) {
   function lock(value) {
     locked=value;
     library.inert=value && !!dialog?.open;
-    for(const node of pane.querySelectorAll('.mediaGrid, .retryFiles'))node.inert=value;
+    for(const node of pane.querySelectorAll('.retryFiles'))node.inert=value;
   }
   function reset(){
     ++generation;
     if(locked)actions.done(0);
-    session=null;dialog?.close();dialog?.remove();frame=null;lock(false);
+    inventory=null;session=null;dialog?.close();dialog?.remove();frame=null;lock(false);
     dirty=false;
     for(const node of [pane,library]){node.replaceChildren();node.hidden=true;}
   }
   function retry(){
     const t=texts(),button=el('button',t[11],'retryFiles');
     button.onclick=refresh;
-    pane.append(el('p',t[15]),button);
+    pane.hidden=false;pane.replaceChildren(el('span',t[15]),button);
   }
   function picker(voice,inventory,alive){
     const t=texts(), title=t[voice?3:4];
@@ -150,8 +149,8 @@ export function mediaBrowser(client,lang,actions) {
         line.textContent=t[13];send.hidden=true;cancel.textContent='OK';list.hidden=true;
         if(!voice){
           const result=await client.requestUiCommand('media.get');
-          if(alive()&&result.ok){render(result,alive);await actions.changed(!!result.files).catch(()=>{});}
-        }else pane.replaceChildren(el('p',t[13]));
+          if(alive()&&result.ok){inventory={info:result,alive};await actions.changed(!!result.files).catch(()=>{});}
+        }
       }catch{
         if(alive()){line.textContent=t[12];actions.done(0);}
       }finally{
@@ -159,21 +158,19 @@ export function mediaBrowser(client,lang,actions) {
       }
     };
   }
-  function render(info,alive){
-    const t=texts(),box=el('div',null,'mediaGrid'), names=(i18n[lang()]||i18n.en).soundThemes.slice(1);
-    const sounds=names.filter((_,index)=>info.tones & (1<<index));
-    const voice=el('p',info.installed?info.voice||t[17]:t[9]);
-    if(info.voice)download('audio/manifest.json').then(r=>r.json()).then(data=>{
-      const item=data.items.find(x=>x.id===info.voice);
-      if(alive()&&item)voice.textContent=item.label;
-    }).catch(()=>{});
-    for(const isVoice of [true,false]){
-      const cell=el('div'),button=el('button',t[isVoice?3:4]);
-      button.onclick=()=>{if(alive()&&!locked)picker(isVoice,info,alive);};
-      cell.append(el('h3',t[isVoice?1:2]),isVoice?voice:el('p',sounds.join(' · ')||t[9]),button);
-      box.append(cell);
+  // Keep the transfer dialogs in the authenticated parent. Both browsers
+  // expose them only in the internal storage navigation.
+  function openAudio(voice){
+    if(inventory && !locked && !dialog?.open && inventory.alive())
+      picker(voice,inventory.info,inventory.alive);
+  }
+  function internalAudio(rail){
+    if(!inventory)return;
+    for(const voice of [true,false]){
+      const button=el('button',texts()[voice?1:2]);
+      button.onclick=()=>openAudio(voice);
+      rail.append(button);
     }
-    pane.replaceChildren(el('h2',t[0]),box);
   }
   async function mount(alive){
     const view=frame=el('iframe');
@@ -195,7 +192,7 @@ export function mediaBrowser(client,lang,actions) {
     paint();
     await view.contentWindow.mountRosaryFiles({
       wire:mediaWire(client,alive,()=>{dirty=true;}),
-      failed:fail,
+      failed:fail, openAudio:voice=>{if(alive() && view===frame)openAudio(voice);},
       progress:task=>{
         if(!alive() || view!==frame)return;
         if(task){lock(true);actions.progress(task.title,task.n);}
@@ -212,6 +209,8 @@ export function mediaBrowser(client,lang,actions) {
     const g=++generation, device=client.device, t=texts();
     const alive=()=>generation===g && device===client.device && !!device?.gatt?.connected;
     library.hidden=true;library.replaceChildren();frame=null;
+    inventory=null;
+    document.dispatchEvent(new Event('sr-audio-inventory'));
     pane.hidden=!supportsAudioSettings(settings);
     if(pane.hidden)return;
     if(!audioFirmware(settings.fwVersion)){pane.replaceChildren(el('p',t[10]));return;}
@@ -220,7 +219,10 @@ export function mediaBrowser(client,lang,actions) {
       const data=await client.requestUiCommand('media.get');
       if(!alive())return;
       if(!data.ok || !Number.isInteger(data.tones))throw Error('media');
-      render(data,alive);lock(true);
+      inventory={info:data,alive};
+      pane.replaceChildren();
+      pane.hidden=true;
+      document.dispatchEvent(new Event('sr-audio-inventory'));
       if(data.files===1)await mount(alive);
     }catch{
       if(alive()){library.hidden=true;library.replaceChildren();retry();}
@@ -233,6 +235,6 @@ export function mediaBrowser(client,lang,actions) {
       visible=!pane.classList.contains('sr-inactive');refresh();
     },
     show(on){const enter=on&&!visible;visible=on;if(enter)refresh();},
-    reset,busy:()=>locked,
+    internalAudio,reset,busy:()=>locked,
   };
 }

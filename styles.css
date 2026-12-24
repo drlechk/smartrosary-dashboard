@@ -2088,13 +2088,13 @@
 #fileBrowser[hidden],#mysteryMedia[hidden] {display:none!important}
 .fileRail,.fileKinds {display:flex;flex-direction:column;align-items:stretch;gap:.45rem;min-width:0}
 .fileRail {background:var(--sr-soft);padding:1rem;border-radius:1rem}
-.fileRail h3,.sdBrowser h3,.sdPack h3 {margin:.3rem 0 .65rem}
+.sdPack h3 {margin:.3rem 0 .65rem}
 .fileKinds {border-block:1px solid var(--sr-line);padding-block:.65rem;margin-block:.3rem}
 .fileRail small {color:var(--sr-muted);line-height:1.5}
 html[data-site] #fileBrowser .fileRail button {text-align:left;color:var(--sr-ink);background:var(--sr-card);border:1px solid var(--sr-line);padding:.65rem;overflow-wrap:anywhere;white-space:normal}
 html[data-site] #fileBrowser .fileRail button[aria-pressed=true] {background:var(--sr-blue);color:var(--sr-card);border-color:transparent}
 #fileBrowser .sdBrowser {min-width:0;margin:0}
-#fileBrowser .sdBrowser h3 {display:inline-block;margin-right:1rem}
+#fileBrowser .fileRail select {display:none}
 #fileBrowser .sdFilter {width:100%;max-width:none;box-sizing:border-box}
 #fileBrowser .sdFiles button {align-items:center;margin:0}
 #fileBrowser .sdFiles small {display:block;color:var(--sr-muted)}
@@ -2102,19 +2102,62 @@ html[data-site] #fileBrowser .fileRail button[aria-pressed=true] {background:var
 @media(max-width:720px){
  #fileBrowser:not([hidden]):not(.sr-inactive){grid-template-columns:minmax(0,1fr);gap:.8rem}
  .fileRail,.fileKinds{flex-direction:row;flex-wrap:wrap}
- .fileRail h3,.fileKinds,.fileRail small{flex-basis:100%}
+ .fileKinds,.fileRail small{flex-basis:100%}
 }
 
 #fileBrowser [data-shape="round"] .sdFiles button img {aspect-ratio:1;border-radius:50%}
 
-/* The embedded library shares this dashboard's authenticated transport. */
-#fileAudio,#fileLibrary{grid-column:1/-1;min-width:0}
-#fileAudio[hidden],#fileLibrary[hidden],#fileLibrary:not([hidden]) + #fileBrowser {display:none!important}
-#fileLibrary iframe{display:block;width:100%;height:clamp(36rem,78vh,66rem);border:0;border-radius:1rem}
-.mediaGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
-.mediaGrid>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--sr-line);padding:1rem;border-radius:1rem;overflow-wrap:anywhere}
-.mediaGrid h3,.mediaPicker h2 {margin:0}
-.mediaGrid p {flex:1}
+/* Let the active browser consume the remaining viewport, including after
+   the dashboard changes language, header size or connection status. */
+html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  & > .footer {display:none}
+  & > .sr-tabs {margin-bottom:0;flex:none}
+  & > .wrap {
+    display:flex;flex-direction:column;flex:1;min-height:0;
+    padding:0;margin-bottom:.5rem;
+  }
+  & .overview-card-head {min-height:0;padding:.6rem 1rem;margin:0 0 .75rem;gap:.5rem;flex:none}
+  & .overview-card-head .sr-mini {display:none}
+  & .overview-card-head .overview-status {position:static;margin-left:auto}
+  & #sectionTitle {font-size:1.75rem}
+  & .wrap > .grid {display:flex;flex-direction:column;align-items:stretch;gap:.5rem;min-height:0;flex:1}
+  & .sr-messages {margin-top:.5rem;padding:.4rem .8rem;font-size:.81rem}
+  & .grid > #fileBrowser {padding:clamp(.5rem,1.3vw,1rem)}
+}
+#filesTitle,#fileLibrary,#fileBrowser {min-width:0;min-height:0}
+#filesTitle {display:flex;gap:.75rem;align-items:center}
+#filesTitle p {margin:0}
+#filesTitle[hidden],#filesTitle.sr-inactive,#fileLibrary.sr-inactive,
+#fileLibrary[hidden],#fileLibrary:not([hidden]) + #fileBrowser {display:none!important}
+#fileBrowser,#fileLibrary {flex:1}
+#fileLibrary iframe {display:block;width:100%;height:100%;border:0}
+#fileBrowser {grid-template-rows:minmax(0,1fr)}
+#fileBrowser .sdBrowser {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);align-items:center;gap:.6rem;min-height:0}
+#fileBrowser .sdBrowser > :is(span,div,p) {grid-column:1/-1}
+#fileBrowser .sdBrowser > button {grid-area:2/2;margin:0}
+#fileBrowser .sdBrowser > input {grid-area:2/1}
+#fileBrowser .fileResults {align-self:stretch;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 1rem .75rem .25rem}
+#fileBrowser .fileRail {overflow:auto;scrollbar-width:thin}
+#fileBrowser .fileRail button {flex:none}
+#fileBrowser .fileKinds:empty {display:none}
+@media(max-width:720px),(max-height:550px){
+  html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
+    & .overview-card-head {display:flex;justify-content:center;padding:.3rem;margin-bottom:.4rem}
+    & .overview-card-head .overview-status {margin:0}
+    & #sectionTitle {display:none}
+  }
+  #fileBrowser:not([hidden]):not(.sr-inactive) {grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);gap:.4rem}
+  #fileBrowser .fileRail {padding:0}
+  #fileBrowser .fileRail :is(button,.fileKinds,small) {display:none}
+  #fileBrowser .fileRail select {display:block;width:100%;max-width:100%;margin:0}
+}
+@media(max-height:500px){
+  html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) .overview-card-head {display:none}
+}
+.mediaPicker h2 {margin:0}
 .mediaPicker {background:var(--sr-card);color:var(--sr-ink);width:min(38rem,94vw);max-height:90dvh;padding:1.2rem;border:1px solid var(--sr-line);border-radius:1rem;box-sizing:border-box}
 .mediaPicker[open]{display:flex;flex-direction:column}
 .mediaPicker::backdrop {background:#08162999}

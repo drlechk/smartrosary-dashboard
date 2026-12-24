@@ -34,6 +34,8 @@ export function showFiles(panel, add, labels, t, files, query, onSearch, choose,
   search.setAttribute('aria-label',labels[1]);
   search.value = query;
   const results = add(panel,'div');
+  results.className = 'fileResults';
+  results.tabIndex = 0;
   function filter() {
     const term = normalize(search.value.trim());
     onSearch(search.value);

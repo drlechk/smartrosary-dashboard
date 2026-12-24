@@ -105,7 +105,7 @@ export function canManageFiles(state) {
     (Number.isSafeInteger(state?.flashToken) && state.flashToken>=0);
 }
 
-export function sdPanel(client, lang, library, updateTheme, saveTheme) {
+export function sdPanel(client, lang, library, updateTheme, saveTheme, internalAudio) {
   const panel=document.getElementById('sdMedia');
   const filesPanel=document.getElementById('fileBrowser');
   const packPanel=document.getElementById('mysteryMedia');
@@ -257,16 +257,18 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
-  document.addEventListener('sr-files-rendered',()=>{
+  function refreshBrowser(){
     if(session && !browsing && !busy) browser(words());
-  });
+  }
+  document.addEventListener('sr-files-rendered',refreshBrowser);
+  document.addEventListener('sr-audio-inventory',refreshBrowser);
   function browser(t){
     const labels=browserLabels(lang());
     filesPanel.replaceChildren();
     filesPanel.hidden=false;
     const sidebar=add(filesPanel,'aside');
     sidebar.className='fileRail';
-    add(sidebar,'h3',labels[0]);
+    sidebar.setAttribute('aria-label',labels[0]);
     const section=add(filesPanel,'div');
     section.className='sdBrowser';
     section.dataset.shape=library().shape || (state?.width===448?'landscape':'portrait');
@@ -290,8 +292,9 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
       const btn=button(filters,t[index]+' ('+count+')',()=>{category=category===kind?'':kind;});
       btn.setAttribute('aria-pressed',String(category===kind));
     }
+    if(!browsing)internalAudio?.(filters);
     const list=category?items?.filter(item=>item.kind===category):items;
-    add(section,'h3',browsing?t[0]:storage);
+    section.setAttribute('aria-label',browsing?t[0]:storage);
     button(section,t[8],browsing?refresh:async()=>library().refresh?.());
     if(canManageFiles(state) && client.device?.transport!=='usb'){
       const usb=add(sidebar,'button',labels[4]);
@@ -307,6 +310,20 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme) {
       };
       add(sidebar,'small',labels[5]);
     }
+    // On small displays use a single native selector for the same actions.
+    const options=[...sidebar.querySelectorAll('button')];
+    const menu=add(sidebar,'select');
+    menu.setAttribute('aria-label',labels[0]);
+    options.forEach((action,index)=>{
+      const option=add(menu,'option',action.textContent);
+      option.value=String(index);
+      if(action.getAttribute('aria-pressed')==='true')option.selected=true;
+    });
+    menu.onchange=()=>{
+      const action=options[menu.selectedIndex];
+      menu.selectedIndex=options.findLastIndex(b=>b.getAttribute('aria-pressed')==='true');
+      action.click();
+    };
     if(!browsing || !selection){
       if(!list) add(section,'p',t[17]);
       else showFiles(section,add,labels,t,list,query,value=>{query=value;},
