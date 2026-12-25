@@ -156,6 +156,10 @@ Open **Settings → Prayer wallpapers** or select an installed image under **Wal
 and individual overrides. Use Settings to restore the default or inherit the
 group image. Switching off automatic backgrounds keeps one image in use.
 
+In **Individual mysteries**, choose a group and tap **Intro** before I–V.
+This edits the same group image used for the opening beads and inherited
+by decades with no specific picture. Existing individual pictures stay assigned.
+
 On supported SD devices the active pack supplies the group openings and
 individual mystery previews in Settings. The dashboard matches the reported
 style to files on the card. Opening the picker still edits the internal
@@ -170,7 +174,7 @@ speech and bell preferences.
 
 ## Optional SD card (rectangular SD firmware)
 
-After connection open **Settings → SD card**. The panel only appears if
+After connection open **File browser → SD card**. The panel only appears if
 the firmware advertises SD support. It shows card capacity and the counts
 of voices, pictures and sound themes. Refresh after changing cards.
 For larger libraries choose **Load choices**. Select **Internal voice**
@@ -181,7 +185,7 @@ The usual sound theme control lists the combined internal and SD themes.
 Open **File browser** from the main menu. The left column offers internal
 wallpapers even without a card. On a ready card, filter by picture, voice or
 sound theme. Choose **Settings → Prayer wallpapers** for automatic assignment.
-The SD controls and the 20-mystery package follow directly under that section.
+Open **Wallpaper → 20 Rosary mysteries** to download or switch packs.
 On devices reporting `packIntro: 1`, download either style as a ZIP with
 20 decade pictures and four opening pictures. Extract it, merge the Rosary
 folder into the root of the microSD card and rescan the card before selecting

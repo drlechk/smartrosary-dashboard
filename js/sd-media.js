@@ -185,6 +185,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
       node.removeAttribute('aria-busy');
     }
     supportsCard=false;
+    panel.open=false;
     category='';
     icon.setAttribute('hidden','');
     document.dispatchEvent(new Event('sr-wallpaper'));
@@ -451,10 +452,8 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     panel.hidden=!supportsCard;
     if(!supportsCard)return;
     mysteryPack(t);
-    const head=add(panel,'div');
-    head.className='sdHead';
-    add(head,'h3',t[0]);
-    button(head,t[8],refresh);
+    const head=add(panel,'summary',t[0]);
+    button(panel,t[8],refresh);
     const note=add(panel,'span','');
     note.setAttribute('role','status');
     if(!state)return;
@@ -464,7 +463,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     if(state.ready && state.bytes)summary.push((state.bytes/1e9).toLocaleString(lang(),{maximumFractionDigits:1})+' GB');
     if(state.error)summary.push(t[3]);
     if(state.limited)summary.push(t[4]);
-    add(panel,'p',summary.join(' · '));
+    head.append(' · '+summary.join(' · '));
 
     if(state.ready){
       const count=[state.voices,state.pictures,state.tones.toString(2).split('1').length-1];

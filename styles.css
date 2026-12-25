@@ -2033,8 +2033,9 @@
 /* SD storage is only shown by a capable firmware. */
 #sdMedia[hidden] {display:none!important}
 #sdMedia {min-width:0;overflow-wrap:anywhere}
-#sdMedia :is(.sdHead,label) {display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#sdMedia label {padding:.6rem 0}
+#sdMedia label {display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.6rem 0}
+#sdMedia > summary {cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+#sdMedia[aria-busy] > summary {pointer-events:auto}
 #sdMedia select {min-width:0;max-width:100%;flex:0 1 19rem}
 #sdMedia small {display:block;margin-bottom:.75rem}
 #sdMedia summary {cursor:pointer;font-weight:600;padding:.75rem 0}
@@ -2112,18 +2113,14 @@ html[data-site] #fileBrowser .fileRail button[aria-pressed=true] {background:var
 html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
   display:flex;
   flex-direction:column;
-  height:100dvh;
+  min-height:100dvh;
   & > .footer {display:none}
-  & > .sr-tabs {margin-bottom:0;flex:none}
+  & > header, & > .sr-tabs, & .overview-card-head, & #sdMedia {flex:none}
   & > .wrap {
-    display:flex;flex-direction:column;flex:1;min-height:0;
-    padding:0;margin-bottom:.5rem;
+    display:flex;flex-direction:column;flex:1 0 auto;
+    margin-bottom:.5rem;
   }
-  & .overview-card-head {min-height:0;padding:.6rem 1rem;margin:0 0 .75rem;gap:.5rem;flex:none}
-  & .overview-card-head .sr-mini {display:none}
-  & .overview-card-head .overview-status {position:static;margin-left:auto}
-  & #sectionTitle {font-size:1.75rem}
-  & .wrap > .grid {display:flex;flex-direction:column;align-items:stretch;gap:.5rem;min-height:0;flex:1}
+  & .wrap > .grid {display:flex;flex-direction:column;align-items:stretch;gap:.5rem;flex:1 0 auto}
   & .sr-messages {margin-top:.5rem;padding:.4rem .8rem;font-size:.81rem}
   & .grid > #fileBrowser {padding:clamp(.5rem,1.3vw,1rem)}
 }
@@ -2132,7 +2129,7 @@ html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
 #filesTitle p {margin:0}
 #filesTitle[hidden],#filesTitle.sr-inactive,#fileLibrary.sr-inactive,
 #fileLibrary[hidden],#fileLibrary:not([hidden]) + #fileBrowser {display:none!important}
-#fileBrowser,#fileLibrary {flex:1}
+#fileBrowser,#fileLibrary {flex:1 0 0px;min-height:clamp(22rem,55dvh,34rem)}
 #fileLibrary iframe {display:block;width:100%;height:100%;border:0}
 #fileBrowser {grid-template-rows:minmax(0,1fr)}
 #fileBrowser .sdBrowser {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);align-items:center;gap:.6rem;min-height:0}
@@ -2144,18 +2141,10 @@ html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
 #fileBrowser .fileRail button {flex:none}
 #fileBrowser .fileKinds:empty {display:none}
 @media(max-width:720px),(max-height:550px){
-  html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
-    & .overview-card-head {display:flex;justify-content:center;padding:.3rem;margin-bottom:.4rem}
-    & .overview-card-head .overview-status {margin:0}
-    & #sectionTitle {display:none}
-  }
   #fileBrowser:not([hidden]):not(.sr-inactive) {grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);gap:.4rem}
   #fileBrowser .fileRail {padding:0}
   #fileBrowser .fileRail :is(button,.fileKinds,small) {display:none}
   #fileBrowser .fileRail select {display:block;width:100%;max-width:100%;margin:0}
-}
-@media(max-height:500px){
-  html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) .overview-card-head {display:none}
 }
 .mediaPicker h2 {margin:0}
 .mediaPicker {background:var(--sr-card);color:var(--sr-ink);width:min(38rem,94vw);max-height:90dvh;padding:1.2rem;border:1px solid var(--sr-line);border-radius:1rem;box-sizing:border-box}

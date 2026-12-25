@@ -448,6 +448,11 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       note.className = 'desc';
       add(note, 'strong', 'microSD · '+wallpaperGallery.labels()[pack.style === 'graphic' ? 7 : 6]);
       note.append(' — '+packHint);
+      const packTitle = document.querySelector('#mysteryMedia h3')?.textContent;
+      if (packTitle) {
+        note.append(' ');
+        add(note, 'a', packTitle+' →').href = '#mysteryMedia';
+      }
     }
     const files = catalog().map(f => pathOf(f.name));
     const {presets} = liveCatalog();
@@ -472,7 +477,7 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       add(button, 'span', !file ? fallback : sd ? 'microSD · '+(name || file.slice(3)) : preset ? title(file) : file.slice(1));
       return button;
     }
-    function choice(parent, page, index, caption) {
+    function choice(parent, page, index, caption, intro = false) {
       const inSchedule = parent.classList.contains('schedule-wallpaper');
       const row = inSchedule ? parent : add(parent, 'div');
       if (!inSchedule) {
@@ -493,9 +498,9 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
         picker.title = heading;
         if (failed) add(row,'span',text()[9]).role = 'alert';
       }
-      picker.dataset.slot = page + '-' + index;
+      picker.dataset.slot = intro ? 'intro-' + index : page + '-' + index;
       picker.setAttribute('aria-haspopup', 'dialog');
-      const prayer = page >= 5 ? caption : page ? names[page] + ' · ' + caption : caption;
+      const prayer = intro ? names[index] + ' · ' + caption : page >= 5 ? caption : page ? names[page] + ' · ' + caption : caption;
       picker.setAttribute('aria-label', prayer + ' · ' + picker.lastChild.textContent);
       picker.onclick = async () => {
         if (pending) return;
@@ -546,6 +551,10 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     parts.className = 'prayer-grid';
     group.onchange = () => {
       parts.replaceChildren();
+      // Firmware uses the group's image for the opening beads and as
+      // fallback for unassigned decades. Keep both views in sync on save.
+      const intro = {pl:'Wstęp',fr:'Début',es:'Inicio',pt:'Início'}[lang()] || 'Intro';
+      choice(parts,0,Number(group.value),intro,true);
       if (!pages[Number(group.value)]) return;
       ['I','II','III','IV','V'].forEach((n,i)=>choice(parts,Number(group.value),i+1,n));
     };
