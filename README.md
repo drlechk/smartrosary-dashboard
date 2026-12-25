@@ -22,6 +22,8 @@ History editing starts collapsed. The intentions editor opens after connection. 
 
 ## Optional WebMCP access
 
+Use a browser assistant that supports WebMCP. If the Dashboard reports that WebMCP is unavailable in Chrome, save any unsaved edits first. Paste `chrome://flags/#enable-webmcp-testing` into the address bar. If the experimental option is listed, choose **Enabled**, relaunch Chrome, then reopen the Dashboard and reconnect. Skip this step if WebMCP already works. The [Chrome WebMCP setting](https://developer.chrome.com/docs/ai/webmcp#local-webmcp) does not enable WebRTC or grant access to the Rosary.
+
 Connect the Rosary and open **Settings → AI access via WebMCP**. Enable access only if you trust your browser assistant and its AI provider. A compatible assistant can then answer questions such as “How many rosaries have I completed?” while the page is open. The switch starts off and access expires on disconnect or navigation. Turn it off to revoke access immediately.
 
 Open the [step-by-step guide with examples](https://drlechk.github.io/smartrosary-howto/howto/dashboard-en.html#webmcp) from the WebMCP card. Keep the connected tab open. In a WebMCP-compatible browser assistant, select that tab if prompted and ask “Use Smart Rosary to check the battery level and tell me whether the SD card is ready.” If the switch is disabled or the assistant cannot see the tools, use the Dashboard directly.

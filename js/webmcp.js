@@ -1,6 +1,8 @@
 // The browser owns tool discovery. Never open a socket or pass the device client to an agent.
+const chromeFlag = 'chrome://flags/#enable-webmcp-testing';
 const labels = {
   de: {
+    chrome: `Kopiere in Chrome ${chromeFlag} in die Adressleiste. Falls die Option erscheint, wähle „Enabled“, starte Chrome neu und verbinde den Rosenkranz erneut.`,
     guide: 'ChatGPT, Claude und Gemini · Anleitung und Beispielfragen ↗',
     title: 'KI-Zugriff über WebMCP',
     share: 'Zugriff für diese Verbindung erlauben',
@@ -11,6 +13,7 @@ const labels = {
     error: 'WebMCP konnte nicht aktiviert werden. Bitte versuche es erneut.'
   },
   en: {
+    chrome: `In Chrome, paste ${chromeFlag} into the address bar. If listed, select Enabled, restart Chrome and reconnect the Rosary.`,
     guide: 'ChatGPT, Claude and Gemini · Guide and example prompts ↗',
     title: 'AI access via WebMCP',
     share: 'Allow access for this connection',
@@ -21,6 +24,7 @@ const labels = {
     error: 'Could not enable WebMCP. Please try again.'
   },
   pl: {
+    chrome: `W Chrome wklej ${chromeFlag} w pasek adresu. Jeśli opcja jest dostępna, wybierz „Enabled”, uruchom Chrome ponownie i połącz różaniec jeszcze raz.`,
     guide: 'ChatGPT, Claude i Gemini · Instrukcja i przykładowe pytania ↗',
     title: 'Dostęp AI przez WebMCP',
     share: 'Zezwól na dostęp na czas tego połączenia',
@@ -31,6 +35,7 @@ const labels = {
     error: 'Nie udało się włączyć WebMCP. Spróbuj ponownie.'
   },
   fr: {
+    chrome: `Dans Chrome, collez ${chromeFlag} dans la barre d’adresse. Si l’option apparaît, choisissez « Enabled », relancez Chrome et reconnectez le chapelet.`,
     guide: 'ChatGPT, Claude et Gemini · Guide et exemples de demandes ↗',
     title: 'Accès de l’IA via WebMCP',
     share: 'Autoriser l’accès pour cette connexion',
@@ -41,6 +46,7 @@ const labels = {
     error: 'Impossible d’activer WebMCP. Veuillez réessayer.'
   },
   es: {
+    chrome: `En Chrome, pega ${chromeFlag} en la barra de direcciones. Si aparece la opción, elige «Enabled», reinicia Chrome y vuelve a conectar el rosario.`,
     guide: 'ChatGPT, Claude y Gemini · Guía y ejemplos de preguntas ↗',
     title: 'Acceso de la IA mediante WebMCP',
     share: 'Permitir el acceso durante esta conexión',
@@ -51,6 +57,7 @@ const labels = {
     error: 'No se pudo activar WebMCP. Inténtalo de nuevo.'
   },
   pt: {
+    chrome: `No Chrome, cole ${chromeFlag} na barra de endereços. Se a opção aparecer, escolha «Enabled», reinicie o Chrome e volte a ligar o terço.`,
     guide: 'ChatGPT, Claude e Gemini · Guia e exemplos de perguntas ↗',
     title: 'Acesso da IA por WebMCP',
     share: 'Permitir o acesso durante esta ligação',
@@ -112,7 +119,11 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
     }
     toggle.checked = !!grant;
     toggle.disabled = !context || !connected?.();
-    document.getElementById('webmcp-state').textContent = !context ? t.unavailable : state === 'pending' ? 'WebMCP…' : t[state];
+    const statusText = document.getElementById('webmcp-state');
+    statusText.textContent = !context ? t.unavailable : state === 'pending' ? 'WebMCP…' : t[state];
+    if (!context && window.isSecureContext && window.top === window) {
+      statusText.append(' ' + t.chrome);
+    }
   }
 
   function revoke(next = 'off') {
