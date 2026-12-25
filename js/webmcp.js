@@ -6,7 +6,13 @@ const labels = {
     guide: 'ChatGPT, Claude und Gemini · Anleitung und Beispielfragen ↗',
     title: 'KI-Zugriff über WebMCP',
     share: 'Zugriff für diese Verbindung erlauben',
-    scope: 'Dein Assistent kann Gerätestatus, Gebetszähler und die Anzahl der Gesätze je Geheimnis im laufenden Jahr an seinen KI-Anbieter weitergeben. Er kann Pakete vorschlagen. Pakete werden nach deiner Bestätigung hinzugefügt. Persönliche Texte und Dateien bleiben für diese Werkzeuge gesperrt.',
+    scope: 'Dein Assistent kann Gerätestatus, Gebetszähler und die Anzahl der Gesätze je Geheimnis im laufenden Jahr an seinen KI-Anbieter weitergeben. Nach Bestätigung kann er Pakete hinzufügen oder für ein einzelnes Anliegen Zeitraum und Geheimnis festlegen. Persönliche Texte und Dateien bleiben für diese Werkzeuge gesperrt.',
+    plan: "Ein Anliegen über WebMCP planen",
+    request: "Auftrag deines Assistenten als JSON",
+    review: "Auftrag prüfen",
+    verified: "Gespeichert und geprüft.",
+    cancelled: "Abgebrochen.",
+    failed: "Nicht bestätigt. Prüfe den Auftrag und die Verbindung. Lies den Plan vor einem neuen Versuch erneut ein.",
     off: 'Aus. Die Freigabe endet beim Trennen oder Schließen der Seite.',
     on: 'Aktiv. Schalte den Zugriff hier jederzeit wieder aus.',
     unavailable: 'WebMCP ist in diesem Browser nicht verfügbar. Du brauchst einen kompatiblen Browser mit KI-Assistenten und eine sichere Seite.',
@@ -17,7 +23,13 @@ const labels = {
     guide: 'ChatGPT, Claude and Gemini · Guide and example prompts ↗',
     title: 'AI access via WebMCP',
     share: 'Allow access for this connection',
-    scope: 'Your assistant may share device status, prayer counts and yearly counts by mystery with its AI provider. It can suggest packages. The package is added after confirmation. These tools cannot read private texts or files.',
+    scope: 'Your assistant may share device status, prayer counts and yearly counts by mystery with its AI provider. After confirmation it can add a package or set dates and a mystery for one intention. These tools cannot read private texts or files.',
+    plan: "Schedule an intention via WebMCP",
+    request: "Assistant request in JSON",
+    review: "Review request",
+    verified: "Saved and verified.",
+    cancelled: "Cancelled.",
+    failed: "Not verified. Check the request and connection. Reload the schedule before trying again.",
     off: 'Off. Access ends when you disconnect or close the page.',
     on: 'On. You can turn access off here at any time.',
     unavailable: 'WebMCP is unavailable here. Use a compatible browser with an AI assistant on a secure page.',
@@ -28,7 +40,13 @@ const labels = {
     guide: 'ChatGPT, Claude i Gemini · Instrukcja i przykładowe pytania ↗',
     title: 'Dostęp AI przez WebMCP',
     share: 'Zezwól na dostęp na czas tego połączenia',
-    scope: 'Asystent może przekazać dostawcy AI stan urządzenia, liczniki modlitw i roczne wyniki dla każdej tajemnicy. Może zaproponować pakiet. Pakiet zostanie dodany po potwierdzeniu. Narzędzia nie odczytują prywatnych tekstów ani plików.',
+    scope: 'Asystent może przekazać dostawcy AI stan urządzenia, liczniki modlitw i roczne wyniki dla każdej tajemnicy. Po potwierdzeniu może dodać pakiet lub ustawić daty i tajemnicę dla jednej intencji. Narzędzia nie odczytują prywatnych tekstów ani plików.',
+    plan: "Zaplanuj intencję przez WebMCP",
+    request: "Polecenie asystenta w formacie JSON",
+    review: "Sprawdź polecenie",
+    verified: "Zapisano i sprawdzono.",
+    cancelled: "Anulowano.",
+    failed: "Brak potwierdzenia. Sprawdź polecenie i połączenie. Przed kolejną próbą odśwież harmonogram.",
     off: 'Wyłączono. Dostęp wygasa po rozłączeniu lub zamknięciu strony.',
     on: 'Włączono. W każdej chwili możesz tu wyłączyć dostęp.',
     unavailable: 'WebMCP jest tu niedostępne. Użyj zgodnej przeglądarki z asystentem AI na bezpiecznej stronie.',
@@ -39,7 +57,13 @@ const labels = {
     guide: 'ChatGPT, Claude et Gemini · Guide et exemples de demandes ↗',
     title: 'Accès de l’IA via WebMCP',
     share: 'Autoriser l’accès pour cette connexion',
-    scope: 'L’assistant peut transmettre à son fournisseur d’IA l’état de l’appareil, les compteurs de prières et les totaux annuels par mystère. Il peut proposer des packs. Le pack est ajouté après confirmation. Les outils ne lisent ni textes privés ni fichiers.',
+    scope: 'L’assistant peut transmettre à son fournisseur d’IA l’état de l’appareil, les compteurs de prières et les totaux annuels par mystère. Après confirmation, il peut ajouter un pack ou fixer les dates et le mystère d’une intention. Les outils ne lisent ni textes privés ni fichiers.',
+    plan: "Planifier une intention via WebMCP",
+    request: "Demande de l’assistant au format JSON",
+    review: "Vérifier la demande",
+    verified: "Enregistré et vérifié.",
+    cancelled: "Annulé.",
+    failed: "Sans confirmation. Vérifiez la demande et la connexion. Actualisez le calendrier avant de réessayer.",
     off: 'Désactivé. L’accès prend fin à la déconnexion ou à la fermeture de la page.',
     on: 'Activé. Vous pouvez couper l’accès ici à tout moment.',
     unavailable: 'WebMCP est indisponible ici. Utilisez un navigateur compatible avec un assistant IA sur une page sécurisée.',
@@ -50,7 +74,13 @@ const labels = {
     guide: 'ChatGPT, Claude y Gemini · Guía y ejemplos de preguntas ↗',
     title: 'Acceso de la IA mediante WebMCP',
     share: 'Permitir el acceso durante esta conexión',
-    scope: 'El asistente puede compartir el estado del dispositivo, los contadores de oraciones y las cifras anuales por misterio con su proveedor de IA. Puede proponer paquetes. El paquete se añade tras tu confirmación. Las herramientas no leen textos privados ni archivos.',
+    scope: 'El asistente puede compartir el estado del dispositivo, los contadores de oraciones y las cifras anuales por misterio con su proveedor de IA. Tras tu confirmación, puede añadir un paquete o asignar fechas y un misterio a una intención. Las herramientas no leen textos privados ni archivos.',
+    plan: "Programar una intención con WebMCP",
+    request: "Solicitud del asistente en JSON",
+    review: "Revisar solicitud",
+    verified: "Guardado y verificado.",
+    cancelled: "Cancelado.",
+    failed: "Sin confirmar. Comprueba la solicitud y la conexión. Actualiza el calendario antes de volver a intentarlo.",
     off: 'Desactivado. El acceso termina al desconectar o cerrar la página.',
     on: 'Activado. Puedes desactivar el acceso aquí en cualquier momento.',
     unavailable: 'WebMCP no está disponible aquí. Usa un navegador compatible con asistente de IA en una página segura.',
@@ -61,7 +91,13 @@ const labels = {
     guide: 'ChatGPT, Claude e Gemini · Guia e exemplos de perguntas ↗',
     title: 'Acesso da IA por WebMCP',
     share: 'Permitir o acesso durante esta ligação',
-    scope: 'O assistente pode partilhar o estado do dispositivo, os contadores de orações e os totais anuais por mistério com o fornecedor de IA. Pode sugerir pacotes. O pacote é adicionado após confirmação. As ferramentas não leem textos privados ou ficheiros.',
+    scope: 'O assistente pode partilhar o estado do dispositivo, os contadores de orações e os totais anuais por mistério com o fornecedor de IA. Após confirmação, pode adicionar um pacote ou atribuir datas e um mistério a uma intenção. As ferramentas não leem textos privados ou ficheiros.',
+    plan: "Agendar uma intenção pelo WebMCP",
+    request: "Pedido do assistente em JSON",
+    review: "Verificar pedido",
+    verified: "Guardado e verificado.",
+    cancelled: "Cancelado.",
+    failed: "Sem confirmação. Verifique o pedido e a ligação. Atualize o calendário antes de tentar novamente.",
     off: 'Desativado. O acesso termina ao desligar ou fechar a página.',
     on: 'Ativado. Pode desativar o acesso aqui a qualquer momento.',
     unavailable: 'WebMCP indisponível. Use um navegador compatível com assistente de IA numa página segura.',
@@ -101,9 +137,45 @@ export function prayerCounts(totals) {
   return result;
 }
 
-export function initWebMCP({ lang, status, counts, packages, install }) {
+const scheduleName = 'smartrosary_schedule_intention';
+const mysteries = ['joyful', 'luminous', 'sorrowful', 'glorious'];
+const dateRule = { type: 'string', pattern: '^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$' };
+const fields = {
+  title: { type: 'string', minLength: 1, maxLength: 128, description: 'Full title supplied by the user' },
+  slot: { type: 'integer', minimum: 1, maximum: 32, description: 'Optional one-based planner number to disambiguate duplicate titles' },
+  startDate: dateRule, endDate: dateRule,
+  mystery: { type: 'string', enum: mysteries },
+  part: { type: 'integer', minimum: 1, maximum: 5 }
+};
+const scheduleSchema = {
+  properties: fields, required: ['title', 'startDate', 'endDate', 'mystery', 'part']
+};
+
+export function scheduleInput(args) {
+  function day(text) {
+    if (typeof text !== 'string' || !new RegExp(dateRule.pattern).test(text)) return null;
+    const ms = Date.parse(text + 'T00:00:00Z');
+    return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === text ? ms / 1000 : null;
+  }
+  if (!args || typeof args !== 'object' || Array.isArray(args) ||
+      !scheduleSchema.required.every(k => Object.hasOwn(args,k)) ||
+      Object.keys(args).some(k => !Object.hasOwn(fields,k))) throw Error('Invalid schedule');
+  const {title,slot,startDate,endDate,mystery,part} = args;
+  const start = day(startDate), last = day(endDate);
+  if (typeof title !== 'string' || !title.trim() || title.length > 128 || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(title) ||
+      ('slot' in args && (!Number.isInteger(slot) || slot < 1 || slot > 32)) ||
+      !start || !last || start > last || !mysteries.includes(mystery) ||
+      !Number.isInteger(part) || part < 1 || part > 5) throw Error('Invalid schedule');
+  return { title, slot, start, end: last + 86399, set: mysteries.indexOf(mystery) + 1, part };
+}
+
+export function initWebMCP({ lang, status, counts, packages, install, schedule }) {
   const toggle = document.getElementById('webmcpAccess');
   const context = browserContext();
+  const panel = document.getElementById('webmcpPlan');
+  const input = document.getElementById('webmcpRequest');
+  const review = document.getElementById('webmcpReview');
+  const result = document.getElementById('webmcpResult');
   let connected = null;
   let grant = null;
   let state = 'off';
@@ -117,6 +189,10 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
     for (const key of ['title', 'scope', 'share']) {
       document.getElementById('webmcp-' + key).textContent = t[key];
     }
+    panel.hidden = state !== 'on' || !context?.getTools || !context?.executeTool;
+    panel.querySelector('summary').textContent = t.plan;
+    panel.querySelector('label').textContent = t.request;
+    review.textContent = t.review;
     toggle.checked = !!grant;
     toggle.disabled = !context || !connected?.();
     const statusText = document.getElementById('webmcp-state');
@@ -131,6 +207,10 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
     grant = null;
     state = next;
     previous?.abort();
+    panel.open = false;
+    input.value = '';
+    result.textContent = '';
+    review.disabled = false;
     render();
   }
 
@@ -140,15 +220,17 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
     state = 'pending';
     render();
     const { signal } = controller;
-    async function register(name, description, run, writes = false) {
+    const packageSchema = {
+      properties: { packageId: { type: 'string', description: 'Exact ID returned by smartrosary_list_intention_packages' } },
+      required: ['packageId']
+    };
+    async function register(name, description, run, schema) {
+      const writes = !!schema;
       return context.registerTool({
         name, description,
         inputSchema: {
           type: 'object', additionalProperties: false,
-          ...(writes ? {
-            properties: { packageId: { type: 'string', description: 'Exact ID returned by smartrosary_list_intention_packages' } },
-            required: ['packageId']
-          } : { properties: {} })
+          ...(schema ?? { properties: {} })
         },
         annotations: { readOnlyHint: !writes, consequentialHint: writes },
         async execute(args = {}, options = {}) {
@@ -156,6 +238,7 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
             grant === controller && connected?.();
           if (!allowed()) throw new Error('Access revoked');
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('Invalid arguments');
+          if (schema === scheduleSchema) return run(scheduleInput(args), allowed);
           if (writes) {
             if (Object.keys(args).length !== 1 || !Object.hasOwn(args, 'packageId') ||
                 typeof args.packageId !== 'string' || !args.packageId) throw new Error('Expected only packageId');
@@ -177,7 +260,9 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
         register('smartrosary_list_intention_packages',
           'List bundled intention packages by ID, label, language, count and optional YYYY-MM months. Never substitute a different year, publisher or language.', packages),
         register('smartrosary_install_intention_package',
-          'Only on explicit request, ask the user to confirm appending one listed package. Existing slots are retained. The user chooses whether to import calendar months. The Rosary restarts. Verify after reconnecting. Never retry automatically.', install, true)
+          'Only on explicit request, ask the user to confirm appending one listed package. Existing slots are retained. The user chooses whether to import calendar months. The Rosary restarts. Verify after reconnecting. Never retry automatically.', install, packageSchema),
+        register(scheduleName,
+          'Only on explicit request, schedule one existing intention by its user-supplied title and optional planner number. Use YYYY-MM-DD dates inclusive in UTC, a mystery group and part 1–5. Requires confirmation. Never guess a title, probe the list or retry automatically. Does not change automatic selection or visibility.', schedule, scheduleSchema)
       ]);
       if (signal.aborted) return;
       if (!connected?.()) return revoke();
@@ -187,6 +272,36 @@ export function initWebMCP({ lang, status, counts, packages, install }) {
       if (!signal.aborted) revoke('error');
     }
   }
+
+  // For assistants that supply JSON but cannot invoke tools in this tab.
+  // Use only the browser's own WebMCP tool for this document. Never dispatch
+  // arbitrary tool names, forward requests to frames or replay a write.
+  review.addEventListener('click', async event => {
+    const current = grant;
+    if (!event.isTrusted || !current || panel.hidden || review.disabled) return;
+    review.disabled = true;
+    result.textContent = '';
+    let outcome = 'failed';
+    try {
+      const args = JSON.parse(input.value);
+      scheduleInput(args);
+      const tools = await context.getTools();
+      const matches = tools.filter(tool => tool.name === scheduleName &&
+        (tool.source ?? tool.window) === window && tool.origin === location.origin);
+      if (current !== grant || state !== 'on' || !connected?.() || matches.length !== 1) return;
+      const response = await context.executeTool(matches[0], args);
+      const value = typeof response === 'string' ? JSON.parse(response) : response;
+      if (value?.status === 'verified' || value?.status === 'cancelled') outcome = value.status;
+    } catch {
+      // Invalid JSON and private device errors are never echoed into the page.
+    } finally {
+      if (current === grant) {
+        result.textContent = (labels[lang()] || labels.en)[outcome];
+        if (outcome === 'verified') input.value = '';
+        review.disabled = false;
+      }
+    }
+  });
 
   // A scripted click can produce a trusted checkbox change. Reject it before the default action.
   toggle.addEventListener('click', event => {

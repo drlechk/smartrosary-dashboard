@@ -254,7 +254,8 @@ const webMCP = initWebMCP({
   status: () => deviceStatus(lastSuccessfulSettings, client.device?.transport, batteryPercent(), cardMedia.sdReady()),
   counts: () => ({ ...prayerCounts(lastSuccessfulStats?.totals), yearToDate: currentYearMysteries() }),
   packages: () => intentions.packages(),
-  install: (id, allowed) => intentions.installPackage(id, allowed)
+  install: (id, allowed) => intentions.installPackage(id, allowed),
+  schedule: (request, allowed) => intentions.scheduleIntention(request, allowed)
 });
 
 function pairingMetaFromSettings(settings) {

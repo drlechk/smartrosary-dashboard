@@ -788,7 +788,23 @@ test('duration shortcuts fill both UTC dates including short months and Sundays'
   assert.equal(periodDates('unknown'), null);
 });
 
-import { deviceStatus, prayerCounts } from '../js/webmcp.js';
+import { deviceStatus, prayerCounts, scheduleInput } from '../js/webmcp.js';
+
+test('WebMCP schedules one intention with strict inclusive UTC dates and firmware mystery IDs', () => {
+  const request = { title:'Grudzień 2026', slot:2, startDate:'2026-12-01', endDate:'2026-12-31', mystery:'luminous', part:2 };
+  assert.deepEqual(scheduleInput(request), { title:request.title, slot:2, start:Date.UTC(2026,11,1)/1000,
+    end:Date.UTC(2027,0,1)/1000-1, set:2, part:2 });
+  for (const [i,mystery] of ['joyful','luminous','sorrowful','glorious'].entries()) {
+    const one = scheduleInput({ ...request, mystery, startDate:'2028-02-29', endDate:'2028-02-29' });
+    assert.equal(one.set,i+1);
+    assert.equal(one.end-one.start,86399);
+  }
+  for (const invalid of [{slot:0},{slot:33},{part:'2'},{part:0},{part:6},{title:' '},{title:'a\nb'},
+    {force:true},{auto:true},{mystery:'none'},{startDate:'2026-02-29'},{endDate:'2026-11-30'},
+    {endDate:'2026-12-31T12:00Z'},{endDate:'2100-01-01'}]) {
+    assert.throws(()=>scheduleInput({...request,...invalid}),/Invalid schedule/);
+  }
+});
 
 test('WebMCP uses explicit projections and distinguishes missing data from zero', () => {
   const settings = {hardwareId:'esp32-01', fwVersion:'2.17', appPairing:{secret:'private'}, wifi:'private'};

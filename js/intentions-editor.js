@@ -343,6 +343,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   render();
   return {
     receive, packages, installPackage,
+    hasDraft: () => local || dirty || sending,
     updateExpiry(hide, entries) {
       hideExpired = hide;
       if (!local) for (const [i, row] of rows.entries()) {

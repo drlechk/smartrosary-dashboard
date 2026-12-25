@@ -771,11 +771,12 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     }
   }
 
-  async function writePref(key, type, valueBytes) {
+  async function writePref(key, type, valueBytes, retry = true) {
     if (!client.chCtrl) throw new Error('Control characteristic missing');
     const payload = packKV(OP_SET_PREF, type, key, valueBytes);
     client.readyFlag = false;
-    await writeValuePaced(client.chCtrl, payload);
+    if (retry) await writeValuePaced(client.chCtrl, payload);
+    else await client.chCtrl.writeValue(payload);
     await client.waitReady();
   }
 
@@ -977,6 +978,80 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     if (!row.present || row.requireConsent || row.title !== expected.rawTitle || row.desc !== expected.desc ||
         !sameSchedule({ ...row, end: row.end ?? 0 }, expected) ||
         (supportsExpiry() && !Number.isInteger(row.end))) throw Error(tr('verifyList'));
+  }
+
+  // The assistant supplies its own title. Never return an inventory, text or device errors.
+  async function scheduleIntention(request, allowed) {
+    const session = deviceStorage;
+    const entries = state.entries;
+    const summary = state.summary;
+    const valid = () => allowed() && session && session === deviceStorage && entries === state.entries &&
+      summary === state.summary && state.available && client.consentOk && client.device?.gatt?.connected &&
+      !state.dirty && !editor.hasDraft() && uploadMode === 'records' && !progAggregateActive() &&
+      !restart.open && !$('intentionsDelete').open;
+    const unavailable = { status: 'unavailable' };
+    if (state.busy || !valid() || !supportsExpiry() || typeof summary?.auto !== 'boolean') return unavailable;
+    const key = text => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const title = key(request.title);
+    const matches = entries.filter(row => row.rawTitle && key(row.rawTitle) === title &&
+      (request.slot === undefined || request.slot === row.index + 1));
+    if (!title || matches.length !== 1) return unavailable;
+    const [row] = matches;
+    const { start, end, set, part } = request;
+    const next = { start, end, set, part };
+    const number = row.index + 1;
+    const choice = getMysteryOptions().find(option => option.value === set);
+    checkDates([next]);
+    const prompt = ['WebMCP · #' + number + ' · ' + row.rawTitle,
+      epochToDateInput(start) + ' – ' + epochToDateInput(end) + ' · 23:59:59 UTC',
+      choice.label + ' · ' + IL().table.part + ' ' + part, '', tr('confirmSingle')].join('\n');
+    if (!confirm(prompt)) return { status: 'cancelled' };
+    if (state.busy || !valid()) return unavailable;
+    setBusy(true);
+    let started = false;
+    const guard = () => { if (!valid()) throw Error('session'); };
+    const verify = async expected => {
+      guard();
+      const actual = await readSummary();
+      guard();
+      if (actual.requireConsent || !actual.present || actual.count !== entries.length ||
+          actual.auto !== summary.auto || actual.hideExpired !== summary.hideExpired) throw Error('stale');
+      await verifyRow(row.index, expected);
+      guard();
+    };
+    try {
+      await verify(row);
+      const dates = [['s','start'], ['e','end']];
+      if (row.end && start > row.end) dates.reverse();
+      for (const [suffix, field] of [...dates, ['m','set'], ['p','part']]) {
+        if (row[field] === next[field]) continue;
+        guard();
+        started = true;
+        const date = field === 'start' || field === 'end';
+        await writePref('i' + pad2(row.index) + suffix, date ? TYPE_U32 : TYPE_U8,
+          date ? le32(next[field]) : u8(next[field]), false);
+      }
+      if (started) {
+        guard();
+        await commitSchedule();
+      }
+      await verify({ ...row, ...next });
+      Object.assign(row, next, { original: next });
+      editor.receive(entries, summary.auto, true);
+      renderTable();
+      setStatus(() => IL().statusUpdated);
+      return { status: 'verified', slot: number };
+    } catch {
+      if (started && session === deviceStorage && entries === state.entries) {
+        // A dropped ACK may mean a partial save. Require a fresh read before further writes.
+        setAvailable(false, tr('checkSingle'));
+        setStatus(() => tr('checkSingle'));
+      }
+      return started ? { status: 'unverified_reconnect' } : unavailable;
+    } finally {
+      if (session === deviceStorage && entries === state.entries) setBusy(false);
+      else if (session === deviceStorage && !state.available) setBusy(false);
+    }
   }
 
   async function deleteEntry(targetEntry) {
@@ -1678,6 +1753,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     isAvailable: () => state.available,
     packages: editor.packages,
     installPackage: editor.installPackage,
+    scheduleIntention,
     getIntentionsData: async () => {
       if (!state.available || !state.entries.length) return null;
       return buildExportPayload();

@@ -574,6 +574,14 @@
 
   #webmcpCard .meta { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
   #webmcpCard .switch { flex-shrink: 0; }
+  #webmcpPlan { margin-top: 12px; overflow-wrap: anywhere; }
+  #webmcpPlan summary { cursor: pointer; font-weight: 600; }
+  #webmcpPlan label, #webmcpResult { display: block; margin-top: 10px; font-size: 13px; }
+  #webmcpRequest {
+    box-sizing: border-box; display: block; width: 100%; margin: 6px 0 10px;
+    background: var(--sr-soft); color: inherit; border: 1px solid currentColor;
+    border-radius: 8px; padding: 10px; resize: vertical;
+  }
   #webmcp-guide {
     display: inline-block;
     margin-top: 12px;

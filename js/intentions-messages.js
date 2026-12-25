@@ -1,5 +1,21 @@
 const languages = ['en', 'de', 'pl', 'fr', 'es', 'pt'];
 const labels = {
+  confirmSingle: [
+    'Save these dates and this mystery for this intention only?',
+    'Zeitraum und Geheimnis nur für dieses Anliegen speichern?',
+    'Zapisać te daty i tajemnicę tylko dla tej intencji?',
+    'Enregistrer ces dates et ce mystère pour cette seule intention ?',
+    '¿Guardar estas fechas y este misterio solo para esta intención?',
+    'Guardar estas datas e este mistério apenas para esta intenção?'
+  ],
+  checkSingle: [
+    'Update not verified. Reconnect and check the schedule.',
+    'Änderung nicht bestätigt. Bitte erneut verbinden und den Zeitplan prüfen.',
+    'Nie potwierdzono zmiany. Połącz się ponownie i sprawdź harmonogram.',
+    'Modification non confirmée. Reconnectez-vous et vérifiez le calendrier.',
+    'Cambio sin confirmar. Vuelve a conectarte y comprueba el calendario.',
+    'Alteração por confirmar. Volte a ligar e verifique o calendário.'
+  ],
   saveBeforeRefresh: [
     "Save schedule changes to the Rosary before refreshing? Cancel keeps your draft open.",
     "Änderungen am Zeitplan vor dem Aktualisieren auf dem Rosary speichern? Mit „Abbrechen“ bleibt dein Entwurf im Planer.",
