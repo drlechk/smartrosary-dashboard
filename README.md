@@ -20,6 +20,27 @@ Open one section at a time using the navigation or mobile menu. The pinned heade
 
 History editing starts collapsed. The intentions editor opens after connection. Select their headings to collapse or expand them. For local editing without pairing, use the [standalone history editor](https://drlechk.github.io/smartrosary-history-editor/) or [standalone intentions editor](https://drlechk.github.io/smartrosary-intentions-editor/).
 
+## Optional WebMCP access
+
+Connect the Rosary and open **Settings → AI access via WebMCP**. Enable read access only if you trust your browser assistant and its AI provider. A compatible assistant can then answer questions such as “How many rosaries have I completed?” while the page is open. The switch starts off and access expires on disconnect or navigation. Turn it off to revoke access immediately.
+
+Open the [step-by-step guide with examples](https://drlechk.github.io/smartrosary-howto/howto/dashboard-en.html#webmcp) from the WebMCP card. Keep the connected tab open. In a WebMCP-compatible browser assistant, select that tab if prompted and ask “Use Smart Rosary to check the battery level and tell me whether the SD card is ready.” If the switch is disabled or the assistant cannot see the tools, use the Dashboard directly.
+
+#### Draft an intention with ChatGPT, Claude or Gemini
+
+The Dashboard URL cannot be used as a server address in [ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) or [Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). [WebMCP works inside the open page](https://developer.chrome.com/docs/ai/webmcp/compare-mcp). In an ordinary chat, leave access off and ask for a draft without names or sensitive details.
+
+> Write a short title and one sentence for the intention “May people who are alone find companionship.” Use the second Joyful Mystery, the Visitation, from 1 through 31 May 2027. List the mystery, part and dates separately.
+
+Review the draft. In **Intentions**, keep the current device entries, choose **Add entry** and paste the title and description. Upload replaces the entire list. Check it before confirming. Reconnect, choose **Edit** beside the new entry, select Joyful and part II, enter the dates and save. An end date requires device support.
+
+The secure top-level page uses the browser's native WebMCP API. It provides no listening port, standalone MCP endpoint, extension, external model connection or additional installation. Browsers without support show a disabled switch. The two read-only tools accept no parameters and make no device or network requests.
+
+- `smartrosary_device_status` returns model, firmware, connection type, battery percentage and reported SD readiness.
+- `smartrosary_prayer_counts` returns the last synced cumulative counts for beads, decades, rosaries, chaplets and peace rosaries.
+
+Unknown values are null. The tools exclude personal intentions, individual history entries, files, pairing details and credentials. This limits the tools themselves. Separate browser assistant permissions may allow access to visible page content.
+
 ## History Editor
 
 Select **History** in the dashboard menu. The [History Editor](https://drlechk.github.io/smartrosary-dashboard/#historyEditorTitle) appears directly below the activity chart. The editor uses the same dashboard session, consent, refresh and clock as History. It can also open a local `history.bin` without Bluetooth. The list starts at 20 entries per page. Use the selector below the list to show 10, 20, 50 or 100 entries. Sort the list by date, prayer, part or intention. Edit or delete individual records locally and download the original or edited file. The compact legend above the filters shows prayer colors and part shades. Toggle multiple prayer types, parts and intention states directly in the dropdowns. Each All switch selects or clears just its own group. Limit the view to today, the last 7 or 30 local calendar days, an inclusive custom date range, dated records or undated records. Reset clears all criteria. Filters affect only the list. Downloads and transfers retain all entries in file order, including hidden ones. The first row shows storage, the total number of entries and the selected period. Only the second row breaks down the selected day, week, month or year by mystery set in device time (CET/CEST). The second row and chart exclude undated records. An intention counts alongside its prayer. Both the chart and unified backups use the device copy.

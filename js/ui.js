@@ -455,14 +455,20 @@ export function resetConnectionMetrics() {
   renderPairedApps({ supported: false, count: 0, max: null, slots: [], authorized: false });
 }
 
+export function batteryPercent() {
+  const stats = lastStats || {};
+  const percent = firstNumber(lastDeviceStatus?.soc, stats.soc, stats.battery, stats.batteryPercent);
+  return percent == null ? null : Math.max(0, Math.min(100, Math.round(percent)));
+}
+
 function renderDeviceStatus() {
   const stats = lastStats || {};
   const status = lastDeviceStatus || {};
-  const percent = firstNumber(status.soc, stats.soc, stats.battery, stats.batteryPercent);
+  const percent = batteryPercent();
   const charging = truthyStatus(status.charging) || truthyStatus(status.powered) || truthyStatus(status.externalPower) ||
     truthyStatus(stats.charging) || truthyStatus(stats.powered) || truthyStatus(stats.externalPower);
   const hasBattery = percent != null;
-  const value = hasBattery ? Math.max(0, Math.min(100, Math.round(percent))) : 0;
+  const value = percent ?? 0;
   const battery = $('valBattery');
   if (battery) battery.textContent = hasBattery ? `${value}%` : '—';
   $('batteryLevel')?.setAttribute('width', String(value * 0.15));

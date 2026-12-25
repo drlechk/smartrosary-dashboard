@@ -532,6 +532,8 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     canSave();
   }
   return {reset, render, picture:()=>state?.picture,
+    sdReady: () => supportsCard && !state?.error && [0,1,true,false].includes(state?.ready)
+      ? Boolean(state.ready) : null,
     themeChanged(id) {
       if(!state || !Number.isInteger(id) || state.soundTheme===id)return;
       state.soundTheme=id;

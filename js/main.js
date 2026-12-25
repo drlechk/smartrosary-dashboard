@@ -9,7 +9,8 @@ import { completeBrightness } from './brightness.js';
 import { BleClient } from './ble.js';
 import { initLiveView } from './live-view.js';
 import { initCharts } from './charts.js';
-import { applyI18n, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
+import { initWebMCP, deviceStatus, prayerCounts } from './webmcp.js';
+import { applyI18n, batteryPercent, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
 import { doBackup } from './backup.js';
 import { validFormat, feedbackKind } from './display-format.js';
 import { restoreFromJson } from './restore.js';
@@ -248,6 +249,11 @@ let pairingRefreshSeq = 0;
 let lastSuccessfulSettings = null;
 let lastSuccessfulStats = null;
 let lastSuccessfulParts = null;
+const webMCP = initWebMCP({
+  lang: getLang,
+  status: () => deviceStatus(lastSuccessfulSettings, client.device?.transport, batteryPercent(), cardMedia.sdReady()),
+  counts: () => prayerCounts(lastSuccessfulStats?.totals)
+});
 
 function pairingMetaFromSettings(settings) {
   const pairing = settings?.appPairing;
@@ -1040,7 +1046,10 @@ async function handleConnect(transport='bluetooth') {
     liveView.ready();
     setStatusKey('statusReady', L.statusReady);
     await revealDashboard(connected);
-    if (connected()) showPendingOta();
+    if (connected()) {
+      webMCP.connect(connected);
+      showPendingOta();
+    }
   } catch (error) {
     const cancelled = choosing && error.name === 'NotFoundError';
     if (!cancelled) console.warn('Initial sync failed', error);
@@ -1053,6 +1062,7 @@ async function handleConnect(transport='bluetooth') {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  webMCP.disconnect();
   // Cover the last complete screen before any component drops its hardware profile.
   showConnection(message);
   pendingOta = null;
@@ -1236,6 +1246,7 @@ function wireControls() {
       void changeConnection(() => handleDisconnect(false));
       return;
     }
+    webMCP.disconnect();
     // A link may drop during the final fade into a freshly connected session.
     if (!$('dashboardSplash').open || $('dashboardSplash').dataset.phase === 'reading') showConnection();
     stopStorage();
@@ -1621,6 +1632,7 @@ function wireControls() {
   // Lang selector
   wireLangSelector(() => {
     // refresh labels + charts when language changes
+    webMCP.render();
     deviceStorage?.setLanguage(getLang());
     cardMedia.render();
     liveView.refresh();
@@ -1642,6 +1654,7 @@ const remoteAPI = (function () {
   const picker = document.getElementById('langSelect');
   if (requested && Array.from(picker.options).some(option => option.value === requested)) picker.value = requested;
   setLang(picker.value || 'pl');
+  webMCP.render();
   applyI18n();
 
   // remote module setup

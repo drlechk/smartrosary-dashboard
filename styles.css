@@ -572,6 +572,20 @@
     padding: 10px 12px;
   }
 
+  #webmcpCard .meta { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+  #webmcpCard .switch { flex-shrink: 0; }
+  #webmcp-guide {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--sr-ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #webmcpCard #webmcp-scope { font-size: 13px; margin: 12px 0 0; line-height: 1.5; }
+
   #rowUsbOff[hidden] { display: none; }
   #rowUsbOff { gap: 12px; }
   #rowUsbOff .switch { flex-shrink: 0; }

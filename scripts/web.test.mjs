@@ -787,3 +787,18 @@ test('duration shortcuts fill both UTC dates including short months and Sundays'
   assert.equal(periodDates('oneMonth', new Date('2099-12-31')), null);
   assert.equal(periodDates('unknown'), null);
 });
+
+import { deviceStatus, prayerCounts } from '../js/webmcp.js';
+
+test('WebMCP uses explicit projections and distinguishes missing data from zero', () => {
+  const settings = {hardwareId:'esp32-01', fwVersion:'2.17', appPairing:{secret:'private'}, wifi:'private'};
+  assert.deepEqual(deviceStatus(settings, 'usb', 0, false), {
+    hardware:'esp32-01', firmware:'2.17', connection:'usb', batteryPercent:0, sdReady:false
+  });
+  assert.deepEqual(deviceStatus({hardwareId:'user name', fwVersion:'<script>'}, undefined, -1), {
+    hardware:null, firmware:null, connection:'bluetooth', batteryPercent:null, sdReady:null
+  });
+  assert.deepEqual(prayerCounts({beads:0, decades:-1, rosaries:7, chaplets:'private', history:[]}), {
+    beads:0, decades:null, rosaries:7, chaplets:null, peaceRosaries:null
+  });
+});
