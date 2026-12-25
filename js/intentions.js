@@ -1,7 +1,7 @@
 import { intentionLabel } from './intentions-messages.js';
 import { initIntentionsEditor } from './intentions-editor.js';
 import { MAX_INTENTIONS, exportIntentions } from './intentions-model.js';
-import { $, enc, dec, packKV, le32, sleep, platformFlags, isLikelyGattError, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, downloadBlob, openFilePicker } from './utils.js';
+import { OP, $, enc, dec, packKV, le32, sleep, platformFlags, isLikelyGattError, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, downloadBlob, openFilePicker } from './utils.js';
 import { i18n } from './i18n.js';
 import { getLang } from './ui.js';
 import { deviceStorage } from '../design/storage.js';
@@ -575,9 +575,27 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     return parsed;
   }
 
-  async function refresh({ keepEditing = false, silent = false, ignoreBusy = false, consentRetry = false, initial = false, onProgress } = {}) {
+  async function beforeRefresh() {
+    if (state.busy || restart.open || $('intentionsDelete').open) return false;
+    if (!state.dirty) return true;
+    if (!confirm(tr('saveBeforeRefresh'))) return false;
+    return save();
+  }
+
+  window.addEventListener('beforeunload', event => {
+    if (!state.dirty) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+
+  function sameSchedule(a, b) {
+    return a.start === b.start && a.end === b.end && a.set === b.set && a.part === b.part;
+  }
+
+  async function refresh({ verify = false, keepEditing = false, silent = false, ignoreBusy = false, onProgress } = {}) {
     if (!state.available) return false;
     if (state.busy && !ignoreBusy) return false;
+    if (state.dirty && !ignoreBusy) return false;
     const editing = keepEditing ? state.entries.map(entry => entry.editing) : [];
     uploadMode = null;
     const alreadyBusy = state.busy;
@@ -607,12 +625,15 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       const summary = await readSummary();
       updateStandaloneProgress(20);
       if (storage !== deviceStorage) return false;
-      if (initial && (typeof summary.present !== 'boolean' ||
-          (summary.present && (!Number.isInteger(summary.count) || summary.count < 0 || summary.count > ROW_LIMIT)))) return false;
-      state.summary = summary;
-      state.entries = [];
+      if (!summary.requireConsent && (typeof summary.present !== 'boolean' || (summary.present &&
+          (!Number.isInteger(summary.count) || summary.count < 0 || summary.count > ROW_LIMIT)))) return false;
+      if (verify && (summary.requireConsent || !summary.present || summary.count !== state.entries.length ||
+          summary.auto !== state.summary.auto || summary.hideExpired !== state.summary.hideExpired)) return false;
 
+      // Keep the draft and previous table intact until the last page has been checked.
       if (summary.requireConsent) {
+        if (state.dirty) return false;
+        state.summary = summary;
         const consentDefault = 'Allow the dashboard on the device, then try again.';
         const consentMsg =
           strings.consentRequired ||
@@ -628,6 +649,10 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         return false;
       }
 
+      if (!summary.present || !summary.count) {
+        state.summary = summary;
+        state.entries = [];
+      }
       if (summary.count === 0 && typeof summary.present === 'boolean') {
         storage?.set('intentions', 0);
         uploadMode = 'records';
@@ -660,10 +685,11 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         : [];
 
       const records = [];
+      const incoming = [];
       for (let idx = 0; idx < count; idx++) {
         const detail = await readEntry(idx);
         if (storage !== deviceStorage) return false;
-        if (initial && (!detail.present || detail.requireConsent)) return false;
+        if (!detail.present || detail.requireConsent) return false;
         records.push(detail);
         onProgress?.((idx + 1) / count);
         const fallbackTitle = names[idx] || strings.fallbackTitle(idx + 1);
@@ -672,10 +698,12 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         const scheduledSet = Number(scheduleParts[1]) || 0;
         const scheduledPart = Number(scheduleParts[2]) || 0;
 
-        const start = detail.start ?? (schedule[idx] ? scheduledStart : defaultMonthStartEpoch(idx));
-        if (supportsExpiry() && !Number.isInteger(detail.end)) throw Error(strings.entryMissing);
+        const start = detail.start ?? scheduledStart;
+        if (typeof summary.hideExpired === 'boolean' && !Number.isInteger(detail.end)) throw Error(strings.entryMissing);
 
-        state.entries.push({
+        incoming.push({
+          original: { start, end: detail.end ?? 0, set: detail.set ?? scheduledSet, part: detail.part ?? scheduledPart },
+          rawTitle: detail.title,
           index: idx,
           editing: !!editing[idx],
           title: detail.title || fallbackTitle,
@@ -694,6 +722,12 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         }
       }
 
+      if (verify && incoming.some((entry, idx) => {
+        const expected = state.entries[idx];
+        return !sameSchedule(entry, expected) || entry.rawTitle !== expected.rawTitle || entry.desc !== expected.desc;
+      })) return false;
+      state.summary = summary;
+      state.entries = incoming;
       if (records.length === summary.count && records.every(record => record.present && !record.requireConsent)) {
         storage?.set('intentions', estimateIntentionsBytes(records));
         uploadMode = 'records';
@@ -745,6 +779,14 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     await client.waitReady();
   }
 
+  // Firmware 2.18 stages i-auto and i-pos in RAM until REST_DONE commits
+  // preferences and reloads them. The initial SET_PREF ACK is not durable.
+  async function commitSchedule() {
+    client.readyFlag = false;
+    await client.chCtrl.writeValue(Uint8Array.of(OP.REST_DONE));
+    await client.waitReady(8000);
+  }
+
   async function writeIntentionField(index, field, value, write) {
     const bytes = enc.encode(String(value ?? ''));
     const begin = new Uint8Array(8);
@@ -769,9 +811,9 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     }
   }
 
-  async function replaceIntentionRecords(entries, onProgress = () => { }, send, offset = 0) {
+  function recordWriter(send) {
     const session = deviceStorage;
-    const write = async payload => {
+    return async payload => {
       if (!session || session !== deviceStorage || !client.consentOk) throw Error('session');
       if (send) return send(12, payload);
       if (!client.chIntentEntry) throw new Error(IL().entryMissing);
@@ -781,6 +823,10 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       else await writeValuePaced(client.chIntentEntry, payload);
       await client.waitReady(8000);
     };
+  }
+
+  async function replaceIntentionRecords(entries, onProgress = () => { }, send, offset = 0) {
+    const write = recordWriter(send);
     const count = entries.length;
     if (offset + count > ROW_LIMIT) throw Error('Too many intentions');
     const begin = new Uint8Array(3);
@@ -926,6 +972,13 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     return dialog.returnValue === 'delete' ? selected : null;
   }
 
+  async function verifyRow(index, expected) {
+    const row = await readEntry(index);
+    if (!row.present || row.requireConsent || row.title !== expected.rawTitle || row.desc !== expected.desc ||
+        !sameSchedule({ ...row, end: row.end ?? 0 }, expected) ||
+        (supportsExpiry() && !Number.isInteger(row.end))) throw Error(tr('verifyList'));
+  }
+
   async function deleteEntry(targetEntry) {
     if (!state.available || state.busy || uploadMode !== 'records' || progAggregateActive()) return;
     if (state.dirty) { alert(tr('dirty')); return; }
@@ -963,6 +1016,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       const latest = await readSummary();
       if (storage !== deviceStorage || !client.consentOk) return;
       if (latest.requireConsent || latest.present !== true || latest.count !== entries.length ||
+          latest.auto !== state.summary.auto || typeof latest.auto !== 'boolean' ||
           latest.hideExpired !== state.summary.hideExpired || !Number.isInteger(latest.selected)) {
         throw Error(tr('verifyList'));
       }
@@ -974,24 +1028,40 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         if (storage !== deviceStorage || !client.consentOk) throw Error('session');
         return writePref(...args);
       };
+      // A matching count alone cannot detect another edit or a reordered list.
+      for (const entry of entries) {
+        if (storage !== deviceStorage || !client.consentOk) return;
+        await verifyRow(entry.index, entry);
+        updateProgress(5 + (entry.index + 1) * 25 / entries.length);
+      }
+      if (storage !== deviceStorage || !client.consentOk) return;
       notice = 'verifyList';
-      for (let index = 0; index < remaining.length; index++) {
+      storage.set('intentions', null);
+      const write = recordWriter();
+      const begin = count => write(Uint8Array.of(INTENTIONS_WRITE_BEGIN, ...le16(count)));
+      // Keep the original tail readable until every moved record is verified.
+      // An interruption must not pre-shift the rest of the calendar.
+      const first = Math.min(...removed);
+      if (first < remaining.length) await begin(entries.length);
+      for (let index = first; index < remaining.length; index++) {
         const entry = remaining[index];
-        await savePref(`i${pad2(index)}s`, TYPE_U32, le32(entry.start >>> 0));
+        await writeIntentionField(index, INTENTIONS_FIELD_TITLE, entry.rawTitle, write);
+        await writeIntentionField(index, INTENTIONS_FIELD_DESC, entry.desc, write);
+        await savePref(`i${pad2(index)}s`, TYPE_U32, le32(entry.start));
         if (supportsExpiry()) await savePref(`i${pad2(index)}e`, TYPE_U32, le32(entry.end));
         await savePref(`i${pad2(index)}m`, TYPE_U8, u8(entry.set));
         await savePref(`i${pad2(index)}p`, TYPE_U8, u8(entry.part));
-        updateProgress(5 + Math.round(((index + 1) / Math.max(1, remaining.length)) * 30));
+        await verifyRow(index, entry);
+        updateProgress(30 + (index + 1 - first) * 60 / (remaining.length - first));
       }
-      if (supportsExpiry()) await savePref('i-hide', TYPE_BOOL, u8(state.summary.hideExpired ? 1 : 0));
+      await begin(remaining.length);
+      if (supportsExpiry()) await savePref('i-hide', TYPE_BOOL, u8(latest.hideExpired ? 1 : 0));
       await savePref('i-pos', TYPE_I32, le32(nextSelected));
       await savePref('i-cnt', TYPE_U8, u8(remaining.length));
       await savePref('i-auto', TYPE_BOOL, u8(nextAuto ? 1 : 0));
-      updateProgress(40);
-
       if (storage !== deviceStorage || !client.consentOk) return;
-      storage.set('intentions', null);
-      await replaceIntentionRecords(remaining, fraction => updateProgress(40 + Math.round(fraction * 60)));
+      await commitSchedule();
+      await write(Uint8Array.of(INTENTIONS_COMMIT));
       if (storage !== deviceStorage) return;
       waitForRestart('deleted');
       setStatus(() => tr('deleted'));
@@ -1014,8 +1084,17 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
   }
 
   async function save({ ignoreBusy = false } = {}) {
-    if (!state.available || !state.entries.length) return;
-    if (state.busy && !ignoreBusy) return;
+    if (!state.available || !state.entries.length || (state.busy && !ignoreBusy)) return false;
+    const session = deviceStorage;
+    const draft = state.entries;
+    const summary = state.summary;
+    const checkSession = () => {
+      if (session !== deviceStorage || draft !== state.entries || summary !== state.summary) throw Error('session');
+    };
+    const persist = async (...args) => {
+      checkSession();
+      await writePref(...args);
+    };
     const alreadyBusy = state.busy;
     if (!alreadyBusy) setBusy(true);
     const strings = IL();
@@ -1039,44 +1118,49 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     log('save: begin', { entries: state.entries.length });
     dbg.log('save:begin', { entries: state.entries.length, isChromeFamily, isAndroidChrome });
     try {
-      checkDates(state.entries);
-      const total = state.entries.length || 1;
-      let index = 0;
-      for (const entry of state.entries) {
-        const startEpoch = dateInputToEpoch(entry.controls?.dateInput?.value) || entry.start || 0;
-        const setVal = Number(entry.controls?.setSelect?.value) || entry.set || 0;
-        const partVal = Number(entry.controls?.partSelect?.value) || entry.part || 0;
-
-        entry.start = startEpoch;
-        entry.set = setVal;
-        entry.part = partVal;
-
-        await writePref(`i${pad2(entry.index)}s`, TYPE_U32, le32(startEpoch >>> 0));
-        if (supportsExpiry()) await writePref(`i${pad2(entry.index)}e`, TYPE_U32, le32(entry.end || 0));
-        await writePref(`i${pad2(entry.index)}m`, TYPE_U8, u8(setVal));
-        await writePref(`i${pad2(entry.index)}p`, TYPE_U8, u8(partVal));
-        index += 1;
-        if (standaloneProgressActive) {
-          const progressBase = 15;
-          const progressSpan = 65;
-          const pct = progressBase + ((index / total) * progressSpan);
-          updateStandaloneProgress(Math.min(85, pct));
-        }
+      checkDates(draft);
+      const current = await readSummary();
+      checkSession();
+      if (current.requireConsent || !current.present || current.count !== draft.length ||
+          typeof current.hideExpired !== typeof summary.hideExpired) throw Error(tr('verifySchedule'));
+      // A list can change without changing its length. Check every intended
+      // destination before writing, also on retries after a partial save.
+      const edits = [];
+      for (const entry of draft) {
+        if (entry.original && sameSchedule(entry, entry.original)) continue;
+        const original = await readEntry(entry.index);
+        checkSession();
+        if (!original.present || original.requireConsent || original.title !== entry.rawTitle ||
+            original.desc !== entry.desc) throw Error(tr('verifySchedule'));
+        edits.push({ entry, original });
       }
-
-      if (supportsExpiry()) await writePref('i-hide', TYPE_BOOL, u8(state.summary.hideExpired ? 1 : 0));
-      await writePref('i-cnt', TYPE_U8, u8(state.entries.length));
-      await writePref('i-auto', TYPE_BOOL, u8(state.summary?.auto ? 1 : 0));
+      for (const { entry, original } of edits) {
+        entry.original = null;
+        const key = 'i' + pad2(entry.index);
+        // Keep sub-day timestamps and untouched fields exactly as stored.
+        if (entry.start !== original.start) await persist(key + 's', TYPE_U32, le32(entry.start));
+        if (supportsExpiry() && entry.end !== original.end) await persist(key + 'e', TYPE_U32, le32(entry.end));
+        if (entry.set !== original.set) await persist(key + 'm', TYPE_U8, u8(entry.set));
+        if (entry.part !== original.part) await persist(key + 'p', TYPE_U8, u8(entry.part));
+        updateStandaloneProgress(15 + (entry.index + 1) * 65 / draft.length);
+      }
+      if (supportsExpiry()) await persist('i-hide', TYPE_BOOL, u8(summary.hideExpired ? 1 : 0));
+      await persist('i-auto', TYPE_BOOL, u8(summary.auto ? 1 : 0));
+      checkSession();
+      await commitSchedule();
+      checkSession();
       updateStandaloneProgress(90);
-
-      clearDirty();
       setStatus(() => IL().statusSavedRefreshing);
-      await refresh({ silent: true, ignoreBusy: true, keepEditing: true });
+      if (!await refresh({ silent: true, ignoreBusy: true, keepEditing: true, verify: true })) {
+        throw Error(tr('verifySchedule'));
+      }
       setStatus(() => IL().statusUpdated);
       updateStandaloneProgress(100);
       log('save: completed');
       dbg.log('save:completed', {});
+      return true;
     } catch (err) {
+      if (draft !== state.entries) return false;
       console.error(err);
       log('save: error', err?.message || err);
       dbg.error('save:error', err);
@@ -1086,8 +1170,9 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         const base = s.statusSaveFailed || 'Intentions save failed';
         return `${base}: ${errMsg}`;
       });
+      return false;
     } finally {
-      if (!alreadyBusy) setBusy(false);
+      if (!alreadyBusy && session === deviceStorage) setBusy(false);
       if (standaloneProgressActive) {
         try { globalProgressDone(450); } catch { }
       }
@@ -1098,7 +1183,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
   function buildExportPayload() {
     const entries = state.entries.map((entry, idx) => {
-      const startEpoch = dateInputToEpoch(entry.controls?.dateInput?.value) || entry.start || 0;
+      const startEpoch = entry.start ?? 0;
       const setVal = Number(entry.controls?.setSelect?.value ?? entry.set ?? 0) || 0;
       const partVal = Number(entry.controls?.partSelect?.value ?? entry.part ?? 0) || 0;
       return {
@@ -1137,7 +1222,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     const normalized = rawEntries.slice(0, ROW_LIMIT).map((entry, idx) => {
       const setVal = Math.max(0, Math.min(5, Number(entry?.set) || 0));
       const partVal = Math.max(0, Math.min(5, Number(entry?.part) || 0));
-      const startVal = Number(entry?.start ?? defaultMonthStartEpoch(idx)) || 0;
+      const startVal = Number(entry?.start ?? 0) || 0;
       const index = Number.isFinite(entry?.index) ? Number(entry.index) : idx;
       const existing = existingByIndex.get(index);
       const title = existing?.title || strings.fallbackTitle(index + 1);
@@ -1145,6 +1230,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       return {
         index,
         title,
+        rawTitle: existing?.rawTitle,
         desc,
         start: startVal,
         end: entry?.end ?? 0,
@@ -1220,7 +1306,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
     try {
       setStatus(() => strings.statusRestoring || 'Restoring intentions…');
-      await save();
+      if (!await save()) return;
       setStatus(() => strings.statusRestoreDone || strings.statusUpdated || 'Intentions restored.');
     } catch (err) {
       console.error(err);
@@ -1266,6 +1352,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusDeleting });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
+      await commitSchedule();
       state.summary = null;
       state.entries = [];
       renderTable();
@@ -1372,7 +1459,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     if (!alreadyBusy) setBusy(true);
     try {
       setStatus(() => strings.statusResetting || 'Resetting intentions…');
-      await save({ ignoreBusy: true });
+      if (!await save({ ignoreBusy: true })) return;
       setStatus(() => strings.statusResetDone || strings.statusUpdated || 'Intentions reset.');
     } catch (err) {
       console.error(err);
@@ -1398,6 +1485,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusDeleting });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
+      await commitSchedule();
       state.summary = null;
       state.entries = [];
       renderTable();
@@ -1429,6 +1517,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       await uploadIntentionsBin(blank, { empty: true, statusLabel: strings.statusErasing });
       await writePref('i-cnt', TYPE_U8, u8(0));
       await writePref('i-auto', TYPE_BOOL, u8(0));
+      await commitSchedule();
       // Clear scheduler slots so firmware doesn't retain stale selections.
       for (let idx = 0; idx < ROW_LIMIT; idx++) {
         const id = pad2(idx);
@@ -1511,6 +1600,11 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       try {
         await writePref('i-auto', TYPE_BOOL, u8(summary.auto ? 1 : 0));
         if (state.summary !== summary) return;
+        await commitSchedule();
+        if (state.summary !== summary) return;
+        const actual = await readSummary();
+        if (state.summary !== summary) return;
+        if (actual.requireConsent || actual.auto !== summary.auto) throw Error(IL().summaryMissing);
         editor.setAuto(summary.auto);
         setStatus(() => IL().statusUpdated);
       } catch (err) {
@@ -1575,6 +1669,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     onDisconnected,
     disconnectMessage: () => notice ? tr(notice) : '',
     refresh,
+    beforeRefresh,
     onLangChange: () => {
       // Re-render with current language strings without refetching data.
       renderTable();
@@ -1589,9 +1684,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     },
     getIntentionsBinData: async () => {
       if (!state.available || !state.entries.length) return null;
-      const scheduleFromSummary = typeof state.summary?.entries === 'string' ? state.summary.entries.trim() : '';
-      const schedule = scheduleFromSummary || state.entries.map((entry) => {
-        const startEpoch = dateInputToEpoch(entry.controls?.dateInput?.value) || entry.start || 0;
+      const schedule = state.entries.map((entry) => {
+        const startEpoch = entry.start ?? 0;
         const setVal = Number(entry.controls?.setSelect?.value ?? entry.set ?? 0) || 0;
         const partVal = Number(entry.controls?.partSelect?.value ?? entry.part ?? 0) || 0;
         return `${startEpoch}|${setVal}|${partVal}`;

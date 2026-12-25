@@ -1,5 +1,21 @@
 const languages = ['en', 'de', 'pl', 'fr', 'es', 'pt'];
 const labels = {
+  saveBeforeRefresh: [
+    "Save schedule changes to the Rosary before refreshing? Cancel keeps your draft open.",
+    "Änderungen am Zeitplan vor dem Aktualisieren auf dem Rosary speichern? Mit „Abbrechen“ bleibt dein Entwurf im Planer.",
+    "Zapisać zmiany harmonogramu na różańcu przed odświeżeniem? Wybierz „Anuluj”, aby zachować wersję roboczą.",
+    "Enregistrer les modifications du calendrier sur le chapelet avant d’actualiser ? « Annuler » conserve votre brouillon.",
+    "¿Guardar los cambios del calendario en el rosario antes de actualizar? «Cancelar» conserva el borrador.",
+    "Guardar as alterações do calendário no rosário antes de atualizar? «Cancelar» mantém o rascunho.",
+  ],
+  verifySchedule: [
+    "Could not verify the saved schedule. Your draft is still open.",
+    "Der gespeicherte Zeitplan ließ sich nicht bestätigen. Dein Entwurf bleibt im Planer.",
+    "Nie udało się potwierdzić zapisu harmonogramu. Wersja robocza pozostaje otwarta.",
+    "Impossible de vérifier le calendrier enregistré. Votre brouillon reste ouvert.",
+    "No se pudo verificar el calendario guardado. Se conserva el borrador.",
+    "Não foi possível verificar o calendário guardado. O rascunho continua aberto.",
+  ],
   verifyList: [
     "Deletion not confirmed. Reconnect and check the list before trying again.",
     "Löschen nicht bestätigt. Verbinde den Rosary erneut und prüfe vor einem weiteren Versuch die Liste.",

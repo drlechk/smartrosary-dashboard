@@ -61,7 +61,7 @@ Select **History** in the dashboard menu. The [History Editor](https://drlechk.g
 
 ## Intentions Editor
 
-The automatic selection switch appears in **Settings** and **Intentions**. Either switch writes only the start-date selection preference immediately. Save date and mystery edits separately in the scheduler.
+The automatic selection switch appears in **Settings** and **Intentions**. Either switch writes only the start-date selection preference immediately. Choose **Save Changes** for dates, durations and mystery assignments. **Refresh** first offers to save pending edits. Cancel keeps the draft open. The Dashboard reads the schedule back before confirming a save. If verification fails, your draft stays open in the current session. Keep the connection open until the operation finishes.
 
 In **Intentions**, choose **Edit** beside a scheduled entry.
 Choose **Duration from today** to fill both dates at once. **This week**
@@ -76,7 +76,7 @@ A new end date is inclusive through 23:59:59 UTC and enables the filter on
 the rosary. Clear the end date to remove the deadline. The scheduler and
 editor keep expired intentions labeled **Expired** and available to edit.
 
-Choose **Select multiple** in the scheduler to start with an empty selection. A row’s **Delete** button preselects only that row. Check the titles and count before confirming. The device saves the remaining list and restarts once. Wait for the restart and reconnect to verify the entries. After an interrupted transfer, read the device again before retrying.
+Choose **Select multiple** in the scheduler to start with an empty selection. A row’s **Delete** button preselects only that row. Check the titles and count before confirming. The Dashboard checks for changes on the device and verifies each moved entry with its original dates, mystery and part before shortening the list. The device saves the remaining list and restarts once. Wait for the restart and reconnect to verify the entries. After an interrupted transfer, read the device again before retrying.
 
 Select **Intentions**. The [Intentions Editor](https://drlechk.github.io/smartrosary-dashboard/#intentionsEditorTitle) sits below the scheduler and uses the same connection. Start with device entries, a preset, a local editor JSON or NVS BIN file, or **Add entry**. Edit titles and descriptions, reorder entries and preview line breaks. The preview uses the connected device shape and the interface language for hyphenation. Undo restores the text before the suggestion.
 

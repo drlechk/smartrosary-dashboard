@@ -1256,6 +1256,7 @@ function wireControls() {
     void resetHistoryCard();
   });
   $('refreshBtn').addEventListener('click', async () => {
+    if (!await intentions.beforeRefresh()) return;
     if (progAggregateActive()) {
       try {
         await refreshOnce();
@@ -1379,8 +1380,7 @@ function wireControls() {
       const intentSeg = beginSegment('intentions', { initial: 12, peak: 85, duration: 6000 });
       let intentionsSucceeded = false;
       try {
-        await intentions.refresh({ silent: true });
-        intentionsSucceeded = true;
+        intentionsSucceeded = await intentions.refresh({ silent: true });
       } catch (e) {
         console.warn('Intentions refresh failed:', e);
       } finally {
