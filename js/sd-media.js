@@ -99,9 +99,26 @@ export function mysteryPictures(items, style) {
   });
 }
 
+function supportsPacks(state) {
+  return !!state?.ready && !state.error && !state.limited && Number.isInteger(state.card) &&
+    [368,448].includes(state.width) && [0,1,2].includes(state.pack);
+}
+
+// A pack is a runtime SD selection, independent of stored wall.get overrides.
+export function activeMysteryPack(state, pictures) {
+  if (!supportsPacks(state) || !state.pack || !pictures) return null;
+  const style = state.pack === 1 ? 'painted' : 'graphic';
+  const installed = new Set(pictures);
+  const files = {};
+  mysteryIds(style, true).forEach((id, i) => {
+    const group = 1 + Math.floor(i / 6), part = i % 6;
+    if (installed.has(id) && (part || state.packIntro === 1)) files[group+'-'+part] = 'sd:'+id;
+  });
+  return Object.keys(files).length ? {style, card:state.card, files} : null;
+}
+
 export function availablePacks(state, pictures=[]) {
-  if (!state?.ready || state.error || state.limited || !Number.isInteger(state.card) ||
-      ![368,448].includes(state.width) || ![0,1,2].includes(state.pack)) return null;
+  if (!supportsPacks(state)) return null;
   const ids=new Set(pictures);
   return ['painted','graphic'].filter(style =>
     mysteryIds(style, false).every(id => ids.has(id)));
@@ -127,7 +144,7 @@ export function canManageFiles(state) {
     (Number.isSafeInteger(state?.flashToken) && state.flashToken>=0);
 }
 
-export function sdPanel(client, lang, library, updateTheme, saveTheme, internalAudio) {
+export function sdPanel(client, lang, library, updateTheme, saveTheme, internalAudio, showPack = () => {}) {
   const panel=document.getElementById('sdMedia');
   const filesPanel=document.getElementById('fileBrowser');
   const packPanel=document.getElementById('mysteryMedia');
@@ -136,6 +153,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
   const icon=document.getElementById('liveSD');
   let browsing=false, query="", manager=null;
   let session, state, selection, assets, busy=false, revision=0;
+  let packPictures = null;
   let pictures=[], voices=new Set(), themes=new Set(), expanded=false;
   const words=()=>(labels[lang()]||labels.en).split('|');
   function add(parent,tag,text) {
@@ -158,6 +176,8 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     manager=null;
     panel.removeAttribute("aria-busy");
     session=state=selection=null;
+    packPictures = null;
+    showPack(null);
     pictures=[]; voices.clear(); themes.clear(); expanded=busy=false;
     for(const node of panels){
       node.replaceChildren();
@@ -188,7 +208,11 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
         for(const message of panels.flatMap(x=>[...x.querySelectorAll('[role=status]')]))message.textContent=words()[14];
       }
     }finally{
-      if(token===revision) { busy=false; for(const node of panels)node.removeAttribute('aria-busy'); }
+      if(token===revision) {
+        busy=false;
+        for(const node of panels)node.removeAttribute('aria-busy');
+        showPack(activeMysteryPack(state, packPictures));
+      }
     }
   }
   async function request(cmd,args) {
@@ -197,21 +221,32 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     if(token!==revision || !reply?.ok) throw Error(cmd);
     return reply;
   }
-  async function refresh() {
+  async function refresh(_token, passive = false) {
     const reply=await request('sd.get');
     if(!reply.ready && browsing) await library().refresh?.();
     if(![368,448].includes(reply.width)) throw Error('Width');
     if (!canManageFiles(reply) || state?.card !== reply.card || state?.flashToken!==reply.flashToken) manager?.close();
     if (!!state?.ready !== !!reply.ready || state?.card !== reply.card) { browsing=false; query=''; category=''; }
+    // A prayer change bumps sdRev. Reuse an inventory only for the same card
+    // on passive updates. Explicit refresh and pack changes always recheck it.
+    const reuse = passive && state?.card === reply.card && state?.pictures === reply.pictures &&
+      state?.pack === reply.pack && state?.ready === reply.ready;
+    if (!reuse) packPictures = null;
     state=reply;
     updateTheme(reply.soundTheme,reply.soundMask);
     selection=null;
     if(reply.ready && (browsing || reply.voices + reply.pictures <= 20)) await readList();
+    else if (reply.pack && supportsPacks(reply) && !packPictures) {
+      // New packs exceed the normal lazy-list threshold. Read only image IDs.
+      const images = await listIds(request, 'pictures', reply.pictures);
+      if (state === reply) packPictures = images;
+    }
   }
   async function readList(){
     const available=await listIds(request,'voices',state.voices);
     const images=await listIds(request,'pictures',state.pictures);
     selection={voice:available,picture:images};
+    packPictures = images;
   }
   function picker(kind,label,internal) {
     const row=add(panel,'label',label);
@@ -504,7 +539,7 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
       if(browsing && !busy)render();
     },
     changed(version) {
-      if(state && version!==undefined && state.version!==version) void run(refresh);
+      if(state && version!==undefined && state.version!==version) void run(token => refresh(token, true));
     },
     async load(current,enabled){
     if(!current){ if(session)reset();return;}

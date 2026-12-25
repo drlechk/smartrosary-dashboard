@@ -710,6 +710,11 @@ test('schedule shows the inherited mystery before its group', async () => {
   assert.equal(scheduledWallpaper(pages,1,2),'/second.bin');
   assert.equal(scheduledWallpaper(pages,1,1),'/group.bin');
   assert.equal(scheduledWallpaper(pages,0,0),'/default.bin');
+  const pack = {files:{'1-0':'sd:joy0','1-1':'sd:joy1','1-2':'sd:joy2'}};
+  assert.equal(scheduledWallpaper(pages,1,0,pack),'sd:joy0');
+  assert.equal(scheduledWallpaper(pages,1,1,pack),'sd:joy1');
+  assert.equal(scheduledWallpaper(pages,1,2,pack),'/second.bin');
+  assert.equal(scheduledWallpaper(pages,1,3,pack),'/group.bin');
 });
 
 test('device formats and feedback follow reported capabilities',async()=>{

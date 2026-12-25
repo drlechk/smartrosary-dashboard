@@ -47,7 +47,7 @@ test('the card browser shows only active SD themes and respects the selected dev
   for(const lang of ['de','en','fr','pl','es','pt']) assert.equal(browserLabels(lang).length,8);
 });
 
-import {availablePacks, mysteryPictures} from '../js/sd-media.js';
+import {activeMysteryPack, availablePacks, mysteryPictures} from '../js/sd-media.js';
 import {compareVersions} from '../js/firmware-update.js';
 test('only active, complete sets on a supported SD card can be assigned',()=>{
   const ready={ready:1,card:5,width:368,pack:0};
@@ -124,4 +124,24 @@ test('SD ZIPs include all four openings without mixing styles or exporting a par
     assert.throws(()=>mysteryPictures(catalog.slice(2),style));
   }
   assert.throws(()=>mysteryPictures(catalog,'off'));
+});
+
+test('prayer previews follow the active SD style and actual files, including optional openings',()=>{
+  const ready={ready:1,card:5,width:368,pack:1,packIntro:1};
+  const items=['joy','lum','sor','glo'].flatMap(id=>[0,1,2,3,4,5].map(i=>id+i));
+  const both=[...items,...items.map(id=>id+'-graphic')];
+  for(const pack of [1,2]){
+    const {files}=activeMysteryPack({...ready,pack},both);
+    assert.equal(Object.keys(files).length,24);
+    items.forEach((id,i)=>assert.equal(files[(1+Math.floor(i/6))+'-'+i%6],
+      'sd:'+id+(pack===2?'-graphic':'')));
+  }
+  for(const field of [{ready:0},{card:undefined},{width:466},{error:1},{limited:1},{pack:0},{pack:3}]){
+    assert.equal(activeMysteryPack({...ready,...field},both),null);
+  }
+  assert.equal(activeMysteryPack(ready,[]),null);
+  assert.equal(activeMysteryPack({...ready,pack:2},items),null);
+  assert.equal(activeMysteryPack(ready,items.slice(1)).files['1-0'],undefined);
+  assert.equal(activeMysteryPack(ready,items.slice(2)).files['1-1'],undefined);
+  assert.equal(Object.keys(activeMysteryPack({...ready,packIntro:undefined},items).files).length,20);
 });

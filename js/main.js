@@ -42,8 +42,8 @@ const files = mediaBrowser(client, getLang, {
     if(session===deviceStorage)await cardMedia.load(session,true);
   },
 });
-const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); }, saveSoundTheme, files.internalAudio);
 const backgrounds = initPrayerWallpapers(client, wallpaperFiles, liveWallpaperCatalog);
+const cardMedia = sdPanel(client, getLang, liveWallpaperCatalog, (id,mask)=>{ if(!savingTheme) showSoundTheme(id,mask); }, saveSoundTheme, files.internalAudio, backgrounds.setPack);
 const muteLabels = {
   de:'Lautsprecher stumm', pl:'Głośnik wyciszony', en:'Speaker muted',
   pt:'Altifalante silenciado', es:'Altavoz silenciado', fr:'Haut-parleur en sourdine'

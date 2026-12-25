@@ -23,7 +23,7 @@ const copy = {
     "Gruppenbild übernehmen",
     "Werkseinstellung",
     "Ohne Geheimnis",
-    "Barmherzigkeitskrone",
+    "Barmherzigkeitskorone",
     "Friedensrosenkranz",
     "Das Bild konnte nicht gespeichert werden. Bitte aktualisieren und erneut versuchen."
   ],
@@ -75,6 +75,14 @@ const copy = {
     "Terço da Paz",
     "Não foi possível guardar a imagem. Atualize e tente novamente."
   ]
+};
+const packHints = {
+  de: 'Bilder mit „microSD“ kommen aus dem aktiven Paket. Tippe auf ein Bild, um die Zuordnung für Gebete ohne Paket zu ändern.',
+  en: 'The active SD pack supplies the available pictures. Tap a picture to edit the assignment used without the pack.',
+  pl: 'Dostępne obrazy pochodzą z aktywnego pakietu na karcie SD. Dotknij obrazu, aby zmienić przypisanie używane bez pakietu.',
+  fr: 'Les images disponibles proviennent du pack SD actif. Touchez une image pour modifier le choix utilisé sans le pack.',
+  es: 'El paquete activo de la tarjeta SD proporciona las imágenes disponibles. Toca una imagen para cambiar la asignación que se usa sin el paquete.',
+  pt: 'O pacote ativo no cartão SD fornece as imagens disponíveis. Toque numa imagem para alterar a atribuição usada sem o pacote.'
 };
 const intentionText = {
   "de": [
@@ -146,14 +154,26 @@ export function inheritsPage(mask, page) {
   return Number.isInteger(mask) && mask >= 0 && mask <= 15 && !(mask & (1 << (page - 1)));
 }
 
-export function scheduledWallpaper(pages, set, part) {
+export function scheduledWallpaper(pages, set, part, pack) {
   return (set >= 1 && set <= 4 && part >= 1 && part <= 5 && pages[set]?.files[part-1])
-    || pages[0]?.files[set] || '';
+    || pack?.files[set+'-'+part] || pages[0]?.files[set] || '';
 }
 
 export function initPrayerWallpapers(client, catalog, liveCatalog) {
   const root = document.getElementById('prayerWallpapers');
   let pages = [], epoch = 0, pending = false;
+  let pack = null;
+  function setPack(next) {
+    if (next === pack || (next && pack && next.style === pack.style && next.card === pack.card &&
+        Object.keys(next.files).length === Object.keys(pack.files).length &&
+        Object.keys(next.files).every(slot => next.files[slot] === pack.files[slot]))) return;
+    pack = next;
+    cardFiles = null;
+    if (!pages[0] || pending) return;
+    // Enabling a pack can also enable automatic switching on the device.
+    if (next && !pages[0].enabled) void load();
+    else render();
+  }
   const intent = () => intentionText[lang()] || intentionText.en;
   const caption = (page, i) => ((page-5)*4+i+1) + '. ' + pages[page].titles[i];
   let cardFiles = null, loadingCard = false;
@@ -187,6 +207,7 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     epoch++;
     pending = false;
     pages = [];
+    pack = null;
     cardFiles = null;
     loadingCard = false;
     drawSchedule = null;
@@ -418,13 +439,20 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     enabled.dataset.slot = 'switch';
     enabled.checked = pages[0].enabled;
     enabled.onchange = () => save({page:0,enabled:enabled.checked}, 'switch');
-    add(root, 'p', hint).className = 'desc';
+    if (!pack || !enabled.checked) add(root, 'p', hint).className = 'desc';
     if (failed) add(root, 'p', text()[9]).role = 'alert';
     if (!enabled.checked) return;
+    const packHint = packHints[lang()] || packHints.en;
+    if (pack) {
+      const note = add(root, 'p');
+      note.className = 'desc';
+      add(note, 'strong', 'microSD · '+wallpaperGallery.labels()[pack.style === 'graphic' ? 7 : 6]);
+      note.append(' — '+packHint);
+    }
     const files = catalog().map(f => pathOf(f.name));
     const {presets} = liveCatalog();
     const shape = document.getElementById('wpFilesPanel').dataset.shape || 'round';
-    function tile(parent, file, fallback) {
+    function tile(parent, file, fallback, fromPack = false) {
       const button = add(parent, 'button');
       button.type = 'button';
       button.className = 'prayer-tile';
@@ -440,7 +468,8 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       } else {
         add(button, 'span', file ? '▧' : '↺').setAttribute('aria-hidden', 'true');
       }
-      add(button, 'span', !file ? fallback : sd ? 'microSD · '+file.slice(3) : preset ? title(file) : file.slice(1));
+      const name = fromPack && preset ? wallpaperGallery.describe(preset).name : null;
+      add(button, 'span', !file ? fallback : sd ? 'microSD · '+(name || file.slice(3)) : preset ? title(file) : file.slice(1));
       return button;
     }
     function choice(parent, page, index, caption) {
@@ -453,9 +482,12 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       const current = pages[page].files[page ? index-1 : index];
       const selectedFile = current ? pathOf(current) : '';
       const fallback = page >= 5 ? intent()[1] : page ? inherit : factory;
+      // A normal prayer follows the pack. With an intention, firmware first
+      // checks its own image and any explicit decade override.
+      const fromPack = page < 5 && pack?.files[page ? page+'-'+index : index+'-0'];
       const inherited = inSchedule && !selectedFile
-        ? scheduledWallpaper(pages, Number(parent.dataset.set), Number(parent.dataset.part)) : '';
-      const picker = tile(row, selectedFile || inherited, fallback);
+        ? scheduledWallpaper(pages, Number(parent.dataset.set), Number(parent.dataset.part), pack) : '';
+      const picker = tile(row, fromPack || selectedFile || inherited, fallback, !!fromPack);
       if (inherited) picker.lastChild.textContent = fallback+' · '+picker.lastChild.textContent;
       if (inSchedule) {
         picker.title = heading;
@@ -476,6 +508,7 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
         close.setAttribute('aria-label', wallpaperGallery.labels()[10]);
         close.onclick = dismiss;
         modal.onclose = () => { if (dialog === modal) dismiss(); };
+        if (fromPack) add(modal, 'p', packHint).className = 'desc';
         const items = add(modal, 'div');
         if (page >= 5 && pages[0].intentionSD && !cardFiles) {
           const note = add(head,'small','microSD · '+labels()[4]);
@@ -542,5 +575,5 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     if (pages.length) render();
   });
   new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  return {load,reset,schedule,busy:()=>pending || !!loadingCard};
+  return {load,reset,schedule,setPack,busy:()=>pending || !!loadingCard};
 }

@@ -156,6 +156,12 @@ Open **Settings → Prayer wallpapers** or select an installed image under **Wal
 and individual overrides. Use Settings to restore the default or inherit the
 group image. Switching off automatic backgrounds keeps one image in use.
 
+On supported SD devices the active pack supplies the group openings and
+individual mystery previews in Settings. The dashboard matches the reported
+style to files on the card. Opening the picker still edits the internal
+assignment. Turning the pack off reveals those choices again. Intention
+previews honor specific intention and decade images before using the pack.
+
 Firmware 1.80 includes an optional four-bit `overridePages` mask in page zero
 of `wall.get`. Bit zero denotes Joyful and bit three Glorious. An absent mask
 requires reading all four pages. Retry incomplete reads without writing
