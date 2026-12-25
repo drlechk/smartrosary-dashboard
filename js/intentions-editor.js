@@ -196,15 +196,22 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     edit();
   };
 
+  function presetRows(item) {
+    const entries = item.entries.map((entry, i) => ({
+      ...entry, desc: item.layouts?.[hardwareId]?.[i] ?? entry.desc
+    }));
+    return readIntentions({ ...item, entries });
+  }
+
+  let catalogue = [];
   const presets = fetch('js/intentions-data.json').then(response => response.json()).then(({ items }) => {
     for (const item of items) preset.add(new Option(item.label, item.id));
+    catalogue = items.filter(item => item.type === 'package' && Array.isArray(item.entries)
+      && item.entries.length && item.count === item.entries.length);
     preset.onchange = () => {
       const item = items.find(entry => entry.id === preset.value);
       preset.value = '';
-      if (item) {
-        const entries=item.entries.map((entry,i)=>({...entry,desc:item.layouts?.[hardwareId]?.[i]??entry.desc}));
-        load({ rows: readIntentions({...item,entries}) }, true);
-      }
+      if (item) load({ rows: presetRows(item) }, true);
     };
     controls();
   }).catch(() => { preset.hidden = true; });
@@ -234,23 +241,56 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     const bytes = buildIntentionsBin(exportIntentions(rows));
     downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'nvs-intentions.bin');
   };
-  el('Upload').onclick = async () => {
-    if (!mode || busy || sending || !local || !rows.length || estimateIntentionsBytes(rows) == null) return;
-    if (mode === 'schedule') return report('dirty');
-    if (!confirm(tr('confirm')) || (mode === 'legacy' && !confirm(tr('legacy')))) return;
+  async function sendRows(entries, uploadMode, expiry) {
     sending = true;
     controls();
     report('sending');
     try {
-      await upload(rows, mode, tr('sending'), hideExpired);
+      await upload(entries, uploadMode, tr('sending'), expiry);
       dirty = false;
       report('sent');
+      return true;
     } catch {
       report('failed');
+      return false;
     } finally {
       sending = false;
       controls();
     }
+  }
+
+  // A package request never changes the editor selection or overwrites a local draft.
+  async function packages() {
+    await presets;
+    if (preset.hidden) throw Error('Package catalogue unavailable');
+    return catalogue.map(({ id, label, language, count }) => ({ id, label, language, count }));
+  }
+
+  async function installPackage(id, allowed) {
+    await presets;
+    if (!allowed()) throw Error('Access revoked');
+    const item = catalogue.find(entry => entry.id === id);
+    if (!item || preset.hidden) return { status: 'package_not_found' };
+    const ready = () => mode === 'records' && device && !local && !dirty && !busy && !sending;
+    if (!ready()) return { status: 'unavailable', reason: 'Check the connection and save pending edits first.' };
+    let entries;
+    try {
+      entries = presetRows(item);
+      if (estimateIntentionsBytes(entries) == null) throw Error();
+    } catch { return { status: 'invalid_package' }; }
+    const summary = 'WebMCP · ' + item.label + ' (' + item.language + ')\n' +
+      tr('entries') + ' · ' + entries.length + '\n\n' + tr('confirm');
+    if (!confirm(summary)) return { status: 'cancelled' };
+    if (!allowed() || !ready()) throw Error('Access revoked');
+    const sent = await sendRows(entries, 'records', hideExpired);
+    return { status: sent ? 'sent_reconnect_to_verify' : 'transfer_failed', id };
+  }
+
+  el('Upload').onclick = async () => {
+    if (!mode || busy || sending || !local || !rows.length || estimateIntentionsBytes(rows) == null) return;
+    if (mode === 'schedule') return report('dirty');
+    if (!confirm(tr('confirm')) || (mode === 'legacy' && !confirm(tr('legacy')))) return;
+    await sendRows(rows, mode, hideExpired);
   };
   window.addEventListener('beforeunload', event => {
     if (!dirty && !sending) return;
@@ -261,7 +301,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   translate();
   render();
   return {
-    receive,
+    receive, packages, installPackage,
     updateExpiry(hide, entries) {
       hideExpired = hide;
       if (!local) for (const [i, row] of rows.entries()) {

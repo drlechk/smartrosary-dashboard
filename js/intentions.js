@@ -1503,6 +1503,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       updateActions();
     },
     isAvailable: () => state.available,
+    packages: editor.packages,
+    installPackage: editor.installPackage,
     getIntentionsData: async () => {
       if (!state.available || !state.entries.length) return null;
       return buildExportPayload();

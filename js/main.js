@@ -17,7 +17,7 @@ import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
 import { liveWallpaperCatalog, wallpaperFiles, wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
-import { initHistory, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
+import { initHistory, currentYearMysteries, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
 import { getBackupData } from './backup.js';
@@ -252,7 +252,9 @@ let lastSuccessfulParts = null;
 const webMCP = initWebMCP({
   lang: getLang,
   status: () => deviceStatus(lastSuccessfulSettings, client.device?.transport, batteryPercent(), cardMedia.sdReady()),
-  counts: () => prayerCounts(lastSuccessfulStats?.totals)
+  counts: () => ({ ...prayerCounts(lastSuccessfulStats?.totals), yearToDate: currentYearMysteries() }),
+  packages: () => intentions.packages(),
+  install: (id, allowed) => intentions.installPackage(id, allowed)
 });
 
 function pairingMetaFromSettings(settings) {

@@ -317,3 +317,20 @@ test('missed prayer expands into five dated records and never duplicates chaplet
   assert.deepEqual(newPrayer(row,false),[row]);
   assert.deepEqual(newPrayer({...row,pk:5},true),[{...row,pk:5,dec:0}]);
 });
+
+test('WebMCP compares only dated decades in the current device year through now', async () => {
+  const {yearToDateMysteries} = await import('../dist/js/history-summary.js');
+  const now = new Date('2027-01-01T10:00:00Z');
+  const row = (pk, dec, when='2026-12-31T23:00:00Z') => {
+    const date = new Date(when);
+    return {pk, dec, date:deviceWall(date), ts:+date/1000, intent:true};
+  };
+  const skipped = [row(1,1,'2026-12-31T22:59:59Z'),row(1,1,'2027-01-01T10:00:01Z'),
+    row(0,1),row(5,0),row(6,0),row(3,6)];
+  assert.equal(yearToDateMysteries(skipped, 2027, +now),null);
+  const rows = [...skipped,row(1,1),row(2,2),row(2,2),row(3,5),row(4,4,now)];
+  assert.deepEqual(yearToDateMysteries(rows,2027,+now),{year:2027,groups:{
+    joyful:{total:1,parts:[1,0,0,0,0]}, luminous:{total:2,parts:[0,2,0,0,0]},
+    sorrowful:{total:1,parts:[0,0,0,0,1]}, glorious:{total:1,parts:[0,0,0,1,0]}
+  }});
+});

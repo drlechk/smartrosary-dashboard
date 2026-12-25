@@ -19,3 +19,20 @@ export function historyCounts(rows) {
   }
   return counts;
 }
+
+// Use the same device calendar and mystery order as the history chart.
+// Return only the twenty decade counts. Never export timestamps or intention flags.
+export function yearToDateMysteries(rows, year, nowMs) {
+  const groups = {};
+  for (const name of partSets.slice(1, 5)) groups[name] = { total: 0, parts: [0, 0, 0, 0, 0] };
+  let any = false;
+  for (const { date, ts, pk, dec } of rows) {
+    if (date.getUTCFullYear() !== year || ts * 1000 > nowMs ||
+        pk < 1 || pk > 4 || dec < 1 || dec > 5) continue;
+    const group = groups[partSets[legendIndex[pk]]];
+    group.total++;
+    group.parts[dec - 1]++;
+    any = true;
+  }
+  return any ? { year, groups } : null;
+}

@@ -3,7 +3,7 @@ import { barScales, themeBars, legendColors, legendItem, prayerLegend, legendInd
   plotColor, plotShades, partSets, stripeColor } from './chart-style.js';
 import { initHistoryEditor, HistoryTransport, decodeHistory, dated, deviceWall } from '../design/history-editor.js';
 import { i18n } from './i18n.js';
-import { historyCounts, rowsInPeriod } from './history-summary.js';
+import { historyCounts, rowsInPeriod, yearToDateMysteries } from './history-summary.js';
 import { sleep, downloadBlob, globalProgressStart, globalProgressSet, globalProgressDone, progAggregateActive, platformFlags } from './utils.js';
 
 // history.js — BLE history explorer card integration
@@ -475,6 +475,12 @@ async function openAndRead() {
   } finally {
     if (session === transport) resetProgress(completed);
   }
+}
+
+export function currentYearMysteries() {
+  if (!deviceBytes || !connected || !consentOk || uploading || downloadActive) return null;
+  const now = new Date();
+  return yearToDateMysteries(gRows, deviceWall(now).getUTCFullYear(), now.getTime());
 }
 
 export async function getHistoryData() {

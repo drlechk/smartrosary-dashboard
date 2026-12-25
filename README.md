@@ -22,7 +22,7 @@ History editing starts collapsed. The intentions editor opens after connection. 
 
 ## Optional WebMCP access
 
-Connect the Rosary and open **Settings → AI access via WebMCP**. Enable read access only if you trust your browser assistant and its AI provider. A compatible assistant can then answer questions such as “How many rosaries have I completed?” while the page is open. The switch starts off and access expires on disconnect or navigation. Turn it off to revoke access immediately.
+Connect the Rosary and open **Settings → AI access via WebMCP**. Enable access only if you trust your browser assistant and its AI provider. A compatible assistant can then answer questions such as “How many rosaries have I completed?” while the page is open. The switch starts off and access expires on disconnect or navigation. Turn it off to revoke access immediately.
 
 Open the [step-by-step guide with examples](https://drlechk.github.io/smartrosary-howto/howto/dashboard-en.html#webmcp) from the WebMCP card. Keep the connected tab open. In a WebMCP-compatible browser assistant, select that tab if prompted and ask “Use Smart Rosary to check the battery level and tell me whether the SD card is ready.” If the switch is disabled or the assistant cannot see the tools, use the Dashboard directly.
 
@@ -34,10 +34,14 @@ The Dashboard URL cannot be used as a server address in [ChatGPT](https://help.o
 
 Review the draft. In **Intentions**, keep the current device entries, choose **Add entry** and paste the title and description. Upload replaces the entire list. Check it before confirming. Reconnect, choose **Edit** beside the new entry, select Joyful and part II, enter the dates and save. An end date requires device support.
 
-The secure top-level page uses the browser's native WebMCP API. It provides no listening port, standalone MCP endpoint, extension, external model connection or additional installation. Browsers without support show a disabled switch. The two read-only tools accept no parameters and make no device or network requests.
+The secure top-level page uses the browser's native WebMCP API. It provides no listening port, standalone MCP endpoint, extension, external model connection or additional installation. Browsers without support show a disabled switch. Three read-only tools use the synced data and the bundled catalogue. Only an explicitly confirmed package request starts a transfer.
 
 - `smartrosary_device_status` returns model, firmware, connection type, battery percentage and reported SD readiness.
-- `smartrosary_prayer_counts` returns the last synced cumulative counts for beads, decades, rosaries, chaplets and peace rosaries.
+- `smartrosary_prayer_counts` returns the last synced cumulative counts for beads, decades, rosaries, chaplets and peace rosaries. Its yearToDate field compares dated decades for each group and parts I–V since January 1 in device time. It is null without usable history. Counts reflect the stored history, which may be incomplete.
+- `smartrosary_list_intention_packages` lists bundled packages by ID, language, label and size in entries.
+- `smartrosary_install_intention_package` takes one exact `packageId`. The Dashboard checks the target layout and asks before replacing all intentions. The device restarts and the schedule stays attached to slot positions. Save any local edits and check assignments after reconnecting. This tool requires record writes.
+
+The example for the Pope’s 2027 intentions applies only once that package has been added to the canonical catalogue and bundled in the Dashboard. Never substitute another publisher, year or language.
 
 Unknown values are null. The tools exclude personal intentions, individual history entries, files, pairing details and credentials. This limits the tools themselves. Separate browser assistant permissions may allow access to visible page content.
 
