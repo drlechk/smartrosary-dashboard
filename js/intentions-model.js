@@ -45,3 +45,15 @@ export function exportIntentions(rows, auto, hideExpired) {
   }
   return data;
 }
+
+// Calendar dates use the same UTC day boundaries as the manual scheduler.
+export function packageDates(months, count) {
+  if (months === undefined) return null;
+  if (!Array.isArray(months) || !count || months.length !== count || new Set(months).size !== count)
+    throw Error('Invalid calendar');
+  return months.map(month => {
+    if (typeof month !== 'string' || !/^20[2-9]\d-(0[1-9]|1[0-2])$/.test(month)) throw Error('Invalid month');
+    const [y,m] = month.split('-').map(Number);
+    return {start:Date.UTC(y,m-1,1)/1000, end:Date.UTC(y,m,1)/1000-1, set:0, part:0};
+  });
+}

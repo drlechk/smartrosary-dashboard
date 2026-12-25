@@ -802,3 +802,15 @@ test('WebMCP uses explicit projections and distinguishes missing data from zero'
     beads:0, decades:null, rosaries:7, chaplets:null, peaceRosaries:null
   });
 });
+
+test('package months use the declared year, including leap day and the December boundary',async()=>{
+  const {packageDates}=await import('../js/intentions-model.js');
+  const dates=packageDates(['2028-02','2028-12'],2);
+  assert.equal(dates[0].start,Date.UTC(2028,1,1)/1000);
+  assert.equal(dates[0].end,Date.UTC(2028,1,29,23,59,59)/1000);
+  assert.equal(dates[1].end,Date.UTC(2029,0,1)/1000-1);
+  assert.equal(packageDates(undefined,12),null);
+  for (const bad of [[],['2027-13'],['2027-02','2027-02'],['2027-00'],[null]]) {
+    assert.throws(()=>packageDates(bad,bad.length));
+  }
+});

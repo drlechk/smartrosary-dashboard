@@ -1,6 +1,6 @@
 import { $, downloadBlob, openFilePicker } from './utils.js';
 import { buildIntentionsBin, estimateIntentionsBytes, parseIntentionsBin } from './intentions-nvs.js';
-import { MAX_INTENTIONS, exportIntentions, readIntentions, previewShape } from './intentions-model.js';
+import { MAX_INTENTIONS, exportIntentions, readIntentions, previewShape, packageDates } from './intentions-model.js';
 import { intentionLabel } from './intentions-messages.js';
 
 export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
@@ -20,6 +20,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   let hardwareId;
   let device = null;
   let local = false;
+  let appendOnly = false;
   let hideExpired;
   let dirty = false;
   let busy = false;
@@ -30,7 +31,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   function report(key) {
     message = key;
     el('Status').textContent = key ? tr(key) : '';
-    el('Status').toggleAttribute('data-error', ['invalid', 'failed', 'dirty', 'unavailable'].includes(key));
+    el('Status').toggleAttribute('data-error', ['invalid', 'failed', 'dirty', 'unavailable', 'full', 'appendBlocked'].includes(key));
   }
 
   function controls() {
@@ -106,6 +107,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     if (!keepIndex) index = 0;
     dirty = false;
     local = isLocal;
+    appendOnly = !!data.appendOnly;
     const url = sourceUrl(data.sourceUrl);
     original.hidden = !url;
     if (url) original.href = url;
@@ -210,6 +212,18 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     return readIntentions({ ...item, entries });
   }
 
+  function planPackage(item, entries) {
+    const dates = packageDates(item.months, entries.length);
+    if (!dates || !confirm(tr('months') + '\n' + item.months[0] + ' – ' + item.months.at(-1))) return entries;
+    return entries.map((row,i) => ({...row,...dates[i]}));
+  }
+
+  function loadPackage(item, entries) {
+    if (device && (device.rows.length + entries.length > MAX_INTENTIONS ||
+        estimateIntentionsBytes([...device.rows,...entries]) == null)) return report('full');
+    load({rows:planPackage(item, entries), appendOnly:true, auto:device?.auto ?? false, sourceUrl:item.sourceUrl}, true);
+  }
+
   let catalogue = [];
   const presets = fetch('js/intentions-data.json').then(response => response.json()).then(({ items }) => {
     for (const item of items) preset.add(new Option(item.label, item.id));
@@ -218,7 +232,9 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     preset.onchange = () => {
       const item = items.find(entry => entry.id === preset.value);
       preset.value = '';
-      if (item) load({ rows: presetRows(item), sourceUrl: item.sourceUrl }, true);
+      try {
+        if (item) loadPackage(item, presetRows(item));
+      } catch { report('invalid'); }
     };
     controls();
   }).catch(() => { preset.hidden = true; });
@@ -234,6 +250,8 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
       if (source.size > 1024 * 1024) throw Error();
       if (/\.json$/i.test(source.name) || source.type === 'application/json') {
         const data = JSON.parse(await source.text());
+        if (data.appendOnly === true || data.months !== undefined || data.type === 'package' || (data.id && data.format === 'smartrosary-intentions-v1'))
+          return loadPackage(data, readIntentions(data));
         load({ rows: readIntentions(data), sourceUrl: data.sourceUrl, auto: data.scheduler?.auto, hideExpired: data.scheduler?.hideExpired }, true);
       } else {
         load({ rows: parseIntentionsBin(new Uint8Array(await source.arrayBuffer())) }, true);
@@ -241,19 +259,21 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     } catch { report('invalid'); }
   };
   el('Json').onclick = () => {
-    const text = JSON.stringify(exportIntentions(rows, auto, hideExpired), null, 2);
+    const data = exportIntentions(rows, auto, hideExpired);
+    if (appendOnly) data.appendOnly = true;
+    const text = JSON.stringify(data, null, 2);
     downloadBlob(new Blob([text], { type: 'application/json' }), 'intentions.json');
   };
   el('Bin').onclick = () => {
     const bytes = buildIntentionsBin(exportIntentions(rows));
     downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), 'nvs-intentions.bin');
   };
-  async function sendRows(entries, uploadMode, expiry) {
+  async function sendRows(entries, uploadMode, expiry, append = false) {
     sending = true;
     controls();
     report('sending');
     try {
-      await upload(entries, uploadMode, tr('sending'), expiry);
+      await upload(entries, uploadMode, tr('sending'), expiry, append);
       dirty = false;
       report('sent');
       return true;
@@ -270,8 +290,8 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   async function packages() {
     await presets;
     if (preset.hidden) throw Error('Package catalogue unavailable');
-    return catalogue.map(({ id, label, language, count, sourceUrl: url }) => ({
-      id, label, language, count, ...(sourceUrl(url) && { sourceUrl: url })
+    return catalogue.map(({ id, label, language, count, months, sourceUrl: url }) => ({
+      id, label, language, count, ...(months && {months:[...months]}), ...(sourceUrl(url) && { sourceUrl: url })
     }));
   }
 
@@ -285,20 +305,31 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     let entries;
     try {
       entries = presetRows(item);
-      if (estimateIntentionsBytes(entries) == null) throw Error();
+      packageDates(item.months, entries.length);
+      if (device.rows.length + entries.length > MAX_INTENTIONS ||
+          estimateIntentionsBytes([...device.rows,...entries]) == null) return {status:'insufficient_space'};
     } catch { return { status: 'invalid_package' }; }
     const summary = 'WebMCP · ' + item.label + ' (' + item.language + ')\n' +
       (sourceUrl(item.sourceUrl) ? tr('original') + ' · ' + item.sourceUrl + '\n' : '') +
-      tr('entries') + ' · ' + entries.length + '\n\n' + tr('confirm');
+      tr('entries') + ' · ' + entries.length + '\n\n' + tr('append');
     if (!confirm(summary)) return { status: 'cancelled' };
     if (!allowed() || !ready()) throw Error('Access revoked');
-    const sent = await sendRows(entries, 'records', hideExpired);
+    entries = planPackage(item, entries);
+    if (!allowed() || !ready()) throw Error('Access revoked');
+    const sent = await sendRows(entries, 'records', hideExpired, true);
     return { status: sent ? 'sent_reconnect_to_verify' : 'transfer_failed', id };
   }
 
   el('Upload').onclick = async () => {
     if (!mode || busy || sending || !local || !rows.length || estimateIntentionsBytes(rows) == null) return;
     if (mode === 'schedule') return report('dirty');
+    if (appendOnly) {
+      if (!device || mode !== 'records') return report('appendBlocked');
+      if (device.rows.length + rows.length > MAX_INTENTIONS ||
+          estimateIntentionsBytes([...device.rows,...rows]) == null) return report('full');
+      if (confirm(tr('append'))) await sendRows(rows, mode, hideExpired, true);
+      return;
+    }
     if (!confirm(tr('confirm')) || (mode === 'legacy' && !confirm(tr('legacy')))) return;
     await sendRows(rows, mode, hideExpired);
   };

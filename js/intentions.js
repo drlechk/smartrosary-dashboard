@@ -751,20 +751,21 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     }
   }
 
-  async function replaceIntentionRecords(entries, onProgress = () => { }, send) {
-    const count = Math.min(entries.length, ROW_LIMIT);
+  async function replaceIntentionRecords(entries, onProgress = () => { }, send, offset = 0) {
+    const count = entries.length;
+    if (offset + count > ROW_LIMIT) throw Error('Too many intentions');
     const begin = new Uint8Array(3);
     begin[0] = INTENTIONS_WRITE_BEGIN;
-    begin.set(le16(count), 1);
+    begin.set(le16(offset + count), 1);
     await writeIntentionRecord(begin,send);
 
     const fieldCount = Math.max(1, count * 2);
     let completedFields = 0;
     for (let index = 0; index < count; index++) {
-      await writeIntentionField(index, INTENTIONS_FIELD_TITLE, entries[index].title,send);
+      await writeIntentionField(offset + index, INTENTIONS_FIELD_TITLE, entries[index].title,send);
       completedFields += 1;
       onProgress(completedFields / fieldCount);
-      await writeIntentionField(index, INTENTIONS_FIELD_DESC, entries[index].desc,send);
+      await writeIntentionField(offset + index, INTENTIONS_FIELD_DESC, entries[index].desc,send);
       completedFields += 1;
       onProgress(completedFields / fieldCount);
     }
@@ -773,7 +774,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     onProgress(1);
   }
 
-  async function uploadDraft(entries, mode, label, hideExpired) {
+  async function uploadDraft(entries, mode, label, hideExpired, append = false) {
     checkDates(entries);
     const storage = deviceStorage;
     if (!storage || !client.consentOk || !client.device?.gatt?.connected ||
@@ -787,7 +788,30 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     try {
       // Record commit restarts the device. Move dates with their original text
       // before commit, retaining all slots (including those hidden in the editor).
-      if (supportsExpiry() && entries.some(row => row.end != null)) {
+      let offset = 0;
+      if (append) {
+        if (mode !== 'records' || !client.chIntentEntry) throw Error('Record writer required');
+        const summary = await readSummary();
+        offset = summary.count;
+        if (storage !== deviceStorage || summary.requireConsent || !Number.isInteger(offset) ||
+            offset !== state.entries.length || (offset > 0 && summary.present !== true) ||
+            offset + entries.length > ROW_LIMIT || estimateIntentionsBytes([...state.entries,...entries]) == null ||
+            (entries.some(r=>r.end) && typeof summary.hideExpired !== 'boolean')) throw Error('Refresh intentions');
+        // Update only the new schedule slots. Existing dates, pictures and global settings stay intact.
+        for (const [j,row] of entries.entries()) {
+          const key = 'i' + pad2(offset+j);
+          for (const [suffix,value] of [['s',row.start],['e',row.end],['m',row.set],['p',row.part]]) {
+            if (storage !== deviceStorage) throw Error('session');
+            if (suffix === 'e' && typeof summary.hideExpired !== 'boolean') continue;
+            const date = suffix === 's' || suffix === 'e';
+            await writePref(key+suffix, date ? TYPE_U32 : TYPE_U8, date ? le32(value || 0) : u8(value || 0));
+          }
+        }
+        if (summary.hideExpired === false && entries.some(row=>row.end)) {
+          if (storage !== deviceStorage) throw Error('session');
+          await writePref('i-hide',TYPE_BOOL,u8(0));
+        }
+      } else if (supportsExpiry() && entries.some(row => row.end != null)) {
         for (const [i, row] of entries.entries()) {
           await writePref(`i${pad2(i)}s`, TYPE_U32, le32(row.start || 0));
           await writePref(`i${pad2(i)}e`, TYPE_U32, le32(row.end || 0));
@@ -808,7 +832,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
             return replaceIntentionRecords(entries, fraction => {
               globalProgressSet(fraction * 100, label);
               show?.(Math.floor(fraction*100));
-            },send);
+            },send,offset);
           });
         } finally {
           globalProgressDone(400);
