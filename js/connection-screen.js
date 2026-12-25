@@ -14,6 +14,14 @@ let lastPercent = 0;
 let reveal;
 
 const usb = document.getElementById('splashUSB');
+const discoveryNotes = {
+  de:'Rosary fehlt? Trenne aktive USB-Sitzungen und die Companion-App. Suche danach erneut über Bluetooth.',
+  en:'Rosary missing? Disconnect active USB sessions and the Companion app, then search again via Bluetooth.',
+  pl:'Nie widzisz różańca? Zakończ połączenia USB i rozłącz aplikację Companion. Wyszukaj ponownie przez Bluetooth.',
+  fr:'Chapelet introuvable ? Déconnectez les sessions USB et l’application Companion, puis relancez la recherche Bluetooth.',
+  es:'¿No aparece el rosario? Desconecta las sesiones USB y la aplicación Companion. Repite la búsqueda por Bluetooth.',
+  pt:'O rosário não aparece? Desligue as sessões USB e a aplicação Companion. Volte a procurar por Bluetooth.'
+};
 const usbNotes = {
   de:'USB ab Firmware 2.03. ESP32-C3 nur über Bluetooth. Bestätige den Zugriff am Rosary.',
   en:'USB requires firmware 2.03 or later. ESP32-C3 uses Bluetooth only. Confirm access on the Rosary.',
@@ -57,6 +65,7 @@ export function showConnection(message = '') {
   if (usb) usb.hidden = !wired;
   button.textContent = wired ? 'Bluetooth' : labels().connect;
   button.hidden = !supported;
+  if (message === 'bluetooth-picker') message = discoveryNotes[lang] || discoveryNotes.en;
   status.textContent = wired ? [message,usbNotes[lang] || usbNotes.en].filter(Boolean).join(' ') : supported ? message :
     document.querySelector('.sr-browser-hint')?.textContent || labels().errWB;
   showBrowserAccess(status, supported || wired);

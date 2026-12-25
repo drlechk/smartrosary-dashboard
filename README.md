@@ -10,6 +10,8 @@ Browser-based dashboard for connecting to a SmartRosary device over Web Bluetoot
 
 If Web Bluetooth is unavailable on a phone, the welcome screen offers [Chrome for Android](https://play.google.com/store/apps/details?id=com.android.chrome) or [Bluefy for iPhone and iPad](https://apps.apple.com/app/id1492822055). Tap the browser button to open the dashboard there. If the device blocks the handoff or has no Play Store, copy the link into a compatible browser. Browsers exposing Web Bluetooth can connect directly.
 
+If the Rosary is absent from the Bluetooth picker, disconnect any active Dashboard USB session and the Companion app first. A charging cable alone does not prevent discovery. Select the device to trigger the approval prompt.
+
 Choose **USB** in a Web Serial desktop browser with supported firmware 2.03 or later. Close serial monitors before connecting. ESP32-C3 uses Bluetooth only. For wireless access choose **Bluetooth** or **Connect** on the Marian welcome screen, then select the rosary. After selecting a port or Bluetooth device, tap **Allow** on the left of the rosary display. The dashboard shows the matching USB or Bluetooth prompt while waiting for approval. The image is a guide for the physical controls. Language and theme are available before pairing. The initial resource loader changes to a separate connection progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
 
 While connected over USB, a short delay in a status read can occur when a reply fills the last USB packet. The dashboard checks the same session and keeps the open view. The same session can retry a missed intention summary, page read or exact slot and byte offset query once. USB acknowledges this query after preparing the page. Bluetooth still uses its separate ready signal. The dashboard never repeats an edit after losing its acknowledgement. If the device stops responding or the session expires, reconnect and check the device state before repeating an upload or restore.
@@ -73,6 +75,8 @@ require a device that reports end date support.
 A new end date is inclusive through 23:59:59 UTC and enables the filter on
 the rosary. Clear the end date to remove the deadline. The scheduler and
 editor keep expired intentions labeled **Expired** and available to edit.
+
+Choose **Select multiple** in the scheduler to start with an empty selection. A row’s **Delete** button preselects only that row. Check the titles and count before confirming. The device saves the remaining list and restarts once. Wait for the restart and reconnect to verify the entries. After an interrupted transfer, read the device again before retrying.
 
 Select **Intentions**. The [Intentions Editor](https://drlechk.github.io/smartrosary-dashboard/#intentionsEditorTitle) sits below the scheduler and uses the same connection. Start with device entries, a preset, a local editor JSON or NVS BIN file, or **Add entry**. Edit titles and descriptions, reorder entries and preview line breaks. The preview uses the connected device shape and the interface language for hyphenation. Undo restores the text before the suggestion.
 

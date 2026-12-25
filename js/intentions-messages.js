@@ -1,5 +1,30 @@
 const languages = ['en', 'de', 'pl', 'fr', 'es', 'pt'];
 const labels = {
+  verifyList: [
+    "Deletion not confirmed. Reconnect and check the list before trying again.",
+    "Löschen nicht bestätigt. Verbinde den Rosary erneut und prüfe vor einem weiteren Versuch die Liste.",
+    "Brak potwierdzenia usunięcia. Połącz się ponownie i sprawdź listę przed kolejną próbą.",
+    "Suppression non confirmée. Reconnectez-vous et vérifiez la liste avant de réessayer.",
+    "Eliminación sin confirmar. Vuelve a conectarte y revisa la lista antes de intentarlo de nuevo.",
+    "Eliminação sem confirmação. Volte a ligar-se e verifique a lista antes de tentar novamente."
+  ],
+  deleted: [
+    "Selection deleted. Reconnect after the rosary restarts.",
+    "Auswahl gelöscht. Verbinde den Rosary nach dem Neustart erneut.",
+    "Usunięto zaznaczone intencje. Połącz się ponownie po restarcie różańca.",
+    "Sélection supprimée. Reconnectez-vous après le redémarrage du chapelet.",
+    "Selección eliminada. Vuelve a conectarte cuando se reinicie el rosario.",
+    "Seleção eliminada. Volte a ligar-se após o reinício do rosário."
+  ],
+  multi: ['Select multiple','Mehrere auswählen','Zaznacz kilka','Sélection multiple','Selección múltiple','Selecionar várias'],
+  deleteSelection: [
+    "Select the intentions to delete. The rosary will restart once. Reconnect afterwards.",
+    "Wähle die Anliegen aus, die du löschen möchtest. Der Rosary startet danach einmal neu. Verbinde ihn anschließend wieder.",
+    "Zaznacz intencje do usunięcia. Różaniec uruchomi się ponownie jeden raz. Następnie połącz się jeszcze raz.",
+    "Sélectionnez les intentions à supprimer. Le chapelet redémarrera une seule fois. Reconnectez-vous ensuite.",
+    "Selecciona las intenciones que quieres eliminar. El rosario se reiniciará una sola vez. Después, vuelve a conectarte.",
+    "Selecione as intenções a eliminar. O rosário irá reiniciar uma só vez. Volte a ligar-se em seguida."
+  ],
   heading: ['Intentions Editor', 'Anliegen-Editor', 'Edytor intencji', 'Éditeur d’intentions', 'Editor de intenciones', 'Editor de intenções'],
   add: ['Add entry', 'Eintrag hinzufügen', 'Dodaj wpis', 'Ajouter une entrée', 'Añadir entrada', 'Adicionar entrada'],
   original: ['Original text', 'Originaltext', 'Tekst źródłowy', 'Texte original', 'Texto original', 'Texto original'],

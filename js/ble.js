@@ -82,7 +82,9 @@ export class BleClient extends EventTarget {
         log('requestDevice with services filter', { service: UUID.OTA_SVC });
         dbg.log('requestDevice', { mode: 'filter', service: UUID.OTA_SVC });
         dev = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [UUID.OTA_SVC] }],
+          // Some adapters expose the advertised name before the service list.
+          // The selected device still has to provide OTA_SVC and pass HELLO.
+          filters: [{ services: [UUID.OTA_SVC] }, { namePrefix: 'rosary-' }],
           optionalServices: [UUID.OTA_SVC, UUID.FS_SVC, UUID.FS_HIST_SVC],
         });
       } catch (error) {

@@ -32,6 +32,20 @@
 </head>
 
 <body>
+  <dialog id="intentionsDelete" aria-labelledby="deleteTitle" aria-describedby="deleteHint">
+    <h2 id="deleteTitle"></h2>
+    <p id="deleteHint"></p>
+    <form method="dialog">
+      <div id="deleteChoices"></div>
+      <div class="delete-actions">
+        <button id="cancelDelete" value="cancel" autofocus></button>
+        <button id="confirmDelete" value="delete"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="intentionsRestart" aria-labelledby="restartMessage">
+    <p id="restartMessage" role="status"></p>
+  </dialog>
   <dialog id="otaNotice" aria-labelledby="otaNoticeTitle" aria-describedby="otaNoticeBody">
     <h2 id="otaNoticeTitle"></h2>
     <p id="otaNoticeBody"></p>
@@ -715,6 +729,7 @@
           </div>
           <div class="intentions-actions">
             <button id="intentionsEraseBtn" disabled>Erase partition</button>
+            <button id="intentionsSelectBtn" disabled>Select multiple</button>
             <button id="intentionsSaveBtn" disabled>Save Changes</button>
           </div>
         </div>

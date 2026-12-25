@@ -1055,7 +1055,7 @@ async function handleConnect(transport='bluetooth') {
   } catch (error) {
     const cancelled = choosing && error.name === 'NotFoundError';
     if (!cancelled) console.warn('Initial sync failed', error);
-    const message = cancelled ? '' : error.name === 'NotAllowedError' ? L.consentFailed : L.syncFailed;
+    const message = cancelled ? (transport === 'bluetooth' ? 'bluetooth-picker' : '') : error.name === 'NotAllowedError' ? L.consentFailed : L.syncFailed;
     await handleDisconnect(!!client.device?.gatt?.connected, message);
   } finally {
     setHistoryProgressDelegated(false);
@@ -1066,7 +1066,7 @@ async function handleConnect(transport='bluetooth') {
 async function handleDisconnect(closeGatt = true, message = '') {
   webMCP.disconnect();
   // Cover the last complete screen before any component drops its hardware profile.
-  showConnection(message);
+  showConnection(message || intentions.disconnectMessage());
   pendingOta = null;
   $('otaNotice').close();
   showSoundTheme(null, 0);

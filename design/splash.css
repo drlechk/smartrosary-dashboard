@@ -143,11 +143,24 @@ html:has(#dashboardSplash[open]) { overflow:hidden; }
   #dashboardSplash .splash-footer {position:static;align-self:end}
 }
 
-#otaNotice {
+#intentionsDelete, #intentionsRestart, #otaNotice {
   width:min(27rem, 92vw); border:1px solid var(--sr-line); border-radius:1.2rem;
   padding:1.4rem; color:var(--sr-ink); background:var(--sr-card);
 }
-#otaNotice::backdrop { background:rgb(2 10 24 / 60%); }
+#intentionsDelete h2 { margin:0; font-size:1.2rem }
+#intentionsDelete p, #intentionsRestart p { line-height:1.5 }
+#intentionsRestart p { margin:0 }
+#deleteChoices { overflow:auto; max-height:min(43dvh,26rem); overscroll-behavior:contain }
+#deleteChoices label {
+  display:flex; gap:.7rem; align-items:center; min-height:44px;
+  padding:.45rem; border-bottom:1px solid var(--sr-line); cursor:pointer; overflow-wrap:anywhere;
+}
+#deleteChoices label:has(:checked) { background:color-mix(in srgb,#ce4050 10%,transparent) }
+#deleteChoices input { flex:none; width:1.1rem; height:1.1rem; accent-color:#b12b3e }
+#deleteChoices small { display:block; color:var(--sr-muted) }
+.delete-actions { display:flex; flex-wrap:wrap; gap:.75rem; justify-content:space-between; margin-top:1.2rem }
+#confirmDelete:enabled { color:white; background:#ab2433; border-color:#ab2433 }
+#intentionsDelete::backdrop, #intentionsRestart::backdrop, #otaNotice::backdrop { background:rgb(2 10 24 / 60%); }
 #otaNotice h2 { margin:0; font-size:1.25rem; }
 #otaNotice p { line-height:1.55; }
 #otaNotice form { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; }
