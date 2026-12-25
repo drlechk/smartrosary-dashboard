@@ -1,9 +1,9 @@
 {
   "summary": {
-    "items": 10,
+    "items": 17,
     "singles": 8,
-    "packages": 2,
-    "entries": 32
+    "packages": 9,
+    "entries": 116
   },
   "items": [
     {
@@ -291,6 +291,1035 @@
         ],
         "esp32-s3-touch-amoled-1-8-landscape": [
           "Senhor Jesus, pela intercessão\nda tua Mãe Maria, que te deu\nà luz com amor, e de São José,\nhomem de confiança,\nque cuidou de ti depois do\nteu nascimento, peço-te por\nesta criança ainda por nascer,\nque adotei espiritualmente\ne cuja vida está em perigo.\nDá aos pais amor e coragem\npara preservarem a vida\nque tu próprio destinaste\nao seu filho. Ámen."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-de",
+      "language": "de",
+      "label": "Deutsch · Gebetsanliegen des Papstes 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/02/DE-GEBETSANLIEGEN-DES-HEILIGEN-VATERS-FUR-2027.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-de.json",
+      "filename": "nvs-intentions-papal-2027-de.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Januar 2027",
+          "desc": "Für die Entdeckung der Kraft des Gebetes\nBeten wir, dass alle in der Kirche die Kraft des Gebetes als persönliche Begegnung mit dem Herrn entdecken, die unsere Herzen und die Welt verwandelt."
+        },
+        {
+          "index": 2,
+          "title": "Februar 2027",
+          "desc": "Für die Sorge um die in der Pflege Tätigen\nBeten wir für jene, die sich um die ganzheitliche Gesundheit anderer sorgen, dass sie die nötige Unterstützung erhalten und mit Geduld, Weisheit und Stärke Wege der inneren Heilung und der Hoffnung zu öffnen vermögen."
+        },
+        {
+          "index": 3,
+          "title": "März 2027",
+          "desc": "Für den Respekt der Würde des menschlichen Lebens\nBeten wir, dass wir angesichts einer auf Produktivität und schnelle Ergebnisse ausgerichteten Kultur fähig sein mögen, die einzigartige Würde jeder Person zu entdecken und zu schätzen, sowohl unserer wie auch der der Anderen."
+        },
+        {
+          "index": 4,
+          "title": "April 2027",
+          "desc": "Für die Kunst als menschlich machendes Geschenk\nBeten wir, dass die Kunst als ein wahres Geschenk empfangen wird, das uns menschlicher macht, unseren Geist erhebt und uns hilft, die Schönheit Gottes in der Schöpfung zu betrachten."
+        },
+        {
+          "index": 5,
+          "title": "Mai 2027",
+          "desc": "Für Arbeitsgelegenheiten für alle\nBeten wir, dass die technologische Entwicklung Wege zu würdevoller Arbeit öffnet und die Zusammenarbeit zwischen den Generationen eine Zukunft möglich macht, in der jede Person ihre Talente für den Dienst am Gemeinwohl einsetzen kann."
+        },
+        {
+          "index": 6,
+          "title": "Juni 2027",
+          "desc": "Für den rechten Gebrauch der künstlichen Intelligenz\nBeten wir, dass die Entwicklung der künstlichen Intelligenz immer im Dienst der menschlichen Würde steht und wir sie mit Weisheit zu nützen wissen."
+        },
+        {
+          "index": 7,
+          "title": "Juli 2027",
+          "desc": "Für die Großeltern und ältere Menschen\nBeten wir, dass die Glieder der Kirche den Schatz des Glaubens und der Weisheit schätzen, den uns die Großeltern und ältere Menschen bieten, und bereit sind, aus ihrer Erfahrung zu lernen."
+        },
+        {
+          "index": 8,
+          "title": "August 2027",
+          "desc": "Für die Berufung junger Menschen\nBeten wir, dass die Jugendlichen auf der Suche nach ihrer eigenen Berufung in Jesus Christus einen Weggefährten erkennen, dem sie ihr Herz öffnen können."
+        },
+        {
+          "index": 9,
+          "title": "September 2027",
+          "desc": "Für eine umfassende ökologische Umkehr\nBeten wir, dass wir lernen, eine neue Beziehung mit der Schöpfung zu leben, sie durch Gesetze zu schützen und in der Betrachtung der Schöpfung den Weg zu einem harmonischeren und dankbareren Leben finden."
+        },
+        {
+          "index": 10,
+          "title": "Oktober 2027",
+          "desc": "Für die christlichen Gemeinschaften\nBeten wir, dass jede Pfarrei, Gemeinschaft oder christliche Gruppe ein Zentrum missionarischer Ausstrahlung sein möge, das neue Jünger im Dienst des Evangeliums heranbildet."
+        },
+        {
+          "index": 11,
+          "title": "November 2027",
+          "desc": "Für die Integration der Migranten\nBeten wir, dass die Migranten und Vertriebenen, begleitet und getröstet durch die Heilige Familie in ihrem eigenen Weg der Entwurzelung, Gemeinschaften finden, die sie mit Würde, Solidarität und wirklicher Integration aufnehmen."
+        },
+        {
+          "index": 12,
+          "title": "Dezember 2027",
+          "desc": "Für die christliche Berufung der Familie\nBeten wir, dass die christlichen Familien lebendige Zeugen des Evangeliums in der Gesellschaft sein mögen, die immer mehr lernen, Heimstätten zu sein, in denen der Glaube, die Hoffnung und die Liebe gepflegt werden."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "Für die Entdeckung der\nKraft des Gebetes\nBeten wir, dass alle in der\nKirche die Kraft des Gebetes\nals persönliche Begegnung\nmit dem Herrn entdecken,\ndie unsere Herzen und\ndie Welt verwandelt.",
+          "Für die Sorge um die in\nder Pflege Tätigen\nBeten wir für jene,\ndie sich um die ganzheitliche\nGesundheit anderer sorgen,\ndass sie die nötige\nUnterstützung erhalten und\nmit Geduld, Weisheit und\nStärke Wege der inneren\nHeilung und der Hoffnung\nzu öffnen vermögen.",
+          "Für den Respekt der Würde\ndes menschlichen Lebens\nBeten wir, dass wir angesichts\neiner auf Produktivität\nund schnelle Ergebnisse\nausgerichteten Kultur fähig\nsein mögen, die einzigartige\nWürde jeder Person zu\nentdecken und zu schätzen,\nsowohl unserer wie auch\nder der Anderen.",
+          "Für die Kunst als menschlich\nmachendes Geschenk\nBeten wir, dass die Kunst\nals ein wahres Geschenk\nempfangen wird, das uns\nmenschlicher macht, unseren\nGeist erhebt und uns hilft,\ndie Schönheit Gottes in der\nSchöpfung zu betrachten.",
+          "Für Arbeitsgelegenheiten\nfür alle\nBeten wir, dass die\ntechnologische Entwicklung\nWege zu würdevoller\nArbeit öffnet und die\nZusammenarbeit zwischen\nden Generationen eine\nZukunft möglich macht,\nin der jede Person ihre\nTalente für den Dienst am\nGemeinwohl einsetzen kann.",
+          "Für den rechten Gebrauch\nder künstlichen Intelligenz\nBeten wir, dass die\nEntwicklung der künstlichen\nIntelligenz immer im\nDienst der menschlichen\nWürde steht und wir sie mit\nWeisheit zu nützen wissen.",
+          "Für die Großeltern und\nältere Menschen\nBeten wir, dass die\nGlieder der Kirche den\nSchatz des Glaubens und\nder Weisheit schätzen,\nden uns die Großeltern und\nältere Menschen bieten,\nund bereit sind, aus ihrer\nErfahrung zu lernen.",
+          "Für die Berufung\njunger Menschen\nBeten wir, dass die\nJugendlichen auf der Suche\nnach ihrer eigenen Berufung\nin Jesus Christus einen\nWeggefährten erkennen, dem\nsie ihr Herz öffnen können.",
+          "Für eine umfassende\nökologische Umkehr\nBeten wir, dass wir lernen,\neine neue Beziehung mit\nder Schöpfung zu leben,\nsie durch Gesetze zu schützen\nund in der Betrachtung\nder Schöpfung den Weg zu\neinem harmonischeren und\ndankbareren Leben finden.",
+          "Für die\nchristlichen Gemeinschaften\nBeten wir, dass jede Pfarrei,\nGemeinschaft oder\nchristliche Gruppe ein\nZentrum missionarischer\nAusstrahlung sein möge,\ndas neue Jünger im Dienst\ndes Evangeliums heranbildet.",
+          "Für die Integration\nder Migranten\nBeten wir, dass die\nMigranten und Vertriebenen,\nbegleitet und getröstet\ndurch die Heilige Familie\nin ihrem eigenen Weg\nder Entwurzelung,\nGemeinschaften finden,\ndie sie mit Würde,\nSolidarität und wirklicher\nIntegration aufnehmen.",
+          "Für die christliche\nBerufung der Familie\nBeten wir, dass die\nchristlichen Familien\nlebendige Zeugen des\nEvangeliums in der\nGesellschaft sein mögen,\ndie immer mehr lernen,\nHeimstätten zu sein, in denen\nder Glaube, die Hoffnung und\ndie Liebe gepflegt werden."
+        ],
+        "esp32-c3-01": [
+          "Für die Entdeckung der\nKraft des Gebetes\nBeten wir, dass alle in der\nKirche die Kraft des Gebetes\nals persönliche Begegnung\nmit dem Herrn entdecken,\ndie unsere Herzen und\ndie Welt verwandelt.",
+          "Für die Sorge um die in\nder Pflege Tätigen\nBeten wir für jene,\ndie sich um die ganzheitliche\nGesundheit anderer sorgen,\ndass sie die nötige\nUnterstützung erhalten und\nmit Geduld, Weisheit und\nStärke Wege der inneren\nHeilung und der Hoffnung\nzu öffnen vermögen.",
+          "Für den Respekt der Würde\ndes menschlichen Lebens\nBeten wir, dass wir angesichts\neiner auf Produktivität\nund schnelle Ergebnisse\nausgerichteten Kultur fähig\nsein mögen, die einzigartige\nWürde jeder Person zu\nentdecken und zu schätzen,\nsowohl unserer wie auch\nder der Anderen.",
+          "Für die Kunst als menschlich\nmachendes Geschenk\nBeten wir, dass die Kunst\nals ein wahres Geschenk\nempfangen wird, das uns\nmenschlicher macht, unseren\nGeist erhebt und uns hilft,\ndie Schönheit Gottes in der\nSchöpfung zu betrachten.",
+          "Für Arbeitsgelegenheiten\nfür alle\nBeten wir, dass die\ntechnologische Entwicklung\nWege zu würdevoller\nArbeit öffnet und die\nZusammenarbeit zwischen\nden Generationen eine\nZukunft möglich macht,\nin der jede Person ihre\nTalente für den Dienst am\nGemeinwohl einsetzen kann.",
+          "Für den rechten Gebrauch\nder künstlichen Intelligenz\nBeten wir, dass die\nEntwicklung der künstlichen\nIntelligenz immer im\nDienst der menschlichen\nWürde steht und wir sie mit\nWeisheit zu nützen wissen.",
+          "Für die Großeltern und\nältere Menschen\nBeten wir, dass die\nGlieder der Kirche den\nSchatz des Glaubens und\nder Weisheit schätzen,\nden uns die Großeltern und\nältere Menschen bieten,\nund bereit sind, aus ihrer\nErfahrung zu lernen.",
+          "Für die Berufung\njunger Menschen\nBeten wir, dass die\nJugendlichen auf der Suche\nnach ihrer eigenen Berufung\nin Jesus Christus einen\nWeggefährten erkennen, dem\nsie ihr Herz öffnen können.",
+          "Für eine umfassende\nökologische Umkehr\nBeten wir, dass wir lernen,\neine neue Beziehung mit\nder Schöpfung zu leben,\nsie durch Gesetze zu schützen\nund in der Betrachtung\nder Schöpfung den Weg zu\neinem harmonischeren und\ndankbareren Leben finden.",
+          "Für die\nchristlichen Gemeinschaften\nBeten wir, dass jede Pfarrei,\nGemeinschaft oder\nchristliche Gruppe ein\nZentrum missionarischer\nAusstrahlung sein möge,\ndas neue Jünger im Dienst\ndes Evangeliums heranbildet.",
+          "Für die Integration\nder Migranten\nBeten wir, dass die\nMigranten und Vertriebenen,\nbegleitet und getröstet\ndurch die Heilige Familie\nin ihrem eigenen Weg\nder Entwurzelung,\nGemeinschaften finden,\ndie sie mit Würde,\nSolidarität und wirklicher\nIntegration aufnehmen.",
+          "Für die christliche\nBerufung der Familie\nBeten wir, dass die\nchristlichen Familien\nlebendige Zeugen des\nEvangeliums in der\nGesellschaft sein mögen,\ndie immer mehr lernen,\nHeimstätten zu sein, in denen\nder Glaube, die Hoffnung und\ndie Liebe gepflegt werden."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "Für die Entdeckung\nder Kraft des Gebetes\nBeten wir, dass alle\nin der Kirche die\nKraft des Gebetes\nals persönliche\nBegegnung mit dem\nHerrn entdecken, die\nunsere Herzen und\ndie Welt verwandelt.",
+          "Für die Sorge um die\nin der Pflege Tätigen\nBeten wir für jene,\ndie sich um\ndie ganzheitliche\nGesundheit anderer\nsorgen, dass sie die\nnötige Unterstützung\nerhalten und mit\nGeduld, Weisheit\nund Stärke Wege\nder inneren Heilung\nund der Hoffnung zu\nöffnen vermögen.",
+          "Für den Respekt\nder Würde des\nmenschlichen Lebens\nBeten wir, dass wir\nangesichts einer auf\nProduktivität und\nschnelle Ergebnisse\nausgerichteten Kultur\nfähig sein mögen,\ndie einzigartige\nWürde jeder Person\nzu entdecken und\nzu schätzen, sowohl\nunserer wie auch\nder der Anderen.",
+          "Für die Kunst\nals menschlich\nmachendes Geschenk\nBeten wir, dass\ndie Kunst als ein\nwahres Geschenk\nempfangen wird,\ndas uns menschlicher\nmacht, unseren Geist\nerhebt und uns hilft,\ndie Schönheit Gottes\nin der Schöpfung\nzu betrachten.",
+          "Für Arbeitsgelegen-\nheiten für alle\nBeten wir, dass\ndie technologische\nEntwicklung Wege\nzu würdevoller\nArbeit öffnet und\ndie Zusammenarbeit\nzwischen den\nGenerationen eine\nZukunft möglich\nmacht, in der jede\nPerson ihre Talente\nfür den Dienst\nam Gemeinwohl\neinsetzen kann.",
+          "Für den\nrechten Gebrauch\nder künstlichen\nIntelligenz\nBeten wir, dass\ndie Entwicklung\nder künstlichen\nIntelligenz immer\nim Dienst der\nmenschlichen Würde\nsteht und wir sie\nmit Weisheit zu\nnützen wissen.",
+          "Für die Großeltern\nund ältere Menschen\nBeten wir, dass die\nGlieder der Kirche den\nSchatz des Glaubens\nund der Weisheit\nschätzen, den uns die\nGroßeltern und ältere\nMenschen bieten, und\nbereit sind, aus ihrer\nErfahrung zu lernen.",
+          "Für die Berufung\njunger Menschen\nBeten wir, dass die\nJugendlichen auf\nder Suche nach ihrer\neigenen Berufung\nin Jesus Christus\neinen Weggefährten\nerkennen, dem sie ihr\nHerz öffnen können.",
+          "Für eine umfassende\nökologische Umkehr\nBeten wir, dass wir\nlernen, eine neue\nBeziehung mit der\nSchöpfung zu leben,\nsie durch Gesetze\nzu schützen und in\nder Betrachtung\nder Schöpfung\nden Weg zu einem\nharmonischeren\nund dankbareren\nLeben finden.",
+          "Für die christli-\nchen Gemeinschaften\nBeten wir,\ndass jede Pfarrei,\nGemeinschaft oder\nchristliche Gruppe ein\nZentrum missionari-\nscher Ausstrahlung\nsein möge, das\nneue Jünger im\nDienst des Evange-\nliums heranbildet.",
+          "Für die Integration\nder Migranten\nBeten wir, dass\ndie Migranten\nund Vertriebenen,\nbegleitet und\ngetröstet durch die\nHeilige Familie in\nihrem eigenen Weg\nder Entwurzelung,\nGemeinschaften\nfinden, die sie\nmit Würde,\nSolidarität und\nwirklicher Integration\naufnehmen.",
+          "Für die christliche\nBerufung der Familie\nBeten wir, dass die\nchristlichen Familien\nlebendige Zeugen\ndes Evangeliums\nin der Gesellschaft\nsein mögen, die\nimmer mehr lernen,\nHeimstätten zu sein,\nin denen der Glaube,\ndie Hoffnung\nund die Liebe\ngepflegt werden."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "Für die Entdeckung\nder Kraft des Gebetes\nBeten wir, dass alle in\nder Kirche die Kraft des\nGebetes als persönliche\nBegegnung mit dem\nHerrn entdecken,\ndie unsere Herzen und\ndie Welt verwandelt.",
+          "Für die Sorge um die\nin der Pflege Tätigen\nBeten wir für jene,\ndie sich um\ndie ganzheitliche\nGesundheit anderer\nsorgen, dass sie die\nnötige Unterstützung\nerhalten und mit\nGeduld, Weisheit\nund Stärke Wege\nder inneren Heilung\nund der Hoffnung zu\nöffnen vermögen.",
+          "Für den Respekt\nder Würde des\nmenschlichen Lebens\nBeten wir, dass wir\nangesichts einer auf\nProduktivität und\nschnelle Ergebnisse\nausgerichteten Kultur\nfähig sein mögen, die\neinzigartige Würde jeder\nPerson zu entdecken\nund zu schätzen,\nsowohl unserer wie\nauch der der Anderen.",
+          "Für die Kunst\nals menschlich\nmachendes Geschenk\nBeten wir, dass\ndie Kunst als ein\nwahres Geschenk\nempfangen wird,\ndas uns menschlicher\nmacht, unseren Geist\nerhebt und uns hilft,\ndie Schönheit Gottes\nin der Schöpfung\nzu betrachten.",
+          "Für Arbeitsgelegen-\nheiten für alle\nBeten wir, dass\ndie technologische\nEntwicklung Wege\nzu würdevoller\nArbeit öffnet und\ndie Zusammenarbeit\nzwischen den\nGenerationen eine\nZukunft möglich macht,\nin der jede Person\nihre Talente für den\nDienst am Gemeinwohl\neinsetzen kann.",
+          "Für den rechten\nGebrauch der\nkünstlichen Intelligenz\nBeten wir, dass die\nEntwicklung der\nkünstlichen Intelligenz\nimmer im Dienst\nder menschlichen\nWürde steht und wir\nsie mit Weisheit zu\nnützen wissen.",
+          "Für die Großeltern und\nältere Menschen\nBeten wir, dass die\nGlieder der Kirche den\nSchatz des Glaubens\nund der Weisheit\nschätzen, den uns die\nGroßeltern und ältere\nMenschen bieten, und\nbereit sind, aus ihrer\nErfahrung zu lernen.",
+          "Für die Berufung\njunger Menschen\nBeten wir, dass die\nJugendlichen auf\nder Suche nach ihrer\neigenen Berufung\nin Jesus Christus\neinen Weggefährten\nerkennen, dem sie ihr\nHerz öffnen können.",
+          "Für eine umfassende\nökologische Umkehr\nBeten wir, dass wir\nlernen, eine neue\nBeziehung mit der\nSchöpfung zu leben,\nsie durch Gesetze\nzu schützen und in\nder Betrachtung der\nSchöpfung den Weg zu\neinem harmonischeren\nund dankbareren\nLeben finden.",
+          "Für die christli-\nchen Gemeinschaften\nBeten wir, dass jede\nPfarrei, Gemeinschaft\noder christliche Gruppe\nein Zentrum missionari-\nscher Ausstrahlung sein\nmöge, das neue Jünger\nim Dienst des Evange-\nliums heranbildet.",
+          "Für die Integration\nder Migranten\nBeten wir, dass\ndie Migranten und\nVertriebenen, begleitet\nund getröstet durch\ndie Heilige Familie in\nihrem eigenen Weg\nder Entwurzelung,\nGemeinschaften finden,\ndie sie mit\nWürde, Solidarität\nund wirklicher\nIntegration aufnehmen.",
+          "Für die christliche\nBerufung der Familie\nBeten wir, dass die\nchristlichen Familien\nlebendige Zeugen\ndes Evangeliums\nin der Gesellschaft\nsein mögen, die\nimmer mehr lernen,\nHeimstätten zu sein,\nin denen der Glaube,\ndie Hoffnung und die\nLiebe gepflegt werden."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "Für die Entdeckung der\nKraft des Gebetes\nBeten wir, dass alle in der\nKirche die Kraft des Gebetes\nals persönliche Begegnung\nmit dem Herrn entdecken,\ndie unsere Herzen und\ndie Welt verwandelt.",
+          "Für die Sorge um die in\nder Pflege Tätigen\nBeten wir für jene, die sich um\ndie ganzheitliche Gesundheit\nanderer sorgen, dass sie die\nnötige Unterstützung erhalten\nund mit Geduld, Weisheit\nund Stärke Wege der inneren\nHeilung und der Hoffnung\nzu öffnen vermögen.",
+          "Für den Respekt der Würde\ndes menschlichen Lebens\nBeten wir, dass wir angesichts\neiner auf Produktivität\nund schnelle Ergebnisse\nausgerichteten Kultur fähig\nsein mögen, die einzigartige\nWürde jeder Person zu\nentdecken und zu schätzen,\nsowohl unserer wie auch\nder der Anderen.",
+          "Für die Kunst als menschlich\nmachendes Geschenk\nBeten wir, dass die Kunst\nals ein wahres Geschenk\nempfangen wird, das uns\nmenschlicher macht, unseren\nGeist erhebt und uns hilft,\ndie Schönheit Gottes in der\nSchöpfung zu betrachten.",
+          "Für Arbeitsgelegenheiten\nfür alle\nBeten wir, dass die\ntechnologische Entwicklung\nWege zu würdevoller\nArbeit öffnet und die\nZusammenarbeit zwischen\nden Generationen eine\nZukunft möglich macht,\nin der jede Person ihre\nTalente für den Dienst am\nGemeinwohl einsetzen kann.",
+          "Für den rechten Gebrauch\nder künstlichen Intelligenz\nBeten wir, dass die\nEntwicklung der künstlichen\nIntelligenz immer im Dienst\nder menschlichen Würde\nsteht und wir sie mit Weisheit\nzu nützen wissen.",
+          "Für die Großeltern und\nältere Menschen\nBeten wir, dass die\nGlieder der Kirche den\nSchatz des Glaubens und\nder Weisheit schätzen,\nden uns die Großeltern und\nältere Menschen bieten,\nund bereit sind, aus ihrer\nErfahrung zu lernen.",
+          "Für die Berufung\njunger Menschen\nBeten wir, dass die\nJugendlichen auf der Suche\nnach ihrer eigenen Berufung\nin Jesus Christus einen\nWeggefährten erkennen, dem\nsie ihr Herz öffnen können.",
+          "Für eine umfassende\nökologische Umkehr\nBeten wir, dass wir lernen,\neine neue Beziehung mit\nder Schöpfung zu leben,\nsie durch Gesetze zu schützen\nund in der Betrachtung\nder Schöpfung den Weg zu\neinem harmonischeren und\ndankbareren Leben finden.",
+          "Für die\nchristlichen Gemeinschaften\nBeten wir, dass jede Pfarrei,\nGemeinschaft oder\nchristliche Gruppe ein\nZentrum missionarischer\nAusstrahlung sein möge,\ndas neue Jünger im Dienst\ndes Evangeliums heranbildet.",
+          "Für die Integration\nder Migranten\nBeten wir, dass die\nMigranten und Vertriebenen,\nbegleitet und getröstet\ndurch die Heilige Familie\nin ihrem eigenen Weg\nder Entwurzelung,\nGemeinschaften finden,\ndie sie mit Würde,\nSolidarität und wirklicher\nIntegration aufnehmen.",
+          "Für die christliche\nBerufung der Familie\nBeten wir, dass die christlichen\nFamilien lebendige Zeugen\ndes Evangeliums in der\nGesellschaft sein mögen,\ndie immer mehr lernen,\nHeimstätten zu sein, in denen\nder Glaube, die Hoffnung und\ndie Liebe gepflegt werden."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-en",
+      "language": "en",
+      "label": "English · The Pope’s Prayer Intentions 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/01/ENG-POPE-LEO-XIV-PRAYER-INTENTIONS-2027.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-en.json",
+      "filename": "nvs-intentions-papal-2027-en.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "January 2027",
+          "desc": "That the power of prayer might be discovered.\nLet us pray that everyone in the Church might discover the power of prayer as a personal encounter with the Lord that transforms our hearts and the world."
+        },
+        {
+          "index": 2,
+          "title": "February 2027",
+          "desc": "That those who care for others might receive care.\nLet us pray that those who care for the holistic health of others might receive the support they need, and that with patience, wisdom, and fortitude, they might open avenues of inner healing and hope."
+        },
+        {
+          "index": 3,
+          "title": "March 2027",
+          "desc": "That the dignity of human life might be respected.\nLet us pray that in a culture focused on productivity and instant results, we might be capable of discovering and appreciating the unique dignity of each person, both our own and that of others."
+        },
+        {
+          "index": 4,
+          "title": "April 2027",
+          "desc": "That art might be a gift that humanizes.\nLet us pray that art might be perceived as a true gift that humanizes us, lifts up the spirit, and helps us contemplate God’s beauty in creation."
+        },
+        {
+          "index": 5,
+          "title": "May 2027",
+          "desc": "That there be job opportunities for everyone.\nLet us pray that technological development might open dignified work opportunities, and that intergenerational collaboration might bring a future in which every person can put their talents at the service of the common good."
+        },
+        {
+          "index": 6,
+          "title": "June 2027",
+          "desc": "For the good use of artificial intelligence.\nLet us pray that artificial intelligence might always be developed to serve human dignity and that we might know how to use it wisely."
+        },
+        {
+          "index": 7,
+          "title": "July 2027",
+          "desc": "For grandparents and the elderly.\nLet us pray that members of the Church might always appreciate the treasure of faith and wisdom offered to us by grandparents and the elderly, and be willing to learn from their experience."
+        },
+        {
+          "index": 8,
+          "title": "August 2027",
+          "desc": "For the vocation of young people.\nLet us pray that young people in search of their own vocation might recognize in Jesus Christ a companion on the way to whom they can open their hearts."
+        },
+        {
+          "index": 9,
+          "title": "September 2027",
+          "desc": "For integral ecological conversion.\nLet us pray that we might learn how to live in a new relationship with creation, protecting it with justice, and that, in contemplating creation, we might find the path toward a more harmonious and grateful existence."
+        },
+        {
+          "index": 10,
+          "title": "October 2027",
+          "desc": "For Christian communities.\nLet us pray that each parish, community, or Christian group might be a center of missionary outreach that forms new disciples at the service of the Gospel."
+        },
+        {
+          "index": 11,
+          "title": "November 2027",
+          "desc": "For the integration of migrants.\nLet us pray that, accompanied and comforted by the Holy Family on their own journey of being uprooted, migrants and displaced persons might find communities that welcome them with dignity, solidarity, and true integration."
+        },
+        {
+          "index": 12,
+          "title": "December 2027",
+          "desc": "For the Christian vocation of the family.\nLet us pray that Christian families might be living witnesses of the Gospel in society, and that they might learn more and more how to be hearths where faith, hope, and love are cultivated."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "That the power of prayer\nmight be discovered.\nLet us pray that everyone in\nthe Church might discover\nthe power of prayer as a\npersonal encounter with\nthe Lord that transforms\nour hearts and the world.",
+          "That those who care for\nothers might receive care.\nLet us pray that those who\ncare for the holistic health\nof others might receive\nthe support they need,\nand that with patience,\nwisdom, and fortitude,\nthey might open avenues\nof inner healing and hope.",
+          "That the dignity of human\nlife might be respected.\nLet us pray that in a culture\nfocused on productivity and\ninstant results, we might\nbe capable of discovering\nand appreciating the unique\ndignity of each person, both\nour own and that of others.",
+          "That art might be a gift\nthat humanizes.\nLet us pray that art might\nbe perceived as a true\ngift that humanizes us,\nlifts up the spirit, and helps\nus contemplate God’s\nbeauty in creation.",
+          "That there be job\nopportunities for everyone.\nLet us pray that technological\ndevelopment might open\ndignified work opportunities,\nand that intergenerational\ncollaboration might bring a\nfuture in which every person\ncan put their talents at the\nservice of the common good.",
+          "For the good use of\nartificial intelligence.\nLet us pray that artificial\nintelligence might always be\ndeveloped to serve human\ndignity and that we might\nknow how to use it wisely.",
+          "For grandparents\nand the elderly.\nLet us pray that members\nof the Church might always\nappreciate the treasure of\nfaith and wisdom offered\nto us by grandparents and\nthe elderly, and be willing to\nlearn from their experience.",
+          "For the vocation of\nyoung people.\nLet us pray that young\npeople in search of their own\nvocation might recognize\nin Jesus Christ a companion\non the way to whom they\ncan open their hearts.",
+          "For integral\necological conversion.\nLet us pray that we might\nlearn how to live in a new\nrelationship with creation,\nprotecting it with justice,\nand that, in contemplating\ncreation, we might\nfind the path toward a\nmore harmonious and\ngrateful existence.",
+          "For Christian communities.\nLet us pray that each parish,\ncommunity, or Christian\ngroup might be a center of\nmissionary outreach that\nforms new disciples at the\nservice of the Gospel.",
+          "For the integration\nof migrants.\nLet us pray that,\naccompanied and comforted\nby the Holy Family on\ntheir own journey of being\nuprooted, migrants and\ndisplaced persons might find\ncommunities that welcome\nthem with dignity, solidarity,\nand true integration.",
+          "For the Christian vocation\nof the family.\nLet us pray that Christian\nfamilies might be living\nwitnesses of the Gospel in\nsociety, and that they might\nlearn more and more how to\nbe hearths where faith, hope,\nand love are cultivated."
+        ],
+        "esp32-c3-01": [
+          "That the power of prayer\nmight be discovered.\nLet us pray that everyone in\nthe Church might discover\nthe power of prayer as a\npersonal encounter with\nthe Lord that transforms\nour hearts and the world.",
+          "That those who care for\nothers might receive care.\nLet us pray that those who\ncare for the holistic health\nof others might receive\nthe support they need,\nand that with patience,\nwisdom, and fortitude,\nthey might open avenues\nof inner healing and hope.",
+          "That the dignity of human\nlife might be respected.\nLet us pray that in a culture\nfocused on productivity and\ninstant results, we might\nbe capable of discovering\nand appreciating the unique\ndignity of each person, both\nour own and that of others.",
+          "That art might be a gift\nthat humanizes.\nLet us pray that art might\nbe perceived as a true\ngift that humanizes us,\nlifts up the spirit, and helps\nus contemplate God’s\nbeauty in creation.",
+          "That there be job\nopportunities for everyone.\nLet us pray that technological\ndevelopment might open\ndignified work opportunities,\nand that intergenerational\ncollaboration might bring a\nfuture in which every person\ncan put their talents at the\nservice of the common good.",
+          "For the good use of\nartificial intelligence.\nLet us pray that artificial\nintelligence might always be\ndeveloped to serve human\ndignity and that we might\nknow how to use it wisely.",
+          "For grandparents\nand the elderly.\nLet us pray that members\nof the Church might always\nappreciate the treasure of\nfaith and wisdom offered\nto us by grandparents and\nthe elderly, and be willing to\nlearn from their experience.",
+          "For the vocation of\nyoung people.\nLet us pray that young\npeople in search of their own\nvocation might recognize\nin Jesus Christ a companion\non the way to whom they\ncan open their hearts.",
+          "For integral\necological conversion.\nLet us pray that we might\nlearn how to live in a new\nrelationship with creation,\nprotecting it with justice,\nand that, in contemplating\ncreation, we might\nfind the path toward a\nmore harmonious and\ngrateful existence.",
+          "For Christian communities.\nLet us pray that each parish,\ncommunity, or Christian\ngroup might be a center of\nmissionary outreach that\nforms new disciples at the\nservice of the Gospel.",
+          "For the integration\nof migrants.\nLet us pray that,\naccompanied and comforted\nby the Holy Family on\ntheir own journey of being\nuprooted, migrants and\ndisplaced persons might find\ncommunities that welcome\nthem with dignity, solidarity,\nand true integration.",
+          "For the Christian vocation\nof the family.\nLet us pray that Christian\nfamilies might be living\nwitnesses of the Gospel in\nsociety, and that they might\nlearn more and more how to\nbe hearths where faith, hope,\nand love are cultivated."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "That the power\nof prayer might\nbe discovered.\nLet us pray that\neveryone in the\nChurch might\ndiscover the power\nof prayer as a\npersonal encounter\nwith the Lord that\ntransforms our hearts\nand the world.",
+          "That those who care\nfor others might\nreceive care.\nLet us pray that\nthose who care for\nthe holistic health of\nothers might receive\nthe support they\nneed, and that with\npatience, wisdom,\nand fortitude,\nthey might open\navenues of inner\nhealing and hope.",
+          "That the dignity of\nhuman life might\nbe respected.\nLet us pray that in\na culture focused\non productivity\nand instant results,\nwe might be capable\nof discovering and\nappreciating the\nunique dignity\nof each person,\nboth our own and\nthat of others.",
+          "That art might be a\ngift that humanizes.\nLet us pray that art\nmight be perceived\nas a true gift that\nhumanizes us, lifts up\nthe spirit, and helps\nus contemplate God’s\nbeauty in creation.",
+          "That there be\njob opportunities\nfor everyone.\nLet us pray\nthat technological\ndevelopment might\nopen dignified work\nopportunities, and\nthat intergenerational\ncollaboration might\nbring a future in\nwhich every person\ncan put their talents\nat the service of the\ncommon good.",
+          "For the good use of\nartificial intelligence.\nLet us pray that\nartificial intelligence\nmight always be\ndeveloped to serve\nhuman dignity and\nthat we might know\nhow to use it wisely.",
+          "For grandparents\nand the elderly.\nLet us pray that\nmembers of the\nChurch might always\nappreciate the\ntreasure of faith and\nwisdom offered to us\nby grandparents and\nthe elderly, and be\nwilling to learn from\ntheir experience.",
+          "For the vocation of\nyoung people.\nLet us pray that young\npeople in search of\ntheir own vocation\nmight recognize\nin Jesus Christ a\ncompanion on the\nway to whom they\ncan open their hearts.",
+          "For integral\necological conversion.\nLet us pray that we\nmight learn how\nto live in a new\nrelationship with\ncreation, protecting it\nwith justice, and that,\nin contemplating\ncreation, we might\nfind the path toward a\nmore harmonious and\ngrateful existence.",
+          "For Chris-\ntian communities.\nLet us pray that each\nparish, community,\nor Christian group\nmight be a center of\nmissionary outreach\nthat forms new\ndisciples at the\nservice of the Gospel.",
+          "For the integration\nof migrants.\nLet us pray that,\naccompanied and\ncomforted by the\nHoly Family on their\nown journey of being\nuprooted, migrants\nand displaced\npersons might find\ncommunities that\nwelcome them with\ndignity, solidarity,\nand true integration.",
+          "For the Christian\nvocation of the family.\nLet us pray that\nChristian families\nmight be living\nwitnesses of the\nGospel in society,\nand that they might\nlearn more and more\nhow to be hearths\nwhere faith, hope, and\nlove are cultivated."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "That the power of prayer\nmight be discovered.\nLet us pray that\neveryone in the Church\nmight discover the\npower of prayer as a\npersonal encounter\nwith the Lord that\ntransforms our hearts\nand the world.",
+          "That those who care\nfor others might\nreceive care.\nLet us pray that those\nwho care for the holistic\nhealth of others might\nreceive the support\nthey need, and that\nwith patience, wisdom,\nand fortitude, they\nmight open avenues of\ninner healing and hope.",
+          "That the dignity of\nhuman life might\nbe respected.\nLet us pray that in a\nculture focused on\nproductivity and instant\nresults, we might be\ncapable of discovering\nand appreciating the\nunique dignity of each\nperson, both our own\nand that of others.",
+          "That art might be a\ngift that humanizes.\nLet us pray that art\nmight be perceived as a\ntrue gift that humanizes\nus, lifts up the spirit, and\nhelps us contemplate\nGod’s beauty in creation.",
+          "That there be\njob opportunities\nfor everyone.\nLet us pray\nthat technological\ndevelopment might\nopen dignified work\nopportunities, and\nthat intergenerational\ncollaboration might\nbring a future in\nwhich every person\ncan put their talents\nat the service of the\ncommon good.",
+          "For the good use of\nartificial intelligence.\nLet us pray that artificial\nintelligence might\nalways be developed\nto serve human dignity\nand that we might know\nhow to use it wisely.",
+          "For grandparents\nand the elderly.\nLet us pray that\nmembers of the Church\nmight always appreciate\nthe treasure of faith\nand wisdom offered\nto us by grandparents\nand the elderly,\nand be willing to learn\nfrom their experience.",
+          "For the vocation of\nyoung people.\nLet us pray that young\npeople in search of their\nown vocation might\nrecognize in Jesus\nChrist a companion on\nthe way to whom they\ncan open their hearts.",
+          "For integral\necological conversion.\nLet us pray that we\nmight learn how to live\nin a new relationship\nwith creation, protecting\nit with justice, and that,\nin contemplating\ncreation, we might\nfind the path toward a\nmore harmonious and\ngrateful existence.",
+          "For Chris-\ntian communities.\nLet us pray that each\nparish, community,\nor Christian group\nmight be a center of\nmissionary outreach\nthat forms new\ndisciples at the service\nof the Gospel.",
+          "For the integration\nof migrants.\nLet us pray that,\naccompanied and\ncomforted by the\nHoly Family on their\nown journey of being\nuprooted, migrants\nand displaced persons\nmight find communities\nthat welcome them\nwith dignity, solidarity,\nand true integration.",
+          "For the Christian\nvocation of the family.\nLet us pray that\nChristian families might\nbe living witnesses of\nthe Gospel in society,\nand that they might\nlearn more and more\nhow to be hearths\nwhere faith, hope,\nand love are cultivated."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "That the power of prayer\nmight be discovered.\nLet us pray that everyone in\nthe Church might discover\nthe power of prayer as a\npersonal encounter with\nthe Lord that transforms\nour hearts and the world.",
+          "That those who care for\nothers might receive care.\nLet us pray that those who\ncare for the holistic health\nof others might receive\nthe support they need,\nand that with patience,\nwisdom, and fortitude,\nthey might open avenues of\ninner healing and hope.",
+          "That the dignity of human\nlife might be respected.\nLet us pray that in a culture\nfocused on productivity and\ninstant results, we might be\ncapable of discovering and\nappreciating the unique\ndignity of each person, both\nour own and that of others.",
+          "That art might be a gift\nthat humanizes.\nLet us pray that art might\nbe perceived as a true\ngift that humanizes us,\nlifts up the spirit,\nand helps us contemplate\nGod’s beauty in creation.",
+          "That there be job\nopportunities for everyone.\nLet us pray that technological\ndevelopment might open\ndignified work opportunities,\nand that intergenerational\ncollaboration might bring a\nfuture in which every person\ncan put their talents at the\nservice of the common good.",
+          "For the good use of\nartificial intelligence.\nLet us pray that artificial\nintelligence might always be\ndeveloped to serve human\ndignity and that we might\nknow how to use it wisely.",
+          "For grandparents\nand the elderly.\nLet us pray that members\nof the Church might always\nappreciate the treasure of faith\nand wisdom offered to us by\ngrandparents and the elderly,\nand be willing to learn\nfrom their experience.",
+          "For the vocation of\nyoung people.\nLet us pray that young\npeople in search of their own\nvocation might recognize in\nJesus Christ a companion\non the way to whom they\ncan open their hearts.",
+          "For integral\necological conversion.\nLet us pray that we might\nlearn how to live in a new\nrelationship with creation,\nprotecting it with justice,\nand that, in contemplating\ncreation, we might\nfind the path toward a\nmore harmonious and\ngrateful existence.",
+          "For Christian communities.\nLet us pray that each parish,\ncommunity, or Christian\ngroup might be a center of\nmissionary outreach that\nforms new disciples at the\nservice of the Gospel.",
+          "For the integration\nof migrants.\nLet us pray that, accompanied\nand comforted by the Holy\nFamily on their own journey of\nbeing uprooted, migrants and\ndisplaced persons might find\ncommunities that welcome\nthem with dignity, solidarity,\nand true integration.",
+          "For the Christian vocation\nof the family.\nLet us pray that Christian\nfamilies might be living\nwitnesses of the Gospel in\nsociety, and that they might\nlearn more and more how to\nbe hearths where faith, hope,\nand love are cultivated."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-es",
+      "language": "es",
+      "label": "Español · Intenciones de oración del Papa 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/01/ESP-INTENCIONES-PAPA-LEON-XIV-1.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-es.json",
+      "filename": "nvs-intentions-papal-2027-es.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Enero 2027",
+          "desc": "Por el descubrimiento de la fuerza de la oración.\nOremos para que todos en la Iglesia descubramos el poder de la oración como encuentro personal con el Señor, que transforma nuestro corazón y el mundo."
+        },
+        {
+          "index": 2,
+          "title": "Febrero 2027",
+          "desc": "Por el cuidado de quienes cuidan.\nOremos por quienes cuidan la salud integral de los demás para que reciban el apoyo necesario y puedan, con paciencia, sabiduría y fortaleza, abrir caminos de sanación interior y esperanza."
+        },
+        {
+          "index": 3,
+          "title": "Marzo 2027",
+          "desc": "Por el respeto de la dignidad de la vida humana.\nOremos para que, ante una cultura centrada en la productividad y la inmediatez, seamos capaces de descubrir y valorar la dignidad única de cada persona, tanto la nuestra como la de los demás."
+        },
+        {
+          "index": 4,
+          "title": "Abril 2027",
+          "desc": "Por el arte como don que humaniza.\nOremos para que el arte sea acogido como un verdadero don que nos humaniza, eleva el espíritu y ayuda a contemplar la belleza de Dios en la creación."
+        },
+        {
+          "index": 5,
+          "title": "Mayo 2027",
+          "desc": "Por las oportunidades laborales para todos.\nOremos para que el desarrollo tecnológico abra caminos de trabajo digno y la colaboración entre generaciones fortalezca un futuro donde cada persona pueda ofrecer sus talentos al servicio del bien común."
+        },
+        {
+          "index": 6,
+          "title": "Junio 2027",
+          "desc": "Por un buen uso de la inteligencia artificial.\nOremos para que el desarrollo de la inteligencia artificial esté siempre al servicio de la dignidad humana y sepamos usarla con sabiduría."
+        },
+        {
+          "index": 7,
+          "title": "Julio 2027",
+          "desc": "Por los abuelos y ancianos.\nOremos para que los miembros de la Iglesia valoremos el tesoro de fe y de sabiduría que nos ofrecen los abuelos y ancianos, dispuestos a aprender de su experiencia."
+        },
+        {
+          "index": 8,
+          "title": "Agosto 2027",
+          "desc": "Por la vocación de los jóvenes.\nOremos para que los jóvenes en búsqueda de su vocación propia reconozcan a Jesucristo como compañero de camino a quien pueden abrir su corazón."
+        },
+        {
+          "index": 9,
+          "title": "Septiembre 2027",
+          "desc": "Por una conversión ecológica integral.\nOremos para que aprendamos a vivir una relación nueva con la creación, protegiéndola con justicia y encontrando en la contemplación de lo creado el camino hacia una vida más armoniosa y agradecida."
+        },
+        {
+          "index": 10,
+          "title": "Octubre 2027",
+          "desc": "Por las comunidades cristianas.\nOremos para que cada parroquia, comunidad o grupo cristiano sea un centro de irradiación misionera que forme nuevos discípulos al servicio del Evangelio."
+        },
+        {
+          "index": 11,
+          "title": "Noviembre 2027",
+          "desc": "Por la integración de los migrantes.\nOremos para que los migrantes y desplazados, acompañados y consolados por la Sagrada Familia en su propio camino de desarraigo, encuentren comunidades que los acojan con dignidad, solidaridad y verdadera integración."
+        },
+        {
+          "index": 12,
+          "title": "Diciembre 2027",
+          "desc": "Por la vocación cristiana de la familia.\nOremos para que las familias cristianas sean testigos vivos del Evangelio en la sociedad aprendiendo cada vez más a ser hogares donde se cultive la fe, la esperanza y el amor."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "Por el descubrimiento de\nla fuerza de la oración.\nOremos para que todos en la\nIglesia descubramos el poder\nde la oración como encuentro\npersonal con el Señor,\nque transforma nuestro\ncorazón y el mundo.",
+          "Por el cuidado de\nquienes cuidan.\nOremos por quienes cuidan\nla salud integral de los\ndemás para que reciban el\napoyo necesario y puedan,\ncon paciencia, sabiduría y\nfortaleza, abrir caminos de\nsanación interior y esperanza.",
+          "Por el respeto de la dignidad\nde la vida humana.\nOremos para que, ante\nuna cultura centrada en la\nproductividad y la inmediatez,\nseamos capaces de descubrir\ny valorar la dignidad única de\ncada persona, tanto la nuestra\ncomo la de los demás.",
+          "Por el arte como don\nque humaniza.\nOremos para que el arte sea\nacogido como un verdadero\ndon que nos humaniza,\neleva el espíritu y ayuda a\ncontemplar la belleza de\nDios en la creación.",
+          "Por las oportunidades\nlaborales para todos.\nOremos para que el\ndesarrollo tecnológico abra\ncaminos de trabajo digno\ny la colaboración entre\ngeneraciones fortalezca un\nfuturo donde cada persona\npueda ofrecer sus talentos\nal servicio del bien común.",
+          "Por un buen uso de la\ninteligencia artificial.\nOremos para que el desarrollo\nde la inteligencia artificial\nesté siempre al servicio de la\ndignidad humana y sepamos\nusarla con sabiduría.",
+          "Por los abuelos y ancianos.\nOremos para que los\nmiembros de la Iglesia\nvaloremos el tesoro de fe y\nde sabiduría que nos ofrecen\nlos abuelos y ancianos,\ndispuestos a aprender\nde su experiencia.",
+          "Por la vocación de los jóvenes.\nOremos para que los jóvenes\nen búsqueda de su vocación\npropia reconozcan a\nJesucristo como compañero\nde camino a quien pueden\nabrir su corazón.",
+          "Por una conversión\necológica integral.\nOremos para que\naprendamos a vivir una\nrelación nueva con la\ncreación, protegiéndola con\njusticia y encontrando en la\ncontemplación de lo creado\nel camino hacia una vida más\narmoniosa y agradecida.",
+          "Por las\ncomunidades cristianas.\nOremos para que cada\nparroquia, comunidad o\ngrupo cristiano sea un centro\nde irradiación misionera que\nforme nuevos discípulos al\nservicio del Evangelio.",
+          "Por la integración de\nlos migrantes.\nOremos para que los\nmigrantes y desplazados,\nacompañados y consolados\npor la Sagrada Familia en su\npropio camino de desarraigo,\nencuentren comunidades\nque los acojan con\ndignidad, solidaridad y\nverdadera integración.",
+          "Por la vocación cristiana\nde la familia.\nOremos para que las familias\ncristianas sean testigos vivos\ndel Evangelio en la sociedad\naprendiendo cada vez más a\nser hogares donde se cultive\nla fe, la esperanza y el amor."
+        ],
+        "esp32-c3-01": [
+          "Por el descubrimiento de\nla fuerza de la oración.\nOremos para que todos en la\nIglesia descubramos el poder\nde la oración como encuentro\npersonal con el Señor,\nque transforma nuestro\ncorazón y el mundo.",
+          "Por el cuidado de\nquienes cuidan.\nOremos por quienes cuidan\nla salud integral de los\ndemás para que reciban el\napoyo necesario y puedan,\ncon paciencia, sabiduría y\nfortaleza, abrir caminos de\nsanación interior y esperanza.",
+          "Por el respeto de la dignidad\nde la vida humana.\nOremos para que, ante\nuna cultura centrada en la\nproductividad y la inmediatez,\nseamos capaces de descubrir\ny valorar la dignidad única de\ncada persona, tanto la nuestra\ncomo la de los demás.",
+          "Por el arte como don\nque humaniza.\nOremos para que el arte sea\nacogido como un verdadero\ndon que nos humaniza,\neleva el espíritu y ayuda a\ncontemplar la belleza de\nDios en la creación.",
+          "Por las oportunidades\nlaborales para todos.\nOremos para que el\ndesarrollo tecnológico abra\ncaminos de trabajo digno\ny la colaboración entre\ngeneraciones fortalezca un\nfuturo donde cada persona\npueda ofrecer sus talentos\nal servicio del bien común.",
+          "Por un buen uso de la\ninteligencia artificial.\nOremos para que el desarrollo\nde la inteligencia artificial\nesté siempre al servicio de la\ndignidad humana y sepamos\nusarla con sabiduría.",
+          "Por los abuelos y ancianos.\nOremos para que los\nmiembros de la Iglesia\nvaloremos el tesoro de fe y\nde sabiduría que nos ofrecen\nlos abuelos y ancianos,\ndispuestos a aprender\nde su experiencia.",
+          "Por la vocación de los jóvenes.\nOremos para que los jóvenes\nen búsqueda de su vocación\npropia reconozcan a\nJesucristo como compañero\nde camino a quien pueden\nabrir su corazón.",
+          "Por una conversión\necológica integral.\nOremos para que\naprendamos a vivir una\nrelación nueva con la\ncreación, protegiéndola con\njusticia y encontrando en la\ncontemplación de lo creado\nel camino hacia una vida más\narmoniosa y agradecida.",
+          "Por las\ncomunidades cristianas.\nOremos para que cada\nparroquia, comunidad o\ngrupo cristiano sea un centro\nde irradiación misionera que\nforme nuevos discípulos al\nservicio del Evangelio.",
+          "Por la integración de\nlos migrantes.\nOremos para que los\nmigrantes y desplazados,\nacompañados y consolados\npor la Sagrada Familia en su\npropio camino de desarraigo,\nencuentren comunidades\nque los acojan con\ndignidad, solidaridad y\nverdadera integración.",
+          "Por la vocación cristiana\nde la familia.\nOremos para que las familias\ncristianas sean testigos vivos\ndel Evangelio en la sociedad\naprendiendo cada vez más a\nser hogares donde se cultive\nla fe, la esperanza y el amor."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "Por el descubrimiento\nde la fuerza de\nla oración.\nOremos para que\ntodos en la Iglesia\ndescubramos el poder\nde la oración como\nencuentro personal\ncon el Señor, que\ntransforma nuestro\ncorazón y el mundo.",
+          "Por el cuidado de\nquienes cuidan.\nOremos por quienes\ncuidan la salud\nintegral de los demás\npara que reciban\nel apoyo necesario\ny puedan, con\npaciencia, sabiduría\ny fortaleza, abrir\ncaminos de sanación\ninterior y esperanza.",
+          "Por el respeto de\nla dignidad de la\nvida humana.\nOremos para que,\nante una cultura\ncentrada en la\nproductividad y\nla inmediatez,\nseamos capaces de\ndescubrir y valorar\nla dignidad única\nde cada persona,\ntanto la nuestra como\nla de los demás.",
+          "Por el arte como don\nque humaniza.\nOremos para que\nel arte sea acogido\ncomo un verdadero\ndon que nos\nhumaniza, eleva el\nespíritu y ayuda a\ncontemplar la belleza\nde Dios en la creación.",
+          "Por las oportunidades\nlaborales para todos.\nOremos para que el\ndesarrollo tecnológico\nabra caminos de\ntrabajo digno y\nla colaboración\nentre generaciones\nfortalezca un futuro\ndonde cada persona\npueda ofrecer sus\ntalentos al servicio\ndel bien común.",
+          "Por un buen uso de la\ninteligencia artificial.\nOremos para que\nel desarrollo de la\ninteligencia artificial\nesté siempre al\nservicio de la\ndignidad humana\ny sepamos usarla\ncon sabiduría.",
+          "Por los abuelos\ny ancianos.\nOremos para que\nlos miembros de la\nIglesia valoremos\nel tesoro de fe y\nde sabiduría que\nnos ofrecen los\nabuelos y ancianos,\ndispuestos a aprender\nde su experiencia.",
+          "Por la vocación\nde los jóvenes.\nOremos para que los\njóvenes en búsqueda\nde su vocación\npropia reconozcan\na Jesucristo como\ncompañero de\ncamino a quien\npueden abrir\nsu corazón.",
+          "Por una conversión\necológica integral.\nOremos para que\naprendamos a vivir\nuna relación nueva\ncon la creación,\nprotegiéndola con\njusticia y encontrando\nen la contemplación\nde lo creado el\ncamino hacia una\nvida más armoniosa\ny agradecida.",
+          "Por las comunidades\ncristianas.\nOremos para que\ncada parroquia,\ncomunidad o grupo\ncristiano sea un\ncentro de irradiación\nmisionera que forme\nnuevos discípulos al\nservicio del Evangelio.",
+          "Por la integración\nde los migrantes.\nOremos para que\nlos migrantes\ny desplazados,\nacompañados y\nconsolados por la\nSagrada Familia en\nsu propio camino\nde desarraigo,\nencuentren\ncomunidades que\nlos acojan con\ndignidad, solidaridad\ny verdadera\nintegración.",
+          "Por la vocación\ncristiana de la familia.\nOremos para que las\nfamilias cristianas\nsean testigos vivos\ndel Evangelio en la\nsociedad aprendiendo\ncada vez más a\nser hogares donde\nse cultive la fe, la\nesperanza y el amor."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "Por el descubrimiento\nde la fuerza de\nla oración.\nOremos para que\ntodos en la Iglesia\ndescubramos el\npoder de la oración\ncomo encuentro\npersonal con el Señor,\nque transforma nuestro\ncorazón y el mundo.",
+          "Por el cuidado de\nquienes cuidan.\nOremos por quienes\ncuidan la salud integral\nde los demás para\nque reciban el apoyo\nnecesario y puedan,\ncon paciencia, sabiduría\ny fortaleza, abrir\ncaminos de sanación\ninterior y esperanza.",
+          "Por el respeto de\nla dignidad de la\nvida humana.\nOremos para que, ante\nuna cultura centrada\nen la productividad y\nla inmediatez, seamos\ncapaces de descubrir\ny valorar la dignidad\núnica de cada persona,\ntanto la nuestra como\nla de los demás.",
+          "Por el arte como don\nque humaniza.\nOremos para que el\narte sea acogido como\nun verdadero don\nque nos humaniza,\neleva el espíritu y ayuda\na contemplar la belleza\nde Dios en la creación.",
+          "Por las oportunidades\nlaborales para todos.\nOremos para que el\ndesarrollo tecnológico\nabra caminos de trabajo\ndigno y la colaboración\nentre generaciones\nfortalezca un futuro\ndonde cada persona\npueda ofrecer sus\ntalentos al servicio\ndel bien común.",
+          "Por un buen uso de la\ninteligencia artificial.\nOremos para que\nel desarrollo de la\ninteligencia artificial\nesté siempre al servicio\nde la dignidad humana\ny sepamos usarla\ncon sabiduría.",
+          "Por los abuelos\ny ancianos.\nOremos para que los\nmiembros de la Iglesia\nvaloremos el tesoro\nde fe y de sabiduría\nque nos ofrecen los\nabuelos y ancianos,\ndispuestos a aprender\nde su experiencia.",
+          "Por la vocación de\nlos jóvenes.\nOremos para que los\njóvenes en búsqueda\nde su vocación propia\nreconozcan a Jesucristo\ncomo compañero de\ncamino a quien pueden\nabrir su corazón.",
+          "Por una conversión\necológica integral.\nOremos para que\naprendamos a vivir\nuna relación nueva\ncon la creación,\nprotegiéndola con\njusticia y encontrando\nen la contemplación\nde lo creado el camino\nhacia una vida más\narmoniosa y agradecida.",
+          "Por las\ncomunidades cristianas.\nOremos para que cada\nparroquia, comunidad\no grupo cristiano sea\nun centro de irradiación\nmisionera que forme\nnuevos discípulos al\nservicio del Evangelio.",
+          "Por la integración\nde los migrantes.\nOremos para que\nlos migrantes\ny desplazados,\nacompañados y\nconsolados por la\nSagrada Familia en\nsu propio camino de\ndesarraigo, encuentren\ncomunidades que los\nacojan con dignidad,\nsolidaridad y\nverdadera integración.",
+          "Por la vocación cristiana\nde la familia.\nOremos para que las\nfamilias cristianas\nsean testigos vivos del\nEvangelio en la sociedad\naprendiendo cada vez\nmás a ser hogares\ndonde se cultive la fe,\nla esperanza y el amor."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "Por el descubrimiento de\nla fuerza de la oración.\nOremos para que todos en la\nIglesia descubramos el poder\nde la oración como encuentro\npersonal con el Señor,\nque transforma nuestro\ncorazón y el mundo.",
+          "Por el cuidado de\nquienes cuidan.\nOremos por quienes cuidan\nla salud integral de los\ndemás para que reciban el\napoyo necesario y puedan,\ncon paciencia, sabiduría y\nfortaleza, abrir caminos de\nsanación interior y esperanza.",
+          "Por el respeto de la dignidad\nde la vida humana.\nOremos para que, ante\nuna cultura centrada en la\nproductividad y la inmediatez,\nseamos capaces de descubrir\ny valorar la dignidad única de\ncada persona, tanto la nuestra\ncomo la de los demás.",
+          "Por el arte como don\nque humaniza.\nOremos para que el arte sea\nacogido como un verdadero\ndon que nos humaniza,\neleva el espíritu y ayuda a\ncontemplar la belleza de\nDios en la creación.",
+          "Por las oportunidades\nlaborales para todos.\nOremos para que el desarrollo\ntecnológico abra caminos de\ntrabajo digno y la colaboración\nentre generaciones fortalezca\nun futuro donde cada persona\npueda ofrecer sus talentos\nal servicio del bien común.",
+          "Por un buen uso de la\ninteligencia artificial.\nOremos para que el desarrollo\nde la inteligencia artificial\nesté siempre al servicio de la\ndignidad humana y sepamos\nusarla con sabiduría.",
+          "Por los abuelos y ancianos.\nOremos para que los\nmiembros de la Iglesia\nvaloremos el tesoro de fe y de\nsabiduría que nos ofrecen los\nabuelos y ancianos, dispuestos\na aprender de su experiencia.",
+          "Por la vocación de los jóvenes.\nOremos para que los jóvenes\nen búsqueda de su vocación\npropia reconozcan a Jesucristo\ncomo compañero de camino a\nquien pueden abrir su corazón.",
+          "Por una conversión\necológica integral.\nOremos para que aprendamos\na vivir una relación nueva con\nla creación, protegiéndola con\njusticia y encontrando en la\ncontemplación de lo creado\nel camino hacia una vida más\narmoniosa y agradecida.",
+          "Por las\ncomunidades cristianas.\nOremos para que cada\nparroquia, comunidad o\ngrupo cristiano sea un centro\nde irradiación misionera que\nforme nuevos discípulos al\nservicio del Evangelio.",
+          "Por la integración de\nlos migrantes.\nOremos para que los\nmigrantes y desplazados,\nacompañados y consolados\npor la Sagrada Familia en su\npropio camino de desarraigo,\nencuentren comunidades\nque los acojan con\ndignidad, solidaridad y\nverdadera integración.",
+          "Por la vocación cristiana\nde la familia.\nOremos para que las familias\ncristianas sean testigos vivos\ndel Evangelio en la sociedad\naprendiendo cada vez más a\nser hogares donde se cultive\nla fe, la esperanza y el amor."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-fr",
+      "language": "fr",
+      "label": "Français · Intentions de prière du Pape 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/01/FR-INTENTIONS-2027-PAPE-LEON-XIV-2027.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-fr.json",
+      "filename": "nvs-intentions-papal-2027-fr.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Janvier 2027",
+          "desc": "Pour la découverte de la force de la prière.\nPrions pour que dans l’Église, nous découvrions la puissance de la prière, cette rencontre personnelle avec le Seigneur qui transforme notre cœur et le monde."
+        },
+        {
+          "index": 2,
+          "title": "Février 2027",
+          "desc": "Pour le soutien des personnes qui prennent soin des autres.\nPrions pour tous ceux qui veillent à la santé des personnes, afin qu’ils reçoivent le soutien nécessaire et puissent ainsi avec patience, sagesse et force, ouvrir des chemins d’espérance et de guérison intérieure."
+        },
+        {
+          "index": 3,
+          "title": "Mars 2027",
+          "desc": "Pour le respect de la dignité de la vie humaine.\nFace à une culture centrée sur la productivité et l’immédiateté, prions pour que chacun de nous puisse découvrir et valoriser la dignité de chaque personne."
+        },
+        {
+          "index": 4,
+          "title": "Avril 2027",
+          "desc": "Pour l’art, un don qui humanise.\nPrions pour que l’art soit accueilli comme un véritable don qui nous humanise, élève notre esprit et nous aide à contempler la beauté de Dieu au sein de la création."
+        },
+        {
+          "index": 5,
+          "title": "Mai 2027",
+          "desc": "Pour des opportunités de travail pour tous.\nPrions pour que le développement technologique ouvre de nouveaux chemins de travail qui préservent la dignité des personnes et que la collaboration entre les générations renforce un avenir où chacun puisse offrir ses talents au service du bien commun."
+        },
+        {
+          "index": 6,
+          "title": "Juin 2027",
+          "desc": "Pour un bon usage de l’intelligence artificielle.\nPrions pour que le développement de l’intelligence artificielle soit toujours au service de la dignité humaine et que nous sachions l’utiliser avec sagesse."
+        },
+        {
+          "index": 7,
+          "title": "Juillet 2027",
+          "desc": "Pour les grands-parents et les personnes âgées.\nPrions pour que, dans l’Église, nous sachions valoriser le trésor de foi et de sagesse que nous offrent les grands-parents et les anciens, et que nous apprenions de leur expérience."
+        },
+        {
+          "index": 8,
+          "title": "Août 2027",
+          "desc": "Pour la vocation des jeunes.\nPrions pour que les jeunes, en recherche de leur propre vocation, reconnaissent en Jésus-Christ un compagnon de route, à qui ils peuvent ouvrir leur cœur."
+        },
+        {
+          "index": 9,
+          "title": "Septembre 2027",
+          "desc": "Pour une conversion écologique intégrale.\nPrions pour que nous apprenions à vivre une relation nouvelle avec la création, en la protégeant et en trouvant, dans la contemplation de l’œuvre de Dieu, un chemin vers une vie plus harmonieuse et source de gratitude."
+        },
+        {
+          "index": 10,
+          "title": "Octobre 2027",
+          "desc": "Pour les communautés chrétiennes.\nPrions pour que chaque paroisse, communauté ou groupe chrétien soit un centre de rayonnement missionnaire formant de nouveaux disciples au service de l’Évangile."
+        },
+        {
+          "index": 11,
+          "title": "Novembre 2027",
+          "desc": "Pour l’intégration des migrants.\nPrions pour que les migrants et les personnes déplacées soient accompagnés et consolés par la Sainte Famille, dans leur propre chemin de déracinement ; qu’ils trouvent des communautés qui les accueillent avec dignité et solidarité pour une véritable intégration."
+        },
+        {
+          "index": 12,
+          "title": "Décembre 2027",
+          "desc": "Pour la vocation chrétienne de la famille.\nPrions pour que les familles chrétiennes soient des témoins vivants de l’Évangile dans la société, en apprenant toujours davantage à cultiver la foi, l’espérance et l’amour."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "Pour la découverte de\nla force de la prière.\nPrions pour que dans l’Église,\nnous découvrions la\npuissance de la prière, cette\nrencontre personnelle avec\nle Seigneur qui transforme\nnotre cœur et le monde.",
+          "Pour le soutien des personnes\nqui prennent soin des autres.\nPrions pour tous ceux\nqui veillent à la santé des\npersonnes, afin qu’ils\nreçoivent le soutien\nnécessaire et puissent\nainsi avec patience,\nsagesse et force, ouvrir des\nchemins d’espérance et\nde guérison intérieure.",
+          "Pour le respect de la dignité\nde la vie humaine.\nFace à une culture centrée\nsur la productivité et\nl’immédiateté, prions pour\nque chacun de nous puisse\ndécouvrir et valoriser la\ndignité de chaque personne.",
+          "Pour l’art, un don\nqui humanise.\nPrions pour que l’art soit\naccueilli comme un véritable\ndon qui nous humanise,\nélève notre esprit et nous aide\nà contempler la beauté de\nDieu au sein de la création.",
+          "Pour des opportunités\nde travail pour tous.\nPrions pour que\nle développement\ntechnologique ouvre de\nnouveaux chemins de\ntravail qui préservent la\ndignité des personnes et\nque la collaboration entre\nles générations renforce\nun avenir où chacun puisse\noffrir ses talents au service\ndu bien commun.",
+          "Pour un bon usage de\nl’intelligence artificielle.\nPrions pour que le\ndéveloppement de\nl’intelligence artificielle\nsoit toujours au service\nde la dignité humaine\net que nous sachions\nl’utiliser avec sagesse.",
+          "Pour les grands-parents\net les personnes âgées.\nPrions pour que, dans l’Église,\nnous sachions valoriser le\ntrésor de foi et de sagesse\nque nous offrent les\ngrands-parents et les anciens,\net que nous apprenions\nde leur expérience.",
+          "Pour la vocation des jeunes.\nPrions pour que les jeunes,\nen recherche de leur propre\nvocation, reconnaissent en\nJésus-Christ un compagnon\nde route, à qui ils peuvent\nouvrir leur cœur.",
+          "Pour une conversion\nécologique intégrale.\nPrions pour que nous\napprenions à vivre une\nrelation nouvelle avec la\ncréation, en la protégeant\net en trouvant, dans la\ncontemplation de l’œuvre\nde Dieu, un chemin vers\nune vie plus harmonieuse\net source de gratitude.",
+          "Pour les\ncommunautés chrétiennes.\nPrions pour que chaque\nparoisse, communauté ou\ngroupe chrétien soit un\ncentre de rayonnement\nmissionnaire formant de\nnouveaux disciples au\nservice de l’Évangile.",
+          "Pour l’intégration\ndes migrants.\nPrions pour que les migrants\net les personnes déplacées\nsoient accompagnés et\nconsolés par la Sainte Famille,\ndans leur propre chemin\nde déracinement ; qu’ils\ntrouvent des communautés\nqui les accueillent avec\ndignité et solidarité pour\nune véritable intégration.",
+          "Pour la vocation chrétienne\nde la famille.\nPrions pour que les familles\nchrétiennes soient des\ntémoins vivants de l’Évangile\ndans la société, en apprenant\ntoujours davantage à cultiver\nla foi, l’espérance et l’amour."
+        ],
+        "esp32-c3-01": [
+          "Pour la découverte de\nla force de la prière.\nPrions pour que dans l’Église,\nnous découvrions la\npuissance de la prière, cette\nrencontre personnelle avec\nle Seigneur qui transforme\nnotre cœur et le monde.",
+          "Pour le soutien des personnes\nqui prennent soin des autres.\nPrions pour tous ceux\nqui veillent à la santé des\npersonnes, afin qu’ils\nreçoivent le soutien\nnécessaire et puissent\nainsi avec patience,\nsagesse et force, ouvrir des\nchemins d’espérance et\nde guérison intérieure.",
+          "Pour le respect de la dignité\nde la vie humaine.\nFace à une culture centrée\nsur la productivité et\nl’immédiateté, prions pour\nque chacun de nous puisse\ndécouvrir et valoriser la\ndignité de chaque personne.",
+          "Pour l’art, un don\nqui humanise.\nPrions pour que l’art soit\naccueilli comme un véritable\ndon qui nous humanise,\nélève notre esprit et nous aide\nà contempler la beauté de\nDieu au sein de la création.",
+          "Pour des opportunités\nde travail pour tous.\nPrions pour que\nle développement\ntechnologique ouvre de\nnouveaux chemins de\ntravail qui préservent la\ndignité des personnes et\nque la collaboration entre\nles générations renforce\nun avenir où chacun puisse\noffrir ses talents au service\ndu bien commun.",
+          "Pour un bon usage de\nl’intelligence artificielle.\nPrions pour que le\ndéveloppement de\nl’intelligence artificielle\nsoit toujours au service\nde la dignité humaine\net que nous sachions\nl’utiliser avec sagesse.",
+          "Pour les grands-parents\net les personnes âgées.\nPrions pour que, dans l’Église,\nnous sachions valoriser le\ntrésor de foi et de sagesse\nque nous offrent les\ngrands-parents et les anciens,\net que nous apprenions\nde leur expérience.",
+          "Pour la vocation des jeunes.\nPrions pour que les jeunes,\nen recherche de leur propre\nvocation, reconnaissent en\nJésus-Christ un compagnon\nde route, à qui ils peuvent\nouvrir leur cœur.",
+          "Pour une conversion\nécologique intégrale.\nPrions pour que nous\napprenions à vivre une\nrelation nouvelle avec la\ncréation, en la protégeant\net en trouvant, dans la\ncontemplation de l’œuvre\nde Dieu, un chemin vers\nune vie plus harmonieuse\net source de gratitude.",
+          "Pour les\ncommunautés chrétiennes.\nPrions pour que chaque\nparoisse, communauté ou\ngroupe chrétien soit un\ncentre de rayonnement\nmissionnaire formant de\nnouveaux disciples au\nservice de l’Évangile.",
+          "Pour l’intégration\ndes migrants.\nPrions pour que les migrants\net les personnes déplacées\nsoient accompagnés et\nconsolés par la Sainte Famille,\ndans leur propre chemin\nde déracinement ; qu’ils\ntrouvent des communautés\nqui les accueillent avec\ndignité et solidarité pour\nune véritable intégration.",
+          "Pour la vocation chrétienne\nde la famille.\nPrions pour que les familles\nchrétiennes soient des\ntémoins vivants de l’Évangile\ndans la société, en apprenant\ntoujours davantage à cultiver\nla foi, l’espérance et l’amour."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "Pour la découverte de\nla force de la prière.\nPrions pour que\ndans l’Église,\nnous découvrions la\npuissance de la prière,\ncette rencontre\npersonnelle avec\nle Seigneur qui\ntransforme notre\ncœur et le monde.",
+          "Pour le soutien\ndes personnes\nqui prennent soin\ndes autres.\nPrions pour tous\nceux qui veillent à la\nsanté des personnes,\nafin qu’ils reçoivent\nle soutien nécessaire\net puissent ainsi\navec patience,\nsagesse et force,\nouvrir des chemins\nd’espérance et de\nguérison intérieure.",
+          "Pour le respect\nde la dignité de la\nvie humaine.\nFace à une culture\ncentrée sur la\nproductivité et\nl’immédiateté, prions\npour que chacun de\nnous puisse découvrir\net valoriser la dignité\nde chaque personne.",
+          "Pour l’art, un don\nqui humanise.\nPrions pour que l’art\nsoit accueilli comme\nun véritable don qui\nnous humanise, élève\nnotre esprit et nous\naide à contempler la\nbeauté de Dieu au\nsein de la création.",
+          "Pour des opportunités\nde travail pour tous.\nPrions pour que\nle développement\ntechnologique ouvre\nde nouveaux chemins\nde travail qui\npréservent la dignité\ndes personnes et\nque la collaboration\nentre les générations\nrenforce un avenir où\nchacun puisse offrir\nses talents au service\ndu bien commun.",
+          "Pour un bon usage\nde l’intelligence\nartificielle.\nPrions pour que\nle développement\nde l’intelligence\nartificielle soit\ntoujours au service de\nla dignité humaine\net que nous sachions\nl’utiliser avec sagesse.",
+          "Pour les\ngrands-parents et les\npersonnes âgées.\nPrions pour que, dans\nl’Église, nous sachions\nvaloriser le trésor\nde foi et de sagesse\nque nous offrent les\ngrands-parents et\nles anciens, et que\nnous apprenions de\nleur expérience.",
+          "Pour la vocation\ndes jeunes.\nPrions pour que\nles jeunes, en\nrecherche de leur\npropre vocation,\nreconnaissent en\nJésus-Christ un\ncompagnon de route,\nà qui ils peuvent\nouvrir leur cœur.",
+          "Pour une conversion\nécologique intégrale.\nPrions pour que nous\napprenions à vivre\nune relation nouvelle\navec la création,\nen la protégeant et\nen trouvant, dans la\ncontemplation de\nl’œuvre de Dieu, un\nchemin vers une vie\nplus harmonieuse et\nsource de gratitude.",
+          "Pour les communau-\ntés chrétiennes.\nPrions pour que\nchaque paroisse,\ncommunauté ou\ngroupe chrétien\nsoit un centre\nde rayonnement\nmissionnaire formant\nde nouveaux\ndisciples au service\nde l’Évangile.",
+          "Pour l’intégration\ndes migrants.\nPrions pour que\nles migrants et les\npersonnes déplacées\nsoient accompagnés\net consolés par la\nSainte Famille, dans\nleur propre chemin\nde déracinement\n; qu’ils trouvent\ndes communautés\nqui les accueillent\navec dignité et\nsolidarité pour une\nvéritable intégration.",
+          "Pour la vocation\nchrétienne de\nla famille.\nPrions pour que les\nfamilles chrétiennes\nsoient des témoins\nvivants de l’Évangile\ndans la société,\nen apprenant toujours\ndavantage à cultiver\nla foi, l’espérance\net l’amour."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "Pour la découverte de\nla force de la prière.\nPrions pour que\ndans l’Église,\nnous découvrions la\npuissance de la prière,\ncette rencontre\npersonnelle avec le\nSeigneur qui transforme\nnotre cœur et le monde.",
+          "Pour le soutien des\npersonnes qui prennent\nsoin des autres.\nPrions pour tous\nceux qui veillent à la\nsanté des personnes,\nafin qu’ils reçoivent\nle soutien nécessaire\net puissent ainsi avec\npatience, sagesse\net force, ouvrir des\nchemins d’espérance et\nde guérison intérieure.",
+          "Pour le respect\nde la dignité de la\nvie humaine.\nFace à une culture\ncentrée sur la\nproductivité et\nl’immédiateté, prions\npour que chacun de\nnous puisse découvrir\net valoriser la dignité\nde chaque personne.",
+          "Pour l’art, un don\nqui humanise.\nPrions pour que l’art\nsoit accueilli comme\nun véritable don\nqui nous humanise,\nélève notre esprit et\nnous aide à contempler\nla beauté de Dieu au\nsein de la création.",
+          "Pour des opportunités\nde travail pour tous.\nPrions pour que\nle développement\ntechnologique ouvre de\nnouveaux chemins de\ntravail qui préservent la\ndignité des personnes\net que la collaboration\nentre les générations\nrenforce un avenir où\nchacun puisse offrir\nses talents au service\ndu bien commun.",
+          "Pour un bon usage de\nl’intelligence artificielle.\nPrions pour que le\ndéveloppement de\nl’intelligence artificielle\nsoit toujours au service\nde la dignité humaine\net que nous sachions\nl’utiliser avec sagesse.",
+          "Pour les grands-parents\net les personnes âgées.\nPrions pour que, dans\nl’Église, nous sachions\nvaloriser le trésor\nde foi et de sagesse\nque nous offrent les\ngrands-parents et\nles anciens, et que\nnous apprenions de\nleur expérience.",
+          "Pour la vocation\ndes jeunes.\nPrions pour que les\njeunes, en recherche\nde leur propre vocation,\nreconnaissent en\nJésus-Christ un\ncompagnon de route,\nà qui ils peuvent\nouvrir leur cœur.",
+          "Pour une conversion\nécologique intégrale.\nPrions pour que nous\napprenions à vivre\nune relation nouvelle\navec la création,\nen la protégeant\net en trouvant,\ndans la contemplation\nde l’œuvre de Dieu,\nun chemin vers une vie\nplus harmonieuse et\nsource de gratitude.",
+          "Pour les communau-\ntés chrétiennes.\nPrions pour que\nchaque paroisse,\ncommunauté ou\ngroupe chrétien soit un\ncentre de rayonnement\nmissionnaire formant de\nnouveaux disciples au\nservice de l’Évangile.",
+          "Pour l’intégration\ndes migrants.\nPrions pour que\nles migrants et les\npersonnes déplacées\nsoient accompagnés\net consolés par la\nSainte Famille, dans\nleur propre chemin\nde déracinement ;\nqu’ils trouvent des\ncommunautés qui les\naccueillent avec dignité\net solidarité pour une\nvéritable intégration.",
+          "Pour la vocation\nchrétienne de la famille.\nPrions pour que les\nfamilles chrétiennes\nsoient des témoins\nvivants de l’Évangile\ndans la société,\nen apprenant toujours\ndavantage à cultiver\nla foi, l’espérance\net l’amour."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "Pour la découverte de\nla force de la prière.\nPrions pour que dans l’Église,\nnous découvrions la\npuissance de la prière, cette\nrencontre personnelle avec\nle Seigneur qui transforme\nnotre cœur et le monde.",
+          "Pour le soutien des personnes\nqui prennent soin des autres.\nPrions pour tous ceux\nqui veillent à la santé des\npersonnes, afin qu’ils reçoivent\nle soutien nécessaire et\npuissent ainsi avec patience,\nsagesse et force, ouvrir des\nchemins d’espérance et\nde guérison intérieure.",
+          "Pour le respect de la dignité\nde la vie humaine.\nFace à une culture centrée\nsur la productivité et\nl’immédiateté, prions pour\nque chacun de nous puisse\ndécouvrir et valoriser la dignité\nde chaque personne.",
+          "Pour l’art, un don\nqui humanise.\nPrions pour que l’art soit\naccueilli comme un véritable\ndon qui nous humanise,\nélève notre esprit et nous aide\nà contempler la beauté de\nDieu au sein de la création.",
+          "Pour des opportunités\nde travail pour tous.\nPrions pour que le\ndéveloppement technologique\nouvre de nouveaux chemins\nde travail qui préservent la\ndignité des personnes et\nque la collaboration entre\nles générations renforce un\navenir où chacun puisse\noffrir ses talents au service\ndu bien commun.",
+          "Pour un bon usage de\nl’intelligence artificielle.\nPrions pour que le\ndéveloppement de\nl’intelligence artificielle\nsoit toujours au service\nde la dignité humaine\net que nous sachions\nl’utiliser avec sagesse.",
+          "Pour les grands-parents\net les personnes âgées.\nPrions pour que, dans l’Église,\nnous sachions valoriser le\ntrésor de foi et de sagesse\nque nous offrent les\ngrands-parents et les anciens,\net que nous apprenions\nde leur expérience.",
+          "Pour la vocation des jeunes.\nPrions pour que les jeunes,\nen recherche de leur propre\nvocation, reconnaissent en\nJésus-Christ un compagnon\nde route, à qui ils peuvent\nouvrir leur cœur.",
+          "Pour une conversion\nécologique intégrale.\nPrions pour que nous\napprenions à vivre une relation\nnouvelle avec la création, en\nla protégeant et en trouvant,\ndans la contemplation de\nl’œuvre de Dieu, un chemin\nvers une vie plus harmonieuse\net source de gratitude.",
+          "Pour les\ncommunautés chrétiennes.\nPrions pour que chaque\nparoisse, communauté ou\ngroupe chrétien soit un centre\nde rayonnement missionnaire\nformant de nouveaux disciples\nau service de l’Évangile.",
+          "Pour l’intégration\ndes migrants.\nPrions pour que les migrants\net les personnes déplacées\nsoient accompagnés et\nconsolés par la Sainte Famille,\ndans leur propre chemin\nde déracinement ; qu’ils\ntrouvent des communautés\nqui les accueillent avec\ndignité et solidarité pour\nune véritable intégration.",
+          "Pour la vocation chrétienne\nde la famille.\nPrions pour que les familles\nchrétiennes soient des\ntémoins vivants de l’Évangile\ndans la société, en apprenant\ntoujours davantage à cultiver\nla foi, l’espérance et l’amour."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-it",
+      "language": "it",
+      "label": "Italiano · Intenzioni di preghiera del Papa 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/01/ITA-INTENZIONI-PAPA-LEON-XIV.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-it.json",
+      "filename": "nvs-intentions-papal-2027-it.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Gennaio 2027",
+          "desc": "Per la scoperta della forza della preghiera.\nPreghiamo affinché tutti noi, nella Chiesa, scopriamo il potere della preghiera come incontro personale con il Signore, che trasforma il nostro cuore e il mondo."
+        },
+        {
+          "index": 2,
+          "title": "Febbraio 2027",
+          "desc": "Per la cura di chi si prende cura degli altri.\nPreghiamo per coloro che si prendono cura della salute integrale degli altri: perché ricevano il sostegno necessario e possano, con pazienza, saggezza e forza, aprire cammini di guarigione interiore e di speranza."
+        },
+        {
+          "index": 3,
+          "title": "Marzo 2027",
+          "desc": "Per il rispetto della dignità della vita umana.\nPreghiamo affinché, di fronte a una cultura centrata sulla produttività e sull’immediatezza, sappiamo riconoscere e valorizzare la dignità unica di ogni persona: sia la nostra, sia quella degli altri."
+        },
+        {
+          "index": 4,
+          "title": "Aprile 2027",
+          "desc": "Per l'arte, dono che umanizza.\nPreghiamo affinché l’arte sia accolta come un vero dono che ci rende più umani, eleva il nostro spirito e ci aiuta a contemplare la bellezza di Dio nella creazione."
+        },
+        {
+          "index": 5,
+          "title": "Maggio 2027",
+          "desc": "Per le opportunità lavorative per tutti.\nPreghiamo affinché lo sviluppo tecnologico apra cammini di lavoro dignitoso e la collaborazione tra le generazioni renda possibile un futuro in cui ogni persona possa offrire i propri talenti al servizio del bene comune."
+        },
+        {
+          "index": 6,
+          "title": "Giugno 2027",
+          "desc": "Per un buon uso dell'intelligenza artificiale.\nPreghiamo perché lo sviluppo dell'intelligenza artificiale sia sempre al servizio della dignità umana, e perché sappiamo usarla con saggezza."
+        },
+        {
+          "index": 7,
+          "title": "Luglio 2027",
+          "desc": "Per i nonni e gli anziani.\nPreghiamo affinché tutti noi, membri della Chiesa, sappiamo valorizzare il tesoro di fede e di saggezza che i nonni e gli anziani ci offrono e siamo disponibili a imparare dalla loro esperienza."
+        },
+        {
+          "index": 8,
+          "title": "Agosto 2027",
+          "desc": "Per la vocazione dei giovani.\nPreghiamo affinché i giovani, nella ricerca della propria vocazione, riconoscano in Gesù Cristo il compagno di cammino al quale possono aprire il cuore."
+        },
+        {
+          "index": 9,
+          "title": "Settembre 2027",
+          "desc": "Per una conversione ecologica integrale.\nPreghiamo affinché impariamo a vivere un nuovo rapporto con la creazione, proteggendola con giustizia e trovando nella contemplazione del creato il cammino verso una vita più armoniosa e riconoscente."
+        },
+        {
+          "index": 10,
+          "title": "Ottobre 2027",
+          "desc": "Per le comunità cristiane.\nPreghiamo affinché ogni parrocchia, comunità o gruppo cristiano sia un centro di irradiazione missionaria che formi nuovi discepoli al servizio del Vangelo."
+        },
+        {
+          "index": 11,
+          "title": "Novembre 2027",
+          "desc": "Per l'integrazione dei migranti.\nPreghiamo affinché i migranti e gli sfollati, accompagnati e consolati dalla Sacra Famiglia nel loro cammino di sradicamento, trovino comunità che li accolgano con dignità, solidarietà e autentica integrazione."
+        },
+        {
+          "index": 12,
+          "title": "Dicembre 2027",
+          "desc": "Per la vocazione cristiana della famiglia.\nPreghiamo affinché le famiglie cristiane siano testimoni viventi del Vangelo nella società, imparando sempre più a essere dei focolari in cui si alimentano la fede, la speranza e l'amore."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "Per la scoperta della\nforza della preghiera.\nPreghiamo affinché tutti noi,\nnella Chiesa, scopriamo il\npotere della preghiera come\nincontro personale con il\nSignore, che trasforma il\nnostro cuore e il mondo.",
+          "Per la cura di chi si prende\ncura degli altri.\nPreghiamo per coloro che\nsi prendono cura della\nsalute integrale degli altri:\nperché ricevano il sostegno\nnecessario e possano, con\npazienza, saggezza e forza,\naprire cammini di guarigione\ninteriore e di speranza.",
+          "Per il rispetto della dignità\ndella vita umana.\nPreghiamo affinché,\ndi fronte a una cultura\ncentrata sulla produttività\ne sull’immediatezza,\nsappiamo riconoscere e\nvalorizzare la dignità unica di\nogni persona: sia la nostra,\nsia quella degli altri.",
+          "Per l'arte, dono che umanizza.\nPreghiamo affinché l’arte\nsia accolta come un vero\ndono che ci rende più umani,\neleva il nostro spirito e ci aiuta\na contemplare la bellezza\ndi Dio nella creazione.",
+          "Per le opportunità\nlavorative per tutti.\nPreghiamo affinché lo\nsviluppo tecnologico apra\ncammini di lavoro dignitoso\ne la collaborazione tra le\ngenerazioni renda possibile\nun futuro in cui ogni persona\npossa offrire i propri talenti al\nservizio del bene comune.",
+          "Per un buon uso\ndell'intelligenza artificiale.\nPreghiamo perché lo\nsviluppo dell'intelligenza\nartificiale sia sempre al\nservizio della dignità umana,\ne perché sappiamo\nusarla con saggezza.",
+          "Per i nonni e gli anziani.\nPreghiamo affinché tutti noi,\nmembri della Chiesa,\nsappiamo valorizzare il tesoro\ndi fede e di saggezza che i\nnonni e gli anziani ci offrono\ne siamo disponibili a imparare\ndalla loro esperienza.",
+          "Per la vocazione dei giovani.\nPreghiamo affinché i giovani,\nnella ricerca della propria\nvocazione, riconoscano in\nGesù Cristo il compagno\ndi cammino al quale\npossono aprire il cuore.",
+          "Per una conversione\necologica integrale.\nPreghiamo affinché\nimpariamo a vivere un nuovo\nrapporto con la creazione,\nproteggendola con\ngiustizia e trovando nella\ncontemplazione del creato il\ncammino verso una vita più\narmoniosa e riconoscente.",
+          "Per le comunità cristiane.\nPreghiamo affinché ogni\nparrocchia, comunità o\ngruppo cristiano sia un centro\ndi irradiazione missionaria\nche formi nuovi discepoli\nal servizio del Vangelo.",
+          "Per l'integrazione\ndei migranti.\nPreghiamo affinché i migranti\ne gli sfollati, accompagnati\ne consolati dalla Sacra\nFamiglia nel loro cammino\ndi sradicamento, trovino\ncomunità che li accolgano\ncon dignità, solidarietà e\nautentica integrazione.",
+          "Per la vocazione cristiana\ndella famiglia.\nPreghiamo affinché le\nfamiglie cristiane siano\ntestimoni viventi del Vangelo\nnella società, imparando\nsempre più a essere dei\nfocolari in cui si alimentano la\nfede, la speranza e l'amore."
+        ],
+        "esp32-c3-01": [
+          "Per la scoperta della\nforza della preghiera.\nPreghiamo affinché tutti noi,\nnella Chiesa, scopriamo il\npotere della preghiera come\nincontro personale con il\nSignore, che trasforma il\nnostro cuore e il mondo.",
+          "Per la cura di chi si prende\ncura degli altri.\nPreghiamo per coloro che\nsi prendono cura della\nsalute integrale degli altri:\nperché ricevano il sostegno\nnecessario e possano, con\npazienza, saggezza e forza,\naprire cammini di guarigione\ninteriore e di speranza.",
+          "Per il rispetto della dignità\ndella vita umana.\nPreghiamo affinché,\ndi fronte a una cultura\ncentrata sulla produttività\ne sull’immediatezza,\nsappiamo riconoscere e\nvalorizzare la dignità unica di\nogni persona: sia la nostra,\nsia quella degli altri.",
+          "Per l'arte, dono che umanizza.\nPreghiamo affinché l’arte\nsia accolta come un vero\ndono che ci rende più umani,\neleva il nostro spirito e ci aiuta\na contemplare la bellezza\ndi Dio nella creazione.",
+          "Per le opportunità\nlavorative per tutti.\nPreghiamo affinché lo\nsviluppo tecnologico apra\ncammini di lavoro dignitoso\ne la collaborazione tra le\ngenerazioni renda possibile\nun futuro in cui ogni persona\npossa offrire i propri talenti al\nservizio del bene comune.",
+          "Per un buon uso\ndell'intelligenza artificiale.\nPreghiamo perché lo\nsviluppo dell'intelligenza\nartificiale sia sempre al\nservizio della dignità umana,\ne perché sappiamo\nusarla con saggezza.",
+          "Per i nonni e gli anziani.\nPreghiamo affinché tutti noi,\nmembri della Chiesa,\nsappiamo valorizzare il tesoro\ndi fede e di saggezza che i\nnonni e gli anziani ci offrono\ne siamo disponibili a imparare\ndalla loro esperienza.",
+          "Per la vocazione dei giovani.\nPreghiamo affinché i giovani,\nnella ricerca della propria\nvocazione, riconoscano in\nGesù Cristo il compagno\ndi cammino al quale\npossono aprire il cuore.",
+          "Per una conversione\necologica integrale.\nPreghiamo affinché\nimpariamo a vivere un nuovo\nrapporto con la creazione,\nproteggendola con\ngiustizia e trovando nella\ncontemplazione del creato il\ncammino verso una vita più\narmoniosa e riconoscente.",
+          "Per le comunità cristiane.\nPreghiamo affinché ogni\nparrocchia, comunità o\ngruppo cristiano sia un centro\ndi irradiazione missionaria\nche formi nuovi discepoli\nal servizio del Vangelo.",
+          "Per l'integrazione\ndei migranti.\nPreghiamo affinché i migranti\ne gli sfollati, accompagnati\ne consolati dalla Sacra\nFamiglia nel loro cammino\ndi sradicamento, trovino\ncomunità che li accolgano\ncon dignità, solidarietà e\nautentica integrazione.",
+          "Per la vocazione cristiana\ndella famiglia.\nPreghiamo affinché le\nfamiglie cristiane siano\ntestimoni viventi del Vangelo\nnella società, imparando\nsempre più a essere dei\nfocolari in cui si alimentano la\nfede, la speranza e l'amore."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "Per la scoperta della\nforza della preghiera.\nPreghiamo affinché\ntutti noi, nella Chiesa,\nscopriamo il potere\ndella preghiera come\nincontro personale\ncon il Signore, che\ntrasforma il nostro\ncuore e il mondo.",
+          "Per la cura di chi\nsi prende cura\ndegli altri.\nPreghiamo per coloro\nche si prendono cura\ndella salute integrale\ndegli altri: perché\nricevano il sostegno\nnecessario e possano,\ncon pazienza,\nsaggezza e forza,\naprire cammini di\nguarigione interiore\ne di speranza.",
+          "Per il rispetto\ndella dignità della\nvita umana.\nPreghiamo affinché,\ndi fronte a una\ncultura centrata\nsulla produttività\ne sull’immediatezza,\nsappiamo riconoscere\ne valorizzare la\ndignità unica di ogni\npersona: sia la nostra,\nsia quella degli altri.",
+          "Per l'arte, dono\nche umanizza.\nPreghiamo affinché\nl’arte sia accolta come\nun vero dono che\nci rende più umani,\neleva il nostro spirito e\nci aiuta a contemplare\nla bellezza di Dio\nnella creazione.",
+          "Per le opportunità\nlavorative per tutti.\nPreghiamo affinché lo\nsviluppo tecnologico\napra cammini di\nlavoro dignitoso e la\ncollaborazione tra le\ngenerazioni renda\npossibile un futuro\nin cui ogni persona\npossa offrire i propri\ntalenti al servizio\ndel bene comune.",
+          "Per un buon\nuso dell'intelli-\ngenza artificiale.\nPreghiamo perché lo\nsviluppo dell'intelli-\ngenza artificiale sia\nsempre al servizio\ndella dignità umana,\ne perché sappiamo\nusarla con saggezza.",
+          "Per i nonni e\ngli anziani.\nPreghiamo affinché\ntutti noi, membri della\nChiesa, sappiamo\nvalorizzare il tesoro\ndi fede e di saggezza\nche i nonni e gli\nanziani ci offrono\ne siamo disponibili\na imparare dalla\nloro esperienza.",
+          "Per la vocazione\ndei giovani.\nPreghiamo affinché\ni giovani, nella\nricerca della\npropria vocazione,\nriconoscano in Gesù\nCristo il compagno\ndi cammino al\nquale possono\naprire il cuore.",
+          "Per una conversione\necologica integrale.\nPreghiamo affinché\nimpariamo a vivere\nun nuovo rapporto\ncon la creazione,\nproteggendola con\ngiustizia e trovando\nnella contemplazione\ndel creato il cammino\nverso una vita\npiù armoniosa\ne riconoscente.",
+          "Per le\ncomunità cristiane.\nPreghiamo affinché\nogni parrocchia,\ncomunità o gruppo\ncristiano sia un\ncentro di irradiazione\nmissionaria che formi\nnuovi discepoli al\nservizio del Vangelo.",
+          "Per l'integrazione\ndei migranti.\nPreghiamo affinché i\nmigranti e gli sfollati,\naccompagnati e\nconsolati dalla\nSacra Famiglia\nnel loro cammino\ndi sradicamento,\ntrovino comunità\nche li accolgano\ncon dignità,\nsolidarietà e autentica\nintegrazione.",
+          "Per la\nvocazione cristiana\ndella famiglia.\nPreghiamo affinché\nle famiglie cristiane\nsiano testimoni\nviventi del Vangelo\nnella società,\nimparando sempre\npiù a essere dei\nfocolari in cui si\nalimentano la fede,\nla speranza e l'amore."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "Per la scoperta della\nforza della preghiera.\nPreghiamo affinché\ntutti noi, nella Chiesa,\nscopriamo il potere\ndella preghiera come\nincontro personale con il\nSignore, che trasforma il\nnostro cuore e il mondo.",
+          "Per la cura di chi si\nprende cura degli altri.\nPreghiamo per coloro\nche si prendono cura\ndella salute integrale\ndegli altri: perché\nricevano il sostegno\nnecessario e possano,\ncon pazienza, saggezza\ne forza, aprire cammini\ndi guarigione interiore\ne di speranza.",
+          "Per il rispetto della\ndignità della vita umana.\nPreghiamo affinché,\ndi fronte a una\ncultura centrata\nsulla produttività\ne sull’immediatezza,\nsappiamo riconoscere\ne valorizzare la\ndignità unica di ogni\npersona: sia la nostra,\nsia quella degli altri.",
+          "Per l'arte, dono\nche umanizza.\nPreghiamo affinché\nl’arte sia accolta come\nun vero dono che ci\nrende più umani, eleva il\nnostro spirito e ci aiuta a\ncontemplare la bellezza\ndi Dio nella creazione.",
+          "Per le opportunità\nlavorative per tutti.\nPreghiamo affinché lo\nsviluppo tecnologico\napra cammini di\nlavoro dignitoso e la\ncollaborazione tra le\ngenerazioni renda\npossibile un futuro\nin cui ogni persona\npossa offrire i propri\ntalenti al servizio del\nbene comune.",
+          "Per un buon uso dell'in-\ntelligenza artificiale.\nPreghiamo perché lo\nsviluppo dell'intelligenza\nartificiale sia sempre\nal servizio della\ndignità umana,\ne perché sappiamo\nusarla con saggezza.",
+          "Per i nonni e gli anziani.\nPreghiamo affinché\ntutti noi, membri della\nChiesa, sappiamo\nvalorizzare il tesoro di\nfede e di saggezza che\ni nonni e gli anziani\nci offrono e siamo\ndisponibili a imparare\ndalla loro esperienza.",
+          "Per la vocazione\ndei giovani.\nPreghiamo affinché i\ngiovani, nella ricerca\ndella propria vocazione,\nriconoscano in Gesù\nCristo il compagno\ndi cammino al quale\npossono aprire il cuore.",
+          "Per una conversione\necologica integrale.\nPreghiamo affinché\nimpariamo a vivere\nun nuovo rapporto\ncon la creazione,\nproteggendola con\ngiustizia e trovando\nnella contemplazione\ndel creato il cammino\nverso una vita\npiù armoniosa\ne riconoscente.",
+          "Per le\ncomunità cristiane.\nPreghiamo affinché\nogni parrocchia,\ncomunità o gruppo\ncristiano sia un\ncentro di irradiazione\nmissionaria che formi\nnuovi discepoli al\nservizio del Vangelo.",
+          "Per l'integrazione\ndei migranti.\nPreghiamo affinché i\nmigranti e gli sfollati,\naccompagnati e\nconsolati dalla\nSacra Famiglia\nnel loro cammino\ndi sradicamento,\ntrovino comunità\nche li accolgano con\ndignità, solidarietà e\nautentica integrazione.",
+          "Per la vocazione\ncristiana della famiglia.\nPreghiamo affinché le\nfamiglie cristiane siano\ntestimoni viventi del\nVangelo nella società,\nimparando sempre più a\nessere dei focolari in cui\nsi alimentano la fede,\nla speranza e l'amore."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "Per la scoperta della\nforza della preghiera.\nPreghiamo affinché tutti noi,\nnella Chiesa, scopriamo il\npotere della preghiera come\nincontro personale con il\nSignore, che trasforma il\nnostro cuore e il mondo.",
+          "Per la cura di chi si prende\ncura degli altri.\nPreghiamo per coloro che\nsi prendono cura della\nsalute integrale degli altri:\nperché ricevano il sostegno\nnecessario e possano,\ncon pazienza, saggezza e forza,\naprire cammini di guarigione\ninteriore e di speranza.",
+          "Per il rispetto della dignità\ndella vita umana.\nPreghiamo affinché,\ndi fronte a una cultura\ncentrata sulla produttività\ne sull’immediatezza,\nsappiamo riconoscere e\nvalorizzare la dignità unica\ndi ogni persona: sia la nostra,\nsia quella degli altri.",
+          "Per l'arte, dono che umanizza.\nPreghiamo affinché l’arte\nsia accolta come un vero\ndono che ci rende più umani,\neleva il nostro spirito e ci aiuta\na contemplare la bellezza\ndi Dio nella creazione.",
+          "Per le opportunità\nlavorative per tutti.\nPreghiamo affinché lo\nsviluppo tecnologico apra\ncammini di lavoro dignitoso\ne la collaborazione tra le\ngenerazioni renda possibile\nun futuro in cui ogni persona\npossa offrire i propri talenti al\nservizio del bene comune.",
+          "Per un buon uso\ndell'intelligenza artificiale.\nPreghiamo perché lo sviluppo\ndell'intelligenza artificiale sia\nsempre al servizio della dignità\numana, e perché sappiamo\nusarla con saggezza.",
+          "Per i nonni e gli anziani.\nPreghiamo affinché tutti noi,\nmembri della Chiesa,\nsappiamo valorizzare il tesoro\ndi fede e di saggezza che i\nnonni e gli anziani ci offrono\ne siamo disponibili a imparare\ndalla loro esperienza.",
+          "Per la vocazione dei giovani.\nPreghiamo affinché i giovani,\nnella ricerca della propria\nvocazione, riconoscano in\nGesù Cristo il compagno\ndi cammino al quale\npossono aprire il cuore.",
+          "Per una conversione\necologica integrale.\nPreghiamo affinché\nimpariamo a vivere un nuovo\nrapporto con la creazione,\nproteggendola con\ngiustizia e trovando nella\ncontemplazione del creato il\ncammino verso una vita più\narmoniosa e riconoscente.",
+          "Per le comunità cristiane.\nPreghiamo affinché ogni\nparrocchia, comunità o\ngruppo cristiano sia un centro\ndi irradiazione missionaria\nche formi nuovi discepoli\nal servizio del Vangelo.",
+          "Per l'integrazione dei migranti.\nPreghiamo affinché i migranti\ne gli sfollati, accompagnati\ne consolati dalla Sacra\nFamiglia nel loro cammino\ndi sradicamento, trovino\ncomunità che li accolgano\ncon dignità, solidarietà e\nautentica integrazione.",
+          "Per la vocazione cristiana\ndella famiglia.\nPreghiamo affinché le famiglie\ncristiane siano testimoni\nviventi del Vangelo nella\nsocietà, imparando sempre\npiù a essere dei focolari in\ncui si alimentano la fede,\nla speranza e l'amore."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-pl",
+      "language": "pl",
+      "label": "Polski · Papieskie intencje modlitewne 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/02/PL-INTENCJE-PAPIESKIE-2027.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-pl.json",
+      "filename": "nvs-intentions-papal-2027-pl.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Styczeń 2027",
+          "desc": "O odkrycie mocy modlitwy.\nMódlmy się, aby wszyscy w Kościele odkryli moc modlitwy jako osobistego spotkania z Panem, które przemienia nasze serca i świat."
+        },
+        {
+          "index": 2,
+          "title": "Luty 2027",
+          "desc": "Aby ci, którzy troszczą się o innych, doświadczali troski.\nMódlmy się, aby ci, którzy troszczą się o integralne zdrowie innych, otrzymywali potrzebne wsparcie oraz aby z cierpliwością, mądrością i męstwem otwierali drogi wewnętrznego uzdrowienia i nadziei."
+        },
+        {
+          "index": 3,
+          "title": "Marzec 2027",
+          "desc": "O poszanowanie godności życia ludzkiego.\nMódlmy się, abyśmy – w kulturze skoncentrowanej na wydajności i natychmiastowych rezultatach – byli zdolni odkrywać i doceniać niepowtarzalną godność każdej osoby – zarówno własną, jak i innych."
+        },
+        {
+          "index": 4,
+          "title": "Kwiecień 2027",
+          "desc": "Aby sztuka była darem, który uczłowiecza.\nMódlmy się, aby sztuka była postrzegana jako prawdziwy dar, który nas uczłowiecza, podnosi ducha i pomaga kontemplować piękno Boga w stworzeniu."
+        },
+        {
+          "index": 5,
+          "title": "Maj 2027",
+          "desc": "O możliwości zatrudnienia dla wszystkich.\nMódlmy się, aby rozwój technologiczny sprzyjał tworzeniu godziwych miejsc pracy oraz aby współpraca międzypokoleniowa prowadziła ku przyszłości, w której każdy może oddać swoje talenty na służbę dobru wspólnemu."
+        },
+        {
+          "index": 6,
+          "title": "Czerwiec 2027",
+          "desc": "O dobre korzystanie ze sztucznej inteligencji.\nMódlmy się, aby sztuczna inteligencja była zawsze rozwijana w służbie godności osoby ludzkiej oraz abyśmy potrafili mądrze z niej korzystać."
+        },
+        {
+          "index": 7,
+          "title": "Lipiec 2027",
+          "desc": "Za dziadków i osoby starsze.\nMódlmy się, aby członkowie Kościoła zawsze doceniali skarb wiary i mądrości przekazywany przez dziadków i osoby starsze oraz by byli gotowi uczyć się z ich doświadczenia."
+        },
+        {
+          "index": 8,
+          "title": "Sierpień 2027",
+          "desc": "O powołania wśród ludzi młodych.\nMódlmy się, aby młodzi, poszukujący własnego powołania, rozpoznawali w Jezusie Chrystusie Towarzysza drogi, przed którym mogą otworzyć swoje serca."
+        },
+        {
+          "index": 9,
+          "title": "Wrzesień 2027",
+          "desc": "O integralne nawrócenie ekologiczne.\nMódlmy się, abyśmy uczyli się żyć w nowej relacji ze stworzeniem, chroniąc je w duchu sprawiedliwości oraz abyśmy w kontemplowaniu stworzenia odnajdywali drogę ku życiu bardziej harmonijnemu i pełnemu wdzięczności."
+        },
+        {
+          "index": 10,
+          "title": "Październik 2027",
+          "desc": "Za wspólnoty chrześcijańskie.\nMódlmy się, aby każda parafia, wspólnota czy grupa chrześcijańska była ośrodkiem misyjnego dynamizmu, formującym nowych uczniów w służbie Ewangelii."
+        },
+        {
+          "index": 11,
+          "title": "Listopad 2027",
+          "desc": "O integrację migrantów.\nMódlmy się, aby migranci i osoby przesiedlone – prowadzeni i umacniani przez Świętą Rodzinę na drodze doświadczenia wykorzenienia – znajdowali wspólnoty, które przyjmą ich z godnością, w duchu solidarności i prawdziwej integracji."
+        },
+        {
+          "index": 12,
+          "title": "Grudzień 2027",
+          "desc": "O chrześcijańskie powołanie rodziny.\nMódlmy się, aby rodziny chrześcijańskie były żywymi świadkami Ewangelii w społeczeństwie oraz aby coraz pełniej uczyły się być ogniskami, w których pielęgnuje się wiarę, nadzieję i miłość."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "O odkrycie mocy modlitwy.\nMódlmy się, aby wszyscy\nw Kościele odkryli moc\nmodlitwy jako osobistego\nspotkania z Panem,\nktóre przemienia nasze\nserca i świat.",
+          "Aby ci, którzy troszczą się\no innych, doświadczali troski.\nMódlmy się, aby ci, którzy\ntroszczą się o integralne\nzdrowie innych, otrzymywali\npotrzebne wsparcie\noraz aby z cierpliwością,\nmądrością i męstwem\notwierali drogi wewnętrznego\nuzdrowienia i nadziei.",
+          "O poszanowanie godności\nżycia ludzkiego.\nMódlmy się, abyśmy –\nw kulturze skoncentrowanej\nna wydajności\ni natychmiastowych\nrezultatach – byli zdolni\nodkrywać i doceniać\nniepowtarzalną godność\nkażdej osoby – zarówno\nwłasną, jak i innych.",
+          "Aby sztuka była darem,\nktóry uczłowiecza.\nMódlmy się, aby sztuka była\npostrzegana jako prawdziwy\ndar, który nas uczłowiecza,\npodnosi ducha i pomaga\nkontemplować piękno\nBoga w stworzeniu.",
+          "O możliwości zatrudnienia\ndla wszystkich.\nMódlmy się, aby rozwój\ntechnologiczny sprzyjał\ntworzeniu godziwych\nmiejsc pracy oraz aby\nwspółpraca międzypo-\nkoleniowa prowadziła ku\nprzyszłości, w której każdy\nmoże oddać swoje talenty na\nsłużbę dobru wspólnemu.",
+          "O dobre korzystanie ze\nsztucznej inteligencji.\nMódlmy się, aby sztuczna\ninteligencja była zawsze\nrozwijana w służbie\ngodności osoby ludzkiej\noraz abyśmy potrafili\nmądrze z niej korzystać.",
+          "Za dziadków i osoby starsze.\nMódlmy się, aby członkowie\nKościoła zawsze doceniali\nskarb wiary i mądrości\nprzekazywany przez\ndziadków i osoby starsze\noraz by byli gotowi uczyć\nsię z ich doświadczenia.",
+          "O powołania wśród\nludzi młodych.\nMódlmy się, aby młodzi,\nposzukujący własnego\npowołania, rozpoznawali\nw Jezusie Chrystusie\nTowarzysza drogi,\nprzed którym mogą\notworzyć swoje serca.",
+          "O integralne\nnawrócenie ekologiczne.\nMódlmy się, abyśmy uczyli\nsię żyć w nowej relacji ze\nstworzeniem, chroniąc je\nw duchu sprawiedliwości oraz\nabyśmy w kontemplowaniu\nstworzenia odnajdywali\ndrogę ku życiu\nbardziej harmonijnemu\ni pełnemu wdzięczności.",
+          "Za wspólnoty chrześcijańskie.\nMódlmy się, aby każda\nparafia, wspólnota czy\ngrupa chrześcijańska\nbyła ośrodkiem\nmisyjnego dynamizmu,\nformującym nowych uczniów\nw służbie Ewangelii.",
+          "O integrację migrantów.\nMódlmy się, aby migranci\ni osoby przesiedlone –\nprowadzeni i umacniani\nprzez Świętą Rodzinę na\ndrodze doświadczenia\nwykorzenienia – znajdowali\nwspólnoty, które\nprzyjmą ich z godnością,\nw duchu solidarności\ni prawdziwej integracji.",
+          "O chrześcijańskie\npowołanie rodziny.\nMódlmy się, aby rodziny\nchrześcijańskie były żywymi\nświadkami Ewangelii\nw społeczeństwie oraz aby\ncoraz pełniej uczyły się\nbyć ogniskami, w których\npielęgnuje się wiarę,\nnadzieję i miłość."
+        ],
+        "esp32-c3-01": [
+          "O odkrycie mocy modlitwy.\nMódlmy się, aby wszyscy\nw Kościele odkryli moc\nmodlitwy jako osobistego\nspotkania z Panem,\nktóre przemienia nasze\nserca i świat.",
+          "Aby ci, którzy troszczą się\no innych, doświadczali troski.\nMódlmy się, aby ci, którzy\ntroszczą się o integralne\nzdrowie innych, otrzymywali\npotrzebne wsparcie\noraz aby z cierpliwością,\nmądrością i męstwem\notwierali drogi wewnętrznego\nuzdrowienia i nadziei.",
+          "O poszanowanie godności\nżycia ludzkiego.\nMódlmy się, abyśmy –\nw kulturze skoncentrowanej\nna wydajności\ni natychmiastowych\nrezultatach – byli zdolni\nodkrywać i doceniać\nniepowtarzalną godność\nkażdej osoby – zarówno\nwłasną, jak i innych.",
+          "Aby sztuka była darem,\nktóry uczłowiecza.\nMódlmy się, aby sztuka była\npostrzegana jako prawdziwy\ndar, który nas uczłowiecza,\npodnosi ducha i pomaga\nkontemplować piękno\nBoga w stworzeniu.",
+          "O możliwości zatrudnienia\ndla wszystkich.\nMódlmy się, aby rozwój\ntechnologiczny sprzyjał\ntworzeniu godziwych\nmiejsc pracy oraz aby\nwspółpraca międzypo-\nkoleniowa prowadziła ku\nprzyszłości, w której każdy\nmoże oddać swoje talenty na\nsłużbę dobru wspólnemu.",
+          "O dobre korzystanie ze\nsztucznej inteligencji.\nMódlmy się, aby sztuczna\ninteligencja była zawsze\nrozwijana w służbie\ngodności osoby ludzkiej\noraz abyśmy potrafili\nmądrze z niej korzystać.",
+          "Za dziadków i osoby starsze.\nMódlmy się, aby członkowie\nKościoła zawsze doceniali\nskarb wiary i mądrości\nprzekazywany przez\ndziadków i osoby starsze\noraz by byli gotowi uczyć\nsię z ich doświadczenia.",
+          "O powołania wśród\nludzi młodych.\nMódlmy się, aby młodzi,\nposzukujący własnego\npowołania, rozpoznawali\nw Jezusie Chrystusie\nTowarzysza drogi,\nprzed którym mogą\notworzyć swoje serca.",
+          "O integralne\nnawrócenie ekologiczne.\nMódlmy się, abyśmy uczyli\nsię żyć w nowej relacji ze\nstworzeniem, chroniąc je\nw duchu sprawiedliwości oraz\nabyśmy w kontemplowaniu\nstworzenia odnajdywali\ndrogę ku życiu\nbardziej harmonijnemu\ni pełnemu wdzięczności.",
+          "Za wspólnoty chrześcijańskie.\nMódlmy się, aby każda\nparafia, wspólnota czy\ngrupa chrześcijańska\nbyła ośrodkiem\nmisyjnego dynamizmu,\nformującym nowych uczniów\nw służbie Ewangelii.",
+          "O integrację migrantów.\nMódlmy się, aby migranci\ni osoby przesiedlone –\nprowadzeni i umacniani\nprzez Świętą Rodzinę na\ndrodze doświadczenia\nwykorzenienia – znajdowali\nwspólnoty, które\nprzyjmą ich z godnością,\nw duchu solidarności\ni prawdziwej integracji.",
+          "O chrześcijańskie\npowołanie rodziny.\nMódlmy się, aby rodziny\nchrześcijańskie były żywymi\nświadkami Ewangelii\nw społeczeństwie oraz aby\ncoraz pełniej uczyły się\nbyć ogniskami, w których\npielęgnuje się wiarę,\nnadzieję i miłość."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "O odkrycie\nmocy modlitwy.\nMódlmy się, aby\nwszyscy w Kościele\nodkryli moc modlitwy\njako osobistego\nspotkania z Panem,\nktóre przemienia\nnasze serca i świat.",
+          "Aby ci, którzy\ntroszczą się o innych,\ndoświadczali troski.\nMódlmy się, aby ci,\nktórzy troszczą się\no integralne zdrowie\ninnych, otrzymywali\npotrzebne wsparcie\noraz aby\nz cierpliwością,\nmądrością i męstwem\notwierali drogi\nwewnętrznego uzdro-\nwienia i nadziei.",
+          "O poszanowanie god-\nności życia ludzkiego.\nMódlmy się,\nabyśmy – w kulturze\nskoncentrowanej\nna wydajności\ni natychmiastowych\nrezultatach – byli\nzdolni odkrywać\ni doceniać\nniepowtarzalną\ngodność każdej\nosoby – zarówno\nwłasną, jak i innych.",
+          "Aby sztuka\nbyła darem,\nktóry uczłowiecza.\nMódlmy się,\naby sztuka była\npostrzegana jako\nprawdziwy dar,\nktóry nas uczłowiecza,\npodnosi ducha\ni pomaga\nkontemplować piękno\nBoga w stworzeniu.",
+          "O możliwości zatrud-\nnienia dla wszystkich.\nMódlmy się, aby\nrozwój technologiczny\nsprzyjał tworzeniu\ngodziwych miejsc\npracy oraz\naby współpraca\nmiędzypokoleniowa\nprowadziła ku\nprzyszłości, w której\nkażdy może\noddać swoje\ntalenty na służbę\ndobru wspólnemu.",
+          "O dobre\nkorzystanie ze\nsztucznej inteligencji.\nMódlmy się, aby\nsztuczna inteligencja\nbyła zawsze\nrozwijana w służbie\ngodności osoby\nludzkiej oraz abyśmy\npotrafili mądrze\nz niej korzystać.",
+          "Za dziadków\ni osoby starsze.\nMódlmy się,\naby członkowie\nKościoła zawsze\ndoceniali skarb\nwiary i mądrości\nprzekazywany przez\ndziadków i osoby\nstarsze oraz by byli\ngotowi uczyć się\nz ich doświadczenia.",
+          "O powołania wśród\nludzi młodych.\nMódlmy się, aby\nmłodzi, poszukujący\nwłasnego powołania,\nrozpoznawali\nw Jezusie Chrystusie\nTowarzysza drogi,\nprzed którym mogą\notworzyć swoje serca.",
+          "O integralne\nnawrócenie\nekologiczne.\nMódlmy się,\nabyśmy uczyli się\nżyć w nowej relacji\nze stworzeniem,\nchroniąc je\nw duchu sprawiedli-\nwości oraz abyśmy\nw kontemplowaniu\nstworzenia\nodnajdywali drogę\nku życiu bardziej\nharmonijnemu\ni pełnemu\nwdzięczności.",
+          "Za wspól-\nnoty chrześcijańskie.\nMódlmy się,\naby każda parafia,\nwspólnota czy grupa\nchrześcijańska była\nośrodkiem misyjnego\ndynamizmu,\nformującym nowych\nuczniów w służ-\nbie Ewangelii.",
+          "O integrację\nmigrantów.\nMódlmy się,\naby migranci\ni osoby przesiedlone\n– prowadzeni\ni umacniani przez\nŚwiętą Rodzinę na\ndrodze doświadczenia\nwykorzenienia –\nznajdowali wspólnoty,\nktóre przyjmą\nich z godnością,\nw duchu solidarności\ni prawdziwej\nintegracji.",
+          "O chrześcijańskie\npowołanie rodziny.\nMódlmy się,\naby rodziny\nchrześcijańskie\nbyły żywymi\nświadkami Ewangelii\nw społeczeństwie\noraz aby coraz\npełniej uczyły się być\nogniskami, w których\npielęgnuje się wiarę,\nnadzieję i miłość."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "O odkrycie\nmocy modlitwy.\nMódlmy się, aby\nwszyscy w Kościele\nodkryli moc modlitwy\njako osobistego\nspotkania z Panem,\nktóre przemienia\nnasze serca i świat.",
+          "Aby ci, którzy\ntroszczą się o innych,\ndoświadczali troski.\nMódlmy się, aby ci,\nktórzy troszczą się\no integralne zdrowie\ninnych, otrzymywali\npotrzebne wsparcie\noraz aby z cierpliwością,\nmądrością i męstwem\notwierali drogi\nwewnętrznego uzdro-\nwienia i nadziei.",
+          "O poszanowanie god-\nności życia ludzkiego.\nMódlmy się, abyśmy –\nw kulturze skoncentro-\nwanej na wydajności\ni natychmiastowych\nrezultatach – byli zdolni\nodkrywać i doceniać\nniepowtarzalną godność\nkażdej osoby – zarówno\nwłasną, jak i innych.",
+          "Aby sztuka była darem,\nktóry uczłowiecza.\nMódlmy się, aby sztuka\nbyła postrzegana\njako prawdziwy dar,\nktóry nas uczłowiecza,\npodnosi ducha\ni pomaga\nkontemplować piękno\nBoga w stworzeniu.",
+          "O możliwości zatrud-\nnienia dla wszystkich.\nMódlmy się, aby rozwój\ntechnologiczny sprzyjał\ntworzeniu godziwych\nmiejsc pracy oraz aby\nwspółpraca międzypo-\nkoleniowa prowadziła\nku przyszłości, w której\nkażdy może oddać\nswoje talenty na służbę\ndobru wspólnemu.",
+          "O dobre korzystanie ze\nsztucznej inteligencji.\nMódlmy się, aby\nsztuczna inteligencja\nbyła zawsze rozwijana\nw służbie godności\nosoby ludzkiej oraz\nabyśmy potrafili mądrze\nz niej korzystać.",
+          "Za dziadków\ni osoby starsze.\nMódlmy się, aby\nczłonkowie Kościoła\nzawsze doceniali\nskarb wiary i mądrości\nprzekazywany przez\ndziadków i osoby\nstarsze oraz by byli\ngotowi uczyć się\nz ich doświadczenia.",
+          "O powołania wśród\nludzi młodych.\nMódlmy się, aby młodzi,\nposzukujący własnego\npowołania, rozpoznawali\nw Jezusie Chrystusie\nTowarzysza drogi,\nprzed którym mogą\notworzyć swoje serca.",
+          "O integralne\nnawrócenie ekologiczne.\nMódlmy się,\nabyśmy uczyli się żyć\nw nowej relacji ze\nstworzeniem, chroniąc\nje w duchu sprawie-\ndliwości oraz abyśmy\nw kontemplowaniu\nstworzenia odnajdywali\ndrogę ku życiu\nbardziej harmonijnemu\ni pełnemu wdzięczności.",
+          "Za wspól-\nnoty chrześcijańskie.\nMódlmy się, aby każda\nparafia, wspólnota czy\ngrupa chrześcijańska\nbyła ośrodkiem\nmisyjnego dynamizmu,\nformującym nowych\nuczniów w służ-\nbie Ewangelii.",
+          "O integrację migrantów.\nMódlmy się, aby\nmigranci i osoby\nprzesiedlone –\nprowadzeni i umacniani\nprzez Świętą Rodzinę na\ndrodze doświadczenia\nwykorzenienia –\nznajdowali wspólnoty,\nktóre przyjmą\nich z godnością,\nw duchu solidarności\ni prawdziwej integracji.",
+          "O chrześcijańskie\npowołanie rodziny.\nMódlmy się, aby\nrodziny chrześcijańskie\nbyły żywymi\nświadkami Ewangelii\nw społeczeństwie oraz\naby coraz pełniej uczyły\nsię być ogniskami,\nw których pielęgnuje się\nwiarę, nadzieję i miłość."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "O odkrycie mocy modlitwy.\nMódlmy się, aby wszyscy\nw Kościele odkryli moc\nmodlitwy jako osobistego\nspotkania z Panem, które\nprzemienia nasze serca i świat.",
+          "Aby ci, którzy troszczą się\no innych, doświadczali troski.\nMódlmy się, aby ci, którzy\ntroszczą się o integralne\nzdrowie innych, otrzymywali\npotrzebne wsparcie\noraz aby z cierpliwością,\nmądrością i męstwem\notwierali drogi wewnętrznego\nuzdrowienia i nadziei.",
+          "O poszanowanie godności\nżycia ludzkiego.\nMódlmy się, abyśmy –\nw kulturze skoncentrowanej\nna wydajności\ni natychmiastowych\nrezultatach – byli zdolni\nodkrywać i doceniać\nniepowtarzalną godność\nkażdej osoby – zarówno\nwłasną, jak i innych.",
+          "Aby sztuka była darem,\nktóry uczłowiecza.\nMódlmy się, aby sztuka była\npostrzegana jako prawdziwy\ndar, który nas uczłowiecza,\npodnosi ducha i pomaga\nkontemplować piękno\nBoga w stworzeniu.",
+          "O możliwości zatrudnienia\ndla wszystkich.\nMódlmy się, aby rozwój\ntechnologiczny sprzyjał\ntworzeniu godziwych\nmiejsc pracy oraz aby\nwspółpraca międzypo-\nkoleniowa prowadziła ku\nprzyszłości, w której każdy\nmoże oddać swoje talenty na\nsłużbę dobru wspólnemu.",
+          "O dobre korzystanie ze\nsztucznej inteligencji.\nMódlmy się, aby sztuczna\ninteligencja była zawsze\nrozwijana w służbie\ngodności osoby ludzkiej\noraz abyśmy potrafili\nmądrze z niej korzystać.",
+          "Za dziadków i osoby starsze.\nMódlmy się, aby członkowie\nKościoła zawsze doceniali\nskarb wiary i mądrości\nprzekazywany przez\ndziadków i osoby starsze\noraz by byli gotowi uczyć\nsię z ich doświadczenia.",
+          "O powołania wśród\nludzi młodych.\nMódlmy się, aby młodzi,\nposzukujący własnego\npowołania, rozpoznawali\nw Jezusie Chrystusie\nTowarzysza drogi,\nprzed którym mogą\notworzyć swoje serca.",
+          "O integralne\nnawrócenie ekologiczne.\nMódlmy się, abyśmy\nuczyli się żyć w nowej\nrelacji ze stworzeniem,\nchroniąc je w duchu\nsprawiedliwości oraz abyśmy\nw kontemplowaniu stworzenia\nodnajdywali drogę ku życiu\nbardziej harmonijnemu\ni pełnemu wdzięczności.",
+          "Za wspólnoty chrześcijańskie.\nMódlmy się, aby każda parafia,\nwspólnota czy grupa\nchrześcijańska była ośrodkiem\nmisyjnego dynamizmu,\nformującym nowych uczniów\nw służbie Ewangelii.",
+          "O integrację migrantów.\nMódlmy się, aby migranci\ni osoby przesiedlone –\nprowadzeni i umacniani\nprzez Świętą Rodzinę na\ndrodze doświadczenia\nwykorzenienia – znajdowali\nwspólnoty, które\nprzyjmą ich z godnością,\nw duchu solidarności\ni prawdziwej integracji.",
+          "O chrześcijańskie\npowołanie rodziny.\nMódlmy się, aby rodziny\nchrześcijańskie były żywymi\nświadkami Ewangelii\nw społeczeństwie oraz aby\ncoraz pełniej uczyły się\nbyć ogniskami, w których\npielęgnuje się wiarę,\nnadzieję i miłość."
+        ]
+      }
+    },
+    {
+      "id": "papal-2027-pt",
+      "language": "pt",
+      "label": "Português · Intenções de oração do Papa 2027",
+      "sourceUrl": "https://www.popesprayer.va/wp-content/uploads/2026/01/PT-INTENCOES-DE-ORACAO-DO-SANTO-PADRE_2027.pdf",
+      "type": "package",
+      "typeLabel": "Package",
+      "source": "packages/papal-2027-pt.json",
+      "filename": "nvs-intentions-papal-2027-pt.bin",
+      "format": "smartrosary-intentions-v1",
+      "count": 12,
+      "countLabel": "12 intentions",
+      "entries": [
+        {
+          "index": 1,
+          "title": "Janeiro 2027",
+          "desc": "Pela descoberta da força da oração.\nRezemos para que todos na Igreja descubramos o poder da oração como encontro pessoal com o Senhor, que transforma o nosso coração e o mundo."
+        },
+        {
+          "index": 2,
+          "title": "Fevereiro 2027",
+          "desc": "Pelo cuidado dos que cuidam da saúde integral dos outros.\nRezemos por aqueles que cuidam da saúde integral dos outros, para que recebam o apoio necessário e possam, com paciência, sabedoria e fortaleza, abrir caminhos de cura interior e de esperança."
+        },
+        {
+          "index": 3,
+          "title": "Março 2027",
+          "desc": "Pelo respeito pela dignidade da vida humana.\nRezemos para que, perante uma cultura centrada na produtividade e no imediatismo, sejamos capazes de descobrir e valorizar a dignidade única de cada pessoa, tanto a nossa como a dos outros."
+        },
+        {
+          "index": 4,
+          "title": "Abril 2027",
+          "desc": "Pela arte como dom que humaniza.\nRezemos para que a arte seja acolhida como um verdadeiro dom que nos humaniza, eleva o espírito e ajuda a contemplar a beleza de Deus na criação."
+        },
+        {
+          "index": 5,
+          "title": "Maio 2027",
+          "desc": "Por oportunidades de trabalho para todos.\nRezemos para que o desenvolvimento tecnológico abra caminhos de trabalho digno e a colaboração entre gerações fortaleça um futuro onde cada pessoa possa oferecer os seus talentos ao serviço do bem comum."
+        },
+        {
+          "index": 6,
+          "title": "Junho 2027",
+          "desc": "Pelo bom uso da inteligência artificial.\nRezemos para que o desenvolvimento da inteligência artificial esteja sempre ao serviço da dignidade humana e saibamos usá-la com sabedoria."
+        },
+        {
+          "index": 7,
+          "title": "Julho 2027",
+          "desc": "Pelos avós e idosos.\nRezemos para que os membros da Igreja valorizem o tesouro de fé e sabedoria que nos oferecem os avós e idosos, dispostos a aprender com a sua experiência."
+        },
+        {
+          "index": 8,
+          "title": "Agosto 2027",
+          "desc": "Pela vocação dos jovens.\nRezemos para que os jovens, na busca da sua própria vocação, reconheçam Jesus Cristo como companheiro de caminho, a quem podem abrir o seu coração."
+        },
+        {
+          "index": 9,
+          "title": "Setembro 2027",
+          "desc": "Por uma conversão ecológica integral.\nRezemos para que aprendamos a viver uma relação nova com a criação, protegendo-a com justiça e encontrando na contemplação do criado o caminho para uma vida mais harmoniosa e agradecida."
+        },
+        {
+          "index": 10,
+          "title": "Outubro 2027",
+          "desc": "Pelas comunidades cristãs.\nRezemos para que cada paróquia, comunidade ou grupo cristão seja um centro de irradiação missionária que forme novos discípulos ao serviço do Evangelho."
+        },
+        {
+          "index": 11,
+          "title": "Novembro 2027",
+          "desc": "Pela integração dos migrantes.\nRezemos para que os migrantes e deslocados, acompanhados e consolados pela Sagrada Família no seu caminho de desenraizamento, encontrem comunidades que os acolham com dignidade, solidariedade e verdadeira integração."
+        },
+        {
+          "index": 12,
+          "title": "Dezembro 2027",
+          "desc": "Pela vocação cristã da família.\nRezemos para que as famílias cristãs sejam testemunhas vivas do Evangelho na sociedade, aprendendo cada vez mais a serem lares onde se cultive a fé, a esperança e o amor."
+        }
+      ],
+      "layouts": {
+        "esp32-01": [
+          "Pela descoberta da\nforça da oração.\nRezemos para que todos na\nIgreja descubramos o poder\nda oração como encontro\npessoal com o Senhor,\nque transforma o nosso\ncoração e o mundo.",
+          "Pelo cuidado dos que cuidam\nda saúde integral dos outros.\nRezemos por aqueles que\ncuidam da saúde integral dos\noutros, para que recebam o\napoio necessário e possam,\ncom paciência, sabedoria e\nfortaleza, abrir caminhos de\ncura interior e de esperança.",
+          "Pelo respeito pela dignidade\nda vida humana.\nRezemos para que,\nperante uma cultura\ncentrada na produtividade\ne no imediatismo, sejamos\ncapazes de descobrir e\nvalorizar a dignidade única\nde cada pessoa, tanto a\nnossa como a dos outros.",
+          "Pela arte como dom\nque humaniza.\nRezemos para que a arte seja\nacolhida como um verdadeiro\ndom que nos humaniza,\neleva o espírito e ajuda\na contemplar a beleza\nde Deus na criação.",
+          "Por oportunidades de\ntrabalho para todos.\nRezemos para que o\ndesenvolvimento tecnológico\nabra caminhos de trabalho\ndigno e a colaboração entre\ngerações fortaleça um futuro\nonde cada pessoa possa\noferecer os seus talentos ao\nserviço do bem comum.",
+          "Pelo bom uso da\ninteligência artificial.\nRezemos para que o\ndesenvolvimento da\ninteligência artificial\nesteja sempre ao serviço\nda dignidade humana\ne saibamos usá-la\ncom sabedoria.",
+          "Pelos avós e idosos.\nRezemos para que os\nmembros da Igreja valorizem\no tesouro de fé e sabedoria\nque nos oferecem os avós e\nidosos, dispostos a aprender\ncom a sua experiência.",
+          "Pela vocação dos jovens.\nRezemos para que os jovens,\nna busca da sua própria\nvocação, reconheçam Jesus\nCristo como companheiro\nde caminho, a quem podem\nabrir o seu coração.",
+          "Por uma conversão\necológica integral.\nRezemos para que\naprendamos a viver uma\nrelação nova com a criação,\nprotegendo-a com\njustiça e encontrando na\ncontemplação do criado o\ncaminho para uma vida mais\nharmoniosa e agradecida.",
+          "Pelas comunidades cristãs.\nRezemos para que cada\nparóquia, comunidade ou\ngrupo cristão seja um centro\nde irradiação missionária\nque forme novos discípulos\nao serviço do Evangelho.",
+          "Pela integração\ndos migrantes.\nRezemos para que os\nmigrantes e deslocados,\nacompanhados e\nconsolados pela Sagrada\nFamília no seu caminho de\ndesenraizamento, encontrem\ncomunidades que os acolham\ncom dignidade, solidariedade\ne verdadeira integração.",
+          "Pela vocação cristã da família.\nRezemos para que as famílias\ncristãs sejam testemunhas\nvivas do Evangelho na\nsociedade, aprendendo\ncada vez mais a serem\nlares onde se cultive a fé,\na esperança e o amor."
+        ],
+        "esp32-c3-01": [
+          "Pela descoberta da\nforça da oração.\nRezemos para que todos na\nIgreja descubramos o poder\nda oração como encontro\npessoal com o Senhor,\nque transforma o nosso\ncoração e o mundo.",
+          "Pelo cuidado dos que cuidam\nda saúde integral dos outros.\nRezemos por aqueles que\ncuidam da saúde integral dos\noutros, para que recebam o\napoio necessário e possam,\ncom paciência, sabedoria e\nfortaleza, abrir caminhos de\ncura interior e de esperança.",
+          "Pelo respeito pela dignidade\nda vida humana.\nRezemos para que,\nperante uma cultura\ncentrada na produtividade\ne no imediatismo, sejamos\ncapazes de descobrir e\nvalorizar a dignidade única\nde cada pessoa, tanto a\nnossa como a dos outros.",
+          "Pela arte como dom\nque humaniza.\nRezemos para que a arte seja\nacolhida como um verdadeiro\ndom que nos humaniza,\neleva o espírito e ajuda\na contemplar a beleza\nde Deus na criação.",
+          "Por oportunidades de\ntrabalho para todos.\nRezemos para que o\ndesenvolvimento tecnológico\nabra caminhos de trabalho\ndigno e a colaboração entre\ngerações fortaleça um futuro\nonde cada pessoa possa\noferecer os seus talentos ao\nserviço do bem comum.",
+          "Pelo bom uso da\ninteligência artificial.\nRezemos para que o\ndesenvolvimento da\ninteligência artificial\nesteja sempre ao serviço\nda dignidade humana\ne saibamos usá-la\ncom sabedoria.",
+          "Pelos avós e idosos.\nRezemos para que os\nmembros da Igreja valorizem\no tesouro de fé e sabedoria\nque nos oferecem os avós e\nidosos, dispostos a aprender\ncom a sua experiência.",
+          "Pela vocação dos jovens.\nRezemos para que os jovens,\nna busca da sua própria\nvocação, reconheçam Jesus\nCristo como companheiro\nde caminho, a quem podem\nabrir o seu coração.",
+          "Por uma conversão\necológica integral.\nRezemos para que\naprendamos a viver uma\nrelação nova com a criação,\nprotegendo-a com\njustiça e encontrando na\ncontemplação do criado o\ncaminho para uma vida mais\nharmoniosa e agradecida.",
+          "Pelas comunidades cristãs.\nRezemos para que cada\nparóquia, comunidade ou\ngrupo cristão seja um centro\nde irradiação missionária\nque forme novos discípulos\nao serviço do Evangelho.",
+          "Pela integração\ndos migrantes.\nRezemos para que os\nmigrantes e deslocados,\nacompanhados e\nconsolados pela Sagrada\nFamília no seu caminho de\ndesenraizamento, encontrem\ncomunidades que os acolham\ncom dignidade, solidariedade\ne verdadeira integração.",
+          "Pela vocação cristã da família.\nRezemos para que as famílias\ncristãs sejam testemunhas\nvivas do Evangelho na\nsociedade, aprendendo\ncada vez mais a serem\nlares onde se cultive a fé,\na esperança e o amor."
+        ],
+        "esp32-s3-touch-amoled-1-75": [
+          "Pela descoberta da\nforça da oração.\nRezemos para que\ntodos na Igreja\ndescubramos o poder\nda oração como\nencontro pessoal\ncom o Senhor, que\ntransforma o nosso\ncoração e o mundo.",
+          "Pelo cuidado dos que\ncuidam da saúde\nintegral dos outros.\nRezemos por aqueles\nque cuidam da\nsaúde integral dos\noutros, para que\nrecebam o apoio\nnecessário e possam,\ncom paciência,\nsabedoria e fortaleza,\nabrir caminhos\nde cura interior e\nde esperança.",
+          "Pelo respeito pela\ndignidade da\nvida humana.\nRezemos para que,\nperante uma\ncultura centrada\nna produtividade\ne no imediatismo,\nsejamos capazes de\ndescobrir e valorizar\na dignidade única\nde cada pessoa,\ntanto a nossa como\na dos outros.",
+          "Pela arte como dom\nque humaniza.\nRezemos para que\na arte seja acolhida\ncomo um verdadeiro\ndom que nos\nhumaniza, eleva o\nespírito e ajuda a\ncontemplar a beleza\nde Deus na criação.",
+          "Por oportunidades de\ntrabalho para todos.\nRezemos para que\no desenvolvimento\ntecnológico abra\ncaminhos de trabalho\ndigno e a colaboração\nentre gerações\nfortaleça um futuro\nonde cada pessoa\npossa oferecer os seus\ntalentos ao serviço\ndo bem comum.",
+          "Pelo bom uso da\ninteligência artificial.\nRezemos para que o\ndesenvolvimento da\ninteligência artificial\nesteja sempre ao\nserviço da dignidade\nhumana e saibamos\nusá-la com sabedoria.",
+          "Pelos avós e idosos.\nRezemos para que os\nmembros da Igreja\nvalorizem o tesouro\nde fé e sabedoria que\nnos oferecem os avós\ne idosos, dispostos\na aprender com a\nsua experiência.",
+          "Pela vocação\ndos jovens.\nRezemos para que os\njovens, na busca da\nsua própria vocação,\nreconheçam Jesus\nCristo como\ncompanheiro de\ncaminho, a quem\npodem abrir o\nseu coração.",
+          "Por uma conversão\necológica integral.\nRezemos para que\naprendamos a\nviver uma relação\nnova com a criação,\nprotegendo-a com\njustiça e encontrando\nna contemplação do\ncriado o caminho\npara uma vida\nmais harmoniosa\ne agradecida.",
+          "Pelas comunida-\ndes cristãs.\nRezemos para que\ncada paróquia,\ncomunidade ou\ngrupo cristão\nseja um centro de\nirradiação missionária\nque forme novos\ndiscípulos ao serviço\ndo Evangelho.",
+          "Pela integração\ndos migrantes.\nRezemos para\nque os migrantes\ne deslocados,\nacompanhados e\nconsolados pela\nSagrada Família\nno seu caminho\nde desenraiza-\nmento, encontrem\ncomunidades que\nos acolham\ncom dignidade,\nsolidariedade e\nverdadeira integração.",
+          "Pela vocação cristã\nda família.\nRezemos para que\nas famílias cristãs\nsejam testemunhas\nvivas do Evangelho\nna sociedade,\naprendendo cada vez\nmais a serem lares\nonde se cultive a fé,\na esperança e o amor."
+        ],
+        "esp32-s3-touch-amoled-1-8-portrait": [
+          "Pela descoberta da\nforça da oração.\nRezemos para que\ntodos na Igreja\ndescubramos o poder\nda oração como\nencontro pessoal\ncom o Senhor, que\ntransforma o nosso\ncoração e o mundo.",
+          "Pelo cuidado dos\nque cuidam da saúde\nintegral dos outros.\nRezemos por aqueles\nque cuidam da saúde\nintegral dos outros,\npara que recebam o\napoio necessário e\npossam, com paciência,\nsabedoria e fortaleza,\nabrir caminhos de cura\ninterior e de esperança.",
+          "Pelo respeito pela\ndignidade da\nvida humana.\nRezemos para que,\nperante uma\ncultura centrada na\nprodutividade e no\nimediatismo, sejamos\ncapazes de descobrir\ne valorizar a dignidade\núnica de cada pessoa,\ntanto a nossa como\na dos outros.",
+          "Pela arte como dom\nque humaniza.\nRezemos para que a\narte seja acolhida como\num verdadeiro dom\nque nos humaniza,\neleva o espírito e ajuda\na contemplar a beleza\nde Deus na criação.",
+          "Por oportunidades de\ntrabalho para todos.\nRezemos para que\no desenvolvimento\ntecnológico abra\ncaminhos de trabalho\ndigno e a colaboração\nentre gerações fortaleça\num futuro onde cada\npessoa possa oferecer\nos seus talentos ao\nserviço do bem comum.",
+          "Pelo bom uso da\ninteligência artificial.\nRezemos para que o\ndesenvolvimento da\ninteligência artificial\nesteja sempre ao\nserviço da dignidade\nhumana e saibamos\nusá-la com sabedoria.",
+          "Pelos avós e idosos.\nRezemos para que os\nmembros da Igreja\nvalorizem o tesouro\nde fé e sabedoria\nque nos oferecem\nos avós e idosos,\ndispostos a aprender\ncom a sua experiência.",
+          "Pela vocação dos jovens.\nRezemos para que os\njovens, na busca da\nsua própria vocação,\nreconheçam Jesus\nCristo como\ncompanheiro de\ncaminho, a quem\npodem abrir o\nseu coração.",
+          "Por uma conversão\necológica integral.\nRezemos para que\naprendamos a\nviver uma relação\nnova com a criação,\nprotegendo-a com\njustiça e encontrando na\ncontemplação do criado\no caminho para uma\nvida mais harmoniosa\ne agradecida.",
+          "Pelas comunida-\ndes cristãs.\nRezemos para que cada\nparóquia, comunidade\nou grupo cristão seja\num centro de irradiação\nmissionária que forme\nnovos discípulos ao\nserviço do Evangelho.",
+          "Pela integração\ndos migrantes.\nRezemos para que os\nmigrantes e deslocados,\nacompanhados e\nconsolados pela\nSagrada Família no seu\ncaminho de desenra-\nizamento, encontrem\ncomunidades que os\nacolham com dignidade,\nsolidariedade e\nverdadeira integração.",
+          "Pela vocação cristã\nda família.\nRezemos para que\nas famílias cristãs\nsejam testemunhas\nvivas do Evangelho\nna sociedade,\naprendendo cada vez\nmais a serem lares\nonde se cultive a fé,\na esperança e o amor."
+        ],
+        "esp32-s3-touch-amoled-1-8-landscape": [
+          "Pela descoberta da\nforça da oração.\nRezemos para que todos na\nIgreja descubramos o poder\nda oração como encontro\npessoal com o Senhor,\nque transforma o nosso\ncoração e o mundo.",
+          "Pelo cuidado dos que cuidam\nda saúde integral dos outros.\nRezemos por aqueles que\ncuidam da saúde integral dos\noutros, para que recebam o\napoio necessário e possam,\ncom paciência, sabedoria e\nfortaleza, abrir caminhos de\ncura interior e de esperança.",
+          "Pelo respeito pela dignidade\nda vida humana.\nRezemos para que,\nperante uma cultura\ncentrada na produtividade\ne no imediatismo, sejamos\ncapazes de descobrir e\nvalorizar a dignidade única\nde cada pessoa, tanto a\nnossa como a dos outros.",
+          "Pela arte como dom\nque humaniza.\nRezemos para que a arte seja\nacolhida como um verdadeiro\ndom que nos humaniza, eleva\no espírito e ajuda a contemplar\na beleza de Deus na criação.",
+          "Por oportunidades de\ntrabalho para todos.\nRezemos para que o\ndesenvolvimento tecnológico\nabra caminhos de trabalho\ndigno e a colaboração entre\ngerações fortaleça um futuro\nonde cada pessoa possa\noferecer os seus talentos ao\nserviço do bem comum.",
+          "Pelo bom uso da\ninteligência artificial.\nRezemos para que o\ndesenvolvimento da\ninteligência artificial esteja\nsempre ao serviço da\ndignidade humana e saibamos\nusá-la com sabedoria.",
+          "Pelos avós e idosos.\nRezemos para que os\nmembros da Igreja valorizem\no tesouro de fé e sabedoria\nque nos oferecem os avós e\nidosos, dispostos a aprender\ncom a sua experiência.",
+          "Pela vocação dos jovens.\nRezemos para que os jovens,\nna busca da sua própria\nvocação, reconheçam Jesus\nCristo como companheiro\nde caminho, a quem podem\nabrir o seu coração.",
+          "Por uma conversão\necológica integral.\nRezemos para que\naprendamos a viver uma\nrelação nova com a criação,\nprotegendo-a com\njustiça e encontrando na\ncontemplação do criado o\ncaminho para uma vida mais\nharmoniosa e agradecida.",
+          "Pelas comunidades cristãs.\nRezemos para que cada\nparóquia, comunidade ou\ngrupo cristão seja um centro\nde irradiação missionária\nque forme novos discípulos\nao serviço do Evangelho.",
+          "Pela integração dos migrantes.\nRezemos para que os\nmigrantes e deslocados,\nacompanhados e consolados\npela Sagrada Família no seu\ncaminho de desenraizamento,\nencontrem comunidades\nque os acolham com\ndignidade, solidariedade e\nverdadeira integração.",
+          "Pela vocação cristã da família.\nRezemos para que as famílias\ncristãs sejam testemunhas\nvivas do Evangelho na\nsociedade, aprendendo\ncada vez mais a serem\nlares onde se cultive a fé,\na esperança e o amor."
         ]
       }
     },

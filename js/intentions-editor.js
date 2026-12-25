@@ -12,6 +12,8 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   const desc = el('Desc');
   const screen = el('Screen');
   const preset = el('Presets');
+  const original = el('Original');
+  const sourceUrl = url => typeof url === 'string' && /^https:\/\/www\.popesprayer\.va\/wp-content\/uploads\/\d{4}\/\d{2}\/[\w-]+\.pdf$/.test(url) ? url : undefined;
   let rows = [];
   let index = 0;
   let auto;
@@ -104,6 +106,10 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     if (!keepIndex) index = 0;
     dirty = false;
     local = isLocal;
+    const url = sourceUrl(data.sourceUrl);
+    original.hidden = !url;
+    if (url) original.href = url;
+    else original.removeAttribute('href');
     report('');
     render();
   }
@@ -120,6 +126,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   function change() {
     local = true;
     dirty = true;
+    original.hidden = true;
     report('');
   }
 
@@ -211,7 +218,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
     preset.onchange = () => {
       const item = items.find(entry => entry.id === preset.value);
       preset.value = '';
-      if (item) load({ rows: presetRows(item) }, true);
+      if (item) load({ rows: presetRows(item), sourceUrl: item.sourceUrl }, true);
     };
     controls();
   }).catch(() => { preset.hidden = true; });
@@ -227,7 +234,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
       if (source.size > 1024 * 1024) throw Error();
       if (/\.json$/i.test(source.name) || source.type === 'application/json') {
         const data = JSON.parse(await source.text());
-        load({ rows: readIntentions(data), auto: data.scheduler?.auto, hideExpired: data.scheduler?.hideExpired }, true);
+        load({ rows: readIntentions(data), sourceUrl: data.sourceUrl, auto: data.scheduler?.auto, hideExpired: data.scheduler?.hideExpired }, true);
       } else {
         load({ rows: parseIntentionsBin(new Uint8Array(await source.arrayBuffer())) }, true);
       }
@@ -263,7 +270,9 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   async function packages() {
     await presets;
     if (preset.hidden) throw Error('Package catalogue unavailable');
-    return catalogue.map(({ id, label, language, count }) => ({ id, label, language, count }));
+    return catalogue.map(({ id, label, language, count, sourceUrl: url }) => ({
+      id, label, language, count, ...(sourceUrl(url) && { sourceUrl: url })
+    }));
   }
 
   async function installPackage(id, allowed) {
@@ -279,6 +288,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
       if (estimateIntentionsBytes(entries) == null) throw Error();
     } catch { return { status: 'invalid_package' }; }
     const summary = 'WebMCP · ' + item.label + ' (' + item.language + ')\n' +
+      (sourceUrl(item.sourceUrl) ? tr('original') + ' · ' + item.sourceUrl + '\n' : '') +
       tr('entries') + ' · ' + entries.length + '\n\n' + tr('confirm');
     if (!confirm(summary)) return { status: 'cancelled' };
     if (!allowed() || !ready()) throw Error('Access revoked');

@@ -43,7 +43,7 @@ The secure top-level page uses the browser's native WebMCP API. It provides no l
 - `smartrosary_list_intention_packages` lists bundled packages by ID, language, label and size in entries.
 - `smartrosary_install_intention_package` takes one exact `packageId`. The Dashboard checks the target layout and asks before replacing all intentions. The device restarts and the schedule stays attached to slot positions. Save any local edits and check assignments after reconnecting. This tool requires record writes.
 
-The example for the Pope’s 2027 intentions applies only once that package has been added to the canonical catalogue and bundled in the Dashboard. Never substitute another publisher, year or language.
+The [Pope’s prayer intentions for 2027](https://www.popesprayer.va/pray/) are available as twelve monthly entries per language. Choose the exact package ID listed by the Dashboard, such as `papal-2027-pl` for Polish. The other editions use `de`, `en`, `es`, `fr`, `it` and `pt`. The editor links to the original PDF after selecting a package. WebMCP includes the same optional `sourceUrl` in the package list and shows it when requesting confirmation. No Latin edition is listed. Never substitute another publisher, year or language.
 
 Unknown values are null. The tools exclude personal intentions, individual history entries, files, pairing details and credentials. This limits the tools themselves. Separate browser assistant permissions may allow access to visible page content.
 

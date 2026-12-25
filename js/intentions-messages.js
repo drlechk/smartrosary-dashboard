@@ -2,6 +2,7 @@ const languages = ['en', 'de', 'pl', 'fr', 'es', 'pt'];
 const labels = {
   heading: ['Intentions Editor', 'Anliegen-Editor', 'Edytor intencji', 'Éditeur d’intentions', 'Editor de intenciones', 'Editor de intenções'],
   add: ['Add entry', 'Eintrag hinzufügen', 'Dodaj wpis', 'Ajouter une entrée', 'Añadir entrada', 'Adicionar entrada'],
+  original: ['Original text', 'Originaltext', 'Tekst źródłowy', 'Texte original', 'Texto original', 'Texto original'],
   preset: ['Load preset…', 'Vorlage laden…', 'Wczytaj zestaw…', 'Charger un modèle…', 'Cargar plantilla…', 'Carregar modelo…'],
   open: ['Open local file', 'Lokale Datei öffnen', 'Otwórz plik lokalny', 'Ouvrir un fichier local', 'Abrir archivo local', 'Abrir ficheiro local'],
   revert: ['Show device entries', 'Geräteeinträge anzeigen', 'Pokaż wpisy z urządzenia', 'Afficher les entrées de l’appareil', 'Mostrar entradas del dispositivo', 'Mostrar entradas do dispositivo'],
