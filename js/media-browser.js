@@ -83,7 +83,7 @@ export function mediaBrowser(client,lang,actions) {
     const t=texts(), title=t[voice?3:4];
     const modal=dialog=el('dialog',null,'mediaPicker');
     const heading=el('h2',title),list=el('div',null,'mediaChoices');
-    const line=el('output',t[16]), send=el('button',t[7]),cancel=el('button',t[8]);
+    const line=el('output',t[16]), send=el('button',t[7],'primary'),cancel=el('button',t[8]);
     const buttons=el('div',null,'mediaActions');
     buttons.append(cancel,send);
     modal.setAttribute('aria-label',title);

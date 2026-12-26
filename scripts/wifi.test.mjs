@@ -96,3 +96,115 @@ test('tone download is visible before each file and verified before Wi-Fi select
   }
   await assert.rejects(prepareMedia(false,tones,'de',()=>new Uint8Array(19),()=>{}),/toneInvalid/);
 });
+
+import {dashboardHotspot} from '../js/wifi-transport.js';
+
+test('wait for actual AP readiness, handle closing, expiry, retry and refusal without taking another session',async()=>{
+  for(const encrypted of [true,false]){
+    const secret=crypto.getRandomValues(new Uint8Array(48));
+    const states=[6,0,1,2,2,0,0,2,6,0,2];
+    const writes=[];
+    const h=dashboardHotspot({
+      async readValue(){return new DataView(Uint8Array.of(states.shift(),0,13).buffer);},
+      async writeValueWithResponse(b){writes.push(b[0]);}
+    },()=>{},encrypted,async()=>{});
+    assert.equal(await h.start(secret),encrypted?'rosary-update-000d':'rosary-app-000d');
+    assert.ok(await h.ready());
+    assert.ok(!await h.ready());
+    await h.start(secret);
+    await h.start(crypto.getRandomValues(secret));
+    await h.stop();
+    const mode=encrypted?3:2;
+    assert.deepEqual(writes,[mode,mode,0,mode,0]);
+    for(const state of [1,2,5,6]){
+      states.push(...Array(40).fill(state));
+      await assert.rejects(h.start(secret),/hotspot/);
+      states.length=0;
+      await h.stop();
+      assert.equal(writes.length,5);
+    }
+    for(const state of [3,4]){
+      states.push(0,state);
+      await assert.rejects(h.start(secret),/hotspot/);
+      await h.stop();
+    }
+  }
+});
+
+test('open network uses fresh BLE key, authenticated frames and separate reply nonces',async()=>{
+  const secret=crypto.getRandomValues(new Uint8Array(48));
+  const key=await crypto.subtle.importKey('raw',secret.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+  let counter=0;
+  const socket={readyState:1,close(){this.closed=true;},async send(packet){
+    const iv=new Uint8Array(12);
+    new DataView(iv.buffer).setUint32(8,counter++,true);
+    const alg={name:'AES-GCM',iv};
+    const bytes=new Uint8Array(await crypto.subtle.decrypt(alg,key,packet));
+    if(counter===1)assert.deepEqual(bytes,secret.slice(32));
+    else assert.deepEqual([...bytes],[1,counter-2,0,0,0,10,20]);
+    iv[0]=1;
+    const data=await crypto.subtle.encrypt(alg,key,counter===1?bytes:bytes.slice(0,5));
+    if(counter===3)new Uint8Array(data)[0]^=1;
+    this.onmessage({data});
+  }};
+  const send=await authenticate(socket,secret,true);
+  await send(1,Uint8Array.of(10,20));
+  await assert.rejects(send(1,Uint8Array.of(10,20)));
+  await assert.rejects(send(1,Uint8Array.of(10,20)),/Busy/);
+});
+
+import {routedServer} from '../js/dashboard-wifi.js';
+import {UUID} from '../js/ble.js';
+
+test('approved dashboard routes every service, events, ACKs and disconnects without replay',async()=>{
+  const device=new EventTarget();
+  let disconnected=0,bleWrites=0,rx=0,tx=0;
+  const native=Object.assign(new EventTarget(),{async startNotifications(){},async writeValue(){bleWrites++;}});
+  const server=routedServer({connected:true,device,disconnect(){disconnected++;},
+    async getPrimaryService(){return {async getCharacteristic(){return native;}};}},UUID);
+  const svc=await server.getPrimaryService(UUID.OTA_SVC);
+  const ctrl=await svc.getCharacteristic(UUID.INFO_CTRL);
+  await ctrl.writeValue(Uint8Array.of(1));
+  assert.equal(bleWrites,1);
+  const secret=crypto.getRandomValues(new Uint8Array(48));
+  const key=await crypto.subtle.importKey('raw',secret.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+  function params(direction,seq) {
+    const iv=new Uint8Array(12);
+    iv[0]=direction;
+    new DataView(iv.buffer).setUint32(8,seq,true);
+    return {name:'AES-GCM',iv};
+  }
+  const commands=[];
+  const socket={readyState:1,close(){},async send(packet){
+    const bytes=new Uint8Array(await crypto.subtle.decrypt(params(0,rx++),key,packet));
+    const reply=async value=>this.onmessage({data:await crypto.subtle.encrypt(params(1,tx++),key,value)});
+    if(rx===1) {assert.deepEqual(bytes,secret.slice(32));return reply(bytes);}
+    const [op,id]=bytes;
+    commands.push([...bytes]);
+    if(op===2 && id===14)await reply(Uint8Array.of(3,13,42));
+    if(op===5)return reply(bytes.slice(0,7));
+    if(id===15)return this.onclose();
+    await reply(op===1?Uint8Array.of(op,id,123):bytes.slice(0,2));
+  }};
+  await server.manage(socket,secret);
+  const events=[];
+  const ui=await svc.getCharacteristic(UUID.INFO_UI);
+  await ui.startNotifications();
+  ui.addEventListener('characteristicvaluechanged',e=>events.push(e.target.value.getUint8(0)));
+  await ctrl.writeValueWithResponse(Uint8Array.of(0x70));
+  assert.deepEqual(events,[42]);
+  const reads=await Promise.all([UUID.INFO_SETTINGS,UUID.INFO_STATS,UUID.INFO_INTENTIONS,UUID.INFO_INTENT_ENTRY]
+    .map(async name=>(await svc.getCharacteristic(name)).readValue()));
+  assert.deepEqual(reads.map(v=>v.getUint8(0)),[123,123,123,123]);
+  for(const name of [UUID.TOUCH_CHAR,UUID.KEYS_CHAR,UUID.AUDIO,UUID.FS_SVC.slice(0,-1)+'1',UUID.FS_HIST_SVC.slice(0,-1)+'3']){
+    const service=await server.getPrimaryService(name.slice(0,-1)+'0');
+    await (await service.getCharacteristic(name)).writeValueWithoutResponse(Uint8Array.of(1));
+  }
+  assert.deepEqual(commands.map(x=>x[1]),[14,9,8,11,12,6,7,5,19,25]);
+  await server.wifi.upload(1,Uint8Array.of(4,3,2,1));
+  assert.deepEqual(commands.at(-1),[5,0,1,0,0,0,0,4,3,2,1]);
+  await assert.rejects((await svc.getCharacteristic(UUID.APP_PAIRING)).writeValue(Uint8Array.of(4)));
+  await assert.rejects(ctrl.writeValue(Uint8Array.of(1)));
+  assert.equal(disconnected,1);
+  assert.equal(bleWrites,1);
+});

@@ -1,3 +1,4 @@
+import {routedServer} from './dashboard-wifi.js';
 import {openUsbDevice} from './dashboard-usb.js';
 import { withRetry, readWithRetry, sleep } from './utils.js';
 import { makeLogger } from './debug-log.js';
@@ -114,6 +115,7 @@ export class BleClient extends EventTarget {
     dbg.log('connect', { name: dev.name || '', id: dev.id || '' });
     onPhase('statusConnecting', 5);
     this.server = await dev.gatt.connect();
+    if(transport!=='usb') this.server=routedServer(this.server,UUID);
     dbg.log('connected', { connected: !!this.server?.connected });
     onPhase('statusAwaitingConsent', 10);
     await this._helloAndConsent();
@@ -266,7 +268,7 @@ export class BleClient extends EventTarget {
     try { return await readWithRetry(ch); }
     catch (e1) {
       dbg.error('robustRead:read1', e1);
-      if (this.device?.transport==='usb') throw e1;
+      if (this.device?.transport==='usb' || this.server?.wifi) throw e1;
       await this.reacquire();
       try { return await readWithRetry(ch); }
       catch (e2) {
@@ -276,7 +278,7 @@ export class BleClient extends EventTarget {
           if (this.device?.gatt?.connected) this.device.gatt.disconnect();
           await sleep(250);
           dbg.log('robustRead:reconnect', {});
-          this.server = await this.device.gatt.connect();
+          this.server = routedServer(await this.device.gatt.connect(),UUID);
         } finally {
           this.reconnecting = false;
           if (!this.device?.gatt?.connected) this._onDisconnected();

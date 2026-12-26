@@ -142,8 +142,8 @@
     font-weight: 600;
     cursor: pointer;
     transition: transform .05s ease;
-    background: #1f2937;
-    color: #eaf0f6;
+    background: var(--sr-soft);
+    color: var(--sr-ink);
   }
 
   button:active {
@@ -156,7 +156,7 @@
   }
 
   #refreshBtn {
-    background: #1f2937;
+    background: var(--sr-soft);
   }
 
   #backupBtn {
@@ -546,8 +546,8 @@
     padding: 8px 14px;
     border-radius: 10px;
     border: 1px solid #263244;
-    background: #1f2937;
-    color: #eaf0f6;
+    background: var(--sr-soft);
+    color: var(--sr-ink);
     font-weight: 600;
     cursor: pointer;
   }
@@ -1203,8 +1203,8 @@
   }
 
   #intentionsSaveBtn:disabled {
-    background: #1f2937;
-    color: #5b6b86;
+    background: var(--sr-soft);
+    color: var(--sr-muted);
     box-shadow: none;
   }
 
@@ -2205,8 +2205,20 @@ html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
 #rowClockFormat[hidden], #rowDateFormat[hidden], #rowFeedback[hidden] {display:none!important}
 #clockFormat, #dateFormat {padding:5px 8px; border-radius:5px; width:140px; max-width:100%}
 
-#wifiUpdates[hidden] {display:none!important}
+#wifiManage[hidden],#wifiUpdates[hidden] {display:none!important}
 .wifiUpdate input {font:1rem monospace;width:100%;box-sizing:border-box}
 .wifiUpdate h2 {margin-bottom:1rem}
 .wifiUpdate strong {overflow-wrap:anywhere}
 .wifiUpdate[open] {overflow:auto}
+
+/* Pickers are mounted directly on body, outside the themed cards. */
+html[data-site] .mediaPicker :is(select,input:not([type=checkbox]),button:not(.primary)) {
+  background:var(--sr-card);color:var(--sr-ink);border:1px solid var(--sr-line);
+  border-radius:10px;padding:10px 12px;min-height:44px;box-sizing:border-box;
+}
+.mediaPicker option {background:var(--sr-card);color:var(--sr-ink)}
+html[data-site] .mediaPicker button:not(.primary):enabled:hover {background:var(--sr-soft);border-color:var(--sr-blue)}
+.mediaPicker :disabled {opacity:.6;cursor:not-allowed}
+.mediaPicker button {max-width:100%;overflow-wrap:anywhere}
+.mediaPicker output {color:var(--sr-muted)}
+@media(max-width:520px){.mediaPicker .mediaActions button {flex:1 1 100%}}

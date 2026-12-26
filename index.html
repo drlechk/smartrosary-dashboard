@@ -211,6 +211,7 @@
           <span class="pill" id="pillDevice"><span id="lblDevice">Device</span>: <span id="valDevice">—</span></span>
           <span class="pill" id="pillFW"><span id="lblFW">FW</span>: <span id="valFW">—</span></span>
           <span class="pill" id="pillHW"><span id="lblHW">HW</span>: <span id="valHW">—</span></span>
+          <button type="button" id="wifiManage" hidden></button>
           <button type="button" id="wifiUpdates" hidden></button>
           <span class="pill" data-storage="history" hidden></span>
           <span class="pill" data-storage="intentions" hidden></span>
@@ -1056,9 +1057,9 @@
 
   <!-- Debug log panel -->
   <div id="debugPanel"
-    style="position:fixed;left:0;right:0;bottom:0;max-height:36vh;background:#111827;color:#d1fae5;font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;border-top:1px solid #374151;box-shadow:0 -4px 12px rgba(0,0,0,0.35);display:none;z-index:9999;">
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #374151;">
-      <strong style="font-weight:600;color:#a7f3d0;">Debug Log</strong>
+    style="position:fixed;left:0;right:0;bottom:0;max-height:36vh;background:var(--sr-card);color:var(--sr-ink);font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;border-top:1px solid #374151;box-shadow:0 -4px 12px rgba(0,0,0,0.35);display:none;z-index:9999;">
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--sr-line);">
+      <strong style="font-weight:600;color:var(--sr-ink);">Debug Log</strong>
       <button id="dbgCopyBtn" class="pill">Copy</button>
       <button id="dbgHideBtn" class="pill" style="margin-left:auto;">Hide</button>
       <button id="dbgClearBtn" class="pill">Clear</button>

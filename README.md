@@ -288,6 +288,17 @@ the individual mystery or group for the selected schedule. Known catalog
 images have thumbnails. Custom filenames remain visible without a thumbnail.
 Save date and mystery changes separately.
 
+## Wi-Fi management
+
+In Overview, select **Manage over Wi-Fi** after Bluetooth approval. On a
+device advertising wifiManage and wifiGcm, join rosary-update-xxxx and
+confirm in the dialog. Only the approved browser session can use the
+encrypted management channel. Keep Bluetooth enabled for session control.
+Settings, history, live controls, media and backups reuse the same screens.
+Disconnect ends both connections. A lost session stops pending commands.
+Choose packages while internet access is available. If this computer has no
+other internet connection, use Wi-Fi updates to download before switching.
+
 ## Wi-Fi updates
 
 Use the published Dashboard or a local server on localhost with a port.
@@ -299,7 +310,11 @@ the installer link. The C3 has no Wi-Fi update transport.
 Select firmware or device language. Check the target and download the
 package while still online. Close the File Manager hotspot. Join the
 temporary network shown in the dialog and allow local network access
-when prompted. The network has no internet. Leave the tab open. Internal
+when prompted. Devices advertising wifiGcm use rosary-update-xxxx without a
+Wi-Fi password. Keep the approved Bluetooth session open for the encrypted
+transfer. Older devices use rosary-app-xxxx and the password shown.
+Restart Wi-Fi in the dialog if the network expires, rejoin on the computer
+and confirm installation again. The network has no internet. Leave the tab open. Internal
 voice and sound pickers show which file is downloading and verify the
 selection before offering Wi-Fi. The intention editor also offers Wi-Fi before
 sending. The browser must permit the local WebSocket. If it blocks access,
