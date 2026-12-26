@@ -42,13 +42,7 @@ Follow the [optional bridge setup](https://github.com/drlechk/smartrosary-mcp#op
 
 > Set “Peace”, number 2, to 1–31 December 2026, Luminous Mystery II.
 
-Only give an assistant a title you are comfortable sharing. If the assistant cannot call the browser tool, compatible browsers offer **Schedule an intention via WebMCP** after access is enabled. Paste the following JSON, choose **Review request** and verify the actual device title, dates and mystery before confirming. This control uses the browser's own WebMCP tool for the current page.
-
-```json
-{"title":"Peace","slot":2,"startDate":"2026-12-01","endDate":"2026-12-31","mystery":"luminous","part":2}
-```
-
-Use `joyful`, `luminous`, `sorrowful` or `glorious` and part 1–5. The tool returns the verification status and slot only.
+Only share a title you are comfortable giving to your assistant. Check the title, dates and mystery in the Dashboard confirmation. If the assistant cannot reach the open Dashboard, you can enter the dates and mystery directly in the Intention planner.
 
 #### Draft an intention with ChatGPT, Claude or Gemini
 

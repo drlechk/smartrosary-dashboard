@@ -574,20 +574,14 @@
 
   #webmcpCard .meta { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
   #webmcpCard .switch { flex-shrink: 0; }
-  #webmcpPlan, #webmcpBridge { margin-top: 12px; overflow-wrap: anywhere; }
-  #webmcpPlan summary, #webmcpBridge summary { cursor: pointer; font-weight: 600; }
-  #webmcpPlan label, #webmcpResult { display: block; margin-top: 10px; font-size: 13px; }
+  #webmcpBridge { margin-top: 12px; overflow-wrap: anywhere; }
+  #webmcpBridge summary { cursor: pointer; font-weight: 600; }
   #webmcpBridge label:not([hidden]), #webmcpBridge [role=status] {
     display: block; margin-top: 10px; font-size: 13px;
   }
   #webmcpCode { max-width: 100%; margin: 8px 8px 0 0; padding: 8px; box-sizing: border-box; }
   #webmcpBridge button { margin-top: 8px; }
   #webmcpBridge [hidden] { display: none; }
-  #webmcpRequest {
-    box-sizing: border-box; display: block; width: 100%; margin: 6px 0 10px;
-    background: var(--sr-soft); color: inherit; border: 1px solid currentColor;
-    border-radius: 8px; padding: 10px; resize: vertical;
-  }
   #webmcp-guide {
     display: inline-block;
     margin-top: 12px;
