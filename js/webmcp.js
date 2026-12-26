@@ -1,5 +1,5 @@
 // Generated from smartrosary-mcp. Run npm run compile to refresh.
-// The browser owns tool discovery. Never open a socket or pass the device client to an agent.
+// The browser owns tool discovery. Only explicitly paired local clients may request the five tools.
 const chromeFlag = 'chrome://flags/#enable-webmcp-testing';
 const labels = {
   de: {
@@ -170,6 +170,139 @@ export function scheduleInput(args) {
   return { title, slot, start, end: last + 86399, set: mysteries.indexOf(mystery) + 1, part };
 }
 
+const packageSchema = {
+  properties: { packageId: { type: 'string', description: 'Exact ID returned by smartrosary_list_intention_packages' } },
+  required: ['packageId']
+};
+
+const definitions = [
+  ['smartrosary_device_status',
+    'Read the connected Smart Rosary model, firmware, connection, battery and SD readiness from the Dashboard. Null means unavailable.'],
+  ['smartrosary_prayer_counts',
+    'Read cumulative counts and yearToDate decades from available dated history. Each group has a total and five part counts in order I–V. Null means no usable data. Do not infer missing history.'],
+  ['smartrosary_list_intention_packages',
+    'List bundled intention packages by ID, label, language, count and optional YYYY-MM months. Never substitute a different year, publisher or language.'],
+  ['smartrosary_install_intention_package',
+    'Only on explicit request, ask the user to confirm appending one listed package. Existing slots are retained. The user chooses whether to import calendar months. The Rosary restarts. Verify after reconnecting. Never retry automatically.', packageSchema],
+  ['smartrosary_schedule_intention',
+    'Only on explicit request, schedule one existing intention by its user-supplied title and optional planner number. Use YYYY-MM-DD dates inclusive in UTC, a mystery group and part 1–5. Requires confirmation. Never guess a title, probe the list or retry automatically. Does not change automatic selection or visibility.', scheduleSchema],
+];
+export const browserTools = definitions.map(([name,description,schema]) => ({
+  name, description,
+  inputSchema:{type:'object', additionalProperties:false, ...(schema ?? {properties:{}})},
+  annotations:{readOnlyHint:!schema, consequentialHint:!!schema}
+}));
+
+export function validateRequest(name,args) {
+  const definition=definitions.find(([id])=>id===name);
+  if (!definition || !args || typeof args!=='object' || Array.isArray(args)) throw Error('Invalid request');
+  const schema=definition[2];
+  if (schema===scheduleSchema) return scheduleInput(args);
+  if (schema===packageSchema) {
+    if (Object.keys(args).length!==1 || !Object.hasOwn(args,'packageId') ||
+        typeof args.packageId!=='string' || !args.packageId || args.packageId.length>256) throw Error('Expected only packageId');
+    return args.packageId;
+  }
+  if (Object.keys(args).length) throw Error('This tool takes no arguments');
+}
+
+// An optional loopback client for a separately started desktop MCP process.
+// No endpoint is contacted until the user supplies a fresh code and clicks Connect.
+const pairingText = {
+  de:['Lokale MCP-Brücke','Nur deinen eigenen Einmalcode aus Codex eingeben','Verbinden','Trennen','Verbunden','Verbindung fehlgeschlagen oder beendet. Fordere einen neuen Code an.'],
+  en:['Local MCP bridge','Only enter your own one-time code from Codex','Connect','Disconnect','Connected','Connection failed or closed. Request a new code.'],
+  pl:['Lokalny most MCP','Wpisz tylko swój kod jednorazowy z Codex','Połącz','Rozłącz','Połączono','Brak połączenia. Poproś o nowy kod.'],
+  fr:['Passerelle MCP locale','Saisissez uniquement votre propre code de Codex','Connecter','Déconnecter','Connecté','Connexion impossible ou interrompue. Demandez un nouveau code.'],
+  es:['Puente MCP local','Introduce solo tu propio código de Codex','Conectar','Desconectar','Conectado','Conexión fallida o cerrada. Solicita un nuevo código.'],
+  pt:['Ponte MCP local','Introduz apenas o teu próprio código do Codex','Ligar','Desligar','Ligado','Falha ou fim da ligação. Pede um novo código.']
+};
+function localBridge(panel,context,lang,active) {
+  const section=document.createElement('details');
+  section.id='webmcpBridge';
+  const summary=document.createElement('summary');
+  const label=document.createElement('label');
+  const code=document.createElement('input');
+  code.type='password';
+  code.autocomplete='off';
+  code.placeholder='12345-12345678';
+  code.maxLength=14;
+  code.spellcheck=false;
+  const button=document.createElement('button');
+  button.type='button';
+  const status=document.createElement('span');
+  status.setAttribute('role','status');
+  section.append(summary,label,code,button,status);
+  code.id=label.htmlFor='webmcpCode';
+  panel.after(section);
+  let socket=null;
+  let paired=false;
+  let failed=false;
+  function render() {
+    const text=Object.hasOwn(pairingText,lang())?pairingText[lang()]:pairingText.en;
+    section.hidden=panel.hidden || location.origin!=='https://drlechk.github.io' ||
+      !/^\/smartrosary-dashboard\/(?:index\.html)?$/.test(location.pathname);
+    summary.textContent=text[0];
+    label.textContent=text[1];
+    code.hidden=label.hidden=!!socket;
+    button.textContent=socket?text[3]:text[2];
+    status.textContent=paired?text[4]:failed?text[5]:socket?'…':'';
+  }
+  function stop(error=false) {
+    const old=socket;
+    socket=null;
+    paired=false;
+    failed=error;
+    code.value='';
+    old?.close();
+    if (!error) section.open=false;
+    render();
+  }
+  button.addEventListener('click',event=>{
+    if (!event.isTrusted || section.hidden || !active()) return;
+    if (socket) return stop();
+    const match=/^([1-9]\d{3,4})-(\d{8})$/.exec(code.value);
+    code.value='';
+    if (!match || +match[1]<1024 || +match[1]>65535) return stop(true);
+    let ws;
+    try { ws=new WebSocket('ws://127.0.0.1:'+match[1]+'/smartrosary'); }
+    catch { return stop(true); }
+    socket=ws;
+    failed=false;
+    render();
+    let busy=false;
+    const valid=()=>ws===socket && active() && ws.readyState===WebSocket.OPEN;
+    const timer=setTimeout(()=>{if (ws===socket && !paired)stop(true);},20000);
+    ws.onopen=()=>{if(valid())ws.send(JSON.stringify({pin:match[2]}));};
+    ws.onclose=ws.onerror=()=>{clearTimeout(timer);if(ws===socket)stop(true);};
+    ws.onmessage=async event=>{
+      if (!valid()) return;
+      let request;
+      try { request=JSON.parse(event.data); } catch { return stop(true); }
+      if (!paired && request?.paired===true) {
+        clearTimeout(timer);
+        paired=true;
+        return render();
+      }
+      if (!paired || busy || typeof request?.id!=='string') return stop(true);
+      busy=true;
+      const {id,name,args}=request;
+      try {
+        validateRequest(name,args);
+        const tools=await context.getTools();
+        const matches=tools.filter(tool=>tool.name===name && (tool.source??tool.window)===window &&
+          tool.origin===location.origin);
+        if (!valid() || matches.length!==1) throw Error();
+        const raw=await context.executeTool(matches[0],args);
+        const value=typeof raw==='string'?JSON.parse(raw):raw;
+        if(valid())ws.send(JSON.stringify({id,ok:true,value}));
+      } catch {
+        if(valid())ws.send(JSON.stringify({id,ok:false}));
+      } finally {busy=false;}
+    };
+  });
+  return {render,stop};
+}
+
 export function initWebMCP({ lang, status, counts, packages, install, schedule }) {
   const toggle = document.getElementById('webmcpAccess');
   const context = browserContext();
@@ -180,6 +313,7 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
   let connected = null;
   let grant = null;
   let state = 'off';
+  const bridge=localBridge(panel,context,lang,()=>state==='on' && !!grant && connected?.());
 
   function render() {
     const locale = Object.hasOwn(labels, lang()) ? lang() : 'en';
@@ -191,6 +325,7 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
       document.getElementById('webmcp-' + key).textContent = t[key];
     }
     panel.hidden = state !== 'on' || !context?.getTools || !context?.executeTool;
+    bridge.render();
     panel.querySelector('summary').textContent = t.plan;
     panel.querySelector('label').textContent = t.request;
     review.textContent = t.review;
@@ -208,6 +343,7 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
     grant = null;
     state = next;
     previous?.abort();
+    bridge.stop();
     panel.open = false;
     input.value = '';
     result.textContent = '';
@@ -221,31 +357,19 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
     state = 'pending';
     render();
     const { signal } = controller;
-    const packageSchema = {
-      properties: { packageId: { type: 'string', description: 'Exact ID returned by smartrosary_list_intention_packages' } },
-      required: ['packageId']
-    };
-    async function register(name, description, run, schema) {
-      const writes = !!schema;
+    const handlers = {smartrosary_device_status:status, smartrosary_prayer_counts:counts,
+      smartrosary_list_intention_packages:packages, smartrosary_install_intention_package:install,
+      [scheduleName]:schedule};
+    async function register(tool) {
+      const run=handlers[tool.name];
       return context.registerTool({
-        name, description,
-        inputSchema: {
-          type: 'object', additionalProperties: false,
-          ...(schema ?? { properties: {} })
-        },
-        annotations: { readOnlyHint: !writes, consequentialHint: writes },
+        ...tool,
         async execute(args = {}, options = {}) {
           const allowed = () => !signal.aborted && !options?.signal?.aborted && state === 'on' &&
             grant === controller && connected?.();
           if (!allowed()) throw new Error('Access revoked');
-          if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('Invalid arguments');
-          if (schema === scheduleSchema) return run(scheduleInput(args), allowed);
-          if (writes) {
-            if (Object.keys(args).length !== 1 || !Object.hasOwn(args, 'packageId') ||
-                typeof args.packageId !== 'string' || !args.packageId) throw new Error('Expected only packageId');
-            return run(args.packageId, allowed);
-          }
-          if (Object.keys(args).length) throw new Error('This tool takes no arguments');
+          const input=validateRequest(tool.name,args);
+          if (!tool.annotations.readOnlyHint) return run(input,allowed);
           const result = await run();
           if (!allowed()) throw new Error('Access revoked');
           return result;
@@ -253,18 +377,7 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
       }, { signal });
     }
     try {
-      await Promise.all([
-        register('smartrosary_device_status',
-          'Read the connected Smart Rosary model, firmware, connection, battery and SD readiness from the Dashboard. Null means unavailable.', status),
-        register('smartrosary_prayer_counts',
-          'Read cumulative counts and yearToDate decades from available dated history. Each group has a total and five part counts in order I–V. Null means no usable data. Do not infer missing history.', counts),
-        register('smartrosary_list_intention_packages',
-          'List bundled intention packages by ID, label, language, count and optional YYYY-MM months. Never substitute a different year, publisher or language.', packages),
-        register('smartrosary_install_intention_package',
-          'Only on explicit request, ask the user to confirm appending one listed package. Existing slots are retained. The user chooses whether to import calendar months. The Rosary restarts. Verify after reconnecting. Never retry automatically.', install, packageSchema),
-        register(scheduleName,
-          'Only on explicit request, schedule one existing intention by its user-supplied title and optional planner number. Use YYYY-MM-DD dates inclusive in UTC, a mystery group and part 1–5. Requires confirmation. Never guess a title, probe the list or retry automatically. Does not change automatic selection or visibility.', schedule, scheduleSchema)
-      ]);
+      await Promise.all(browserTools.map(register));
       if (signal.aborted) return;
       if (!connected?.()) return revoke();
       state = 'on';

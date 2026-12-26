@@ -795,7 +795,8 @@ test('the deployed WebMCP module and skill agree with the installed repository r
   for (const file of ['js/webmcp.js','dist/js/webmcp.js'])
     assert.equal(readFileSync(file,'utf8').split('\n').slice(1).join('\n'),source);
   const names = text => [...new Set(text.match(/smartrosary_[a-z_]+/g))].sort();
-  const tools = names(readFileSync('node_modules/smartrosary-mcp/skills/smartrosary-webmcp/SKILL.md','utf8'));
+  const tools = names(readFileSync('node_modules/smartrosary-mcp/skills/smartrosary-webmcp/SKILL.md','utf8'))
+    .filter(name=>name!=='smartrosary_pair');
   assert.deepEqual(names(source),tools);
   const bundle = readFileSync('dist/js/main.js','utf8');
   for (const name of tools) assert.ok(bundle.includes(name),name);
