@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
+    "smartrosary-mcp": "https://codeload.github.com/drlechk/smartrosary-mcp/tar.gz/c55fd8061ec4a62a8de1512a39c8a16ea1193b2b",
     "typescript": "5.9.3"
   },
   "dependencies": {

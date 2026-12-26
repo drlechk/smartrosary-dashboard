@@ -22,6 +22,10 @@ Open one section at a time using the navigation or mobile menu. The pinned heade
 
 History editing starts collapsed. The intentions editor opens after connection. Select their headings to collapse or expand them. For local editing without pairing, use the [standalone history editor](https://drlechk.github.io/smartrosary-history-editor/) or [standalone intentions editor](https://drlechk.github.io/smartrosary-intentions-editor/).
 
+## WebMCP source
+
+The [Smart Rosary MCP repository](https://github.com/drlechk/smartrosary-mcp) owns the browser module and its matching skill. The npm lockfile pins the source revision. Run `npm ci` and `npm run compile` to refresh `js/webmcp.js` for direct Pages hosting. The release build verifies the generated module before bundling it. Update the How-to dependency to the same revision. No code is fetched from GitHub by the user's browser.
+
 ## Optional WebMCP access
 
 Use a browser assistant that supports WebMCP. If the Dashboard reports that WebMCP is unavailable in Chrome, save any unsaved edits first. Paste `chrome://flags/#enable-webmcp-testing` into the address bar. If the experimental option is listed, choose **Enabled**, relaunch Chrome, then reopen the Dashboard and reconnect. Skip this step if WebMCP already works. The [Chrome WebMCP setting](https://developer.chrome.com/docs/ai/webmcp#local-webmcp) does not enable WebRTC or grant access to the Rosary.

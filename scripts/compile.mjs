@@ -1,6 +1,16 @@
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 
+// Direct GitHub Pages hosting and the bundled build must use the same module.
+const modulePath = 'js/webmcp.js';
+const webmcp = '// Generated from smartrosary-mcp. Run npm run compile to refresh.\n' +
+  await readFile(new URL(import.meta.resolve('smartrosary-mcp')), 'utf8');
+if (process.argv.includes('--check')) {
+  if (await readFile(modulePath,'utf8') !== webmcp) throw new Error('Run npm run compile to refresh ' + modulePath);
+} else {
+  await writeFile(modulePath,webmcp);
+}
+
 for (const [entry, output, format] of [
   ['src/line-breaks.ts', 'design/line-breaks.js', 'esm'],
   ['src/storage.ts', 'design/storage.js', 'esm'],

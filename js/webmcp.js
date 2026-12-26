@@ -1,3 +1,4 @@
+// Generated from smartrosary-mcp. Run npm run compile to refresh.
 // The browser owns tool discovery. Never open a socket or pass the device client to an agent.
 const chromeFlag = 'chrome://flags/#enable-webmcp-testing';
 const labels = {

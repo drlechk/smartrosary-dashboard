@@ -790,6 +790,17 @@ test('duration shortcuts fill both UTC dates including short months and Sundays'
 
 import { deviceStatus, prayerCounts, scheduleInput } from '../js/webmcp.js';
 
+test('the deployed WebMCP module and skill agree with the installed repository revision', () => {
+  const source = readFileSync(new URL(import.meta.resolve('smartrosary-mcp')), 'utf8');
+  for (const file of ['js/webmcp.js','dist/js/webmcp.js'])
+    assert.equal(readFileSync(file,'utf8').split('\n').slice(1).join('\n'),source);
+  const names = text => [...new Set(text.match(/smartrosary_[a-z_]+/g))].sort();
+  const tools = names(readFileSync('node_modules/smartrosary-mcp/skills/smartrosary-webmcp/SKILL.md','utf8'));
+  assert.deepEqual(names(source),tools);
+  const bundle = readFileSync('dist/js/main.js','utf8');
+  for (const name of tools) assert.ok(bundle.includes(name),name);
+});
+
 test('WebMCP schedules one intention with strict inclusive UTC dates and firmware mystery IDs', () => {
   const request = { title:'Grudzień 2026', slot:2, startDate:'2026-12-01', endDate:'2026-12-31', mystery:'luminous', part:2 };
   assert.deepEqual(scheduleInput(request), { title:request.title, slot:2, start:Date.UTC(2026,11,1)/1000,
