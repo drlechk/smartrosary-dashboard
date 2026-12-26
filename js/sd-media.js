@@ -19,6 +19,33 @@ function voiceName(id, locale) {
   return [language,title,backend==='omnivoice'?'OmniVoice':'Chatterbox'].join(' · ');
 }
 
+const mediaPanel = {
+  "de": [
+    "SD-Karte · Medien auswählen und ZIP erstellen",
+    "Wähle eine Stimme und ein Hintergrundbild von der SD-Karte für deinen Rosary aus. Du kannst auch Bilder, Stimmen und Hinweistöne als ZIP herunterladen. Entpacke die Datei und kopiere den Ordner „Rosary“ mit einem Kartenleser auf die SD-Karte."
+  ],
+  "en": [
+    "SD card · Choose media and create a ZIP",
+    "Choose the voice and wallpaper your Rosary uses from the SD card. You can also download pictures, voices and sounds as a ZIP and copy the extracted files to the card using a card reader."
+  ],
+  "pl": [
+    "Karta SD · Wybór multimediów i tworzenie pliku ZIP",
+    "Wybierz głos i tapetę z karty SD dla swojego różańca. Możesz też pobrać obrazy, głosy i dźwięki jako plik ZIP, rozpakować go i skopiować pliki na kartę za pomocą czytnika."
+  ],
+  "es": [
+    "Tarjeta SD · Elegir contenido y crear un ZIP",
+    "Elige la voz y el fondo de la tarjeta SD que usará tu rosario. También puedes descargar imágenes, voces y sonidos en un ZIP, descomprimirlo y copiar los archivos a la tarjeta con un lector."
+  ],
+  "fr": [
+    "Carte SD · Choisir les médias et créer un ZIP",
+    "Choisissez la voix et le fond d’écran de la carte SD pour votre chapelet. Vous pouvez aussi télécharger des images, des voix et des sons au format ZIP, puis copier les fichiers extraits sur la carte à l’aide d’un lecteur."
+  ],
+  "pt": [
+    "Cartão SD · Escolher conteúdos e criar um ZIP",
+    "Escolhe a voz e o fundo do cartão SD para o teu terço. Também podes descarregar imagens, vozes e sons num ZIP e copiar os ficheiros extraídos para o cartão com um leitor."
+  ]
+};
+
 const packLabels = {
   "en": [
     "20 Rosary mysteries",
@@ -452,7 +479,9 @@ export function sdPanel(client, lang, library, updateTheme, saveTheme, internalA
     panel.hidden=!supportsCard;
     if(!supportsCard)return;
     mysteryPack(t);
-    const head=add(panel,'summary',t[0]);
+    const [title,help]=mediaPanel[lang()] || mediaPanel.en;
+    const head=add(panel,'summary',title);
+    add(panel,'p',help);
     button(panel,t[8],refresh);
     const note=add(panel,'span','');
     note.setAttribute('role','status');
