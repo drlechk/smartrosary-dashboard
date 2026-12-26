@@ -274,6 +274,14 @@ export function initLiveView(client, getLang, busy, catalog) {
   });
   return {
     refresh,
+    snapshot() {
+      refresh();
+      if (root.hidden || !state || Date.now()-lastUpdate>6000) return null;
+      const model=liveModel(settings,state,getLang());
+      if (!model) return null;
+      return {...model,ageMs:Date.now()-lastUpdate,clock:clock.textContent,
+        charging:!!(sample?.charging || sample?.powered || sample?.externalPower)};
+    },
     metrics(value) {
       // Reusing a cached stats object must not restart its clock.
       if (value !== sample || value?.rtc !== lastEpoch) sampledAt = Date.now();

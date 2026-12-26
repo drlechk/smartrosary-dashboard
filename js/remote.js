@@ -138,5 +138,41 @@ export function initRemote({ getTouchChar, getKeysChar, i18nL }) {
 
   setHardwareId('');
 
-  return { onRemoteAvailability, setHardwareId };
+  // The assistant sends exactly one reviewed gesture on the same logical
+  // surface as the pointer handlers. Never replay a failed transmission.
+  async function command({key,x,y,endX=x,endY=y},allowed) {
+    const channel=key?getKeysChar():getTouchChar();
+    if (!channel || !allowed() || rcIsDown) return {status:'unavailable'};
+    const write=bytes=>channel.properties?.writeWithoutResponse===false ?
+      channel.writeValue(bytes) : channel.writeValueWithoutResponse(bytes);
+    const point=(x,y,down)=>{
+      const p=clampTouch(x,y);
+      const bytes=new DataView(new ArrayBuffer(5));
+      bytes.setUint16(0,Math.min(319,p.x));
+      bytes.setUint16(2,Math.min(319,p.y));
+      bytes.setUint8(4,Number(down));
+      return write(bytes.buffer);
+    };
+    try {
+      if (key) await write(Uint8Array.of({up:LV.TOP,down:LV.BOTTOM,left:LV.LEFT,right:LV.RIGHT,center:CMD_CENTER}[key]));
+      else {
+        const steps=x===endX && y===endY ? 0 : 8;
+        let px=x, py=y;
+        try {
+          for (let i=0;i<=steps;i++) {
+            if (!allowed() || channel!==getTouchChar()) return {status:'interrupted'};
+            px=x+(endX-x)*i/(steps||1);
+            py=y+(endY-y)*i/(steps||1);
+            await point(px,py,true);
+            await new Promise(resolve=>setTimeout(resolve,steps?30:70));
+          }
+        } finally {
+          // Finish a started gesture even if revoked, only on the original channel.
+          if (getTouchChar()===channel) await point(px,py,false);
+        }
+      }
+      return {status:'sent_unverified'};
+    } catch {return {status:'interrupted_do_not_retry'};}
+  }
+  return { onRemoteAvailability, setHardwareId, command };
 }

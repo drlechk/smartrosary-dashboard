@@ -842,3 +842,34 @@ test('package months use the declared year, including leap day and the December 
     assert.throws(()=>packageDates(bad,bad.length));
   }
 });
+
+// Map static controls deliberately. Dynamic rows, galleries and embedded files
+// additionally run in Rosary Lab. A new control needs a workflow or a reason
+// for staying local, even when automatic discovery already makes it visible.
+test('WebMCP coverage includes each Dashboard section and classified static control', async()=>{
+  const {sections}=await import('../js/dashboard-tools.js');
+  const {browserTools}=await import('../js/webmcp.js');
+  const html=readFileSync('index.html','utf8');
+  const cards=[...new Set(Array.from(html.matchAll(/data-section="([^"]+)"/g),m=>m[1]))];
+  assert.deepEqual(cards.sort(),Object.values(sections).sort());
+  const view=browserTools.find(t=>t.name==='smartrosary_dashboard_view');
+  assert.deepEqual(view.inputSchema.properties.section.enum.slice().sort(),[...Object.keys(sections),'toolbar','dialog'].sort());
+  const coverage={
+    // Connection, WebMCP grants, diagnostics and the OS file chooser stay local.
+    local:'splashUSB splashConnect connectBtn webmcpAccess dbgCopyBtn dbgHideBtn dbgClearBtn dbgShowBtn restoreAllInput heFile wpFileInput ieFile',
+    toolbar:'refreshBtn sr-mode themeToggle langSelect',
+    overview:'wifiManage wifiUpdates backupAllBtn restoreAllBtn resetAllBtn',
+    settings:'swAudio slAudioVolume swPreset swAutosave swIntentionsAuto swHaptic soundTheme soundPreview slAudioFeedbackVolume slDispBright slWallBright selShutdown clockFormat dateFormat swHideExpired swUsbOff',
+    history:'histBucketSel histPrevBtn histNextBtn heOpen heRaw heRevert heRefresh heClock heClear heAdd heSave heUpload heKinds heParts heIntents hePeriod heFrom heTo heResetFilters ts pk dec intent hePrev heNext hePageSize',
+    dialog:'cancelDelete confirmDelete heBackup heAbortUpload heConfirmUpload heTime heKind heFull hePart heIntent heDelete heCancel wpPictureClose selStats selHistory selIntentions selIntentionsBin dialogCancelBtn dialogConfirmBtn',
+    wallpapers:'wpSelectBtn wpUploadBtn wpGallery wpPresetSelect wpSaveBinBtn wpSavePngBtn',
+    intentions:'intentionsEraseBtn intentionsSelectBtn intentionsSaveBtn intentionsAuto ieAdd iePresets ieOpen ieRevert ieList ieUp ieDown ieRemove ieTitle ieDesc ieStrength ieSuggest ieUndo ieJson ieBin ieUpload',
+    remote:'btnUp btnLeft btnCenter btnRight btnDown lvgl_canvas',
+    // Two splash/notice buttons, a readonly field, two expiry switches,
+    // three expandable sections and the history editor submit button.
+    anonymous:'button button input input input summary summary summary button'
+  };
+  const tags=html.match(/<(?:button|input|textarea|summary|select)\b[^>]*>|<canvas id="lvgl_canvas"[^>]*>/g);
+  const names=tags.map(tag=>tag.match(/\b(?:id|data-sort)="([^"]+)"/)?.[1] || tag.match(/^<(\w+)/)[1]);
+  assert.deepEqual(names.sort(),Object.values(coverage).join(' ').split(' ').sort(),'Update WebMCP and Rosary Lab with this control change');
+});

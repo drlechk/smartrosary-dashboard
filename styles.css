@@ -2229,3 +2229,21 @@ html[data-site] #rowSoundTheme #soundPreview {display:grid;place-items:center;fl
 #soundPreview:hover:enabled {box-shadow:0 0 0 3px var(--sr-line)}
 #soundPreview[data-playing=true] path,#soundPreview:not([data-playing=true]) rect,#soundPreviewMessage:empty {display:none}
 #soundPreviewMessage {flex:1 0 100%;font-size:.875rem;color:var(--sr-ink)}
+
+#mcpReview {
+  width: min(28rem, 85vw);
+  background: var(--card, Canvas);
+  color: var(--text, CanvasText);
+  border: 1px solid var(--border, GrayText);
+  border-radius: 16px;
+  padding: 1.4rem;
+}
+#mcpReview::backdrop { background: rgb(0 0 0 / 48%); }
+#mcpReview p {
+  max-height: 45vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+#mcpReview button + button { margin-inline-start: .8rem; }

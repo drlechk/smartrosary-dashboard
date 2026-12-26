@@ -28,7 +28,7 @@ The [Smart Rosary MCP repository](https://github.com/drlechk/smartrosary-mcp) ow
 
 ## Optional WebMCP access
 
-Add the [Smart Rosary skill](https://github.com/drlechk/smartrosary-mcp) to a compatible assistant. The Dashboard exposes five WebMCP tools in the browser. The skill describes them. The client also needs a transport to the connected tab. If the Dashboard reports that WebMCP is unavailable in Chrome, save any unsaved edits first. Paste `chrome://flags/#enable-webmcp-testing` into the address bar. If the experimental option is listed, choose **Enabled**, relaunch Chrome, then reopen the Dashboard and reconnect. Skip this step if WebMCP already works. The [Chrome WebMCP setting](https://developer.chrome.com/docs/ai/webmcp#local-webmcp) does not enable WebRTC or grant access to the Rosary.
+Add the [Smart Rosary skill](https://github.com/drlechk/smartrosary-mcp) to a compatible assistant. The Dashboard exposes 14 WebMCP tools in the browser. The skill describes them. The client also needs a transport to the connected tab. If the Dashboard reports that WebMCP is unavailable in Chrome, save any unsaved edits first. Paste `chrome://flags/#enable-webmcp-testing` into the address bar. If the experimental option is listed, choose **Enabled**, relaunch Chrome, then reopen the Dashboard and reconnect. Skip this step if WebMCP already works. The [Chrome WebMCP setting](https://developer.chrome.com/docs/ai/webmcp#local-webmcp) does not enable WebRTC or grant access to the Rosary.
 
 Connect the Rosary and open **Settings → AI access via WebMCP**. Enable access only if you trust your AI assistant and its AI provider. A compatible assistant can then answer questions such as “How many rosaries have I completed?” while the page is open. The switch starts off and access expires on disconnect or navigation. Turn it off to revoke access immediately.
 
@@ -52,7 +52,11 @@ The Dashboard URL cannot be used as a server address in [ChatGPT](https://help.o
 
 Review the draft. In **Intentions**, keep the current device entries, choose **Add entry** and paste the title and description. Upload replaces the entire list. Check it before confirming. Reconnect, choose **Edit** beside the new entry, select Joyful and part II, enter the dates and save. An end date requires device support.
 
-The secure top-level page uses the browser's native WebMCP API. It provides no listening port, standalone MCP endpoint, extension, external model connection or additional installation. Browsers without support show a disabled switch. Three read-only tools use the synced data and the bundled catalogue. The two write tools require separate confirmation for each action.
+The secure top-level page uses the browser's native WebMCP API. It provides no listening port, standalone MCP endpoint, extension, external model connection or additional installation. Browsers without support show a disabled switch. Status, counts, capabilities and package discovery are available after opt-in. The Dashboard asks before sharing private views and before acting. Controls are limited to the currently available device features. Inspect a fresh view to verify a dispatched action.
+
+- Use smartrosary_capabilities, smartrosary_live_view, smartrosary_statistics, smartrosary_history and smartrosary_list_intentions for device capabilities, a live model and paged data.
+- Use smartrosary_remote_key or smartrosary_remote_touch for one confirmed key, tap or swipe.
+- Use smartrosary_dashboard_view and smartrosary_dashboard_action to work through settings, media, SD, editor, backup and Wi-Fi workflows. The user chooses local files, grants permissions and changes networks. References expire after two minutes or one use. View the dialog after opening a workflow. Never replay an interrupted action.
 
 - `smartrosary_device_status` returns model, firmware, connection type, battery percentage and reported SD readiness.
 - `smartrosary_prayer_counts` returns the last synced cumulative counts for beads, decades, rosaries, chaplets and peace rosaries. Its yearToDate field compares dated decades for each group and parts I–V since January 1 in device time. It is null without usable history. Counts reflect the stored history, which may be incomplete.

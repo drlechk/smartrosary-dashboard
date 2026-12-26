@@ -10,7 +10,8 @@ import { deviceStorage, startStorage, stopStorage } from '../design/storage.js';
 import { completeBrightness } from './brightness.js';
 import { BleClient } from './ble.js';
 import { initLiveView } from './live-view.js';
-import { initCharts } from './charts.js';
+import { dashboardTools } from './dashboard-tools.js';
+import { initCharts, mysterySetBreakdown } from './charts.js';
 import { initWebMCP, deviceStatus, prayerCounts } from './webmcp.js';
 import { applyI18n, batteryPercent, getLang, setLang, updateFromJson, wireLangSelector, updateSettingsOnly, setStatusKey, setStatusText, initThemeToggle, setFwUpdateBanner, clearFwUpdateBanner, updateConnectionMetrics, resetConnectionMetrics, renderPairedApps } from './ui.js';
 import { doBackup } from './backup.js';
@@ -19,7 +20,7 @@ import { restoreFromJson } from './restore.js';
 import { initRemote } from './remote.js';
 import { i18n } from './i18n.js';
 import { liveWallpaperCatalog, wallpaperFiles, wallpaperBusy, attachWallpaperFS, resetWallpaperFS, setWallpaperConsent } from './wallpaper.js';
-import { initHistory, currentYearMysteries, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
+import { historyPage, initHistory, currentYearMysteries, setHistoryConsent, attachHistoryFS, resetHistory as resetHistoryCard, refreshHistory, primeHistoryServer, setHistoryProgressDelegated, setHistoryProgressReporter, getHistoryData, restoreHistoryData, resetHistoryData } from './history.js';
 import { initIntentions } from './intentions.js';
 import { initUnifiedBackup } from './unified-backup.js';
 import { getBackupData } from './backup.js';
@@ -254,9 +255,34 @@ let pairingRefreshSeq = 0;
 let lastSuccessfulSettings = null;
 let lastSuccessfulStats = null;
 let lastSuccessfulParts = null;
+function syncedStatistics() {
+  const stats=lastSuccessfulStats;
+  if (!stats) return null;
+  const durations={};
+  for (const prefix of ['avg','total']) {
+    for (const kind of ['Bead','Decade','Rosary','Chaplet','PeaceRosary']) {
+      const field=prefix+kind+'Ms';
+      durations[field]=Number.isFinite(stats.durations?.[field]) ? stats.durations[field] : null;
+    }
+  }
+  const setsParts={};
+  for(const key of ['none','joyful','luminous','sorrowful','glorious']) {
+    const row=lastSuccessfulParts?.setsParts?.[key];
+    if (Array.isArray(row) && row.length===5 && row.every(Number.isSafeInteger)) setsParts[key]=row;
+  }
+  return {durations,setsParts,sets:mysterySetBreakdown({sets:stats.sets,totals:stats.totals,setsParts})};
+}
+
 const webMCP = initWebMCP({
+  dashboard: dashboardTools({
+    lang:getLang,client,remote:{command:(...args)=>remoteAPI.command(...args)},
+    live:()=>liveView.snapshot(),planner:(...args)=>intentions.plannerPage(...args),
+    history:historyPage,statistics:syncedStatistics,
+    busy:()=>wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() ||
+      changingConnection || settingsRealtime.inFlight || standaloneProgress.active || progAggregateActive()
+  }),
   lang: getLang,
-  status: () => deviceStatus(lastSuccessfulSettings, client.device?.transport, batteryPercent(), cardMedia.sdReady()),
+  status: () => deviceStatus(lastSuccessfulSettings, client.server?.wifi ? 'wifi' : client.device?.transport, batteryPercent(), cardMedia.sdReady()),
   counts: () => ({ ...prayerCounts(lastSuccessfulStats?.totals), yearToDate: currentYearMysteries() }),
   packages: () => intentions.packages(),
   install: (id, allowed) => intentions.installPackage(id, allowed),
@@ -1676,6 +1702,7 @@ const remoteAPI = (function () {
   });
   remoteAPI.onRemoteAvailability = r.onRemoteAvailability;
   remoteAPI.setHardwareId = r.setHardwareId;
+  remoteAPI.command = r.command;
 
   wireControls();
   void initConnectionScreen(() => changeConnection(handleConnect), () => changeConnection(() => handleConnect('usb')));

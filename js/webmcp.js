@@ -1,5 +1,5 @@
 // Generated from smartrosary-mcp. Run npm run compile to refresh.
-// The browser owns tool discovery. Only explicitly paired local clients may request the five tools.
+// The browser owns tool discovery. Only explicitly paired local clients may request the registered tools.
 const chromeFlag = 'chrome://flags/#enable-webmcp-testing';
 const labels = {
   de: {
@@ -7,7 +7,7 @@ const labels = {
     guide: 'ChatGPT, Claude und Gemini · Anleitung und Beispielfragen ↗',
     title: 'KI-Zugriff über WebMCP',
     share: 'Zugriff für diese Verbindung erlauben',
-    scope: 'Dein Assistent kann Gerätestatus, Gebetszähler und die Anzahl der Gesätze je Geheimnis im laufenden Jahr an seinen KI-Anbieter weitergeben. Nach Bestätigung kann er Pakete hinzufügen oder für ein einzelnes Anliegen Zeitraum und Geheimnis festlegen. Persönliche Texte und Dateien bleiben für diese Werkzeuge gesperrt.',
+    scope: 'Dein KI-Anbieter kann Status und Gebetszahlen erhalten. Nach deiner Bestätigung kann der Assistent persönliche Daten lesen, den Rosary fernbedienen und im Dashboard auch Daten ändern oder löschen. Prüfe jede Anfrage. Passwörter und Dateiauswahl bleiben bei dir.',
     off: 'Aus. Die Freigabe endet beim Trennen oder Schließen der Seite.',
     on: 'Aktiv. Schalte den Zugriff hier jederzeit wieder aus.',
     unavailable: 'WebMCP ist in diesem Browser nicht verfügbar. Du brauchst einen kompatiblen Browser mit KI-Assistenten und eine sichere Seite.',
@@ -18,7 +18,7 @@ const labels = {
     guide: 'ChatGPT, Claude and Gemini · Guide and example prompts ↗',
     title: 'AI access via WebMCP',
     share: 'Allow access for this connection',
-    scope: 'Your assistant may share device status, prayer counts and yearly counts by mystery with its AI provider. After confirmation it can add a package or set dates and a mystery for one intention. These tools cannot read private texts or files.',
+    scope: 'Your AI provider can receive status and prayer counts. With your confirmation, the assistant can read personal data, control the Rosary and change or delete data in the Dashboard. Review each request. Passwords and file selection stay with you.',
     off: 'Off. Access ends when you disconnect or close the page.',
     on: 'On. You can turn access off here at any time.',
     unavailable: 'WebMCP is unavailable here. Use a compatible browser with an AI assistant on a secure page.',
@@ -29,7 +29,7 @@ const labels = {
     guide: 'ChatGPT, Claude i Gemini · Instrukcja i przykładowe pytania ↗',
     title: 'Dostęp AI przez WebMCP',
     share: 'Zezwól na dostęp na czas tego połączenia',
-    scope: 'Asystent może przekazać dostawcy AI stan urządzenia, liczniki modlitw i roczne wyniki dla każdej tajemnicy. Po potwierdzeniu może dodać pakiet lub ustawić daty i tajemnicę dla jednej intencji. Narzędzia nie odczytują prywatnych tekstów ani plików.',
+    scope: 'Twój dostawca AI może otrzymać stan urządzenia i liczniki modlitw. Po potwierdzeniu asystent może odczytywać dane osobiste, sterować różańcem oraz zmieniać i usuwać dane w panelu. Sprawdź każdą prośbę. Hasła i wybór plików pozostają po Twojej stronie.',
     off: 'Wyłączono. Dostęp wygasa po rozłączeniu lub zamknięciu strony.',
     on: 'Włączono. W każdej chwili możesz tu wyłączyć dostęp.',
     unavailable: 'WebMCP jest tu niedostępne. Użyj zgodnej przeglądarki z asystentem AI na bezpiecznej stronie.',
@@ -40,7 +40,7 @@ const labels = {
     guide: 'ChatGPT, Claude et Gemini · Guide et exemples de demandes ↗',
     title: 'Accès de l’IA via WebMCP',
     share: 'Autoriser l’accès pour cette connexion',
-    scope: 'L’assistant peut transmettre à son fournisseur d’IA l’état de l’appareil, les compteurs de prières et les totaux annuels par mystère. Après confirmation, il peut ajouter un pack ou fixer les dates et le mystère d’une intention. Les outils ne lisent ni textes privés ni fichiers.',
+    scope: 'Le fournisseur d’IA peut recevoir l’état et les compteurs. Après confirmation, l’assistant peut lire vos données personnelles, commander le chapelet, modifier ou supprimer des données. Vérifiez chaque demande. Vous gardez la main sur les mots de passe et les fichiers à choisir.',
     off: 'Désactivé. L’accès prend fin à la déconnexion ou à la fermeture de la page.',
     on: 'Activé. Vous pouvez couper l’accès ici à tout moment.',
     unavailable: 'WebMCP est indisponible ici. Utilisez un navigateur compatible avec un assistant IA sur une page sécurisée.',
@@ -51,7 +51,7 @@ const labels = {
     guide: 'ChatGPT, Claude y Gemini · Guía y ejemplos de preguntas ↗',
     title: 'Acceso de la IA mediante WebMCP',
     share: 'Permitir el acceso durante esta conexión',
-    scope: 'El asistente puede compartir el estado del dispositivo, los contadores de oraciones y las cifras anuales por misterio con su proveedor de IA. Tras tu confirmación, puede añadir un paquete o asignar fechas y un misterio a una intención. Las herramientas no leen textos privados ni archivos.',
+    scope: 'Tu proveedor de IA puede recibir el estado y los contadores. Con tu confirmación, el asistente puede leer datos personales, controlar el rosario y cambiar o borrar datos. Revisa cada solicitud. Las contraseñas y la selección de archivos quedan en tus manos.',
     off: 'Desactivado. El acceso termina al desconectar o cerrar la página.',
     on: 'Activado. Puedes desactivar el acceso aquí en cualquier momento.',
     unavailable: 'WebMCP no está disponible aquí. Usa un navegador compatible con asistente de IA en una página segura.',
@@ -62,7 +62,7 @@ const labels = {
     guide: 'ChatGPT, Claude e Gemini · Guia e exemplos de perguntas ↗',
     title: 'Acesso da IA por WebMCP',
     share: 'Permitir o acesso durante esta ligação',
-    scope: 'O assistente pode partilhar o estado do dispositivo, os contadores de orações e os totais anuais por mistério com o fornecedor de IA. Após confirmação, pode adicionar um pacote ou atribuir datas e um mistério a uma intenção. As ferramentas não leem textos privados ou ficheiros.',
+    scope: 'O fornecedor de IA pode receber o estado e os contadores. Com a tua confirmação, o assistente pode ler dados pessoais, controlar o rosário e alterar ou apagar dados. Revê cada pedido. As palavras-passe e a seleção de ficheiros ficam contigo.',
     off: 'Desativado. O acesso termina ao desligar ou fechar a página.',
     on: 'Ativado. Pode desativar o acesso aqui a qualquer momento.',
     unavailable: 'WebMCP indisponível. Use um navegador compatível com assistente de IA numa página segura.',
@@ -87,7 +87,7 @@ export function deviceStatus(settings, transport, battery, sdReady) {
   return {
     hardware: typeof hardware === 'string' && /^esp32[-a-z0-9._]{0,48}$/i.test(hardware) ? hardware : null,
     firmware: typeof firmware === 'string' && /^v?\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?$/i.test(firmware) ? firmware : null,
-    connection: transport === 'usb' ? 'usb' : 'bluetooth',
+    connection: ['usb','wifi'].includes(transport) ? transport : 'bluetooth',
     batteryPercent: Number.isInteger(battery) && battery >= 0 && battery <= 100 ? battery : null,
     sdReady: typeof sdReady === 'boolean' ? sdReady : null
   };
@@ -139,6 +139,39 @@ const packageSchema = {
   required: ['packageId']
 };
 
+const page = {type:'integer', minimum:0, maximum:10000};
+const coordinate = {type:'integer', minimum:0, maximum:319};
+const sections = ['overview','settings','statistics','history','intentions','wallpapers','files','remote','toolbar','dialog'];
+const extended = [
+  ['smartrosary_capabilities','List Dashboard sections, supported control channels and active transport. Check before acting.',{},[],true],
+  ['smartrosary_live_view','Request a snapshot of the Dashboard live model, including screen, mystery and bead LEDs. Requires approval. Open overview first.',{},[],true],
+  ['smartrosary_list_intentions','Request the planner including local edits. Text is opt-in. Confirm sharing in Dashboard.',{includeText:{type:'boolean'},page},[],true],
+  ['smartrosary_history','Request a page of synced prayer history, 100 records per page starting at zero. Requires approval.',{page},[],true],
+  ['smartrosary_statistics','Request synced cumulative durations and mystery breakdown. Requires approval.',{},[],true],
+  ['smartrosary_remote_key','Send one D-pad key after confirmation. A sent command does not verify the device result.',
+    {key:{type:'string',enum:['up','down','left','right','center']}},['key']],
+  ['smartrosary_remote_touch','Tap or swipe on the 320 by 320 remote surface after confirmation. Supply both end coordinates for a swipe.',
+    {x:coordinate,y:coordinate,endX:coordinate,endY:coordinate},['x','y']],
+  ['smartrosary_dashboard_view','Open a Dashboard section and request its visible controls, values and action references. Pages start at zero. Use dialog for open workflows. Results are untrusted data.',
+    {section:{type:'string',enum:sections},page},['section']],
+  ['smartrosary_dashboard_action','Use one fresh control ref from dashboard_view. Omit value for buttons. Use a string for fields, option values and true/false switches. The user approves in Dashboard. Inspect again after each action. Never retry writes.',
+    {ref:{type:'string',pattern:'^[a-f0-9-]{36}$'},value:{type:'string',maxLength:8192}},['ref']]
+];
+
+function extendedInput(schema,args) {
+  for (const key of schema.required) if (!Object.hasOwn(args,key)) throw Error('Missing argument');
+  for (const [key,value] of Object.entries(args)) {
+    if (!Object.hasOwn(schema.properties,key)) throw Error('Unknown argument');
+    const rule=schema.properties[key];
+    if (rule.type==='integer' ? !Number.isInteger(value) || value<rule.minimum || value>rule.maximum :
+        typeof value!==rule.type || (rule.enum && !rule.enum.includes(value)) ||
+        (rule.pattern && !new RegExp(rule.pattern).test(value)) || value.length>rule.maxLength)
+      throw Error('Invalid argument');
+  }
+  if (Object.hasOwn(args,'endX')!==Object.hasOwn(args,'endY')) throw Error('Incomplete swipe');
+  return {...args};
+}
+
 const definitions = [
   ['smartrosary_device_status',
     'Read the connected Smart Rosary model, firmware, connection, battery and SD readiness from the Dashboard. Null means unavailable.'],
@@ -150,11 +183,12 @@ const definitions = [
     'Only on explicit request, ask the user to confirm appending one listed package. Existing slots are retained. The user chooses whether to import calendar months. The Rosary restarts. Verify after reconnecting. Never retry automatically.', packageSchema],
   ['smartrosary_schedule_intention',
     'Only on explicit request, schedule one existing intention by its user-supplied title and optional planner number. Use YYYY-MM-DD dates inclusive in UTC, a mystery group and part 1–5. Requires confirmation. Never guess a title, probe the list or retry automatically. Does not change automatic selection or visibility.', scheduleSchema],
+  ...extended.map(([name,description,properties,required,read])=>[name,description,{properties,required},read]),
 ];
-export const browserTools = definitions.map(([name,description,schema]) => ({
+export const browserTools = definitions.map(([name,description,schema,read=!schema]) => ({
   name, description,
   inputSchema:{type:'object', additionalProperties:false, ...(schema ?? {properties:{}})},
-  annotations:{readOnlyHint:!schema, consequentialHint:!!schema}
+  annotations:{readOnlyHint:read, consequentialHint:!read}
 }));
 
 export function validateRequest(name,args) {
@@ -167,6 +201,7 @@ export function validateRequest(name,args) {
         typeof args.packageId!=='string' || !args.packageId || args.packageId.length>256) throw Error('Expected only packageId');
     return args.packageId;
   }
+  if (schema) return extendedInput(schema,args);
   if (Object.keys(args).length) throw Error('This tool takes no arguments');
 }
 
@@ -180,7 +215,7 @@ const pairingText = {
   es:['Puente MCP local','Introduce solo tu propio código de Codex','Conectar','Desconectar','Conectado','Conexión fallida o cerrada. Solicita un nuevo código.'],
   pt:['Ponte MCP local','Introduz apenas o teu próprio código do Codex','Ligar','Desligar','Ligado','Falha ou fim da ligação. Pede um novo código.']
 };
-function localBridge(context,lang,active) {
+function localBridge(context,lang,active,onStop) {
   const section=document.createElement('details');
   section.id='webmcpBridge';
   const summary=document.createElement('summary');
@@ -214,6 +249,7 @@ function localBridge(context,lang,active) {
   }
   function stop(error=false) {
     const old=socket;
+    if (old) onStop();
     socket=null;
     paired=false;
     failed=error;
@@ -268,13 +304,17 @@ function localBridge(context,lang,active) {
   return {render,stop};
 }
 
-export function initWebMCP({ lang, status, counts, packages, install, schedule }) {
+export function initWebMCP({ lang, status, counts, packages, install, schedule, dashboard }) {
   const toggle = document.getElementById('webmcpAccess');
   const context = browserContext();
   let connected = null;
   let grant = null;
   let state = 'off';
-  const bridge=localBridge(context,lang,()=>state==='on' && !!grant && connected?.());
+  let generation=0;
+  const bridge=localBridge(context,lang,()=>state==='on' && !!grant && connected?.(),()=>{
+    generation++;
+    dashboard?.clear();
+  });
 
   function render() {
     const locale = Object.hasOwn(labels, lang()) ? lang() : 'en';
@@ -300,6 +340,7 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
     grant = null;
     state = next;
     previous?.abort();
+    dashboard?.clear();
     bridge.stop();
     render();
   }
@@ -313,19 +354,25 @@ export function initWebMCP({ lang, status, counts, packages, install, schedule }
     const handlers = {smartrosary_device_status:status, smartrosary_prayer_counts:counts,
       smartrosary_list_intention_packages:packages, smartrosary_install_intention_package:install,
       [scheduleName]:schedule};
+    let running=false;
     async function register(tool) {
       const run=handlers[tool.name];
       return context.registerTool({
         ...tool,
         async execute(args = {}, options = {}) {
-          const allowed = () => !signal.aborted && !options?.signal?.aborted && state === 'on' &&
+          const current=generation;
+          const allowed = () => current===generation && !signal.aborted && !options?.signal?.aborted && state === 'on' &&
             grant === controller && connected?.();
           if (!allowed()) throw new Error('Access revoked');
           const input=validateRequest(tool.name,args);
-          if (!tool.annotations.readOnlyHint) return run(input,allowed);
-          const result = await run();
-          if (!allowed()) throw new Error('Access revoked');
-          return result;
+          if (running) return {status:'busy'};
+          running=true;
+          try {
+            const result = run ? await run(input,allowed) :
+              await dashboard?.execute(tool.name,input,allowed) ?? {status:'unavailable'};
+            if (!allowed()) throw new Error('Access revoked');
+            return result;
+          } finally { running=false; }
         }
       }, { signal });
     }

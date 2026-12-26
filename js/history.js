@@ -477,6 +477,14 @@ async function openAndRead() {
   }
 }
 
+export function historyPage(page) {
+  if (!deviceBytes || !connected || !consentOk || uploading || downloadActive) return null;
+  const rows=decodeHistory(deviceBytes);
+  const start=page*100;
+  return {page,total:rows.length,records:rows.slice(start,start+100).map(({ts,pk,dec,intent,noDate})=>
+    ({ts,pk,dec,intent,noDate}))};
+}
+
 export function currentYearMysteries() {
   if (!deviceBytes || !connected || !consentOk || uploading || downloadActive) return null;
   const now = new Date();

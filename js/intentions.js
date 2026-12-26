@@ -1754,6 +1754,17 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     packages: editor.packages,
     installPackage: editor.installPackage,
     scheduleIntention,
+    plannerPage(page,includeText) {
+      if (!state.available || state.busy || !state.summary) return null;
+      const {entries,auto,hideExpired,selected}=buildExportPayload();
+      const start=page*8;
+      return {page,total:entries.length,auto,hideExpired,selected,unsaved:!!state.dirty,
+        entries:entries.slice(start,start+8).map(({index,...fields})=>{
+          const row=state.entries[index];
+          return {slot:index+1,title:row.rawTitle || row.title,...fields,
+            ...(includeText?{text:row.desc}: {})};
+        })};
+    },
     getIntentionsData: async () => {
       if (!state.available || !state.entries.length) return null;
       return buildExportPayload();
