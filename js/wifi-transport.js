@@ -110,7 +110,10 @@ export async function transfer(send,{channel,header,bytes},progress) {
 
 // BLE control states from AppWifi.cpp. A write acknowledgement alone does not
 // imply that the firmware accepted new credentials (e.g. during shutdown).
-export function dashboardHotspot(control,valid,encrypted,delay=ms=>new Promise(r=>setTimeout(r,ms))) {
+export function dashboardHotspot(control,valid,{mode,shared},delay=ms=>new Promise(r=>setTimeout(r,ms))) {
+  if(![2,3,4].includes(mode)) throw RangeError('hotspot mode');
+  // Match the device, including the open 2.19 network and older WPA2 updates.
+  const prefix=mode===2?'rosary-app-':shared?'rosary-':'rosary-update-';
   const OFF=0, STARTING=1, READY=2, BUSY=3, FAILED=4, CLOSING=6;
   let owned=false, suffix;
   async function read() {
@@ -138,12 +141,12 @@ export function dashboardHotspot(control,valid,encrypted,delay=ms=>new Promise(r
     }
     if(![OFF,BUSY,FAILED].includes(state)) throw Error('hotspot');
     valid();
-    await control.writeValueWithResponse(Uint8Array.of(encrypted===4?4:encrypted?3:2,...secret));
+    await control.writeValueWithResponse(Uint8Array.of(mode,...secret));
     owned=true;
     for(let i=0;i<35;i++) {
       await delay(200);
       state=await read();
-      if(state===READY) return (encrypted?'rosary-update-':'rosary-app-')+suffix.toString(16).padStart(4,'0');
+      if(state===READY) return prefix+suffix.toString(16).padStart(4,'0');
       if(state!==STARTING && state!==OFF) break;
     }
     throw Error('hotspot');

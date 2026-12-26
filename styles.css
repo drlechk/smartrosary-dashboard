@@ -2222,3 +2222,10 @@ html[data-site] .mediaPicker button:not(.primary):enabled:hover {background:var(
 .mediaPicker button {max-width:100%;overflow-wrap:anywhere}
 .mediaPicker output {color:var(--sr-muted)}
 @media(max-width:520px){.mediaPicker .mediaActions button {flex:1 1 100%}}
+
+#rowSoundTheme .sound-controls {display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+#soundTheme {min-width:0;text-overflow:ellipsis}
+html[data-site] #rowSoundTheme #soundPreview {display:grid;place-items:center;flex:0 0 42px;height:42px;padding:0;border-radius:50%;background:var(--sr-blue);color:var(--sr-on)}
+#soundPreview:hover:enabled {box-shadow:0 0 0 3px var(--sr-line)}
+#soundPreview[data-playing=true] path,#soundPreview:not([data-playing=true]) rect,#soundPreviewMessage:empty {display:none}
+#soundPreviewMessage {flex:1 0 100%;font-size:.875rem;color:var(--sr-ink)}

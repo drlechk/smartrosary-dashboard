@@ -1,3 +1,5 @@
+import {themePreview} from './theme-preview.js';
+import {installer} from './audio-transfer.js';
 import {wifiUpdates} from './wifi-updates.js';
 import {mediaBrowser} from './media-browser.js';
 import {sdPanel} from './sd-media.js';
@@ -88,6 +90,7 @@ $('swUsbOff').addEventListener('change', async event => {
   }
 });
 
+const previewTheme=themePreview(installer,getLang);
 let savingTheme = false;
 let themeMask = 0;
 function showSoundTheme(id, mask = themeMask) {
@@ -97,7 +100,7 @@ function showSoundTheme(id, mask = themeMask) {
   currentTheme = Number.isInteger(id) && themes[id] && (themeMask & (1 << id)) ? id : null;
   $('rowSoundTheme').style.display = currentTheme === null ? 'none' : 'flex';
   select.disabled = savingTheme || currentTheme === null;
-  if (currentTheme === null) return;
+  if (currentTheme === null) return previewTheme(null);
   cardMedia.themeChanged(currentTheme);
   $('soundThemeLabel').textContent = label;
   if (select.dataset.lang !== getLang() || select.dataset.mask !== String(themeMask)) {
@@ -107,6 +110,7 @@ function showSoundTheme(id, mask = themeMask) {
     select.dataset.lang = getLang();
   }
   select.value = String(currentTheme);
+  previewTheme(currentTheme);
 }
 $('soundTheme').addEventListener('change', event => saveSoundTheme(Number(event.target.value)));
 async function saveSoundTheme(id) {
@@ -114,6 +118,7 @@ async function saveSoundTheme(id) {
   if (!session || savingTheme || currentTheme === null || id === currentTheme) return;
   savingTheme = true;
   $('soundTheme').disabled = true;
+  previewTheme(null);
   try {
     await writePrefKey('afeed-theme', 0x21, id);
     if (deviceStorage === session) { currentTheme = id; return true; }

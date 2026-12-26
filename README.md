@@ -288,10 +288,17 @@ the individual mystery or group for the selected schedule. Known catalog
 images have thumbnails. Custom filenames remain visible without a thumbnail.
 Save date and mystery changes separately.
 
+## Sound preview
+
+In Settings, use Play next to Sound theme to hear the selected theme in the
+browser. Select Stop or change sections to end playback. Playback uses the
+installer WAV preview and needs internet access on first use. The playback
+button does not write to the device or change its speaker volume.
+
 ## Wi-Fi management
 
 In Overview, select **Manage over Wi-Fi** after Bluetooth approval. On a
-device advertising wifiManage and wifiGcm, join rosary-update-xxxx and
+device advertising wifiManage and wifiGcm, join the displayed network and
 confirm in the dialog. Only the approved browser session can use the
 encrypted management channel. Keep Bluetooth enabled for session control.
 Settings, history, live controls, media and backups reuse the same screens.
@@ -310,8 +317,9 @@ the installer link. The C3 has no Wi-Fi update transport.
 Select firmware or device language. Check the target and download the
 package while still online. Close the File Manager hotspot. Join the
 temporary network shown in the dialog and allow local network access
-when prompted. Devices advertising wifiGcm use rosary-update-xxxx without a
-Wi-Fi password. Keep the approved Bluetooth session open for the encrypted
+when prompted. For management and updates, devices advertising wifiShared
+use rosary-xxxx. Firmware 2.19 with wifiGcm uses rosary-update-xxxx. Both
+use encrypted sessions without a Wi-Fi password. Keep the approved Bluetooth session open for the encrypted
 transfer. Older devices use rosary-app-xxxx and the password shown.
 Restart Wi-Fi in the dialog if the network expires, rejoin on the computer
 and confirm installation again. The network has no internet. Leave the tab open. Internal

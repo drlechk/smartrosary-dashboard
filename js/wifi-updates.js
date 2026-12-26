@@ -39,7 +39,7 @@ export function wifiUpdates(client,lang,blocked) {
   }
   function connect(settings,status) {
     if(!available(client,settings,status) || !window.WebSocket || !window.isSecureContext) return reset();
-    current={device:client.device,settings,encrypted:status.wifiGcm===1};
+    current={device:client.device,settings,encrypted:status.wifiGcm===1,shared:status.wifiShared===1};
     button.hidden=false;
     manage.hidden=status.wifiManage!==1 || !current.encrypted || !client.server?.manage;
     translate();
@@ -49,7 +49,7 @@ export function wifiUpdates(client,lang,blocked) {
   async function run(title,write,managing=false) {
     if (active) throw Error('Busy');
     if (!current || (write && client.server?.wifi)) return write(null);
-    const {device,settings,encrypted}=current;
+    const {device,settings,encrypted,shared}=current;
     const t=strings(), dialog=element('dialog'), heading=element('h2',title);
     const content=element('div'),line=element('output'),actions=element('div');
     dialog.className='mediaPicker wifiUpdate';
@@ -125,7 +125,7 @@ export function wifiUpdates(client,lang,blocked) {
       line.textContent=t[12]+' …';
       control=await client.service.getCharacteristic(controlId);
       valid();
-      hotspot=dashboardHotspot(control,valid,managing?4:encrypted);
+      hotspot=dashboardHotspot(control,valid,{mode:managing?4:encrypted?3:2,shared});
       const password=element('input');
       password.readOnly=true;
       password.setAttribute('aria-label',t[5]);

@@ -1,3 +1,4 @@
+import {themeSample} from './theme-preview.js';
 import {transfer} from './wifi-transport.js';
 import {supportsAudioSettings} from './utils.js';
 import {mediaWire} from './media-wire.js';
@@ -122,7 +123,7 @@ export function mediaBrowser(client,lang,actions) {
           check.onchange=()=>{if(check.checked)chosen.add(theme);else chosen.delete(theme);sync();};
           label.append(check,el('span',name));
           audio.controls=true;audio.preload='none';
-          audio.src=installer+'audio/themes/tone'+String(theme.id).padStart(2,'0')+'.wav';
+          audio.src=themeSample(installer,theme.id);
           audio.setAttribute('aria-label',name);
           audio.onplay=()=>list.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause();});
           row.append(label,audio);list.append(row);

@@ -100,21 +100,23 @@ test('tone download is visible before each file and verified before Wi-Fi select
 import {dashboardHotspot} from '../js/wifi-transport.js';
 
 test('wait for actual AP readiness, handle closing, expiry, retry and refusal without taking another session',async()=>{
-  for(const encrypted of [true,false]){
+  for(const [mode,shared,expected] of [
+    [2,false,'rosary-app-000d'],[3,false,'rosary-update-000d'],[4,false,'rosary-update-000d'],
+    [3,true,'rosary-000d'],[4,true,'rosary-000d']
+  ]){
     const secret=crypto.getRandomValues(new Uint8Array(48));
     const states=[6,0,1,2,2,0,0,2,6,0,2];
     const writes=[];
     const h=dashboardHotspot({
       async readValue(){return new DataView(Uint8Array.of(states.shift(),0,13).buffer);},
       async writeValueWithResponse(b){writes.push(b[0]);}
-    },()=>{},encrypted,async()=>{});
-    assert.equal(await h.start(secret),encrypted?'rosary-update-000d':'rosary-app-000d');
+    },()=>{},{mode,shared},async()=>{});
+    assert.equal(await h.start(secret),expected);
     assert.ok(await h.ready());
     assert.ok(!await h.ready());
     await h.start(secret);
     await h.start(crypto.getRandomValues(secret));
     await h.stop();
-    const mode=encrypted?3:2;
     assert.deepEqual(writes,[mode,mode,0,mode,0]);
     for(const state of [1,2,5,6]){
       states.push(...Array(40).fill(state));
