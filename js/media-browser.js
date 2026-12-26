@@ -62,11 +62,22 @@ export function mediaBrowser(client,lang,actions) {
     inventory=null;session=null;dialog?.close();dialog?.remove();frame=null;lock(false);
     dirty=false;
     for(const node of [pane,library]){node.replaceChildren();node.hidden=true;}
+    if(visible)placeholder(texts()[15]);
+  }
+  // The legacy browser is a capability fallback, never a loading screen.
+  function placeholder(message,button){
+    const t=texts(),rail=el('aside'),content=el('div');
+    rail.append(el('strong',t[0]));
+    content.append(el('span',message));
+    if(button)content.append(button);
+    pane.replaceChildren(rail,content);
+    pane.classList.add('filePlaceholder');
+    pane.hidden=false;
   }
   function retry(){
     const t=texts(),button=el('button',t[11],'retryFiles');
     button.onclick=refresh;
-    pane.hidden=false;pane.replaceChildren(el('span',t[15]),button);
+    placeholder(t[15],button);
   }
   function picker(voice,inventory,alive){
     const t=texts(), title=t[voice?3:4];
@@ -211,19 +222,24 @@ export function mediaBrowser(client,lang,actions) {
     library.hidden=true;library.replaceChildren();frame=null;
     inventory=null;
     document.dispatchEvent(new Event('sr-audio-inventory'));
+    pane.classList.remove('filePlaceholder');
     pane.hidden=!supportsAudioSettings(settings);
     if(pane.hidden)return;
     if(!audioFirmware(settings.fwVersion)){pane.replaceChildren(el('p',t[10]));return;}
-    pane.replaceChildren(el('p',t[16]));lock(true);
+    if(!alive()){retry();return;}
+    placeholder(t[16]);
+    lock(true);
     try{
       const data=await client.requestUiCommand('media.get');
       if(!alive())return;
       if(!data.ok || !Number.isInteger(data.tones))throw Error('media');
       inventory={info:data,alive};
-      pane.replaceChildren();
-      pane.hidden=true;
       document.dispatchEvent(new Event('sr-audio-inventory'));
       if(data.files===1)await mount(alive);
+      if(alive() && (data.files!==1 || !library.hidden)){
+        pane.hidden=true;
+        pane.replaceChildren();
+      }
     }catch{
       if(alive()){library.hidden=true;library.replaceChildren();retry();}
     }finally{if(generation===g)lock(false);}
@@ -234,7 +250,13 @@ export function mediaBrowser(client,lang,actions) {
       reset();session=token;settings=config;
       visible=!pane.classList.contains('sr-inactive');refresh();
     },
-    show(on){const enter=on&&!visible;visible=on;if(enter)refresh();},
+    show(on){
+      const enter=on&&!visible;
+      visible=on;
+      if(!enter)return;
+      if(!session){placeholder(texts()[16]);return;}
+      refresh();
+    },
     internalAudio,reset,busy:()=>locked,
   };
 }

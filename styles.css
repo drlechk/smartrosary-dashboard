@@ -2156,6 +2156,24 @@ html[data-site] body:has(#fileBrowser:not(.sr-inactive):not([hidden])) {
 #filesTitle,#fileLibrary,#fileBrowser {min-width:0;min-height:0}
 #filesTitle {display:flex;gap:.75rem;align-items:center}
 #filesTitle p {margin:0}
+/* Match the embedded File Manager grid while the device and iframe load. */
+#filesTitle.filePlaceholder:not([hidden]):not(.sr-inactive) {
+  display:grid;flex:1 0 0;min-height:16rem;align-items:stretch;
+  grid-template-columns:clamp(210px,23%,260px) minmax(0,1fr);
+  gap:clamp(12px,2vw,24px);
+}
+#filesTitle.filePlaceholder:not([hidden]) ~ #fileBrowser {display:none!important}
+#filesTitle.filePlaceholder > * {
+  padding:clamp(12px,1.6vw,20px);border:1px solid var(--sr-line);
+  border-radius:18px;background:var(--sr-card);overflow-wrap:anywhere;
+}
+#filesTitle.filePlaceholder > div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8rem}
+@media (max-width:720px),(max-height:380px){
+  #filesTitle.filePlaceholder:not([hidden]):not(.sr-inactive) {
+    grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);gap:8px;
+  }
+  #filesTitle.filePlaceholder > aside {padding:8px}
+}
 #filesTitle[hidden],#filesTitle.sr-inactive,#fileLibrary.sr-inactive,
 #fileLibrary[hidden],#fileLibrary:not([hidden]) + #fileBrowser {display:none!important}
 #fileBrowser,#fileLibrary {flex:1 0 0px;min-height:16rem}

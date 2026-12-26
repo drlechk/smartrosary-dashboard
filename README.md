@@ -24,7 +24,7 @@ History editing starts collapsed. The intentions editor opens after connection. 
 
 ## WebMCP source
 
-The [Smart Rosary MCP repository](https://github.com/drlechk/smartrosary-mcp) owns the browser module and its matching skill. The npm lockfile pins the source revision. Run `npm ci` and `npm run compile` to refresh `js/webmcp.js` for direct Pages hosting. The release build verifies the generated module before bundling it. Update the How-to dependency to the same revision. No code is fetched from GitHub by the user's browser.
+The [Smart Rosary MCP repository](https://github.com/drlechk/smartrosary-mcp) owns the browser module and its matching skill. The npm lockfile pins the source revision. Run `npm ci` and `npm run compile` to refresh `js/webmcp.js` for direct Pages hosting. The release build verifies the generated module before bundling it. The guide, Installer and landing page link directly to the latest MCP release for downloads. No code is fetched from GitHub by the user's browser.
 
 ## Optional WebMCP access
 

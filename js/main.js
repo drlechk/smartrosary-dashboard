@@ -858,7 +858,6 @@ async function refreshOnce(initial = false) {
             showMute(statusResponse.muted);
             await cardMedia.load(session,statusResponse.sd===1);
             wifi.connect(jsSettings,statusResponse);
-            files.connect(session,jsSettings,statusResponse);
           }
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
         }
@@ -867,6 +866,10 @@ async function refreshOnce(initial = false) {
       console.warn('Extended device status skipped:', statusErr?.message || statusErr);
       updateConnectionMetrics({ rssi: client.rssi });
     }
+
+    // Resolve the browser even when device.status.get was unavailable.
+    if (initial && session === deviceStorage && !jsSettings?.requireConsent && !jsStats?.requireConsent)
+      files.connect(session,client.chUi ? jsSettings : {});
 
     // Firmware may signal consent requirement in-band
     if (jsSettings?.requireConsent || jsStats?.requireConsent) {
