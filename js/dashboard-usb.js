@@ -7,26 +7,36 @@ const hex = data => Array.from(new Uint8Array(data.buffer ?? data, data.byteOffs
 export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   port ??= await navigator.serial.requestPort();
   await port.open({ baudRate: 115200, bufferSize: 32768 });
-  let input = port.readable, reader = input.getReader();
-  const writer = port.writable.getWriter();
+  let input, reader, writer;
+  try {
+    input = port.readable;
+    reader = input.getReader();
+    writer = port.writable.getWriter();
+  } catch (error) {
+    // A native USB device can vanish between open and stream acquisition.
+    reader?.releaseLock();
+    await port.close().catch(() => {});
+    throw error;
+  }
   const session = crypto.getRandomValues(new Uint32Array(1))[0] % 999999999 + 1;
   const device = Object.assign(new EventTarget(), {
     name: 'Smart Rosary USB', transport: 'usb', id: 'usb-' + session
   });
   const channels = new Map(), services = new Map();
-  let pending, heartbeat, stopping, sequence = 0, queue = Promise.resolve();
+  let pending, heartbeat, stopping, closing, sequence = 0, queue = Promise.resolve();
   const lost = () => new DOMException('USB disconnected', 'NetworkError');
   const leave = () => void device.gatt.disconnect();
+  const unplug = () => void shutdown();
   function shutdown(error = lost()) {
     if (stopping) return stopping;
     clearInterval(heartbeat);
     dbg('usb','close',{ reason:error.name, channel:pending?.id, seq:pending?.seq });
     globalThis.removeEventListener?.('pagehide', leave);
+    port.removeEventListener?.('disconnect', unplug);
     device.gatt.connected = false;
     pending?.finish(error);
     stopping = (async () => {
-      await reader.cancel().catch(() => {});
-      await writer.abort().catch(() => {});
+      await Promise.allSettled([reader.cancel(), writer.abort()]);
       reader.releaseLock();
       writer.releaseLock();
       await port.close().catch(() => {});
@@ -140,6 +150,18 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     } catch (error) {
       if (error.message !== 'USB_TIMEOUT') throw error;
       dbg('usb','timeout',{ seq, channel:id, op });
+      // If H was accepted but its acknowledgement was lost, firmware holds
+      // this session for 45 seconds. Only the exact next ping can prove it.
+      // No new H, approval request, data transfer or settings write here.
+      if (op === 'H') {
+        try {
+          await exchange(++sequence, 0, 'P', undefined, Math.min(timeout, 1500));
+          return;
+        } catch {
+          await shutdown(error);
+          throw error;
+        }
+      }
       const snapshotRead = (op === 'R' && [2,8,9,10,11,12,13].includes(id))
         || intentionQuery(id, op, data);
       // A file read may advance a cursor. End ambiguous transfers and
@@ -162,7 +184,10 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   }
 
   function send(id, op, data) {
-    const task = queue.then(() => request(id, op, data));
+    const task = queue.then(() => {
+      if (closing && op !== 'X') throw lost();
+      return request(id, op, data);
+    });
     queue = task.catch(() => {});
     return task;
   }
@@ -172,9 +197,10 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       if (!this.connected) throw lost();
       return this;
     },
-    async disconnect() {
-      if (this.connected) await send(0,'X').catch(() => {});
-      return shutdown();
+    disconnect() {
+      if (!this.connected) return shutdown();
+      clearInterval(heartbeat);
+      return closing ??= send(0,'X').catch(() => {}).then(() => shutdown());
     },
     async getPrimaryService(id) {
       if (!services.has(id)) throw new Error('Unsupported service');
@@ -211,10 +237,24 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   for (const [base, svc] of [[19,uuid.FS_SVC],[23,uuid.FS_HIST_SVC]]) {
     register(svc, [1,2,3,4].map(i => [base+i-1,svc.slice(0,-1)+i]));
   }
+  port.addEventListener?.('disconnect', unplug);
   pump().then(() => shutdown(),shutdown);
   try {
-    await send(0,'H');
-    heartbeat = setInterval(() => { if (!pending) send(0,'P').catch(shutdown); },10000);
+    // An explicit busy reply means no session was created. Let a brief
+    // BLE snapshot finish without cycling the serial port or resetting DTR.
+    const start = performance.now();
+    for (const delay of [450, 900, 1800, 0]) {
+      try {
+        await send(0,'H');
+        break;
+      } catch (error) {
+        if (error.message !== 'USB_BUSY' || !delay ||
+            performance.now() - start + delay >= timeout) throw error;
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    if (!device.gatt.connected) throw lost();
+    heartbeat = setInterval(() => { if (!pending && !closing) send(0,'P').catch(error => { if (!closing) shutdown(error); }); },10000);
     globalThis.addEventListener?.('pagehide',leave);
     return device;
   } catch (e) {

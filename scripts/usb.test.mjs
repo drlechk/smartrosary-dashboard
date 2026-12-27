@@ -50,7 +50,7 @@ test('busy and lost connections close without repeating commands',async()=>{
   for(const mode of ['busy','timeout']){
     const port=fake(mode);
     await assert.rejects(openUsbDevice(uuid,port,50),mode==='busy'?/USB_BUSY/:/USB_TIMEOUT/);
-    assert.deepEqual(port.lines,[[0,'H']]);
+    assert.deepEqual(port.lines,mode==='busy'?[[0,'H']]:[[0,'H'],[0,'P']]);
     assert.ok(port.closed);
   }
 });
@@ -258,4 +258,50 @@ test('USB recovers intention summaries, page selectors and page reads without re
     await device.gatt.disconnect();
     assert.deepEqual(port.lines.map(row=>row[2]),['H','W']);
   }
+});
+
+test('lost opening ACK is verified on the same session and simultaneous close sends one X',async()=>{
+  let source;
+  const frames=[];
+  const port={async open(){},async close(){port.closed=true;},
+    readable:new ReadableStream({start(s){source=s;}}),
+    writable:new WritableStream({write(bytes){
+      const [,sid,n,channel,verb]=new TextDecoder().decode(bytes).trim().split(' ');
+      frames.push([sid,+n,+channel,verb]);
+      if(verb!=='H')source.enqueue(new TextEncoder().encode('@DB '+sid+' '+n+' 0 +\n'));
+    }})};
+  const dev=await openUsbDevice(uuid,port,50);
+  await Promise.all([dev.gatt.disconnect(),dev.gatt.disconnect()]);
+  const id=frames[0][0];
+  assert.deepEqual(frames,[[id,1,0,'H'],[id,2,0,'P'],[id,3,0,'X']]);
+  assert.ok(port.closed);
+});
+
+test('one busy BLE snapshot is tolerated without reopening USB',async()=>{
+  let rx,opens=0;
+  const ops=[];
+  const port={async open(){opens++},async close(){},
+    readable:new ReadableStream({start(s){rx=s;}}),
+    writable:new WritableStream({write(bytes){
+      const [,sid,n,,verb]=new TextDecoder().decode(bytes).trim().split(' ');
+      ops.push(verb);
+      rx.enqueue(new TextEncoder().encode('@DB '+sid+' '+n+' 0 '+(ops.length===1?'B':'+')+'\n'));
+    }})};
+  const dev=await openUsbDevice(uuid,port);
+  await dev.gatt.disconnect();
+  assert.equal(opens,1);
+  assert.deepEqual(ops,['H','H','X']);
+});
+
+test('unplug during open or during an active USB read releases the locks',async()=>{
+  const broken=fake();
+  broken.writable=null;
+  await assert.rejects(openUsbDevice(uuid,broken));
+  assert.ok(broken.closed && !broken.readable.locked);
+  const port=Object.assign(new EventTarget(),fake());
+  const dev=await openUsbDevice(uuid,port);
+  const closed=new Promise(resolve=>dev.addEventListener('gattserverdisconnected',resolve));
+  port.dispatchEvent(new Event('disconnect'));
+  await closed;
+  assert.ok(!dev.gatt.connected && !port.readable.locked && !port.writable.locked);
 });
