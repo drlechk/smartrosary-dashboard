@@ -1,6 +1,6 @@
 export const i18n = {
   en: {
-    title: "SmartRosary — Dashboard",
+    title: "Smart Rosary — Dashboard",
     connect: "Connect", refresh: "Refresh", reset: "Reset Statistics", disconnect: "Disconnect",
     backup: "Download", restore: "Restore",
     statusNot: "Not connected.",
@@ -323,7 +323,7 @@ export const i18n = {
     lblFwWarning: "Your firmware is outdated. Please flash the language binary on the installer page!",
   },
   pl: {
-    title: "SmartRosary — Panel",
+    title: "Smart Rosary — Panel",
     connect: "Połącz", refresh: "Odśwież", reset: "Wyzeruj statystyki", disconnect: "Rozłącz",
     backup: "Pobierz", restore: "Przywróć",
     statusNot: "Brak połączenia.",
@@ -648,7 +648,7 @@ export const i18n = {
     lblFwWarning: "Twoje oprogramowanie (firmware) jest przestarzałe. Proszę wgrać plik językowy na stronie instalatora!",
   },
   de: {
-    title: "SmartRosary — Dashboard",
+    title: "Smart Rosary — Dashboard",
     connect: "Verbinden", refresh: "Aktualisieren", reset: "Statistiken zurücksetzen", disconnect: "Trennen",
     backup: "Herunterladen", restore: "Wiederherstellen",
     statusNot: "Nicht verbunden.",
@@ -976,7 +976,7 @@ const enBase = i18n.en;
 
 i18n.fr = {
   ...enBase,
-  title: "SmartRosary — Tableau de bord",
+  title: "Smart Rosary — Tableau de bord",
   connect: "Connecter", refresh: "Actualiser", reset: "Réinitialiser les statistiques", disconnect: "Déconnecter",
   backup: "Télécharger", restore: "Restaurer",
   statusNot: "Non connecté.",
@@ -1283,7 +1283,7 @@ i18n.fr = {
 
 i18n.es = {
   ...enBase,
-  title: "SmartRosary — Panel",
+  title: "Smart Rosary — Panel",
   connect: "Conectar", refresh: "Actualizar", reset: "Restablecer estadísticas", disconnect: "Desconectar",
   backup: "Descargar", restore: "Restaurar",
   statusNot: "No conectado.",
@@ -1590,7 +1590,7 @@ i18n.es = {
 
 i18n.pt = {
   ...enBase,
-  title: "SmartRosary — Painel",
+  title: "Smart Rosary — Painel",
   connect: "Conectar", refresh: "Atualizar", reset: "Redefinir estatísticas", disconnect: "Desconectar",
   backup: "Baixar", restore: "Restaurar",
   statusNot: "Não conectado.",
