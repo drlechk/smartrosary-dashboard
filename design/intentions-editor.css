@@ -52,7 +52,7 @@
 #intentionsCard #schedulerHeading{margin:0 0 4px}
 #intentionsCard .intentions-hint{margin:0;line-height:1.45}
 @media(min-width:1000px){
-  #intentionsCard.intentions-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+  #intentionsCard.intentions-card:not(.sr-inactive):not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
   #intentionsCard > *{grid-column:1/-1}
   #intentionsCard > .settings-list{grid-column:1;margin:0}
   #intentionsCard > .intentions-auto{grid-column:2;margin:0;padding:10px 12px;border-radius:12px;
