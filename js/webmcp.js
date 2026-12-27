@@ -70,7 +70,37 @@ const labels = {
   }
 };
 
+// Only the packaged Dashboard may opt into the local, session-scoped registry.
+// No globals, remote discovery or access from a different frame.
+function desktopFrame() {
+  try {
+    return window.isSecureContext && window.parent !== window && window.parent === window.top &&
+      location.origin === 'http://127.0.0.1:17428' && location.pathname === '/dashboard/' &&
+      parent.location.href === location.origin + '/desktop/index.html' &&
+      window.frameElement?.id === 'dashboard' && navigator.userAgent.includes('Electron/');
+  } catch { return false; }
+}
+
+function desktopContext() {
+  const tools = new Map();
+  return {
+    registerTool(tool, {signal}) {
+      if (signal.aborted || tools.has(tool.name)) throw Error('Invalid registration');
+      const entry = {name:tool.name, source:window, origin:location.origin};
+      tools.set(tool.name, {entry, execute:tool.execute});
+      signal.addEventListener('abort', () => tools.delete(tool.name), {once:true});
+    },
+    getTools() { return Array.from(tools.values(), tool => tool.entry); },
+    executeTool(entry, args) {
+      const current = tools.get(entry.name);
+      if (!current || current.entry !== entry || !desktopFrame()) throw Error('Access revoked');
+      return current.execute(args);
+    }
+  };
+}
+
 function browserContext() {
+  if (desktopFrame()) return desktopContext();
   try {
     if (!window.isSecureContext || window.top !== window) return null;
     const context = document.modelContext ?? navigator.modelContext;
@@ -239,8 +269,8 @@ function localBridge(context,lang,active,onStop) {
   function render() {
     const text=Object.hasOwn(pairingText,lang())?pairingText[lang()]:pairingText.en;
     section.hidden=!active() || typeof context?.getTools!=='function' ||
-      typeof context?.executeTool!=='function' || location.origin!=='https://drlechk.github.io' ||
-      !/^\/smartrosary-dashboard\/(?:index\.html)?$/.test(location.pathname);
+      typeof context?.executeTool!=='function' || (!desktopFrame() && (location.origin!=='https://drlechk.github.io' ||
+      !/^\/smartrosary-dashboard\/(?:index\.html)?$/.test(location.pathname)));
     summary.textContent=text[0];
     label.textContent=text[1];
     code.hidden=label.hidden=!!socket;
