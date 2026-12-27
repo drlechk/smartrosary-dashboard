@@ -61,6 +61,8 @@ function describe(el) {
     el.closest('dialog')?.querySelector('h2,h3,strong')?.innerText);
   const info={id:el.id || undefined,label,context,kind:action?'button':el.type};
   if (action) {
+    if (el.matches('.prayer-gallery .prayer-tile[aria-pressed=false]')) info.effect='save_image';
+    if (el.matches('#intentionsSaveBtn[data-repeat-image]')) info.effect='repeat_image';
     if (el.matches('audio')) info.playing=!el.paused;
     if (el.matches('summary')) info.open=el.parentElement.open;
     info.pressed=el.getAttribute('aria-pressed') ?? undefined;
@@ -166,7 +168,7 @@ export function dashboardTools({lang,client,remote,live,planner,history,statisti
       if (!apply) return {status:'invalid_value'};
       el.scrollIntoView({block:'center'});
       const choice=info.options?.find(([key])=>key===input.value);
-      const text=[nav(section)?.textContent || section,info.context,info.label,info.id,choice?.[1],
+      const text=[nav(section)?.textContent || section,info.context,info.label,info.effect,info.id,choice?.[1],
         input.value===undefined?'':('→ '+input.value)].filter(Boolean).join('\n');
       // A modal moves focus and would dismiss the history filter popover.
       const approved=el.closest('[popover]') ? confirm('WebMCP · '+t[1]+'\n'+text) : await review(t,text,allowed);

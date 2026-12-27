@@ -1,5 +1,6 @@
 import { installedPreset } from './live-view.js';
-import {wallpaperGallery} from '../design/gallery.js';
+import {intentionLabel} from './intentions-messages.js';
+import {wallpaperGallery,normalizeSearch} from '../design/gallery.js';
 import { i18n } from './i18n.js';
 
 const copy = {
@@ -184,7 +185,20 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     return [text()[6],sets[1],sets[4],sets[2],sets[3],text()[7],text()[8]];
   };
 
-  let drawSchedule;
+  let drawSchedule, lastAssignment, reportPlanner;
+  const feedback = new Map();
+  const slotFor = change => (change.page-5)*4+change.index-1;
+  const tr = key => intentionLabel(lang(),key);
+  function canRepeat() {
+    if (!lastAssignment || !pages[0]?.enabled || !client.consentOk || pending) return false;
+    const {page,index,token} = lastAssignment;
+    return !!token && pages[page]?.tokens[index-1]===token;
+  }
+  async function repeat() {
+    if (!canRepeat()) return;
+    const target=document.querySelector('.schedule-wallpaper[data-intention="'+slotFor(lastAssignment)+'"]');
+    if (target) await save({...lastAssignment},target,true);
+  }
   function schedule(cell) {
     cell.replaceChildren();
     drawSchedule?.(cell);
@@ -202,6 +216,8 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
 
   function reset() {
     dismiss();
+    lastAssignment=null;
+    feedback.clear();
     incomplete = unavailable = false;
     lock(false);
     epoch++;
@@ -256,6 +272,7 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
 
   function lock(value) {
     root.inert = value;
+    reportPlanner?.();
     document.querySelectorAll('.schedule-wallpaper').forEach(el => el.inert = value);
     root.setAttribute('aria-busy', String(value));
     document.querySelectorAll('#wpFiles [data-prayer-file], #wpAssignments, #wpPicturePrayer, #wpPictureStatus, #wpPictureActions').forEach(el => el.inert = value);
@@ -264,6 +281,8 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
   async function load() {
     if (!client.consentOk || pending) return;
     const session = ++epoch;
+    lastAssignment=null;
+    feedback.clear();
     pending = true;
     unavailable = false;
     lock(true);
@@ -354,21 +373,42 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     }
   }
 
-  async function save(change, focus) {
+  async function save(change, focus, repeating=false) {
     if (pending || !client.consentOk) return;
     const session = epoch;
     pending = true;
     lock(true);
     let failed = false;
     try {
-      if (change.page >= 5) change.token = pages[change.page].tokens[change.index-1];
+      if (change.page >= 5) {
+        if (repeating) {
+          const fresh=await read(change.page,session);
+          if (session!==epoch || !client.consentOk) return;
+          const file=fresh?.files[change.index-1];
+          if (!fresh || fresh.tokens[change.index-1]!==change.token ||
+              (file ? pathOf(file) : '')!==change.file) throw Error('Stale assignment');
+        } else change.token = pages[change.page].tokens[change.index-1];
+      }
       const response = await client.requestUiCommand('wall.set', change);
       if (session !== epoch) return;
-      pages[change.page] = checkedPage(response, change.page, pages[0]?.intentionCount);
+      const confirmed=checkedPage(response, change.page, pages[0]?.intentionCount);
+      if (change.page===0 && change.enabled===false) lastAssignment=null;
+      if (change.page>=5) {
+        const file=confirmed.files[change.index-1];
+        if (!change.token || confirmed.tokens[change.index-1]!==change.token ||
+            (file ? pathOf(file) : '')!==change.file) throw Error('Unconfirmed assignment');
+        lastAssignment={...change};
+        feedback.set(slotFor(change),true);
+      }
+      pages[change.page] = confirmed;
     } catch {
       failed = true;
     } finally {
       if (session === epoch) {
+        if (failed && change.page>=5) {
+          lastAssignment=null;
+          feedback.set(slotFor(change),false);
+        }
         pending = false;
         lock(false);
         render(failed);
@@ -496,7 +536,13 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       if (inherited) picker.lastChild.textContent = fallback+' · '+picker.lastChild.textContent;
       if (inSchedule) {
         picker.title = heading;
-        if (failed) add(row,'span',text()[9]).role = 'alert';
+      }
+      if (page>=5) {
+        const saved=feedback.get((page-5)*4+index-1);
+        if (saved!==undefined) {
+          const notice=add(row,'small',saved ? '✓ '+tr('imageStored') : text()[9]);
+          notice.setAttribute('role',saved ? 'status' : 'alert');
+        }
       }
       picker.dataset.slot = intro ? 'intro-' + index : page + '-' + index;
       picker.setAttribute('aria-haspopup', 'dialog');
@@ -514,7 +560,25 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
         close.onclick = dismiss;
         modal.onclose = () => { if (dialog === modal) dismiss(); };
         if (fromPack) add(modal, 'p', packHint).className = 'desc';
+        const search=add(head,'input');
+        search.type='search';
+        search.maxLength=120;
+        search.setAttribute('aria-label',tr('searchImage'));
+        search.placeholder=tr('searchImage');
+        const empty=add(modal,'p',tr('noImage'));
+        empty.setAttribute('role','status');
+        empty.hidden=true;
         const items = add(modal, 'div');
+        const choices=[];
+        search.oninput=()=>{
+          const terms=normalizeSearch(search.value).trim().split(/\s+/).filter(Boolean);
+          let found=0;
+          for (const {option,keys} of choices) {
+            option.hidden=!terms.every(word=>keys.includes(word));
+            if (!option.hidden) found++;
+          }
+          empty.hidden=found>0;
+        };
         if (page >= 5 && pages[0].intentionSD && !cardFiles) {
           const note = add(head,'small','microSD · '+labels()[4]);
           modal.showModal();
@@ -526,13 +590,17 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
         for (const file of new Set(['', ...files, ...extra, selectedFile])) {
           const option = tile(items, file, fallback);
           option.setAttribute('aria-pressed', String(file === selectedFile));
+          const preset=installedPreset(file.startsWith('sd:') ? file.slice(3)+'.bin' : file,presets);
+          const keys=normalizeSearch([option.textContent,file,preset?.id,preset?.label,...Object.values(preset?.names || {})].join(' '));
+          choices.push({option,keys});
           option.onclick = () => {
             dismiss();
             if (file !== selectedFile) void save({page,index,file}, inSchedule ? parent : picker.dataset.slot);
           };
         }
+        search.oninput();
         if (!modal.open) modal.showModal();
-        items.querySelector('[aria-pressed=true]').focus();
+        if (!search.value) search.focus({preventScroll:true});
       };
     }
     const names = groups();
@@ -584,5 +652,5 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
     if (pages.length) render();
   });
   new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  return {load,reset,schedule,setPack,busy:()=>pending || !!loadingCard};
+  return {load,reset,schedule,setPack,canRepeat,repeat,onPlannerState:fn=>{reportPlanner=fn;},busy:()=>pending || !!loadingCard};
 }

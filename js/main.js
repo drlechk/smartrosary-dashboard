@@ -764,6 +764,7 @@ function parseJsonWithFallback(str, context, { dropEntries } = {}) {
 }
 
 async function refreshOnce(initial = false) {
+  const session = deviceStorage;
   const L = i18n[getLang()];
   const progressLabel = L?.statusRefreshing || 'Refreshing…';
   const standaloneActive = !initial && standaloneProgressBegin(progressLabel, 100, 4);
@@ -778,9 +779,11 @@ async function refreshOnce(initial = false) {
     if (!client.chStats || !client.chSettings) return false;
     console.log('[stats] refreshOnce: starting read');
     await sleep(200);
+    if (session !== deviceStorage) return false;
     updateStandaloneProgress(12);
 
     const vSettings = await client.robustRead(client.chSettings);
+    if (session !== deviceStorage) return false;
     console.log('[stats] settings characteristic length', vSettings?.byteLength ?? (vSettings?.buffer?.byteLength));
     updateStandaloneProgress(28);
 
@@ -796,6 +799,7 @@ async function refreshOnce(initial = false) {
       }
     }
 
+    if (session !== deviceStorage) return false;
     const rawSettings = u8ToStr(vSettings);
     const rawParts = vPartsMaybe ? u8ToStr(vPartsMaybe) : null;
     console.debug('Raw settings text', rawSettings);
@@ -815,7 +819,6 @@ async function refreshOnce(initial = false) {
       }
     }
     if (initial && (!jsSettings || typeof jsSettings !== 'object' || Array.isArray(jsSettings) || !Object.keys(jsSettings).length)) return false;
-    const session = deviceStorage;
     await completeBrightness(jsSettings, client, lastSuccessfulSettings);
     if (session !== deviceStorage) return false;
     if (jsSettings) lastSuccessfulSettings = jsSettings;
@@ -834,14 +837,17 @@ async function refreshOnce(initial = false) {
     if (jsParts) lastSuccessfulParts = jsParts;
 
     await sleep(80);
+    if (session !== deviceStorage) return false;
     let rawStats = '';
     try {
       const vStats = await client.robustRead(client.chStats);
+      if (session !== deviceStorage) return false;
       console.log('[stats] stats characteristic length', vStats?.byteLength ?? (vStats?.buffer?.byteLength));
       updateStandaloneProgress(58);
       rawStats = u8ToStr(vStats);
     } catch (statsReadErr) {
       console.warn('[stats] Stats characteristic read failed; applying settings-only update', statsReadErr);
+      if (session !== deviceStorage) return false;
       if (jsSettings) {
         try { applyRemoteSettingsOnly(jsSettings); } catch { }
       }
@@ -878,6 +884,7 @@ async function refreshOnce(initial = false) {
       if (initial && session === deviceStorage) await cardMedia.load(session,false);
       if (client.chUi) {
         const statusResponse = await client.requestUiCommand('device.status.get');
+        if (session !== deviceStorage) return false;
         if (statusResponse?.ok === true) {
           for (const key of ['soc', 'rtc', 'charging', 'powered', 'externalPower']) {
             if (statusResponse[key] !== undefined) jsStats[key] = statusResponse[key];
@@ -888,6 +895,7 @@ async function refreshOnce(initial = false) {
             if (!savingTheme) showSoundTheme(statusResponse.soundTheme, statusResponse.soundMask ?? themeMask);
             showMute(statusResponse.muted);
             await cardMedia.load(session,statusResponse.sd===1);
+            if (session !== deviceStorage) return false;
             wifi.connect(jsSettings,statusResponse);
           }
           updateConnectionMetrics({ status: statusResponse, rssi: client.rssi });
@@ -898,6 +906,7 @@ async function refreshOnce(initial = false) {
       updateConnectionMetrics({ rssi: client.rssi });
     }
 
+    if (session !== deviceStorage) return false;
     // Resolve the browser even when device.status.get was unavailable.
     if (initial && session === deviceStorage && !jsSettings?.requireConsent && !jsStats?.requireConsent)
       files.connect(session,client.chUi ? jsSettings : {});
@@ -921,6 +930,7 @@ async function refreshOnce(initial = false) {
     updateFromJson({ jsStats, jsSettings, jsParts });
     applyRemoteHardwareId(jsSettings);
     await refreshPairedAppsCard(jsSettings);
+    if (session !== deviceStorage) return false;
     updateStandaloneProgress(100);
     try { setStatusKey('statusUpdated', L?.statusUpdated); } catch {
       status(() => {
@@ -930,6 +940,7 @@ async function refreshOnce(initial = false) {
     }
     return true;
   } catch (e) {
+    if (session !== deviceStorage) return false;
     console.error(e);
     const errMsg = e?.message || String(e);
     status(() => {
@@ -1099,6 +1110,7 @@ async function handleConnect(transport='bluetooth') {
 }
 
 async function handleDisconnect(closeGatt = true, message = '') {
+  manualRefresh = null;
   webMCP.disconnect();
   // Cover the last complete screen before any component drops its hardware profile.
   showConnection(message || intentions.disconnectMessage());
@@ -1183,7 +1195,7 @@ async function applySettingsPayload(textPayload, contextLabel) {
 }
 
 const liveView = initLiveView(client, getLang, () =>
-  wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
+  manualRefresh || wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || changingConnection || settingsRealtime.inFlight || standaloneProgress.active ||
   progAggregateActive() || !!document.querySelector('#globalProg:not([hidden]):not(.idle)'), () => ({...liveWallpaperCatalog(),sdPicture:cardMedia.picture()}));
 
 function applyRemoteHardwareId(settings) {
@@ -1215,7 +1227,7 @@ function startSettingsPolling(reason = 'fallback') {
   console.log('[settings] starting poll loop', reason);
   const interval = (platformFlags?.isBluefy || platformFlags?.isLikelyIOS) ? 1200 : 2200;
   settingsRealtime.timer = setInterval(async () => {
-    if (wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
+    if (manualRefresh || progAggregateActive() || changingConnection || wifi.busy() || files.busy() || wallpaperBusy() || backgrounds.busy() || !client?.chSettings || settingsRealtime.inFlight) return;
     settingsRealtime.inFlight = true;
     const session = deviceStorage;
     try {
@@ -1242,6 +1254,7 @@ function startSettingsPolling(reason = 'fallback') {
     }
   }, interval);
 }
+let manualRefresh = null;
 let changingConnection = false;
 function updateConnectionAction() {
   const button = $('connectBtn');
@@ -1291,25 +1304,34 @@ function wireControls() {
     void resetHistoryCard();
   });
   $('refreshBtn').addEventListener('click', async () => {
-    if (!await intentions.beforeRefresh()) return;
-    if (progAggregateActive()) {
-      try {
-        await refreshOnce();
-      } finally {
-        try {
-          await refreshHistory();
-        } catch (e) {
-          console.warn('History refresh failed:', e);
+    const session = deviceStorage;
+    if (!session || manualRefresh || changingConnection || progAggregateActive() ||
+        backgrounds.busy() || files.busy() || wifi.busy() || wallpaperBusy()) return;
+    manualRefresh = session;
+    $('refreshBtn').disabled = true;
+    const current = () => session === deviceStorage && client.consentOk && client.device?.gatt?.connected;
+    try {
+      if (!await intentions.beforeRefresh() || !current()) return;
+      // Let the last background poll finish before reading a new snapshot.
+      const deadline = performance.now() + 10000;
+      while (settingsRealtime.inFlight && current()) {
+        if (performance.now() >= deadline) {
+          setStatusText(i18n[getLang()].refreshIncomplete);
+          return;
         }
-        try {
-          await intentions.refresh({ silent: true });
-        } catch (e) {
-          console.warn('Intentions refresh failed:', e);
-        }
+        await sleep(40);
       }
-      return;
+      if (!current()) return;
+      await refreshDashboard(current);
+    } finally {
+      if (manualRefresh === session) {
+        manualRefresh = null;
+        if (current()) $('refreshBtn').disabled = false;
+      }
     }
+  });
 
+  async function refreshDashboard(current) {
     const L = i18n[getLang()];
     const plan = [
       { id: 'stats', weight: 45 },
@@ -1373,13 +1395,13 @@ function wireControls() {
     progAggregateStart(plan);
 
     try {
-      let statsError = null;
+      let incomplete = false;
       const statsSeg = beginSegment('stats', { initial: 12, peak: 85, duration: 6500 });
       let statsOk = false;
       try {
         statsOk = await refreshOnce();
       } catch (err) {
-        statsError = err;
+        incomplete = true;
         console.warn('Stats refresh during manual refresh failed:', err);
       } finally {
         const target = statsOk ? Math.max(statsSeg.initial + 30, 72) : statsSeg.initial + 20;
@@ -1387,6 +1409,7 @@ function wireControls() {
         finishSegment('stats');
       }
 
+      if (!current()) return;
       const historySeg = beginSegment('history', { initial: 10, peak: 88, duration: 8000 });
       try {
         setHistoryProgressDelegated(true);
@@ -1403,6 +1426,7 @@ function wireControls() {
           await refreshHistory();
           historySucceeded = true;
         } catch (e) {
+          incomplete = true;
           console.warn('History refresh failed:', e);
         } finally {
           const target = historySucceeded ? Math.max(historySeg.initial + 40, 92) : historySeg.initial + 20;
@@ -1412,6 +1436,7 @@ function wireControls() {
         finishSegment('history');
       }
 
+      if (!current()) return;
       const intentSeg = beginSegment('intentions', { initial: 12, peak: 85, duration: 6000 });
       let intentionsSucceeded = false;
       try {
@@ -1424,8 +1449,10 @@ function wireControls() {
         finishSegment('intentions');
       }
 
-      if (statsError) throw statsError;
-      await backgrounds.load();
+      if (current()) await backgrounds.load();
+      if (current() && (incomplete || !statsOk || (intentions.isAvailable() && !intentionsSucceeded))) {
+        setStatusText(L.refreshIncomplete);
+      }
     } finally {
       try { setHistoryProgressReporter(null); } catch { }
       try { setHistoryProgressDelegated(false); } catch { }
@@ -1437,9 +1464,7 @@ function wireControls() {
       segTimers.clear();
       progAggregateDone();
     }
-  });
-
-
+  }
 
   // Settings switches and sliders
   $('swPreset').addEventListener('change', async (e) => {

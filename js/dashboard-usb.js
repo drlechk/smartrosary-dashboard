@@ -4,6 +4,10 @@ import { dbg } from './debug-log.js';
 const hex = data => Array.from(new Uint8Array(data.buffer ?? data, data.byteOffset ?? 0, data.byteLength),
   v => v.toString(16).padStart(2, '0')).join('');
 
+// A timed-out port can still own the firmware session for 45 seconds.
+// Keep only this tab's session number, scoped to the exact Web Serial port.
+const abandoned = new WeakMap();
+
 export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   port ??= await navigator.serial.requestPort();
   await port.open({ baudRate: 115200, bufferSize: 32768 });
@@ -18,11 +22,13 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     await port.close().catch(() => {});
     throw error;
   }
-  const session = crypto.getRandomValues(new Uint32Array(1))[0] % 999999999 + 1;
+  let session = crypto.getRandomValues(new Uint32Array(1))[0] % 999999999 + 1;
+  if (session === abandoned.get(port)?.session) session = session % 999999999 + 1;
   const device = Object.assign(new EventTarget(), {
     name: 'Smart Rosary USB', transport: 'usb', id: 'usb-' + session
   });
   const channels = new Map(), services = new Map();
+  let opened = false;
   let pending, heartbeat, stopping, closing, sequence = 0, queue = Promise.resolve();
   const lost = () => new DOMException('USB disconnected', 'NetworkError');
   const leave = () => void device.gatt.disconnect();
@@ -30,26 +36,38 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   function shutdown(error = lost()) {
     if (stopping) return stopping;
     clearInterval(heartbeat);
+    if (opened) abandoned.set(port,{session,sequence,at:performance.now()});
     dbg('usb','close',{ reason:error.name, channel:pending?.id, seq:pending?.seq });
     globalThis.removeEventListener?.('pagehide', leave);
     port.removeEventListener?.('disconnect', unplug);
     device.gatt.connected = false;
     pending?.finish(error);
     stopping = (async () => {
-      await Promise.allSettled([reader.cancel(), writer.abort()]);
-      reader.releaseLock();
-      writer.releaseLock();
-      await port.close().catch(() => {});
-      device.dispatchEvent(new Event('gattserverdisconnected'));
+      // A stalled native write must not hold the connection UI forever.
+      const bounded = async work => {
+        let timer;
+        try {
+          await Promise.race([work,new Promise(resolve=>{ timer=setTimeout(resolve,1500); })]);
+        } catch { /* Removed while closing. */ } finally { clearTimeout(timer); }
+      };
+      try {
+        await bounded(Promise.allSettled([reader.cancel(), writer.abort()]));
+        reader.releaseLock();
+        writer.releaseLock();
+        await bounded(port.close());
+      } finally {
+        device.dispatchEvent(new Event('gattserverdisconnected'));
+      }
     })();
     return stopping;
   }
   function frame(line) {
     const m = /^@DB (\d+) (\d+) (\d+) ([+NB-])(?: ((?:[0-9a-f]{2}){0,512}))?\r?$/.exec(line);
-    if (!m || +m[1] !== session) return;
+    if (!m || +m[1] !== (pending?.owner ?? session)) return;
     const [, , seq, id, type, raw = ''] = m;
     const value = new DataView(Uint8Array.from(raw.match(/../g) || [], x => parseInt(x, 16)).buffer);
     if (type === 'N' && +seq === 0) {
+      if (+m[1] !== session) return;
       const ch = channels.get(+id);
       if (ch?.subscribed) {
         ch.value = value;
@@ -89,8 +107,8 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     }
   }
   const encoder = new TextEncoder();
-  function writeFrame(seq, id, op, data) {
-    writer.write(encoder.encode('@DB ' + session + ' ' + seq + ' ' + id + ' ' + op +
+  function writeFrame(seq, id, op, data, owner=session) {
+    writer.write(encoder.encode('@DB ' + owner + ' ' + seq + ' ' + id + ' ' + op +
       (data ? ' ' + data : '') + '\n')).catch(shutdown);
   }
 
@@ -100,7 +118,27 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     return id === 12 && op === 'W' && /^[01][0-9a-f]00[0-9a-f]{4}$/.test(data);
   }
 
-  function exchange(seq, id, op, data, limit) {
+  // History navigation and JSON queries use the write channel. Their
+  // responses may be buffered on macOS too. Never replay a cursor advance.
+  const historyName = hex(encoder.encode('history.bin'));
+  const commands = new Set(['device.status.get','sd.get','media.get','wall.get',
+    'sd.pictures','sd.voices','sd.tones']);
+  function refreshRead(id,op,data) {
+    if (op !== 'W') return false;
+    if (id === 19) return data === '1001002f';
+    if (id === 23) return ['70','710b'+historyName,'720000','728000','73'].includes(data);
+    if (id !== 14 || !data?.startsWith('70')) return false;
+    try {
+      const raw = Uint8Array.from(data.slice(2).match(/../g), v=>parseInt(v,16));
+      const args = JSON.parse(new TextDecoder().decode(raw));
+      if (args.cmd==='ui.get') return Object.keys(args).length===2 &&
+        ['settings.display.brightness','settings.wallpaper.brightness'].includes(args.id);
+      return commands.has(args.cmd) && Object.keys(args).every(k=>k==='cmd' ||
+        (k==='page' && Number.isInteger(args.page) && args.page>=0));
+    } catch { return false; }
+  }
+
+  function exchange(seq, id, op, data, limit, owner=session) {
     return new Promise((resolve, reject) => {
       if (!device.gatt.connected) return reject(lost());
       const timer = setTimeout(() => pending.finish(new Error('USB_TIMEOUT')), limit);
@@ -108,16 +146,16 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       // buffered until the next exchange. Keep waiting for the original
       // channel. A same-sequence ping can neither acknowledge its data nor
       // advance past it, even when the firmware refuses the duplicate.
-      const flush = id && (op === 'R' || poll(id, op, data) || intentionQuery(id, op, data))
+      const flush = id && (op === 'R' || poll(id, op, data) || intentionQuery(id, op, data) || refreshRead(id,op,data))
         ? setTimeout(() => writeFrame(seq, 0, 'P'), 250)
         : undefined;
-      pending = { id, seq, finish(err, value) {
+      pending = { owner, id, seq, finish(err, value) {
         clearTimeout(flush);
         clearTimeout(timer);
         pending = null;
         if (err) reject(err); else resolve(value);
       }};
-      writeFrame(seq, id, op, data);
+      writeFrame(seq, id, op, data, owner);
     });
   }
 
@@ -144,20 +182,25 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   async function request(id, op, data) {
     const seq = ++sequence;
     const slow = id === 5 || (id === 14 && data?.startsWith('7102'));
-    const limit = op === 'X' ? 600 : slow ? Math.max(timeout, 45000) : timeout;
+    const limit = op === 'X' ? 600 : op === 'H' ? Math.min(timeout, 2000) : slow ? Math.max(timeout, 45000) : timeout;
     try {
       return await exchange(seq, id, op, data, limit);
     } catch (error) {
       if (error.message !== 'USB_TIMEOUT') throw error;
       dbg('usb','timeout',{ seq, channel:id, op });
-      // If H was accepted but its acknowledgement was lost, firmware holds
-      // this session for 45 seconds. Only the exact next ping can prove it.
-      // No new H, approval request, data transfer or settings write here.
       if (op === 'H') {
+        // USB CDC can miss the first frame just after opening. A positive
+        // next ping proves the hello was received. Only an explicit refusal
+        // permits one fresh hello on this port, before requesting consent.
         try {
           await exchange(++sequence, 0, 'P', undefined, Math.min(timeout, 1500));
           return;
-        } catch {
+        } catch (probe) {
+          if (probe.message === 'USB_REFUSED') {
+            try { return await exchange(++sequence, 0, 'H', undefined, timeout); }
+            catch (retry) { if (retry.message !== 'USB_TIMEOUT') throw retry; }
+          }
+          abandoned.set(port,{session,sequence,at:performance.now()});
           await shutdown(error);
           throw error;
         }
@@ -166,7 +209,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
         || intentionQuery(id, op, data);
       // A file read may advance a cursor. End ambiguous transfers and
       // mutations exactly as before, without replay or automatic consent.
-      if (op !== 'P' && !snapshotRead && !poll(id,op,data)) {
+      if (op !== 'P' && !snapshotRead && !poll(id,op,data) && !refreshRead(id,op,data)) {
         shutdown(error);
         throw error;
       }
@@ -200,7 +243,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     disconnect() {
       if (!this.connected) return shutdown();
       clearInterval(heartbeat);
-      return closing ??= send(0,'X').catch(() => {}).then(() => shutdown());
+      return closing ??= send(0,'X').then(()=>{opened=false;}).catch(() => {}).then(() => shutdown());
     },
     async getPrimaryService(id) {
       if (!services.has(id)) throw new Error('Unsupported service');
@@ -240,12 +283,25 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   port.addEventListener?.('disconnect', unplug);
   pump().then(() => shutdown(),shutdown);
   try {
+    const prior = abandoned.get(port);
+    if (prior && performance.now()-prior.at < 45000) {
+      // Only close our own abandoned session. The last request may or
+      // may not have reached it. Never reuse consent or replay the request.
+      for (const n of [prior.sequence+1,prior.sequence]) {
+        try {
+          await exchange(n,0,'X',undefined,Math.min(timeout,600),prior.session);
+          break;
+        } catch (error) { if (error.message !== 'USB_REFUSED') break; }
+      }
+    }
     // An explicit busy reply means no session was created. Let a brief
     // BLE snapshot finish without cycling the serial port or resetting DTR.
     const start = performance.now();
     for (const delay of [450, 900, 1800, 0]) {
       try {
         await send(0,'H');
+        abandoned.delete(port);
+        opened = true;
         break;
       } catch (error) {
         if (error.message !== 'USB_BUSY' || !delay ||

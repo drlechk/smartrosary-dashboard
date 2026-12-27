@@ -46,3 +46,75 @@
   #intentionsEditor .ie-actions > :is(button,select) { flex:1 1 auto; }
   #ieUsage { width:100%; }
 }
+
+/* Keep the actions separate from the aligned planning fields. */
+#intentionsCard #intentionsTable .intentions-entry-delete,
+#intentionsCard #intentionsTable .editing :is(.intentions-toggle,.intentions-entry-delete,.intentions-desc-toggle),
+#intentionsEditor #ieRemove {
+  display:inline-flex;justify-content:center;align-items:center;text-align:center;
+  min-height:40px;padding:8px 13px;line-height:1.25;white-space:normal;
+}
+#intentionsCard #intentionsTable .intentions-row.editing {
+  grid-template-columns:minmax(0,3fr) minmax(0,1.1fr) minmax(74px,.42fr);
+  grid-template-areas:"title idx idx" "date mystery part";
+  gap:14px 12px;padding:16px;align-items:end;
+}
+#intentionsCard #intentionsTable .editing td {align-self:end}
+#intentionsCard #intentionsTable .editing :is(.intentions-title-cell,td:first-child){align-self:center}
+#intentionsCard #intentionsTable .editing .intentions-index-wrap{gap:6px;justify-content:flex-end}
+#intentionsCard #intentionsTable .editing .intentions-date-cell::before {display:none}
+#intentionsCard #intentionsTable .editing td:is(.intentions-set-cell,.intentions-part-cell)::before,
+#intentionsCard #intentionsTable .editing .intentions-edit label {
+  display:block;color:var(--sr-muted);font:650 13px/1.35 Manrope,system-ui,sans-serif;
+  min-width:0;margin:0;text-align:left;
+}
+#intentionsCard #intentionsTable .editing .intentions-date-cell .intentions-edit {
+  display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.23fr) minmax(0,1fr);
+  align-items:end;gap:12px;
+}
+#intentionsCard #intentionsTable .editing .expiry-date {min-width:0;margin:0;gap:5px}
+#intentionsCard #intentionsTable .editing .expiry-date button {
+  flex:0 0 34px;min-width:0;min-height:42px;width:34px;padding:0;line-height:1;font-size:20px;
+}
+#intentionsCard #intentionsTable .editing :is(input[type=date],select) {
+  display:block;box-sizing:border-box;width:100%;height:42px;min-width:0;margin:5px 0 0;
+  padding:0 8px;line-height:normal;font:500 14px Manrope,system-ui,sans-serif;
+}
+#intentionsCard #intentionsTable .editing input[type=date]::-webkit-date-and-time-value{text-align:left}
+#intentionsCard #intentionsTable .editing .intentions-title-cell {padding:0}
+#intentionsCard .schedule-wallpaper small,#intentionsSaveStatus:not(:empty){
+  display:block;color:var(--sr-blue);font-size:13px;font-weight:650;margin-top:5px;
+}
+#intentionsSaveStatus:empty{display:none}
+#intentionsCard .schedule-wallpaper small[role=alert]{color:var(--sr-ink)}
+#intentionsCard .intentions-actions {flex-wrap:wrap}
+#intentionsCard #intentionsSaveBtn {white-space:normal;text-align:center}
+@container(max-width:955px) {
+  #intentionsCard #intentionsTable .intentions-row.editing {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"title idx" "date date" "mystery part";
+  }
+}
+@container(max-width:619px) {
+  #intentionsCard #intentionsTable .intentions-row.editing {
+    grid-template-columns:minmax(0,1fr) 78px;
+    grid-template-areas:"title title" "date date" "mystery part" "idx idx";
+    padding:12px;gap:12px;
+  }
+  #intentionsCard #intentionsTable .editing .intentions-date-cell .intentions-edit {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  }
+  #intentionsCard #intentionsTable .editing .expiry-date + label {grid-column:1/-1}
+  #intentionsCard #intentionsTable .editing :is(input[type=date],select){font-size:16px}
+}
+@container(max-width:419px) {
+  #intentionsCard #intentionsTable .editing .intentions-date-cell .intentions-edit {grid-template-columns:1fr}
+}
+html[data-site] .prayer-gallery > div:first-child{flex-wrap:wrap}
+html[data-site] .prayer-gallery > div:first-child h3{flex:1;min-width:0;overflow-wrap:anywhere}
+html[data-site] .prayer-gallery input[type=search] {
+  flex:1 0 100%;min-width:0;box-sizing:border-box;padding:10px 12px;color:var(--sr-ink);
+  background:var(--sr-soft);border:1px solid var(--sr-line);border-radius:10px;font:inherit;
+}
+html[data-site] .prayer-gallery [hidden]{display:none!important}
+html[data-site] .prayer-gallery button.prayer-tile {scroll-margin-top:145px}

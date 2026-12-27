@@ -1,5 +1,10 @@
 const languages = ['en', 'de', 'pl', 'fr', 'es', 'pt'];
 const labels = {
+  searchImage: ['Search by name or file', 'Bildname oder Datei suchen', 'Szukaj nazwy lub pliku', 'Rechercher un nom ou un fichier', 'Buscar por nombre o archivo', 'Pesquisar por nome ou ficheiro'],
+  noImage: ['No matching images', 'Keine passenden Bilder', 'Brak pasujących obrazów', 'Aucune image correspondante', 'No hay imágenes coincidentes', 'Nenhuma imagem encontrada'],
+  imageStored: ['Image saved on the rosary.', 'Bild auf dem Rosary gespeichert.', 'Obraz zapisano na różańcu.', 'Image enregistrée sur le chapelet.', 'Imagen guardada en el rosario.', 'Imagem guardada no terço.'],
+  imageAgain: ['Save the last image assignment again', 'Letzte Bildzuordnung erneut speichern', 'Zapisz ponownie ostatnie przypisanie obrazu', 'Enregistrer à nouveau la dernière image attribuée', 'Volver a guardar la última asignación de imagen', 'Guardar novamente a última atribuição de imagem'],
+  scheduleStored: ['Schedule saved on the rosary.', 'Zeitplan auf dem Rosary gespeichert.', 'Plan zapisano na różańcu.', 'Calendrier enregistré sur le chapelet.', 'Calendario guardado en el rosario.', 'Calendário guardado no terço.'],
   confirmSingle: [
     'Save these dates and this mystery for this intention only?',
     'Zeitraum und Geheimnis nur für dieses Anliegen speichern?',

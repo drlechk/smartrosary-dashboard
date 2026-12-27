@@ -220,13 +220,24 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
     }
   }
 
+  function updateSave() {
+    if (!saveBtn) return;
+    const repeat = !state.dirty && backgrounds?.canRepeat?.();
+    saveBtn.disabled = state.busy || !state.available || !state.entries.length ||
+      !!backgrounds?.busy?.() || (!state.dirty && !repeat);
+    saveBtn.toggleAttribute('data-repeat-image', !!repeat);
+    saveBtn.title = repeat ? tr('imageAgain') : '';
+    saveBtn.textContent = repeat ? tr('imageAgain') : IL().saveBtn;
+  }
+  backgrounds?.onPlannerState?.(updateSave);
+
   function updateActions() {
     expiry.sync(state.summary?.hideExpired, state.busy || !state.available);
     editor.setState(state.dirty ? 'schedule' : uploadMode, state.busy);
     const hasEntries = !!state.entries.length;
     selectBtn.textContent = tr('multi');
     selectBtn.disabled = state.busy || !hasEntries || !state.available || uploadMode !== 'records';
-    if (saveBtn) saveBtn.disabled = state.busy || !hasEntries || !state.available || !state.dirty;
+    updateSave();
     if (downloadBtn) downloadBtn.disabled = state.busy || !state.available || !hasEntries;
     if (restoreBtn) restoreBtn.disabled = state.busy || !state.available;
     if (resetBtn) resetBtn.disabled = state.busy || !state.available;
@@ -285,6 +296,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
   }
 
   function markDirty() {
+    if ($('intentionsSaveStatus')) $('intentionsSaveStatus').textContent = '';
     if (!state.available) return;
     state.dirty = true;
     updateActions();
@@ -448,12 +460,22 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       inputDate.setAttribute('aria-label', tdDate.dataset.label);
       const dateEdit = document.createElement('div');
       dateEdit.className = 'intentions-edit';
-      dateEdit.appendChild(inputDate);
+      const startLabel = document.createElement('label');
+      startLabel.textContent = tdDate.dataset.label;
+      startLabel.append(inputDate);
+      dateEdit.append(startLabel);
       tdDate.append(dateDisplay, endDisplay);
       expiry.attach(entry, tr, inputDate, dateEdit, endDisplay, (end, valid) => {
         if (end && valid) state.summary.hideExpired = true;
         markDirty();
       });
+      const duration = dateEdit.querySelector('.expiry-duration');
+      if (duration) {
+        const label = document.createElement('label');
+        label.textContent = duration.getAttribute('aria-label');
+        label.append(duration);
+        dateEdit.append(label);
+      }
       tdDate.appendChild(dateEdit);
       tr.appendChild(tdDate);
 
@@ -468,6 +490,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         if (opt.value === entry.set) option.selected = true;
         selectSet.appendChild(option);
       });
+      selectSet.setAttribute('aria-label',tdSet.dataset.label);
       const setDisplay = document.createElement('div');
       setDisplay.className = 'intentions-display';
       const setEdit = document.createElement('div');
@@ -492,6 +515,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         selectPart.appendChild(option);
       }
       selectPart.value = String(entry.part || 0);
+      selectPart.setAttribute('aria-label',tdPart.dataset.label);
       const partDisplay = document.createElement('div');
       partDisplay.className = 'intentions-display';
       const partEdit = document.createElement('div');
@@ -1229,7 +1253,9 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       if (!await refresh({ silent: true, ignoreBusy: true, keepEditing: true, verify: true })) {
         throw Error(tr('verifySchedule'));
       }
-      setStatus(() => IL().statusUpdated);
+      setStatus(() => tr('scheduleStored'));
+      const feedback = $('intentionsSaveStatus');
+      if (feedback) feedback.textContent = tr('scheduleStored');
       updateStandaloneProgress(100);
       log('save: completed');
       dbg.log('save:completed', {});
@@ -1637,6 +1663,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
   }
 
   function onDisconnected() {
+    if ($('intentionsSaveStatus')) $('intentionsSaveStatus').textContent = '';
     log('onDisconnected');
     clearTimeout(restartTimer);
     $('intentionsDelete').close('cancel');
@@ -1659,8 +1686,9 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
 
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
-      if (!state.available || !state.entries.length) return;
-      save();
+      if (!state.available || !state.entries.length || state.busy || backgrounds?.busy?.()) return;
+      if (state.dirty) void save();
+      else if (backgrounds?.canRepeat?.()) void backgrounds.repeat();
     });
   }
 

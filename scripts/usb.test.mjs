@@ -305,3 +305,73 @@ test('unplug during open or during an active USB read releases the locks',async(
   await closed;
   assert.ok(!dev.gatt.connected && !port.readable.locked && !port.writable.locked);
 });
+
+test('USB refresh resynchronizes missed history and wallpaper replies without advancing twice',async()=>{
+  for (const payload of ['70','710b'+Buffer.from('history.bin').toString('hex'),'720000','728000','73',
+      {cmd:'wall.get',page:5},{cmd:'sd.get'},{cmd:'device.status.get'}]) {
+    const {dev,port,ctrl,settings}=await setupUsb('response');
+    const history=await (await dev.gatt.getPrimaryService('history0')).getCharacteristic('history1');
+    const query=typeof payload==='string'
+      ? history.writeValue(Buffer.from(payload,'hex'))
+      : ctrl.writeValue(Buffer.concat([Buffer.of(0x70),Buffer.from(JSON.stringify(payload))]));
+    await assert.rejects(query,/USB_TIMEOUT/);
+    assert.equal(dev.gatt.connected,true);
+    assert.equal((await settings.readValue()).getUint8(0),11);
+    assert.equal(port.lines.filter(([, ,verb])=>verb==='W').length,1);
+    await dev.gatt.disconnect();
+  }
+});
+
+test('USB reconnect on the same port releases only its own abandoned session, never replaying wall.set',async()=>{
+  for(const delivered of [true,false]){
+    let rx,owner,seq,commands=[];
+    const port={
+      async open(){
+        this.readable=new ReadableStream({start(c){rx=c;}});
+        this.writable=new WritableStream({write(bytes){
+          const [,who,n,ch,op]=new TextDecoder().decode(bytes).trim().split(' ');
+          commands.push(op);
+          let code='-';
+          if(op==='H'){
+            if(owner)code='B';
+            else {owner=who;seq=+n;code='+';}
+          }else if(who===owner && +n===seq+1){
+            if(op==='W' && !delivered)return;
+            seq++;
+            if(op==='W')return;
+            if(op==='X')owner=null;
+            code='+';
+          }
+          rx.enqueue(Buffer.from('@DB '+who+' '+n+' '+ch+' '+code+'\n'));
+        }});
+      },
+      async close(){assert(!this.readable.locked && !this.writable.locked);}
+    };
+    const first=await openUsbDevice(uuid,port,60);
+    const ctrl=await (await first.gatt.getPrimaryService('info')).getCharacteristic('ctrl');
+    await assert.rejects(ctrl.writeValue(Buffer.concat([Buffer.of(0x70),Buffer.from('{"cmd":"wall.set"}')])),/USB_TIMEOUT/);
+    await first.gatt.disconnect();
+    const next=await openUsbDevice(uuid,port,60);
+    assert.notEqual(first.id,next.id);
+    assert.deepEqual(commands,delivered?['H','W','X','H']:['H','W','X','X','H']);
+    await next.gatt.disconnect();
+    assert.equal(owner,null);
+  }
+});
+
+test('USB handles a dropped first hello after macOS port open without repeating consent',async()=>{
+  let rx;
+  const ops=[];
+  const port={async open(){},async close(){},
+    readable:new ReadableStream({start(s){rx=s;}}),
+    writable:new WritableStream({write(bytes){
+      const [,sid,n,ch,verb]=new TextDecoder().decode(bytes).trim().split(' ');
+      ops.push(verb);
+      if(ops.length===1)return;
+      rx.enqueue(Buffer.from('@DB '+sid+' '+n+' '+ch+' '+(verb==='P'?'-':'+')+'\n'));
+    }})};
+  const dev=await openUsbDevice(uuid,port,50);
+  await (await (await dev.gatt.getPrimaryService('info')).getCharacteristic('ctrl')).writeValue(Uint8Array.of(0x41));
+  await dev.gatt.disconnect();
+  assert.deepEqual(ops,['H','P','H','W','X']);
+});
