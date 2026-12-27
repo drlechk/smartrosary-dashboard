@@ -548,6 +548,7 @@ export function initPrayerWallpapers(client, catalog, liveCatalog) {
       picker.setAttribute('aria-haspopup', 'dialog');
       const prayer = intro ? names[index] + ' · ' + caption : page >= 5 ? caption : page ? names[page] + ' · ' + caption : caption;
       picker.setAttribute('aria-label', prayer + ' · ' + picker.lastChild.textContent);
+      if (inSchedule) picker.title=picker.getAttribute('aria-label');
       picker.onclick = async () => {
         if (pending) return;
         const modal = dialog = add(document.body, 'dialog');

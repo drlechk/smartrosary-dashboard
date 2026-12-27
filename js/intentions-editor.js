@@ -87,7 +87,7 @@ export function initIntentionsEditor({ getLang, getDeviceLanguage, upload }) {
   function translate() {
     updateLabels();
     root.querySelectorAll('[data-ie]').forEach(node => node.textContent = tr(node.dataset.ie));
-    for (const id of ['Up', 'Down']) {
+    for (const id of ['Up', 'Down', 'Remove']) {
       const button = el(id);
       button.title = tr(id.toLowerCase());
       button.setAttribute('aria-label', button.title);

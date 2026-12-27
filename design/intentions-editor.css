@@ -47,12 +47,54 @@
   #ieUsage { width:100%; }
 }
 
-/* Keep the actions separate from the aligned planning fields. */
-#intentionsCard #intentionsTable .intentions-entry-delete,
-#intentionsCard #intentionsTable .editing :is(.intentions-toggle,.intentions-entry-delete,.intentions-desc-toggle),
-#intentionsEditor #ieRemove {
-  display:inline-flex;justify-content:center;align-items:center;text-align:center;
-  min-height:40px;padding:8px 13px;line-height:1.25;white-space:normal;
+/* Compact, labelled actions. Keep the title, thumbnail and controls together. */
+#intentionsCard.intentions-card{gap:10px}
+#intentionsCard #schedulerHeading{margin:0 0 4px}
+#intentionsCard .intentions-hint{margin:0;line-height:1.45}
+@media(min-width:1000px){
+  #intentionsCard.intentions-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+  #intentionsCard > *{grid-column:1/-1}
+  #intentionsCard > .settings-list{grid-column:1;margin:0}
+  #intentionsCard > .intentions-auto{grid-column:2;margin:0;padding:10px 12px;border-radius:12px;
+    background:var(--sr-soft);border:1px solid var(--sr-line);font-size:14px}
+  #intentionsCard > #intentionsHint{grid-column:1;grid-row:4}
+  #intentionsCard > #expiryHint{grid-column:2;grid-row:4}
+}
+#intentionsCard .intentions-head{gap:10px;align-items:center}
+#intentionsCard .intentions-copy{flex:1 1 270px}
+#intentionsCard .intentions-actions{gap:6px}
+#intentionsCard #intentionsTable .intentions-index-wrap{flex-wrap:nowrap;gap:4px;justify-content:flex-end}
+#intentionsCard #intentionsTable .intentions-row .intentions-index-wrap button,
+#intentionsEditor .ie-entries .ie-actions button {
+  display:inline-grid;place-items:center;min-width:36px;width:36px;height:36px;min-height:36px;
+  padding:0;line-height:1;flex:0 0 auto;justify-content:center;align-items:center;
+}
+#intentionsCard #intentionsTable .intentions-index-wrap svg {
+  width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+#intentionsCard #intentionsTable .intentions-row:not(.editing) .intentions-toggle::before{content:none}
+#intentionsCard .intentions-desc-toggle[aria-expanded=true] svg {transform:rotate(90deg)}
+#intentionsCard #intentionsTable .intentions-toggle[aria-expanded=true]{background:var(--sr-blue);color:var(--sr-on)}
+#intentionsEditor .ie-entries .ie-actions #ieRemove{font-size:0;margin-inline-start:auto}
+#ieRemove::before {
+  content:"";width:18px;height:18px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#intentionsCard #intentionsTable .intentions-title-cell{display:flex;align-items:center;gap:8px}
+#intentionsCard #intentionsTable .intentions-title-wrap{min-width:0;flex:1}
+#intentionsCard #intentionsTable .intentions-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+#intentionsCard #intentionsTable .schedule-wallpaper:not(:empty){margin:0;order:-1;flex:none}
+#intentionsCard #intentionsTable .schedule-wallpaper button.prayer-tile{min-height:36px;height:36px;width:36px;padding:3px;justify-content:center}
+#intentionsCard #intentionsTable .schedule-wallpaper button img{max-width:100%;height:28px}
+#intentionsCard #intentionsTable .schedule-wallpaper button span:last-child{display:none}
+#intentionsCard #intentionsTable .intentions-title-cell:has(small){flex-wrap:wrap}
+#intentionsCard #intentionsTable .schedule-wallpaper:has(small){display:contents}
+#intentionsCard #intentionsTable .schedule-wallpaper:has(small) button{order:-1}
+#intentionsCard #intentionsTable .schedule-wallpaper small{order:2;flex-basis:100%}
+#intentionsCard #intentionsTable .expiry-tag:not([hidden]){padding:1px 5px;font-size:11px}
+@container(min-width:760px){
+  #intentionsCard #intentionsTable{--schedule-columns:minmax(0,1.4fr) minmax(158px,1fr) minmax(132px,.8fr) 56px 148px}
+  #intentionsCard #intentionsTable .intentions-row:not(.editing){min-height:62px;padding:6px 12px}
 }
 #intentionsCard #intentionsTable .intentions-row.editing {
   grid-template-columns:minmax(0,3fr) minmax(0,1.1fr) minmax(74px,.42fr);
@@ -89,6 +131,28 @@
 #intentionsCard .schedule-wallpaper small[role=alert]{color:var(--sr-ink)}
 #intentionsCard .intentions-actions {flex-wrap:wrap}
 #intentionsCard #intentionsSaveBtn {white-space:normal;text-align:center}
+@container(min-width:1050px){
+  #intentionsCard #intentionsTable .intentions-row.editing{
+    grid-template-columns:minmax(0,1fr) 472px minmax(140px,.7fr) 56px 148px;
+    grid-template-areas:"title date mystery part idx";
+    padding:4px 12px;gap:10px;min-height:62px;
+  }
+  #intentionsCard #intentionsTable .editing .intentions-date-cell .intentions-edit{
+    grid-template-columns:138px 174px 144px;gap:8px;
+  }
+  #intentionsCard #intentionsTable .editing .intentions-edit label,
+  #intentionsCard #intentionsTable .editing td:is(.intentions-set-cell,.intentions-part-cell)::before {
+    margin:0;font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #intentionsCard #intentionsTable .editing :is(input[type=date],select,.expiry-date button){
+    min-height:34px;height:34px;font-size:13px;margin:2px 0 0;padding-inline:5px;
+  }
+  #intentionsCard #intentionsTable .editing .expiry-date button{font-size:19px}
+  #intentionsCard #intentionsTable .editing .intentions-title-cell:has(.expiry-tag:not([hidden])){display:grid;grid-template-columns: auto minmax(0,1fr);gap:2px 6px}
+  #intentionsCard #intentionsTable .editing .expiry-tag:not([hidden]){grid-column:2;width:fit-content;margin:0}
+  #intentionsCard #intentionsTable .editing .schedule-wallpaper small{grid-column:1/-1}
+
+}
 @container(max-width:955px) {
   #intentionsCard #intentionsTable .intentions-row.editing {
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -118,3 +182,16 @@ html[data-site] .prayer-gallery input[type=search] {
 }
 html[data-site] .prayer-gallery [hidden]{display:none!important}
 html[data-site] .prayer-gallery button.prayer-tile {scroll-margin-top:145px}
+
+@container(max-width:759px) {
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px 36px;
+    grid-template-areas:"title title idx idx" "date mystery mystery part";
+    gap:6px;padding:8px;
+  }
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) .intentions-title-cell{padding-left:0}
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) .intentions-index{display:none}
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) .intentions-title-cell:has(.expiry-tag:not([hidden])){flex-wrap:wrap}
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) .expiry-tag:not([hidden]){margin:0}
+  #intentionsCard #intentionsTable .intentions-row:not(.editing) .intentions-date-cell{overflow-wrap:normal}
+}

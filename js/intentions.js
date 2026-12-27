@@ -336,11 +336,24 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       indexNumber.textContent = String(entry.index + 1);
       indexWrap.appendChild(indexNumber);
 
+      // A stable icon also keeps the edit toggle in place when its label changes.
+      const icon = (button, path) => {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns,'svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('aria-hidden','true');
+        const line = document.createElementNS(ns,'path');
+        line.setAttribute('d',path);
+        svg.append(line);
+        button.append(svg);
+      };
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'intentions-toggle';
+      icon(toggleBtn,'M4 20l1-5L17 3l4 4L9 19z M14 6l4 4');
       const updateToggleLabel = () => {
-        toggleBtn.textContent = entry.editing ? (strings.collapseEdit || 'Collapse') : (strings.editEntry || 'Edit');
+        toggleBtn.title = entry.editing ? (strings.collapseEdit || 'Collapse') : (strings.editEntry || 'Edit');
+        toggleBtn.setAttribute('aria-label',toggleBtn.title);
         toggleBtn.setAttribute('aria-expanded', entry.editing ? 'true' : 'false');
       };
       updateToggleLabel();
@@ -371,7 +384,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
       const entryDeleteBtn = document.createElement('button');
       entryDeleteBtn.type = 'button';
       entryDeleteBtn.className = 'intentions-entry-delete';
-      entryDeleteBtn.textContent = strings.deleteEntry || 'Delete';
+      icon(entryDeleteBtn,'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7');
+      entryDeleteBtn.title = strings.deleteEntry || 'Delete';
       entryDeleteBtn.setAttribute('aria-label', strings.deleteEntryLabel
         ? strings.deleteEntryLabel(titleText)
         : `Delete ${titleText}`);
@@ -389,7 +403,8 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
         descToggle = document.createElement('button');
         descToggle.type = 'button';
         descToggle.className = 'intentions-desc-toggle';
-        descToggle.textContent = '▸';
+        icon(descToggle,'M9 5l7 7-7 7');
+        descToggle.title = strings.descShow;
         descToggle.setAttribute('aria-label', strings.descShow);
         descToggle.setAttribute('aria-controls', descId);
         descToggle.setAttribute('aria-expanded', 'false');
@@ -414,7 +429,7 @@ export function initIntentions({ wifi, client, setStatus, getDeviceLanguage, bac
           const stringsClick = IL();
           const expanded = descToggle.getAttribute('aria-expanded') === 'true';
           const nextState = !expanded;
-          descToggle.textContent = nextState ? '▾' : '▸';
+          descToggle.title = nextState ? stringsClick.descHide : stringsClick.descShow;
           descToggle.setAttribute('aria-expanded', String(nextState));
           descToggle.setAttribute('aria-label', nextState ? stringsClick.descHide : stringsClick.descShow);
           descText.setAttribute('aria-hidden', String(!nextState));
