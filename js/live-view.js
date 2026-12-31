@@ -22,7 +22,8 @@ const labels = {
   la: ['Conspectus vivus', 'Granum', 'Velum', 'Rosarium', 'Mysterium', 'Mysteria', 'Intentiones', 'Optiones', 'Pax'],
 };
 
-const colors = ['#91a2b6', '#609fdb', '#eac05b', '#d8797d', '#5aaf90', '#ae8065', '#fff'];
+const colors = ["#b7bed1","#99ccff","#ffd483","#ff9d9e","#89dfbb","#f1ad82","#ffffff"];
+const separators = ["#ffd68c","#ffb467","#78a6ff","#65ece8","#ff86b8","#77c8ff","#ffc857"];
 const limit = (value, min, max) => Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : min;
 
 export function liveModel(settings, state, lang) {
@@ -79,10 +80,10 @@ function drawBeads(svg, { width, height, peace, count }) {
   ].join(' '));
   const perimeter = round ? 0 : path.getTotalLength();
   for (let i = 0; i < count; i++) {
-    const red = i === 0 || (!peace && (i - 4) % 11 === 0);
-    let x = cx, y = cy + (peace ? 78 : 62);
+    const large = i === 0 || (!peace && (i - 4) % 11 === 0);
+    let x = cx, y = cy + 38;
     if (i < (peace ? 1 : 4)) {
-      y += i * (round ? 12 : (h - edge - y) / 4);
+      y += i * ((round ? 110 : cy - edge) - 38) / 4;
     } else {
       const t = peace ? (Math.floor((i - 1) / 3) + .5) / 7 + ((i - 1) % 3 - 1) * 13 / 360 : (i - 4) / 55;
       if (round) {
@@ -96,10 +97,20 @@ function drawBeads(svg, { width, height, peace, count }) {
     const led = document.createElementNS(ns, 'circle');
     led.setAttribute('cx', x);
     led.setAttribute('cy', y);
-    led.setAttribute('r', (red ? 5 : 4) + Number(peace));
-    if (red) led.classList.add('red');
+    led.setAttribute('r', large ? (round ? 6.5 : 7.5) : peace ? 5.5 : round ? 4.5 : 5);
+    if (large) led.classList.add('separator');
     svg.append(led);
   }
+  // Draw the current bead last, including the outline above adjacent beads.
+  const cursor = document.createElementNS(ns, 'g');
+  cursor.classList.add('cursor');
+  for (const fill of ['black', 'white', 'black', 'white']) {
+    const layer = document.createElementNS(ns, 'circle');
+    layer.style.fill = fill;
+    layer.style.stroke = 'none';
+    cursor.append(layer);
+  }
+  svg.append(cursor);
 }
 
 function render(root, model, lang) {
@@ -108,11 +119,12 @@ function render(root, model, lang) {
   const $ = id => root.querySelector('#live' + id);
   const shape = width === height ? 'round' : width < height ? 'portrait' : 'landscape';
   $('Device').toggleAttribute('data-amoled-round', width === 466 && height === 466);
-  if (shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count) {
+  if (shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count + 1) {
     $('Device').dataset.shape = shape;
     drawBeads($('Beads'), model);
   }
   root.style.setProperty('--tone', colors[set]);
+  root.style.setProperty('--separator', separators[set]);
   root.style.setProperty('--contrast', '#080e17');
   const text = (id, value) => {
     const el = $(id);
@@ -143,8 +155,16 @@ function render(root, model, lang) {
   const circles = $('Beads').children;
   leds.forEach((value, i) => {
     circles[i].classList.toggle('on', value > 0);
-    circles[i].classList.toggle('active', value === 2);
   });
+  const cursor = circles[count];
+  const current = circles[model.bead];
+  cursor.style.display = current ? '' : 'none';
+  if (current) {
+    cursor.setAttribute('transform', `translate(${current.getAttribute('cx')} ${current.getAttribute('cy')})`);
+    const radius = current.classList.contains('separator') ? (shape === 'round' ? 6 : 6.5)
+      : Number(current.getAttribute('r'));
+    [4.5, 3.5, 1.5, 0].forEach((extra, i) => cursor.children[i].setAttribute('r', radius + extra));
+  }
 }
 
 // Match the firmware's CET/CEST wall clock, including when the browser is abroad.

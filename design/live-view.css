@@ -26,12 +26,19 @@
 #liveWallpaper { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 #liveWallpaper[hidden] { display:none; }
 #liveBeads { position:absolute; inset:0; width:100%; height:100%; }
-#liveBeads circle { color:#144070; fill:currentColor; }
-#liveBeads .red { color:#651d24; }
-#liveBeads .on { color:#298fff; }
-#liveBeads .red.on { color:#ff3845; }
-#liveBeads .on { opacity:1; filter:drop-shadow(0 0 3px currentColor); }
-#liveBeads .active { stroke:#fff; stroke-width:2.5; filter:drop-shadow(0 0 5px currentColor); }
+#liveView .rosary-glass::after {
+  content:""; position:absolute; top:1cqmin; left:45%; width:10%; height:.9cqmin;
+  background:#c3c6d6; border-radius:1cqmin; pointer-events:none;
+}
+#liveBeads circle {
+  color:var(--tone); stroke:color-mix(in srgb,currentColor 60%,black); stroke-width:1.5;
+  fill:color-mix(in srgb,currentColor 23%,black);
+}
+#liveBeads .separator {
+  color:var(--separator); fill:color-mix(in srgb,currentColor 54%,black);
+  stroke:color-mix(in srgb,currentColor 71%,black); stroke-width:1;
+}
+#liveBeads .on { fill:currentColor; stroke:black; stroke-width:1; }
 .live-status {
   position:absolute; inset:7cqmin 0 auto; display:grid; justify-items:center; gap:1cqmin;
   font:500 4.5cqmin/1.1 Montserrat,sans-serif; font-variant-numeric:tabular-nums;
@@ -46,45 +53,22 @@
 .live-icons:has(#livePower:not([hidden])) #liveCharge { visibility:hidden }
 .live-icons #livePower { position:absolute; height:68%; left:50%; transform:translateX(-55%) }
 .live-icons:has(#liveMuted[hidden]) #livePower { left:calc(50% - 3.55cqmin) }
-#liveDevice[data-shape="landscape"] .live-status { top:10.5cqmin; }
-#liveDevice:not([data-shape="round"]) .live-status { font-size:5cqmin; }
-#liveDevice:not([data-shape="round"]) .live-icons { height:5cqmin; }
+#liveDevice[data-shape="round"] .live-status { top:7.6cqmin; gap:.3cqmin; }
+#liveDevice[data-shape="portrait"] .live-status { top:11cqmin; }
+#liveDevice[data-shape="landscape"] .live-status { top:8cqmin; }
 #livePill:not(:empty) {
-  position:absolute; top:26%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; top:20.83cqmin; left:50%; transform:translateX(-50%);
   background:var(--tone); color:var(--contrast); border-radius:9cqmin;
-  max-width:72%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:1.1cqmin 4cqmin; font-size:6.5cqmin; line-height:1.25; font-weight:700;
+  max-width:72%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  padding:.42cqmin 5cqmin; font-size:5cqmin; line-height:1.25; font-weight:500;
+}
+#liveDevice[data-shape="landscape"] #livePill:not(:empty) { top:22.5cqmin; }
+#liveDevice[data-shape="portrait"] #livePill:not(:empty) {
+  top:26.65cqmin; padding:1.6cqmin 5cqmin; font-size:6.65cqmin;
 }
 .live-line {
-  position:absolute; top:40%; left:15%; width:70%; overflow:hidden; transform:translateY(-50%);
-  font-size:6.3cqmin; line-height:1.4; white-space:nowrap;
-}
-/* LVGL portrait coordinates on the 368 × 448 glass. Scale with the short side. */
-#liveDevice[data-shape="portrait"] .live-status {
-  top:calc(100cqmin * 42 / 368);
-  grid-template-rows:calc(100cqmin * 22 / 368) auto;
-  gap:0;
-  font-size:calc(100cqmin * 18 / 368);
-  line-height:1.2;
-}
-#liveDevice[data-shape="portrait"] .live-icons {
-  align-self:center;
-  height:calc(100cqmin * 19 / 368);
-  gap:calc(100cqmin * 8 / 368);
-}
-#liveDevice[data-shape="portrait"] #liveBattery { height:calc(100cqmin * 14 / 368); }
-#liveDevice[data-shape="portrait"] #livePill:not(:empty) {
-  top:calc(100cqmin * 98 / 368);
-  transform:translateX(-50%);
-  font-size:calc(100cqmin * 25 / 368);
-  font-weight:500;
-  padding:2.45cqmin 5.7cqmin;
-}
-#liveDevice[data-shape="portrait"] .live-line {
-  top:calc(100cqmin * 150 / 368);
-  transform:none;
-  font-size:calc(100cqmin * 25 / 368);
-  line-height:1.2;
-  font-weight:500;
+  position:absolute; bottom:calc(50% + 11.25cqmin); left:50%; transform:translateX(-50%);
+  width:70.83cqmin; overflow:hidden; font:500 6.65cqmin/1.2 Montserrat,sans-serif; white-space:nowrap;
 }
 .live-track { display:inline-block; position:relative; white-space:pre; }
 #livePrayer { display:inline-block; }
@@ -93,19 +77,12 @@
 .live-track.scrolling::after { content:"   "; }
 .live-track.scrolling::before { content:attr(data-copy); position:absolute; left:100%; }
 @keyframes live-scroll { to { transform:translateX(-100%); } }
-/* Allow for the larger Peace beads and two lines in reduced-motion mode. */
-#liveDevice[data-shape="round"] .live-status { top:12.4cqmin; }
-#liveDevice[data-shape="round"] #livePill:not(:empty) { top:30.5%; }
-#liveDevice[data-shape="landscape"] #livePill:not(:empty) { top:29%; }
-#liveDevice:is([data-shape="round"],[data-shape="landscape"]) .live-line { top:42.5%; }
-
 .live-cross {
-  position:absolute; left:50%; top:51%; transform:translateX(-50%);
-  width:calc(100cqmin * 34 / 240); height:20cqmin; overflow:visible;
-  fill:#329bff; filter:drop-shadow(0 0 2.5cqmin #147dffb8);
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:25cqmin; height:25cqmin; color:var(--tone);
 }
 @media (prefers-reduced-motion:reduce) {
-  .live-track.scrolling { animation:none; white-space:normal; font-size:4.7cqmin; line-height:1.2; max-height:17cqmin; }
+  .live-track.scrolling { animation:none; white-space:normal; font-size:4cqmin; line-height:1.12; max-height:9cqmin; }
   .live-track.scrolling::before, .live-track.scrolling::after { content:none; }
 }
 @media (max-width:760px) {
