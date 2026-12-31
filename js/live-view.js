@@ -104,7 +104,7 @@ function drawBeads(svg, { width, height, peace, count }) {
   // Draw the current bead last, including the outline above adjacent beads.
   const cursor = document.createElementNS(ns, 'g');
   cursor.classList.add('cursor');
-  for (const fill of ['black', 'white', 'black', 'white']) {
+  for (const fill of ['white', 'color-mix(in srgb, var(--tone) 44%, black)', 'white']) {
     const layer = document.createElementNS(ns, 'circle');
     layer.style.fill = fill;
     layer.style.stroke = 'none';
@@ -163,7 +163,11 @@ function render(root, model, lang) {
     cursor.setAttribute('transform', `translate(${current.getAttribute('cx')} ${current.getAttribute('cy')})`);
     const radius = current.classList.contains('separator') ? (shape === 'round' ? 6 : 6.5)
       : Number(current.getAttribute('r'));
-    [4.5, 3.5, 1.5, 0].forEach((extra, i) => cursor.children[i].setAttribute('r', radius + extra));
+    // Match the firmware's whole-pixel inset on the native panel.
+    const scale = Math.min(width, height) / 240;
+    const inset = Math.round(3.5 * scale) / scale;
+    const stroke = Math.floor(2 * scale) / scale;
+    [inset, inset - stroke, 0].forEach((extra, i) => cursor.children[i].setAttribute('r', radius + extra));
   }
 }
 

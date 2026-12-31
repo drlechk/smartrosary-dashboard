@@ -38,7 +38,7 @@
   color:var(--separator); fill:color-mix(in srgb,currentColor 54%,black);
   stroke:color-mix(in srgb,currentColor 71%,black); stroke-width:1;
 }
-#liveBeads .on { fill:currentColor; stroke:black; stroke-width:1; }
+#liveBeads .on { fill:currentColor; stroke:none; }
 .live-status {
   position:absolute; inset:7cqmin 0 auto; display:grid; justify-items:center; gap:1cqmin;
   font:500 4.5cqmin/1.1 Montserrat,sans-serif; font-variant-numeric:tabular-nums;
