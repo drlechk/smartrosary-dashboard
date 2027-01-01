@@ -62,11 +62,25 @@ export function liveModel(settings, state, lang) {
     screen: state?.screen, language, peace };
 }
 
+// Calculate in native pixels before mapping the screen to the SVG viewBox.
+export function introLayout(width, height, peace) {
+  const scale = Math.min(width, height) / 240;
+  const px = v => Math.floor(v * scale);
+  const m = px(14), r = px(36), round = width === height;
+  const join = round ? px(110) : height / 2 - m;
+  const pitch = (round ? 2 * Math.PI * join :
+    2 * (width + height - 4 * (m + r)) + 2 * Math.PI * r) / 55;
+  const y = i => peace ? px(38) : join - Math.round((4 - i) * pitch);
+  return { y, cross: y(0) - px(32) };
+}
+
 function drawBeads(svg, { width, height, peace, count }) {
   const scale = 240 / Math.min(width, height);
   const w = width * scale, h = height * scale;
   const cx = w / 2, cy = h / 2;
   const round = w === h;
+  const intro = introLayout(width, height, peace);
+  svg.parentElement.style.setProperty('--cross-y', (50 + intro.cross * 100 / height) + '%');
   const ns = 'http://www.w3.org/2000/svg';
   svg.setAttribute('viewBox', [0, 0, w, h].join(' '));
   svg.replaceChildren();
@@ -81,9 +95,9 @@ function drawBeads(svg, { width, height, peace, count }) {
   const perimeter = round ? 0 : path.getTotalLength();
   for (let i = 0; i < count; i++) {
     const large = i === 0 || (!peace && (i - 4) % 11 === 0);
-    let x = cx, y = cy + 38;
+    let x = cx, y;
     if (i < (peace ? 1 : 4)) {
-      y += i * ((round ? 110 : cy - edge) - 38) / 4;
+      y = cy + intro.y(i) * scale;
     } else {
       const t = peace ? (Math.floor((i - 1) / 3) + .5) / 7 + ((i - 1) % 3 - 1) * 13 / 360 : (i - 4) / 55;
       if (round) {
@@ -119,7 +133,8 @@ function render(root, model, lang) {
   const $ = id => root.querySelector('#live' + id);
   const shape = width === height ? 'round' : width < height ? 'portrait' : 'landscape';
   $('Device').toggleAttribute('data-amoled-round', width === 466 && height === 466);
-  if (shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count + 1) {
+  if (width !== Number($('Device').dataset.width) || shape !== $('Device').dataset.shape || $('Beads').childElementCount !== count + 1) {
+    $('Device').dataset.width = String(width);
     $('Device').dataset.shape = shape;
     drawBeads($('Beads'), model);
   }

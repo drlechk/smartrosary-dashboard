@@ -78,8 +78,8 @@
 .live-track.scrolling::before { content:attr(data-copy); position:absolute; left:100%; }
 @keyframes live-scroll { to { transform:translateX(-100%); } }
 .live-cross {
-  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  width:25cqmin; height:25cqmin; color:var(--tone);
+  position:absolute; left:50%; top:var(--cross-y); transform:translate(-50%,-50%);
+  width:12.5cqmin; height:16.66667cqmin; color:var(--tone);
 }
 @media (prefers-reduced-motion:reduce) {
   .live-track.scrolling { animation:none; white-space:normal; font-size:4cqmin; line-height:1.12; max-height:9cqmin; }

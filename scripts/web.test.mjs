@@ -873,3 +873,16 @@ test('WebMCP coverage includes each Dashboard section and classified static cont
   const names=tags.map(tag=>tag.match(/\b(?:id|data-sort)="([^"]+)"/)?.[1] || tag.match(/^<(\w+)/)[1]);
   assert.deepEqual(names.sort(),Object.values(coverage).join(' ').split(' ').sort(),'Update WebMCP and Rosary Lab with this control change');
 });
+
+test('opening beads and cross match the device framebuffers', async () => {
+  const { introLayout } = await import('../dist/js/live-view.js');
+  for (const [w, h, first, cross] of [
+    [240, 240, [60,72,85,97], 28], [466, 466, [116,140,164,189], 54],
+    [368, 448, [103,128,153,178], 54], [448, 368, [63,88,113,138], 14],
+  ]) {
+    const intro = introLayout(w, h, false);
+    assert.deepEqual([0,1,2,3].map(intro.y), first);
+    assert.equal(intro.cross, cross);
+    assert.equal(introLayout(w, h, true).y(0), Math.floor(Math.min(w,h)*38/240));
+  }
+});
