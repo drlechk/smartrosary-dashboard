@@ -14,6 +14,13 @@ If the Rosary is absent from the Bluetooth picker, disconnect any active Dashboa
 
 Choose **USB** in a Web Serial desktop browser with supported firmware 2.03 or later. Close serial monitors before connecting. ESP32-C3 uses Bluetooth only. For wireless access choose **Bluetooth** or **Connect** on the Marian welcome screen, then select the rosary. After selecting a port or Bluetooth device, tap **Allow** on the left of the rosary display. The dashboard shows the matching USB or Bluetooth prompt while waiting for approval. The image is a guide for the physical controls. Language and theme are available before pairing. The initial resource loader changes to a separate connection progress bar. Its percentage reflects completed stages, intention records and history bytes. The dashboard opens on the requested section only after settings, statistics, the supported wallpaper list and intentions, and history have loaded. A cancelled selection, failed transfer or disconnect returns to **Connect**. Retry there. A browser without Web Bluetooth shows a compatibility notice.
 
+On an approved USB session, **Overview → Firmware via USB** appears when
+the connected model advertises `usbOta`. Download the verified model package,
+review the version and confirm the installation. Keep the cable connected
+until restart. A lost final acknowledgement requires a version check after
+reconnecting. Older receivers need a wireless update first. WebMCP uses the
+existing Overview and dialog controls with fresh references for each step.
+
 While connected over USB, a short delay in a status read can occur when a reply fills the last USB packet. The dashboard checks the same session and keeps the open view. The same session can retry a missed intention summary, page read or exact slot and byte offset query once. USB acknowledges this query after preparing the page. Bluetooth still uses its separate ready signal. The dashboard never repeats an edit after losing its acknowledgement. If the device stops responding or the session expires, reconnect and check the device state before repeating an upload or restore.
 
 The question mark opens the [dashboard guide](https://drlechk.github.io/smartrosary-howto/howto/dashboard.html) in a separate tab at the current section, with the selected language and recognized device model.

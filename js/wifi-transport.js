@@ -11,6 +11,22 @@ export function available(client, settings, status) {
     status?.wifiApp===1 && status.wifiOta===1 && models.has(settings?.hardwareId);
 }
 
+export function usbFirmwareAvailable(client,settings,status) {
+  return client.consentOk && client.device?.transport==='usb' && !!client.device.gatt?.connected &&
+    client.server===client.device.gatt && typeof client.server.firmwareBlock==='function' &&
+    status?.usbOta===1 && models.has(settings?.hardwareId);
+}
+
+export async function transferUsb(server,packet,progress,valid) {
+  if(packet.channel!==1) throw Error('Not firmware');
+  await transfer(async (id,bytes)=>{
+    for(let i=0;i<bytes.length;i+=512) {
+      valid();
+      await server.firmwareBlock(bytes.subarray(i,i+512));
+    }
+  },packet,progress);
+}
+
 export async function prepareUpdate(settings, language, load, unzip) {
   const hardware=settings.hardwareId;
   if (!models.has(hardware)) throw Error('hardware');

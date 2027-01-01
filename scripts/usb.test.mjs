@@ -14,11 +14,14 @@ function fake(mode='normal'){
       const [,session,seq,id,verb]=line.split(' ');
       lines.push([Number(id),verb]);
       if(mode==='timeout')return;
-      const notify=id==='14'?'@DB '+session+' 0 2 N a1\n':'';
+      const notify=verb==='U' && mode==='before'?'@DB '+session+' 0 2 N 01\n':id==='14'?'@DB '+session+' 0 2 N a1\n':'';
       const reply=mode==='busy'?'B':(verb==='R'?'+ 0a01':'+');
       for(const chunk of ['log\n@DB 0 1 0 B\n'+notify+'@D','B '+session+' '+seq+' '+id+' '+reply+'\r\n']){
         source.enqueue(new TextEncoder().encode(chunk));
       }
+      if(verb==='U' && mode==='after')
+        source.enqueue(new TextEncoder().encode('@DB '+session+' 0 2 N 01\n'));
+      if(verb==='U' && mode==='unplug')source.close();
     }})
   };
   return port;
@@ -374,4 +377,34 @@ test('USB handles a dropped first hello after macOS port open without repeating 
   await (await (await dev.gatt.getPrimaryService('info')).getCharacteristic('ctrl')).writeValue(Uint8Array.of(0x41));
   await dev.gatt.disconnect();
   assert.deepEqual(ops,['H','P','H','W','X']);
+});
+
+test('USB firmware requires consent, a supported model and a live capability',async()=>{
+  const {usbFirmwareAvailable,transferUsb}=await import('../js/wifi-transport.js');
+  const settings={hardwareId:'esp32-s3-touch-amoled-1-8-portrait'};
+  for(const mode of ['before','after','unplug']){
+    const port=fake(mode);
+    const device=await openUsbDevice(uuid,port);
+    const client={device,server:device.gatt,consentOk:true};
+    const status={usbOta:1};
+    try {
+      assert.ok(usbFirmwareAvailable(client,settings,status));
+      assert.ok(!usbFirmwareAvailable(client,settings,{}));
+      assert.ok(!usbFirmwareAvailable({...client,consentOk:false},settings,status));
+      assert.ok(!usbFirmwareAvailable(client,{hardwareId:'unknown'},status));
+      await assert.rejects(device.gatt.firmwareBlock(new Uint8Array(513)), RangeError);
+      const sizes=[];
+      const packet={channel:1,header:new Uint8Array(4),bytes:new Uint8Array(508*6+31)};
+      const work=transferUsb(device.gatt,packet,n=>sizes.push(n),()=>{});
+      if(mode==='unplug'){
+        await assert.rejects(work);
+        assert.equal(port.lines.filter(([,op])=>op==='U').length,1);
+        assert.deepEqual(sizes,[]);
+      } else {
+        await work;
+        assert.equal(port.lines.filter(([,op])=>op==='U').length,8);
+        assert.equal(sizes.at(-1),100);
+      }
+    } finally {await device.gatt.disconnect();}
+  }
 });

@@ -68,6 +68,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
     const value = new DataView(Uint8Array.from(raw.match(/../g) || [], x => parseInt(x, 16)).buffer);
     if (type === 'N' && +seq === 0) {
       if (+m[1] !== session) return;
+      if (+id === 2 && raw === '01') pending?.ready?.();
       const ch = channels.get(+id);
       if (ch?.subscribed) {
         ch.value = value;
@@ -149,7 +150,15 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
       const flush = id && (op === 'R' || poll(id, op, data) || intentionQuery(id, op, data) || refreshRead(id,op,data))
         ? setTimeout(() => writeFrame(seq, 0, 'P'), 250)
         : undefined;
-      pending = { owner, id, seq, finish(err, value) {
+      // A receipt (+) only confirms parsing. Wait for a separate flash
+      // READY in either order, keeping this queue slot until both arrive.
+      let receipt = false, ready = op !== 'U';
+      pending = { owner, id, seq, ready() {
+        ready = true;
+        if (receipt) this.finish(null);
+      }, finish(err, value) {
+        receipt = true;
+        if (!err && !ready) return;
         clearTimeout(flush);
         clearTimeout(timer);
         pending = null;
@@ -181,7 +190,7 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
 
   async function request(id, op, data) {
     const seq = ++sequence;
-    const slow = id === 5 || (id === 14 && data?.startsWith('7102'));
+    const slow = op === 'U' || id === 5 || (id === 14 && data?.startsWith('7102'));
     const limit = op === 'X' ? 600 : op === 'H' ? Math.min(timeout, 2000) : slow ? Math.max(timeout, 45000) : timeout;
     try {
       return await exchange(seq, id, op, data, limit);
@@ -236,6 +245,11 @@ export async function openUsbDevice(uuid, port = null, timeout = 6000) {
   }
   device.gatt = {
     device, connected:true,
+    async firmwareBlock(bytes) {
+      if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes.length > 512)
+        throw new RangeError('USB firmware block');
+      await send(1, 'U', hex(bytes));
+    },
     async connect() {
       if (!this.connected) throw lost();
       return this;

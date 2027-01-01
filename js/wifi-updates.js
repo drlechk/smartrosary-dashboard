@@ -1,5 +1,5 @@
 import {installer} from './audio-transfer.js';
-import {available,authenticate,dashboardHotspot,hex,languages,prepareUpdate,transfer} from './wifi-transport.js';
+import {usbFirmwareAvailable,transferUsb,available,authenticate,dashboardHotspot,hex,languages,prepareUpdate,transfer} from './wifi-transport.js';
 
 const labels={
   de:'WLAN-Updates|Gerätesprache|Laden|Abbrechen|Verbinde dich in den WLAN-Einstellungen mit dem folgenden Netz. Lass Bluetooth eingeschaltet und erlaube den lokalen Netzwerkzugriff.|Passwort|Über WLAN installieren|Bestätigt|Übertragung nicht bestätigt. Prüfe den Gerätestand und die Netzwerkberechtigung.|Paket konnte nicht geladen oder geprüft werden.|Übertragung wählen|Das Paket ersetzt die installierte Version. Das Gerät startet neu.|WLAN vorbereiten|WLAN am Rosary aktiv|WLAN neu starten|Das WLAN ist aus. Starte es erneut und verbinde dich wieder.|WLAN nicht verfügbar. Schließe den Hotspot des Dateimanagers und prüfe Bluetooth.|Verbinde deinen Computer mit diesem WLAN ohne Passwort. Lass Bluetooth eingeschaltet und erlaube den lokalen Netzwerkzugriff.|Über WLAN verwalten|WLAN verbunden · Trennen|Mit WLAN verbinden|Passwort kopieren|Kopiert',
@@ -25,19 +25,34 @@ export function wifiUpdates(client,lang,blocked) {
   const button=document.getElementById('wifiUpdates');
   const strings=()=> (labels[lang()]||labels.en).split('|');
   const manage=document.getElementById('wifiManage');
+  let current=null,active=null;
+  const cableCopy=()=>({
+    de:['Firmware über USB','Installation nicht bestätigt. Prüfe Kabel und Firmware-Version am Rosary.'],
+    en:['Firmware via USB','Installation not confirmed. Check the cable and firmware version on the Rosary.'],
+    pl:['Firmware przez USB','Nie potwierdzono instalacji. Sprawdź kabel i wersję oprogramowania na urządzeniu.'],
+    fr:['Firmware par USB','Installation non confirmée. Vérifiez le câble et la version du micrologiciel.'],
+    es:['Firmware por USB','Instalación sin confirmar. Comprueba el cable y la versión del firmware.'],
+    pt:['Firmware por USB','Instalação não confirmada. Verifique o cabo e a versão do firmware.']
+  }[lang()] || ['Firmware via USB','Installation not confirmed. Check the cable and firmware version on the Rosary.']);
   const translate=()=>{
-    button.textContent=strings()[0];
+    button.textContent=current?.usb?cableCopy()[0]:strings()[0];
     manage.textContent=strings()[client.server?.wifi?19:18];
   };
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   translate();
-  let current=null,active=null;
   function reset(){
     current=null;
     manage.hidden=button.hidden=true;
     active?.abort();
   }
   function connect(settings,status) {
+    if(usbFirmwareAvailable(client,settings,status)){
+      current={device:client.device,settings,usb:true};
+      button.hidden=false;
+      manage.hidden=true;
+      translate();
+      return;
+    }
     if(!available(client,settings,status) || !window.WebSocket || !window.isSecureContext) return reset();
     current={device:client.device,settings,encrypted:status.wifiGcm===1,shared:status.wifiShared===1};
     button.hidden=false;
@@ -48,8 +63,9 @@ export function wifiUpdates(client,lang,blocked) {
   // Existing editors keep their selection, replacement warnings and validation.
   async function run(title,write,managing=false) {
     if (active) throw Error('Busy');
-    if (!current || (write && client.server?.wifi)) return write(null);
-    const {device,settings,encrypted,shared}=current;
+    if (!current || (write && (current.usb || client.server?.wifi))) return write(null);
+    const {device,settings,encrypted,shared,usb}=current;
+    let cableStarted=false;
     const t=strings(), dialog=element('dialog'), heading=element('h2',title);
     const content=element('div'),line=element('output'),actions=element('div');
     dialog.className='mediaPicker wifiUpdate';
@@ -99,9 +115,10 @@ export function wifiUpdates(client,lang,blocked) {
         const select=element('select');
         select.setAttribute('aria-label',title);
         select.add(new Option('Firmware',''));
-        for(const [code,name] of Object.entries(languages))
+        if(!usb) for(const [code,name] of Object.entries(languages))
           select.add(new Option(t[1]+' · '+name,code));
-        content.append(select);
+        if(usb) content.append(element("strong", settings.hardwareId));
+        else content.append(select);
         await choose(t[2]);
         select.disabled=true;
         line.textContent=t[2]+' …';
@@ -110,6 +127,16 @@ export function wifiUpdates(client,lang,blocked) {
         heading.textContent=packet.label;
         content.replaceChildren(element('strong',settings.hardwareId),element('p',t[11]));
         line.textContent='';
+        if(usb) {
+          await choose(cableCopy()[0]);
+          valid();
+          progress(0);
+          cableStarted=true;
+          await transferUsb(device.gatt,packet,progress,valid);
+          line.textContent=t[7];
+          await new Promise(resolve=>setTimeout(resolve,1200));
+          return;
+        }
         if(client.server?.wifi) {
           await choose(t[6]);
           valid();
@@ -199,7 +226,17 @@ export function wifiUpdates(client,lang,blocked) {
       line.textContent=t[7];
       if(packet) await new Promise(resolve=>setTimeout(resolve,1200));
     } catch(error) {
-      if(!abort.signal.aborted && error.message!=='cancel') {
+      if(cableStarted) {
+        // Keep the warning visible even if unplugging also reset the client.
+        content.replaceChildren();
+        line.textContent=cableCopy()[1];
+        const ok=element('button','OK');
+        actions.replaceChildren(ok);
+        await new Promise(resolve=>{
+          ok.onclick=dialog.oncancel=resolve;
+          ok.focus();
+        });
+      } else if(!abort.signal.aborted && error.message!=='cancel') {
         content.replaceChildren();
         line.textContent=t[socket || (packet && client.server?.wifi)?8:hotspot||control||managing?16:9];
         try {await choose('OK');} catch {}
@@ -221,6 +258,6 @@ export function wifiUpdates(client,lang,blocked) {
     if(client.server?.wifi)client.server.wifi.close();
     else void run(strings()[18],null,true);
   };
-  button.onclick=()=>{if(!blocked() && !active && current) void run(strings()[0]);};
+  button.onclick=()=>{if(!blocked() && !active && current) void run(button.textContent);};
   return {connect,reset,run,busy:()=>!!active};
 }
